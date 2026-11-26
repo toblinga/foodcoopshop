@@ -108,6 +108,25 @@ class ApiCarddavTest extends AppCakeTestCase
         $this->assertTrue($this->getTableLocator()->get('ActionLogs')->exists(['type' => 'customer_contacts_exported']));
     }
 
+    public function testEveryPropfindListingContactsIsLogged(): void
+    {
+        $actionLogs = $this->getTableLocator()->get('ActionLogs');
+        $countLogs = fn() => $actionLogs->find()->where(['type' => 'customer_contacts_exported'])->count();
+
+        $auth = ['Authorization' => 'Basic ' . base64_encode('anyone:' . $this->token)];
+        $before = $countLogs();
+        $this->dav('PROPFIND', '/api/v1/carddav/contacts/', '<d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>', $auth + [
+            'Depth' => '1',
+        ]);
+        $this->assertResponseCode(207);
+        $this->assertSame($before + 1, $countLogs(), 'PROPFIND with contacts must be logged');
+
+        // Depth 0 on the address book itself lists no contact
+        $before = $countLogs();
+        $this->dav('PROPFIND', '/api/v1/carddav/contacts/', '', $auth + ['Depth' => '0']);
+        $this->assertSame($before, $countLogs());
+    }
+
     public function testMultigetAnswersUnknownContactsWith404(): void
     {
         $id = Configure::read('test.customerId');
