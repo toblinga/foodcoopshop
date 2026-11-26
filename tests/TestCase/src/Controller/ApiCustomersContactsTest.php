@@ -91,6 +91,31 @@ class ApiCustomersContactsTest extends AppCakeTestCase
         $this->assertResponseCode(422);
     }
 
+    public function testSuperadminCannotBeChangedByApi(): void
+    {
+        $id = Configure::read('test.superadminId');
+        $before = $this->getTableLocator()->get('Customers')->get($id);
+        $this->api('patch', '/api/v1/customers/' . $id, ['lastname' => 'Gehackt']);
+        $this->assertResponseCode(403);
+        $this->api('patch', '/api/v1/customers/' . $id, ['email' => 'hacker@example.com']);
+        $this->assertResponseCode(403);
+        $this->api('patch', '/api/v1/customers/' . $id, ['active' => 0]);
+        $this->assertResponseCode(403);
+        $after = $this->getTableLocator()->get('Customers')->get($id);
+        $this->assertSame($before->lastname, $after->lastname);
+        $this->assertSame($before->email, $after->email);
+        $this->assertSame($before->active, $after->active);
+    }
+
+    public function testAdminAccountEmailCannotBeChangedByApi(): void
+    {
+        $id = Configure::read('test.adminId');
+        $before = $this->getTableLocator()->get('Customers')->get($id);
+        $this->api('patch', '/api/v1/customers/' . $id, ['email' => 'hacker@example.com']);
+        $this->assertResponseCode(403);
+        $this->assertSame($before->email, $this->getTableLocator()->get('Customers')->get($id)->email);
+    }
+
     public function testEditNeedsWritePermissionAndDryRun(): void
     {
         $id = Configure::read('test.customerId');
