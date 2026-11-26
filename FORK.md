@@ -1,6 +1,6 @@
 # FoodCoopShop fork "lieblingsspeis"
 
-This fork is based on [FoodCoopShop v4.3.0](https://github.com/foodcoopshop/foodcoopshop) and adds a REST API,
+Stand: Fork auf Basis 4.3 mit Teilen aus 4.4 von [FoodCoopShop](https://github.com/foodcoopshop/foodcoopshop). It adds a REST API,
 a few settings for shops that bill outside of FoodCoopShop, and some hardening. Everything lives on the branch
 `lieblingsspeis`. The other branches are working branches (`fix/*`, `feature/*`) or a mirror of the original (`upstream-develop`).
 
@@ -23,6 +23,11 @@ Nothing here has been sent to the original project. Single features can be offer
 | Address book | Members' contact data as JSON, vCard and read-only CardDAV (for the phone address book). Which members are included is a setting. |
 | Billing without invoices | New setting: the invoice cronjob only marks old orders as billed, without PDFs, invoice numbers or e-mails. |
 | Pickup day exceptions | Taken over from the unreleased 4.4 development of the original (move single pickup days, e.g. Christmas). |
+| Start page and shop | `shop.<domain>` redirects to `/shop`. The blocks of the start page are shown to guests only. Products on the start page depend on the setting for guests. |
+| Pages and addresses | Pages have addresses (slugs) like `/ueber-uns/darum-bio`. The old address `/content/{id}-{slug}` redirects with 301. Private pages are closed to guests under both addresses. Child pages are shown as tiles. |
+| Recipes | Recipe pages under `/rezepte/{slug}`. |
+| Blog categories and tags | Blog overview by category `…/kategorie/{slug}` and by tag `…/stichwort/{slug}` (the route names are translated). |
+| Category view | Products are shown as tiles by default. The cookie `fcsProductView=liste` switches to the list. |
 | MariaDB | Migrations choose the collation per server, so the whole upgrade chain 3.5 → 4.3 also runs on MariaDB 10.11. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
 
@@ -43,6 +48,8 @@ Tokens and permissions are managed by a super admin in the admin area under **Ho
 4. To lock out an app, revoke its token. The other tokens keep working.
 
 Use HTTPS only.
+
+Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, limit the requests in front of the shop (web server or firewall).
 
 ### Permissions
 
@@ -130,12 +137,12 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 
 ## Installation and update
 
-* Requirements as in the [README](README.md); additionally the PHP extension **`calendar`** (`cal_days_in_month()` is used for monthly invoices to manufacturers).
+* Requirements as in the [README](README.md). No extra PHP extension is needed (the monthly invoices to manufacturers do not use `calendar`).
 * Update from 3.5 or 4.x: put the code of branch `lieblingsspeis` on the server, back up the database, run `bin/cake migrations migrate` (and the plugin migrations as in the original update guide), clear the cache.
+* After the update run `bin/cake pages_rebuild_slugs` once. It computes the page addresses (slugs) again.
 * MariaDB 10.11 and MySQL 8.0 are both tested. Maintainer's own checklist for the production switch is not part of this repository.
 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. The suite (806 tests) passes except one test that needs the PHP
-extension `calendar`, which is missing in some Docker images.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. The suite (818 tests) passes: 818 tests, 8 skipped, no failures.
