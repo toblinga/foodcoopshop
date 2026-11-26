@@ -323,7 +323,9 @@ class OrdersController extends ApiAppController
         $timeHelper = Configure::read('app.timeHelper');
         $oldDay = $timeHelper->getDateFormattedWithWeekday(strtotime($from->format('Y-m-d')));
         $newDay = $timeHelper->getDateFormattedWithWeekday(strtotime($to->format('Y-m-d')));
-        $reason = htmlspecialchars_decode(strip_tags(trim((string) ($body['reason'] ?? '')), '<strong><b>'));
+        // Grund ist reiner Text: alle Tags und Attribute raus, danach escapen,
+        // weil der ActionLog-Text und die E-Mail als HTML ausgegeben werden
+        $reason = htmlspecialchars(strip_tags(trim((string) ($body['reason'] ?? ''))), ENT_QUOTES, 'UTF-8');
         $ids = [];
         foreach ($rows as $od) {
             $entity = $orderDetailsTable->patchEntity($od, ['pickup_day' => $to->format('Y-m-d')]);

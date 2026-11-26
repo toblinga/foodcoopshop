@@ -246,6 +246,20 @@ class ApiOrdersWriteTest extends AppCakeTestCase
         $this->assertResponseCode(404);
     }
 
+    public function testReasonIsStoredAsTextWithoutHtmlAttributes(): void
+    {
+        $day = $this->placeFridayOrder();
+        $to = $this->dayAfter($day);
+        $this->moveOrder(['customer_id' => $this->memberId, 'from_pickup_day' => $day, 'pickup_day' => $to,
+            'reason' => '<b onmouseover="alert(1)">Chat</b> <script>alert(2)</script>']);
+        $this->assertResponseOk();
+        $log = $this->getTableLocator()->get('ActionLogs')->find()->where(['type' => 'order_detail_pickup_day_changed'])->first();
+        $this->assertNotNull($log);
+        $this->assertStringNotContainsString('onmouseover', $log->text);
+        $this->assertStringNotContainsString('<script', $log->text);
+        $this->assertStringContainsString('Chat', $log->text);
+    }
+
     public function testBilledOrdersAreNotMoved(): void
     {
         $day = $this->placeFridayOrder();
