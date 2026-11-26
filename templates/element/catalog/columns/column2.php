@@ -40,7 +40,8 @@ echo '<div class="descriptions">';
         }
     } else {
         if ($product->description_short != '') {
-            echo $product->description_short.'<br />';
+            // eigener Block, damit die Handy-Detailansicht die Kurzbeschreibung gezielt anordnen kann
+            echo '<div class="description-short">' . $product->description_short . '<br /></div>';
         }
     }
 
@@ -57,6 +58,11 @@ echo '<div class="descriptions">';
         echo '<div class="toggle-content description">'.$product->description.'</div>';
     }
 echo '</div>';
+
+if (!$isTile) {
+    // Abholtag, Hersteller usw. als eigener Block (Handy-Detailansicht ordnet ihn unterhalb von Menge/Warenkorb an)
+    echo '<div class="product-info-lines">';
+}
 
 if ($isTile) {
     echo '<div class="t-pickup">';
@@ -202,6 +208,10 @@ if (!OrderCustomerService::isOrderForDifferentCustomerMode()) {
                 );
         }
     }
+}
+
+if (!$isTile) {
+    echo '</div>';
 }
 
 if ($isTile) {

@@ -349,6 +349,11 @@ foodcoopshop.Helper = {
     },
 
     initAmountSwitcher : function() {
+        // Minus-Button ist bei Menge 1 deaktiviert (Klasse "disabled", Darstellung per CSS)
+        $('.ew .amount-wrapper').each(function() {
+            var initialValue = parseInt($(this).find('input[name="amount"]').val());
+            $(this).find('.as-minus').toggleClass('disabled', !(initialValue > 1));
+        });
         $('.ew a.as').on('click', function() {
             var inputField = $(this).closest('.amount-wrapper').find('input[name="amount"]');
             var currentValue = parseInt(inputField.val());
@@ -377,6 +382,7 @@ foodcoopshop.Helper = {
             } else {
                 amountSwitcherMinus.hide();
             }
+            $(this).closest('.amount-wrapper').find('.as-minus').toggleClass('disabled', result <= 1);
             inputField.val(result);
         });
     },
@@ -755,7 +761,9 @@ foodcoopshop.Helper = {
 
         });
 
-        if (autoOpen) {
+        // Handy-Produktdetailseite: Zutaten bleiben zugeklappt ("Mehr anzeigen")
+        var isMobileProductDetail = $('body.products.detail').length > 0 && window.matchMedia('(max-width: 767px)').matches;
+        if (autoOpen && !isMobileProductDetail) {
             $('.toggle-link').trigger('click');
         }
 
