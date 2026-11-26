@@ -1575,6 +1575,7 @@ body.blog_posts.detail .blog-wrapper {
     }
     body.blog_posts.detail #inner-content > .img-wrapper + p {
         order: 2;
+        display: none;
     }
     body.blog_posts.detail #inner-content > .img-wrapper {
         order: 3;
