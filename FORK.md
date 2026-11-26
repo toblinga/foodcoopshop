@@ -136,6 +136,6 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 
 ## Tests
 
-PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
+PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
 `BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. The suite (806 tests) passes except one test that needs the PHP
 extension `calendar`, which is missing in some Docker images.
