@@ -95,7 +95,10 @@ return [
 
         'showManufacturerImprint' => true,
         /**
-         * Which members are part of the contacts API / CardDAV address book:
+         * Which members are part of the contacts API / CardDAV address book.
+         * The setting in the admin area (Settings, FCS_CONTACTS_MODE) wins. This value is only
+         * the fallback if that setting is missing or invalid, and the start value of the migration
+         * that creates the setting (ContactsSettingsService::getMode()). Options:
          * - consent: only members who agreed in their profile (opt-in, checkbox in the profile)
          * - opt_out: all active members except those who objected in their profile (checkbox in the profile)
          * - all: all active members, no setting in the profile (the privacy policy informs about it)
