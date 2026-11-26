@@ -85,6 +85,8 @@ trait EditTrait
             $this->setRequest($this->getRequest()->withoutData('Customers.contacts_opt_out'));
         }
         $this->setRequest($this->getRequest()->withoutData('Customers.id_default_group'));
+        // technische API-Benutzer werden nur über Admin > API-Zugang angelegt, nie über das Mitgliedsformular
+        $this->setRequest($this->getRequest()->withoutData('Customers.is_api_user'));
 
         $customer = $customersTable->patchEntity(
             $customer,

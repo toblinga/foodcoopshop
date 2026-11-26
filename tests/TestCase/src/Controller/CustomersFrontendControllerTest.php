@@ -194,6 +194,26 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->registrationDataEmpty['Customers'] = $customers;
     }
 
+    public function testRegistrationCannotSetApiUser(): void
+    {
+        $data = $this->registrationDataEmpty;
+        $data['antiSpam'] = 4;
+        $data['Customers']['firstname'] = 'Hans';
+        $data['Customers']['lastname'] = 'Apitest';
+        $data['Customers']['is_api_user'] = 1;
+        $data['Customers']['terms_of_use_accepted_date_checkbox'] = 1;
+        $data['Customers']['address_customer']['email'] = 'api-user-registration@mailinator.com';
+        $data['Customers']['address_customer']['address1'] = 'Musterweg 1';
+        $data['Customers']['address_customer']['postcode'] = '1010';
+        $data['Customers']['address_customer']['city'] = 'Wien';
+        $data['Customers']['address_customer']['phone_mobile'] = '0660 1234567';
+        $this->addCustomer($data);
+        $customer = $this->getTableLocator()->get('Customers')->find()
+            ->where(['Customers.email' => 'api-user-registration@mailinator.com'])->first();
+        $this->assertNotNull($customer, 'registration should have created the member');
+        $this->assertFalse((bool) $customer->is_api_user);
+    }
+
     public function testRegistrationSpamProtection(): void
     {
         $this->addCustomer($this->registrationDataEmpty);
