@@ -33,6 +33,7 @@ return function (RouteBuilder $routes) {
         $builder->connect('/manufacturers', ['controller' => 'Manufacturers', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/orders', ['controller' => 'Orders', 'action' => 'add'])->setMethods(['POST']);
         $builder->connect('/orders', ['controller' => 'Orders', 'action' => 'move'])->setMethods(['PATCH']);
+        $builder->connect('/pickup-day-comment', ['controller' => 'Orders', 'action' => 'comment'])->setMethods(['PUT']);
         $builder->connect('/manufacturers', ['controller' => 'Manufacturers', 'action' => 'add'])->setMethods(['POST']);
         $builder->connect('/manufacturers/{id}', ['controller' => 'Manufacturers', 'action' => 'view'])
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);

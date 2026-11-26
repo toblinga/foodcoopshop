@@ -49,6 +49,7 @@ class ApiSecurityTest extends AppCakeTestCase
             'GET' => $this->get($url),
             'POST' => $this->post($url, is_array($body) ? (string) json_encode($body) : $body),
             'PATCH' => $this->patch($url, is_array($body) ? (string) json_encode($body) : $body),
+            'PUT' => $this->put($url, is_array($body) ? (string) json_encode($body) : $body),
             default => throw new \LogicException('method ' . $method),
         };
     }

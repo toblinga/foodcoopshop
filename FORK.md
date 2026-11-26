@@ -70,6 +70,7 @@ Use HTTPS only.
 | `PATCH /customers/{id}` | `api.customers.write` | change |
 | `GET /orders` | `api.orders.read` | order items; at least one filter is required: `pickup_day_from`, `pickup_day_to`, `product_id`, `customer_id`, `modified_since` |
 | `POST /orders` | `api.orders.write` | instant order for a member directly for a pickup day (see below) |
+| `PUT /pickup-day-comment` | `api.orders.write` | comment of a member for a pickup day with an order (needs the order comment setting) |
 | `PATCH /orders` | `api.orders.write` | move the order of a member to another pickup day (see below) |
 | `GET /contacts`, `GET /contacts.vcf` | `contacts.read` | contact data as JSON / vCard 3.0 |
 | `/carddav/`, `/.well-known/carddav` | `contacts.read` | read-only CardDAV address book (user name: anything, password: API token) |
