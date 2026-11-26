@@ -1562,6 +1562,33 @@ body.blog_posts.detail #inner-content ul {
 body.blog_posts.detail .blog-wrapper {
     margin-top: 10px;
 }
+@media only screen and (max-width: 767px) {
+    body.blog_posts.detail #inner-content {
+        display: flex;
+        flex-direction: column;
+    }
+    body.blog_posts.detail #inner-content > * {
+        order: 4;
+    }
+    body.blog_posts.detail #inner-content > h1 {
+        order: 1;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper + p {
+        order: 2;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper {
+        order: 3;
+        float: none;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper img {
+        float: none;
+        width: 100%;
+        height: auto;
+        max-height: 50vh;
+        object-fit: cover;
+        margin-left: 0;
+    }
+}
 body.pages.home #content {
     display: grid;
     grid-template-columns: var(--sidebar-width) 10px minmax(0, 1fr) 10px;
