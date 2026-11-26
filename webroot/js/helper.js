@@ -403,53 +403,41 @@ foodcoopshop.Helper = {
         });
     },
 
-    getMaxVisibleBlogPosts: function () {
-        var containerWidth = $('.blog-wrapper').width() || $('#inner-content').width() || 0;
-        var slideWidth = 249; // 229px width + 2*10px padding
-        var gap = 16;
-        return Math.max(1, Math.floor((containerWidth + gap) / (slideWidth + gap)));
-    },
-
     initBlogPostCarousel: function () {
 
         var selector = '.blog-wrapper';
-        $(selector).addClass('swiper');
+        var $container = $(selector);
 
-        var slides = $(selector).find('.blog-post-wrapper');
-        var maxVisible = this.getMaxVisibleBlogPosts();
-
-        if (slides.length > maxVisible) {
-            $(selector).append('<a href="javascript:void(0);" class="swiper-button-prev"></a>');
-            $(selector).append('<a href="javascript:void(0);" class="swiper-button-next"></a>');
+        // Init nur einmal pro Seite: sonst werden Pfeile doppelt angehaengt und Handler mehrfach registriert
+        if ($container.data('carouselInitialized')) {
+            return;
         }
-        $(selector).append('<div class="swiper-wrapper"></div>');
-        $(selector).find('.swiper-wrapper').append(slides);
+        $container.data('carouselInitialized', true);
+        $container.addClass('swiper');
 
-        var swiperInstance = new Swiper(selector, {
+        var slides = $container.find('.blog-post-wrapper');
+        if (slides.length === 0) {
+            return;
+        }
+
+        $container.append('<a href="javascript:void(0);" class="swiper-button-prev"></a>');
+        $container.append('<a href="javascript:void(0);" class="swiper-button-next"></a>');
+        $container.append('<div class="swiper-wrapper"></div>');
+        $container.find('.swiper-wrapper').append(slides);
+
+        // Breite und Abstand der Karten kommen aus dem CSS (a.blog-post-wrapper: 229px + margin-right),
+        // daher slidesPerView 'auto'. Feste Anzahl pro Ansicht passt nicht zur CSS-Breite und ergab leeren Raum beim Wischen.
+        new Swiper(selector, {
             loop: false,
             speed: 300,
-            centeredSlides: false,
-            slidesPerView: maxVisible,
-            spaceBetween: 16,
+            slidesPerView: 'auto',
+            spaceBetween: 0,
+            watchOverflow: true,
             navigation: {
                 nextEl: '.swiper-button-next',
                 prevEl: '.swiper-button-prev',
             },
         });
-
-        var self = this;
-        $(window).on('resize', function () {
-            var newMaxVisible = self.getMaxVisibleBlogPosts();
-            swiperInstance.params.slidesPerView = newMaxVisible;
-            swiperInstance.update();
-
-            if (slides.length > newMaxVisible) {
-                $(selector).find('.swiper-button-prev, .swiper-button-next').show();
-            } else {
-                $(selector).find('.swiper-button-prev, .swiper-button-next').hide();
-            }
-        });
-
     },
 
     isMobile: function () {
