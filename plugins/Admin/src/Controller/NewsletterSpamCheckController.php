@@ -5,7 +5,6 @@ namespace Admin\Controller;
 
 use App\Model\Entity\NewsletterCampaign;
 use App\Services\Newsletter\SpamCheck\CampaignSpamCheckService;
-use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\I18n\DateTime;
 
 /**
@@ -21,9 +20,9 @@ use Cake\I18n\DateTime;
  *
  * POST /admin/newsletter/campaigns/{id}/check
  * Optionaler Body (noch nicht gespeicherter Stand aus dem Editor):
- *   subject, preheader, blocks (Array oder JSON), sender_name, sender_email,
+ *   subject, preheader, blocks (Array oder JSON), html, sender_name, sender_email,
  *   checkLinks (0/1, HEAD-Pruefung der Links), spamAssassin (0/1)
- * Antwort: JSON {status, campaignId, checkedAt, result} (siehe NEWSLETTER.md, "Spam-Check").
+ * Antwort: JSON {status, ok, messages, campaignId, checkedAt, result} (siehe NEWSLETTER.md, "Spam-Check").
  * Es wird nichts gespeichert.
  */
 class NewsletterSpamCheckController extends AdminAppController
@@ -36,10 +35,9 @@ class NewsletterSpamCheckController extends AdminAppController
         $this->viewBuilder()->setClassName('Json');
 
         $campaignsTable = $this->getTableLocator()->get('NewsletterCampaigns');
-        try {
-            /** @var NewsletterCampaign $campaign */
-            $campaign = $campaignsTable->get($campaignId);
-        } catch (RecordNotFoundException) {
+        /** @var NewsletterCampaign|null $campaign */
+        $campaign = $campaignsTable->find()->where(['id' => $campaignId])->first();
+        if ($campaign === null) {
             $this->response = $this->response->withStatus(404);
             $this->set(['status' => 0, 'msg' => 'campaign not found']);
             $this->viewBuilder()->setOption('serialize', ['status', 'msg']);

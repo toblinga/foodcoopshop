@@ -73,7 +73,7 @@ class CampaignSpamCheckService
         $replyTo = $message->getReplyTo();
         $headers = [];
         foreach ($message->getHeaders(['from', 'subject']) as $name => $value) {
-            $headers[(string)$name] = is_array($value) ? implode(', ', $value) : (string)$value;
+            $headers[(string)$name] = (string)$value;
         }
 
         $host = strtolower((string)parse_url($baseUrl, PHP_URL_HOST));

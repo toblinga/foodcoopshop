@@ -1326,7 +1326,7 @@ class NewsletterSpamCheckService
             return null;
         }
         if (preg_match('/^rgba?\(\s*(\d+)%?[\s,]+(\d+)%?[\s,]+(\d+)%?(?:[\s,\/]+([\d.]+%?))?\s*\)$/', $value, $m)) {
-            if (isset($m[4]) && $m[4] !== '' && (float)$m[4] === 0.0) {
+            if (isset($m[4]) && (float)$m[4] === 0.0) {
                 return null;
             }
             return [min(255, (int)$m[1]), min(255, (int)$m[2]), min(255, (int)$m[3])];
