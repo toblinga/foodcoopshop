@@ -441,7 +441,10 @@
             format: FORMAT,
             version: VERSION,
             settings: Object.assign({}, DEFAULT_SETTINGS, doc.settings || {}),
-            blocks: (doc.blocks || []).filter(function (b) { return b && R[b.type]; })
+            blocks: (doc.blocks || []).filter(function (b) { return b && R[b.type]; }).map(function (b, i) {
+        // jeder Baustein braucht eine ID (data-block-id), sonst kann der Spam-Check Meldungen nicht zuordnen
+        return b.id ? b : Object.assign({}, b, { id: b.type + '-' + i });
+      })
         };
         // Footer ist Pflicht und steht immer am Ende
         var footers = out.blocks.filter(function (b) { return b.type === 'footer'; });

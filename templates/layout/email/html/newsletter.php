@@ -49,7 +49,7 @@ declare(strict_types=1);
 </head>
 <body style="margin:0;padding:0;background:#f2f0eb;">
     <?php if ($preheader !== '') { ?>
-        <div style="display:none;font-size:1px;color:#f2f0eb;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;"><?php echo h($preheader); ?></div>
+        <div data-preheader style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><?php echo h($preheader); ?></div>
     <?php } ?>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f0eb;">
         <tr>
