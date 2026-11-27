@@ -1,0 +1,156 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Model\Entity\NewsletterSubscriber;
+use App\Services\Newsletter\NewsletterSubscriberService;
+use Cake\Cache\Cache;
+use Cake\Event\EventInterface;
+use Cake\Http\Exception\NotFoundException;
+use Cake\Http\Response;
+use Cake\Validation\Validation;
+
+/**
+ * FoodCoopShop - The open source software for your foodcoop
+ *
+ * Licensed under the GNU Affero General Public License version 3
+ * For full copyright and license information, please see LICENSE
+ * Redistributions of files must retain the above copyright notice.
+ *
+ * Öffentliche Newsletter-Seiten: Anmeldung (/newsletter), Danke-Seite, Bestätigung, Abmeldung.
+ * Keine Auskunft, ob eine Adresse bereits in der Liste steht.
+ *
+ * @since         FoodCoopShop 4.3.0
+ * @license       https://opensource.org/licenses/AGPL-3.0
+ * @link          https://www.foodcoopshop.com
+ */
+class NewsletterController extends FrontendController
+{
+
+    public const RATE_LIMIT_MAX = 10;
+    public const RATE_LIMIT_WINDOW_SECONDS = 3600;
+    public const HONEYPOT_FIELD = 'website';
+
+    public function beforeFilter(EventInterface $event): void
+    {
+        parent::beforeFilter($event);
+        $this->Authentication->allowUnauthenticated([
+            'index',
+            'thanks',
+            'confirm',
+            'unsubscribe',
+        ]);
+        if ($this->components()->has('FormProtection')) {
+            // One-Click-POST aus dem Mailprogramm (RFC 8058) hat kein Formular-Token
+            $this->FormProtection->setConfig('unlockedActions', ['unsubscribe']);
+        }
+        if (!NewsletterSubscriberService::isEnabled()) {
+            throw new NotFoundException();
+        }
+    }
+
+    public function index(): ?Response
+    {
+        $this->set('title_for_layout', 'Newsletter');
+        $this->set('consentText', NewsletterSubscriberService::getConsentText());
+        $errors = [];
+
+        if ($this->getRequest()->is('post')) {
+            $data = (array)$this->getRequest()->getData('Newsletter');
+
+            // Honeypot: Bots füllen das versteckte Feld aus => so tun, als wäre alles gut
+            if (trim((string)($data[self::HONEYPOT_FIELD] ?? '')) !== '') {
+                return $this->redirect('/newsletter/danke');
+            }
+
+            $email = NewsletterSubscriber::normalizeEmail((string)($data['email'] ?? ''));
+            $firstName = trim(strip_tags((string)($data['first_name'] ?? '')));
+            if ($email === '' || !Validation::email($email) || mb_strlen($email) > 255) {
+                $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+            }
+            if (empty($data['consent'])) {
+                $errors['consent'] = 'Bitte bestätige die Einwilligung.';
+            }
+            if (mb_strlen($firstName) > 100) {
+                $errors['first_name'] = 'Bitte höchstens 100 Zeichen.';
+            }
+
+            if (empty($errors) && $this->isRateLimited()) {
+                $errors['email'] = 'Zu viele Anmeldungen in kurzer Zeit. Bitte versuche es später noch einmal.';
+            }
+
+            if (empty($errors)) {
+                (new NewsletterSubscriberService())->subscribe(
+                    $email,
+                    $firstName,
+                    NewsletterSubscriber::SOURCE_HOME,
+                    $this->getRequest()->clientIp(),
+                    NewsletterSubscriberService::getConsentText() . ' (Formular: ' . $this->getFormSource((string)($data['form'] ?? '')) . ')',
+                );
+                // gleiche Antwort, egal ob neu, schon aktiv oder noch offen
+                return $this->redirect('/newsletter/danke');
+            }
+            $this->set('formData', [
+                'email' => (string)($data['email'] ?? ''),
+                'first_name' => $firstName,
+                'consent' => !empty($data['consent']),
+            ]);
+        }
+
+        $this->set('errors', $errors);
+        return null;
+    }
+
+    public function thanks(): void
+    {
+        $this->set('title_for_layout', 'Fast geschafft');
+    }
+
+    public function confirm(): void
+    {
+        $token = (string)$this->getRequest()->getParam('token');
+        $result = (new NewsletterSubscriberService())->confirm($token);
+        $this->set('result', $result);
+        $this->set('title_for_layout', 'Newsletter bestätigen');
+    }
+
+    public function unsubscribe(): ?Response
+    {
+        $token = (string)$this->getRequest()->getParam('token');
+        $service = new NewsletterSubscriberService();
+
+        if ($this->getRequest()->is('post')) {
+            // RFC 8058: List-Unsubscribe=One-Click
+            $service->unsubscribeByToken($token);
+            return $this->getResponse()
+                ->withType('text/plain')
+                ->withStringBody('Du bist abgemeldet.');
+        }
+
+        // ein Klick genügt; unbekannte Tokens bekommen dieselbe Seite (keine Auskunft)
+        $service->unsubscribeByToken($token);
+        $this->set('title_for_layout', 'Vom Newsletter abgemeldet');
+        return null;
+    }
+
+    private function getFormSource(string $form): string
+    {
+        return $form === 'teaser' ? 'Startseite' : 'Seite /newsletter';
+    }
+
+    private function isRateLimited(): bool
+    {
+        $ip = (string)$this->getRequest()->clientIp();
+        $key = 'newsletter_rate_' . md5($ip);
+        $now = time();
+        $entry = Cache::read($key);
+        if (!is_array($entry) || ($entry['start'] ?? 0) < $now - self::RATE_LIMIT_WINDOW_SECONDS) {
+            $entry = ['start' => $now, 'count' => 0];
+        }
+        $entry['count']++;
+        Cache::write($key, $entry);
+        return $entry['count'] > self::RATE_LIMIT_MAX;
+    }
+
+}
