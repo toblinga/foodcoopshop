@@ -228,6 +228,57 @@ NewsletterSubscriberService::getUnsubscribeUrl($s); NewsletterSubscriberService:
 - Platzhalter: `{{first_name}}`, `{{email}}`, `{{unsubscribe_url}}` (Footer mit Abmeldelink ist immer im Layout).
 - Neue Bausteintypen: in `NewsletterRenderService::BLOCK_TYPES`/`prepareBlocks()` und `templates/email/html/newsletter_campaign.php` ergänzen.
 
+
+## Editor und Admin-Oberfläche (Phase 2)
+
+Prototyp, Technikwahl, Datenformat und Bedienung: `newsletter-editor/README.md`. Kurzfassung: eigener Bausteineditor (Vanilla-JS) mit Jodit (schon in FCS) für Inline-Text, 14 Bausteine, Drag & Drop, Rückgängig, Autospeichern, Vorschau Desktop/Handy, Prüfpanel.
+
+**Rendern:** Der Browser rendert (`nl-render.js`) und schickt `blocks` (Editor-Dokument, `"format":"fcs-newsletter-blocks"`) **und** `html` an den Server. Der Server prüft das HTML (Pflicht `{{unsubscribe_url}}`, Skripte/Event-Handler/`javascript:` raus, Größe) und speichert es in `html_cache`. `NewsletterRenderService::render()` gibt bei Editor-Kampagnen `html_cache` zurück; der Phase-1-Renderer bleibt für das flache Format. Alte flache Kampagnen werden beim Öffnen ins Editor-Format übernommen.
+
+**Platzhalter:** Die Redaktion tippt `{{vorname}}`, `{{nachname}}`, `{{email}}`, auch mit Ersatztext `{{vorname|liebe Mitglieder}}`. In `html_cache` stehen `{{first_name}}`, `{{last_name}}`, `{{email}}`, `{{unsubscribe_url}}`. `personalize()` versteht jetzt zusätzlich `{{last_name}}` und `{{first_name|Ersatz}}` / `{{last_name|Ersatz}}`.
+
+### Dateien
+
+- `src/Services/Newsletter/NewsletterEditorService.php`: Startdokument, Laden/Speichern aus dem Editor, HTML-Bereinigung, Vorlagen/Bausteine, Bild-Upload (nach `webroot/files/images/newsletter/`, auf 1200 px verkleinert)
+- `src/Services/Newsletter/NewsletterRenderService.php`: `render()` (html_cache bei Editor-Format), `personalize()` (Ersatztext, Nachname)
+- Admin-Controller (Policies: nur Superadmin/Admin): `NewsletterCampaignsController`, `NewsletterTemplatesController`, `NewsletterSubscribersController` in `plugins/Admin/src/Controller/`, Policies in `plugins/Admin/src/Policy/`
+- Templates: `plugins/Admin/templates/NewsletterCampaigns/{index,edit}.php`, `NewsletterSubscribers/index.php`, `NewsletterTemplates/index.php`, Element `element/Newsletter/adminTabs.php`; Menüpunkt „Newsletter“ in `element/menu.php` (nur wenn `FCS_NEWSLETTER_ENABLED`)
+- JS/CSS: `plugins/Admin/webroot/js/newsletter/{nl-render,nl-blocks,nl-editor,fcs-adapters}.js`, `plugins/Admin/webroot/css/newsletter-editor.css` (nur auf der Editorseite geladen; Quelle ist `newsletter-editor/`, Kopie per `newsletter-editor/fcs-integration/deploy.sh`)
+- Test: `tests/TestCase/src/Services/NewsletterEditorServiceTest.php` (ohne DB)
+
+### Adressen (Admin)
+
+| URL | Zweck |
+|---|---|
+| `/admin/newsletter-campaigns` | Kampagnenliste (Entwurf / wird gesendet / gesendet, Empfänger, verschickt, Fehler), kopieren, Entwurf löschen |
+| `/admin/newsletter-campaigns/add[?template=ID]` | neuer Entwurf (leer oder aus Vorlage), weiter zum Editor |
+| `/admin/newsletter-campaigns/edit/ID` | Entwurf: Editor. Sonst: Versandstand (Fortschritt, aktualisiert alle 5 s) und Vorschau Desktop/Handy |
+| `POST …/save/ID` (JSON) | `{blocks, html, subject, preheader, sender_name, sender_email}`, nur Entwürfe (sonst 409) |
+| `…/preview/ID` | personalisierte Vorschau (Beispielwerte) |
+| `POST …/send-test/ID` (JSON `{email}`) | Testmail über `sendTest()` |
+| `…/recipient-count/ID`, `POST …/start/ID`, `…/progress/ID` | Versand über `start()` / `getProgress()` |
+| `…/products?q=…`, `…/posts?q=…`, `…/media`, `POST …/upload` | Daten für die Bausteine (Preis brutto, Variante bzw. Grundpreis je kg) |
+| `/admin/newsletter-templates` (+ `items?type=`, `POST save`, `POST rename/ID`, `POST delete/ID`) | Vorlagen und gespeicherte Bausteine |
+| `/admin/newsletter-subscribers` (`?q=&status=&source=`, `POST unsubscribe/ID`, `export`) | Abonnent:innen: Suche, Filter, Einwilligung mit Datum/IP, manuell abmelden, CSV (Semikolon, UTF-8 mit BOM, Formel-Schutz) |
+
+Der Editor ruft für die Prüfung den Spam-Check-Endpoint (`POST /admin/newsletter/campaigns/{id}/check`, Formulardaten mit dem ungespeicherten Stand) auf; vor Testmail und Versand mit `checkLinks=1`. Bei Fehlern kommt ein Dialog, beim Versand an alle zusätzlich der Haken „Ich habe die Fehler gelesen“. Netzfehler blockieren nie. Im Prototyp prüft eine Attrappe mit derselben Kurzform (`ok`, `messages`).
+
+### Geprüft (8096, Mailpit)
+
+- Ablauf mit Playwright (Chrome) als Test-Superadmin: Kampagne anlegen → Betreff/Absender → Bild + Text mit Bild-Upload → 3 Produkte aus dem Shop → Blog-Beitrag → Knopf, Hinweis → Baustein speichern und wieder einfügen → Vorlage speichern → Autospeichern → Server-Vorschau aus `html_cache` → Prüfpanel mit echtem Endpoint, Klick springt zum Block → Testmail (kommt je nach `FCS_MAIL_TRANSPORT` in Mailpit 8026 oder 8027 an, in 8096 steht der Schalter auf `relay`) → Versand mit Bestätigungsdialog (49 Empfänger:innen) → Fortschritt → 49/49 verschickt, Mails in Mailpit mit persönlicher Anrede, Abmeldelink und `List-Unsubscribe`.
+- Abonnentenliste: Suche, Filter, manuell abmelden, CSV-Export. Admin-Seiten bei 390 px mit Handy-UA ohne horizontales Scrollen.
+- PHPUnit `NewsletterServicesTest` + `NewsletterControllerTest` nach der Änderung an `NewsletterRenderService` grün (24 Tests). phpstan auf die neuen PHP-Dateien ohne Befund.
+- Screenshots: `screenshots/newsletter/editor-*.png` (Prototyp) und `editor-fcs-*.png` (FCS).
+- Test-Login für 8096 (nur lokal, nicht im Repo): `scripts/newsletter-editor-testlogin.local.txt`.
+
+### Offen (Editor)
+
+- Prüfpanel am Handy als unten fixierte Leiste mit Bottom-Sheet (Vorgabe Spam-Check Punkt 5): bisher steht das Panel in der Vorschau unter der Mail; Dialoge sind am Handy volle Breite mit Knöpfen untereinander.
+- Entprellte Prüfung nach jeder Änderung (Vorgabe Punkt 3) ist nicht gebaut; geprüft wird beim Öffnen der Vorschau, per „Erneut prüfen“ und vor Testmail/Versand.
+- In 8096 meldet der Check „Link auf eine IP-Adresse“ als Fehler, weil `App.fullBaseUrl` dort `http://127.0.0.1:8096` ist. In Produktion entfällt das.
+- Rezept-Teaser nutzt bis zum Rezept-Modell die Blogbeiträge.
+- Echte Mail-Clients (Outlook, Gmail, Apple Mail) sind nicht getestet, nur Chrome und Mailpit.
+
 ## Offene Punkte
 
 - SMTP-Relay-Anbieter wählen; Zugangsdaten als EmailTransport `relay` in `credentials.php`; SPF/DKIM/DMARC für die Absenderdomain bzw. Newsletter-Subdomain.
@@ -239,13 +290,15 @@ NewsletterSubscriberService::getUnsubscribeUrl($s); NewsletterSubscriberService:
 - `config/Migrations/schema-dump-default.lock` wurde nicht aktualisiert (Schreibrechte im Container); beim Upstream-PR mit `bin/cake migrations dump` neu erzeugen.
 - In der 8094/8095-Datenkopie passte die Tabelle `queued_jobs` nicht zur Queue-Plugin-Version (Spalte `failed` statt `attempts`); in 8095 von Hand umbenannt. **In Produktion prüfen**, sonst läuft der Queue-Worker nicht.
 - Stale Einträge in `queue_processes` aus der Kopie blockierten Worker („3/3 running“); in 8095 gelöscht.
-- PHPUnit-Gesamtlauf: siehe Abschnitt „Tests“.
+- Im Worktree liegen nicht committete Dateien eines anderen Agenten (Spam-Check: `config/newsletter_spamcheck*.php`, `src/Services/Newsletter/SpamCheck/`, `plugins/Admin/...NewsletterSpamCheck*`, Änderung an `plugins/Admin/config/routes.php`). Sie sind nicht Teil meiner Commits; `sync-8095.sh` kopiert sie aber mit nach 8095.
 
 ## Tests
 
 - PHP-Lint aller neuen/geänderten Dateien: ok.
-- phpstan (Level der Projektkonfiguration) auf alle Newsletter-Dateien: siehe Bericht des Commits.
+- phpstan (Konfiguration des Projekts) auf alle neuen/geänderten Newsletter-Dateien: 0 Fehler.
 - PHPUnit `NewsletterControllerTest` (12 Tests) und `NewsletterServicesTest` (12 Tests): grün.
+- PHPUnit Gesamtlauf (890 Tests, eigene Test-DB) gegen Basis-Commit `bcf8baf9a` (806 Tests) verglichen: dieselben vorbestehenden Fehler (fehlendes `webroot/js/elfinder` in der Testumgebung → Admin-Seiten, `CustomersFrontendControllerTest::testRegistrationUserActive`, Stock-/Lists-/Payments-Tests u. a.). Zusätzliche Fehler im ersten Gesamtlauf (Carts, Customers, OrderDetailsEditPrice) kamen von einem parallel laufenden zweiten Testcontainer auf derselben Test-DB; im sauberen Einzellauf derselben Klassen identisch zur Basis (101 Tests, 1 vorbestehender Fehler). Neu fehlschlagend nur `NewsletterSpamCheckServiceTest` (2 Tests) – das sind nicht committete Dateien eines anderen Agenten im Worktree.
+- Achtung beim Testen: Test-DB `foodcoopshop-test` in `fcs8095-testdb` nie von zwei Läufen gleichzeitig benutzen (Fixtures kollidieren mit „Duplicate entry“). Ausgabe nicht mit `| head` abschneiden, sonst läuft der Container weiter.
 - Manuell in 8096: Anmeldung Startseite (390 px) → Mail in Mailpit → Link → active → Testkampagne an 50 Adressen (20/min, 3 Portionen) → Header geprüft → One-Click-POST → unsubscribed; Mailweg-Schalter relay → Mail in Mailpit 8027.
 
 ## Zurücksetzen
