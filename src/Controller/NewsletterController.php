@@ -44,7 +44,7 @@ class NewsletterController extends FrontendController
         ]);
         if ($this->components()->has('FormProtection')) {
             // One-Click-POST aus dem Mailprogramm (RFC 8058) hat kein Formular-Token
-            $this->FormProtection->setConfig('unlockedActions', ['unsubscribe']);
+            $this->FormProtection->setConfig('unlockedActions', ['confirm', 'unsubscribe']);
         }
         if (!NewsletterSubscriberService::isEnabled()) {
             throw new NotFoundException();
@@ -108,30 +108,47 @@ class NewsletterController extends FrontendController
         $this->set('title_for_layout', 'Fast geschafft');
     }
 
+    /**
+     * GET zeigt nur die Bestätigungsseite mit Button. Erst der POST ändert etwas,
+     * damit Link-Scanner von Mailanbietern die Anmeldung nicht auslösen.
+     */
     public function confirm(): void
     {
         $token = (string)$this->getRequest()->getParam('token');
-        $result = (new NewsletterSubscriberService())->confirm($token);
+        $service = new NewsletterSubscriberService();
+        if ($this->getRequest()->is('post')) {
+            $result = $service->confirm($token);
+        } else {
+            $result = $service->checkConfirmable($token);
+        }
         $this->set('result', $result);
+        $this->set('actionUrl', '/newsletter/bestaetigen/' . $token);
         $this->set('title_for_layout', 'Newsletter bestätigen');
     }
 
+    /**
+     * GET zeigt nur das Abmelde-Formular (ohne Änderung). POST meldet ab: der One-Click-POST aus dem
+     * Mailprogramm (RFC 8058, Body "List-Unsubscribe=One-Click") bekommt Text, das Formular eine HTML-Seite.
+     */
     public function unsubscribe(): ?Response
     {
         $token = (string)$this->getRequest()->getParam('token');
         $service = new NewsletterSubscriberService();
 
         if ($this->getRequest()->is('post')) {
-            // RFC 8058: List-Unsubscribe=One-Click
+            // unbekannte Tokens bekommen dieselbe Antwort (keine Auskunft nach außen)
             $service->unsubscribeByToken($token);
-            return $this->getResponse()
-                ->withType('text/plain')
-                ->withStringBody('Du bist abgemeldet.');
+            if ((string)$this->getRequest()->getData('List-Unsubscribe') === 'One-Click') {
+                return $this->getResponse()
+                    ->withType('text/plain')
+                    ->withStringBody('Du bist abgemeldet.');
+            }
+            $this->set('done', true);
+        } else {
+            $this->set('done', false);
         }
-
-        // ein Klick genügt; unbekannte Tokens bekommen dieselbe Seite (keine Auskunft)
-        $service->unsubscribeByToken($token);
-        $this->set('title_for_layout', 'Vom Newsletter abgemeldet');
+        $this->set('actionUrl', '/newsletter/abmelden/' . $token);
+        $this->set('title_for_layout', 'Vom Newsletter abmelden');
         return null;
     }
 

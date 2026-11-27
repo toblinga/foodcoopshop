@@ -43,6 +43,7 @@ class NewsletterSubscriberService
     public const CONFIRM_ALREADY_ACTIVE = 'already_active';
     public const CONFIRM_EXPIRED = 'expired';
     public const CONFIRM_INVALID = 'invalid';
+    public const CONFIRM_PENDING = 'pending';
 
     protected NewsletterSubscribersTable $subscribersTable;
 
@@ -179,7 +180,11 @@ class NewsletterSubscriberService
         $email->addToQueue();
     }
 
-    public function confirm(string $token): string
+    /**
+     * Prüft einen Bestätigungslink, ohne etwas zu ändern. Die Bestätigungsseite (GET) ruft nur diese Methode auf,
+     * damit Link-Scanner von Mailanbietern die Anmeldung nicht auslösen.
+     */
+    public function checkConfirmable(string $token): string
     {
         $subscriber = $this->subscribersTable->findByToken($token);
         if ($subscriber === null) {
@@ -193,6 +198,22 @@ class NewsletterSubscriberService
         }
         if ($this->isConfirmationExpired($subscriber)) {
             return self::CONFIRM_EXPIRED;
+        }
+        return self::CONFIRM_PENDING;
+    }
+
+    /**
+     * Bestätigt die Anmeldung. Wird nur per POST-Button aufgerufen (siehe NewsletterController::confirm()).
+     */
+    public function confirm(string $token): string
+    {
+        $state = $this->checkConfirmable($token);
+        if ($state !== self::CONFIRM_PENDING) {
+            return $state;
+        }
+        $subscriber = $this->subscribersTable->findByToken($token);
+        if ($subscriber === null) {
+            return self::CONFIRM_INVALID;
         }
 
         $subscriber->status = NewsletterSubscriber::STATUS_ACTIVE;

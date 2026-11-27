@@ -156,7 +156,17 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->postSubscribe(['email' => strtoupper($customerEmail)]);
         $subscriber = $this->getSubscriber($customerEmail);
 
+        // GET (Link-Scanner, Vorschau): zeigt nur den Button, ändert nichts
         $this->get('/newsletter/bestaetigen/' . $subscriber->token);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Anmeldung bestätigen</button>');
+        $this->assertResponseNotContains('deine Anmeldung ist bestätigt');
+        $this->get('/newsletter/bestaetigen/' . $subscriber->token);
+        $this->assertEquals(NewsletterSubscriber::STATUS_PENDING, $this->getSubscriber($customerEmail)->status);
+        $this->assertEquals(0, $this->getTableLocator()->get('Customers')->get(87)->newsletter_enabled);
+
+        // POST (Button): bestätigt
+        $this->post('/newsletter/bestaetigen/' . $subscriber->token);
         $this->assertResponseOk();
         $this->assertResponseContains('deine Anmeldung ist bestätigt');
 
@@ -168,7 +178,7 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertEquals(1, $customer->newsletter_enabled);
 
         // zweiter Klick: weiterhin ok
-        $this->get('/newsletter/bestaetigen/' . $subscriber->token);
+        $this->post('/newsletter/bestaetigen/' . $subscriber->token);
         $this->assertResponseContains('deine Anmeldung ist bestätigt');
     }
 
@@ -200,26 +210,34 @@ class NewsletterControllerTest extends AppCakeTestCase
         $customerEmail = 'fcs-demo-mitglied@mailinator.com';
         $this->postSubscribe(['email' => $customerEmail]);
         $subscriber = $this->getSubscriber($customerEmail);
-        $this->get('/newsletter/bestaetigen/' . $subscriber->token);
+        $this->post('/newsletter/bestaetigen/' . $subscriber->token);
         $this->assertEquals(1, $this->getTableLocator()->get('Customers')->get(87)->newsletter_enabled);
 
-        // RFC 8058: POST ohne CSRF- und Formular-Token
+        // GET (Link-Scanner, Vorschau): nur Formular, keine Abmeldung
+        $this->get('/newsletter/abmelden/' . $subscriber->token);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Jetzt abmelden');
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $this->getSubscriber($customerEmail)->status);
+        $this->assertEquals(1, $this->getTableLocator()->get('Customers')->get(87)->newsletter_enabled);
+
+        // RFC 8058: One-Click-POST ohne CSRF- und Formular-Token
         $this->_csrfToken = false;
         $this->_securityToken = false;
         $this->post('/newsletter/abmelden/' . $subscriber->token, ['List-Unsubscribe' => 'One-Click']);
         $this->assertResponseOk();
+        $this->assertResponseContains('Du bist abgemeldet.');
         $subscriber = $this->getSubscriber($customerEmail);
         $this->assertEquals(NewsletterSubscriber::STATUS_UNSUBSCRIBED, $subscriber->status);
         $this->assertNotEmpty($subscriber->unsubscribed_at);
         $this->assertEquals(0, $this->getTableLocator()->get('Customers')->get(87)->newsletter_enabled);
 
-        // Link im Browser: gleiche Seite, egal ob Token bekannt
-        $this->get('/newsletter/abmelden/' . $subscriber->token);
+        // Formular-POST (Button): HTML-Seite "abgemeldet"; gleiche Antwort bei unbekanntem Token
+        $this->post('/newsletter/abmelden/' . $subscriber->token);
         $this->assertResponseOk();
-        $this->assertResponseContains('Du bist abgemeldet');
-        $this->get('/newsletter/abmelden/' . str_repeat('b', 64));
+        $this->assertResponseContains('Du bist abgemeldet</h1>');
+        $this->post('/newsletter/abmelden/' . str_repeat('b', 64));
         $this->assertResponseOk();
-        $this->assertResponseContains('Du bist abgemeldet');
+        $this->assertResponseContains('Du bist abgemeldet</h1>');
     }
 
 }

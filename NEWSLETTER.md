@@ -131,8 +131,8 @@ Jede Mail: multipart (HTML + Text), Abmeldelink im Footer, Header `List-Unsubscr
 |---|---|
 | `/newsletter` | Anmeldeseite (GET), Anmeldung (POST, auch vom Startseiten-Teaser) |
 | `/newsletter/danke` | gleiche Rückmeldung für neue, offene und aktive Adressen |
-| `/newsletter/bestaetigen/{token}` | Bestätigung (Seiten: bestätigt / abgelaufen / ungültig) |
-| `/newsletter/abmelden/{token}` | GET: ein Klick = abgemeldet; POST: One-Click aus dem Mailprogramm (ohne CSRF, `Application::middleware`) |
+| `/newsletter/bestaetigen/{token}` | GET: nur Seite mit Knopf (ändert nichts, Link-Scanner lösen nichts aus); POST: bestätigt (Seiten: bestätigt / abgelaufen / ungültig) |
+| `/newsletter/abmelden/{token}` | GET: nur Formular mit Knopf (ändert nichts); POST mit Formular (CSRF-Token): abgemeldet; POST mit `List-Unsubscribe=One-Click` (RFC 8058, ohne CSRF, `Application::middleware`): Text `Du bist abgemeldet.` |
 
 ## Befehle
 
@@ -285,7 +285,7 @@ Der Editor ruft für die Prüfung den Spam-Check-Endpoint (`POST /admin/newslett
 - Bounces: Status `bounced` existiert, wird aber noch nicht automatisch gesetzt (Webhook/Bounce-Postfach des Relays, Phase 3).
 - rapidmail-CSV-Import (Phase 2) über `importSubscriber()`; Einwilligungsdatum aus der CSV übernehmen.
 - Cronjob für `purge_pending` einrichten.
-- Bestätigung per GET: Link-Scanner mancher Mail-Provider könnten Bestätigungslinks automatisch öffnen. Falls das stört: Bestätigungsseite mit Knopf (POST).
+- Bestätigung per Knopf (POST) seit der Härtung: Link-Scanner mancher Mail-Provider öffnen nur per GET und lösen so nichts aus. Token bleibt gleich, Ablauf 7 Tage.
 - Texte der öffentlichen Seiten sind deutsch im Code (nicht über die .po-Dateien), Einstellungs-Labels sind in de_DE/en_US.
 - `config/Migrations/schema-dump-default.lock` wurde nicht aktualisiert (Schreibrechte im Container); beim Upstream-PR mit `bin/cake migrations dump` neu erzeugen.
 - In der 8094/8095-Datenkopie passte die Tabelle `queued_jobs` nicht zur Queue-Plugin-Version (Spalte `failed` statt `attempts`); in 8095 von Hand umbenannt. **In Produktion prüfen**, sonst läuft der Queue-Worker nicht.
