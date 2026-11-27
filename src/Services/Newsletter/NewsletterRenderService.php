@@ -47,6 +47,10 @@ class NewsletterRenderService
      */
     public function render(NewsletterCampaign $campaign): string
     {
+        // Kampagnen aus dem Bausteineditor: der Browser rendert, html_cache ist die Quelle (NewsletterEditorService)
+        if (NewsletterEditorService::isEditorFormat($campaign->blocks) && (string)$campaign->html_cache !== '') {
+            return (string)$campaign->html_cache;
+        }
         $builder = new ViewBuilder();
         $builder->setClassName('View')
             ->setTemplatePath('email' . DS . 'html')
@@ -152,6 +156,16 @@ class NewsletterRenderService
      */
     public function personalize(string $html, ?NewsletterSubscriber $subscriber, string $unsubscribeUrl): string
     {
+        // Editor-Form: {{first_name|Ersatztext}} bzw. {{last_name}} / {{last_name|…}}
+        $values = [
+            'first_name' => $subscriber !== null ? trim((string)$subscriber->first_name) : '',
+            'last_name' => $subscriber !== null ? trim((string)$subscriber->last_name) : '',
+        ];
+        $html = (string)preg_replace_callback(
+            '/\{\{(first_name|last_name)(?:\|([^}]*))?\}\}/',
+            fn(array $m) => h($values[$m[1]] !== '' ? $values[$m[1]] : html_entity_decode($m[2] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+            $html,
+        );
         return str_replace(
             [self::PLACEHOLDER_FIRST_NAME, self::PLACEHOLDER_EMAIL, self::PLACEHOLDER_UNSUBSCRIBE_URL],
             [
