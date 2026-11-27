@@ -6003,3 +6003,27 @@ msgstr "Sammelbestellungen"
 
 msgid "Matching_posts_and_recipes"
 msgstr "Passende Beiträge und Rezepte"
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Variant"
+msgstr "Variante"
+
+msgid "Recipes"
+msgstr "Rezepte"
+
+msgid "Servings"
+msgstr "Portionen"
+
+msgid "Preparation_time"
+msgstr "Vorbereitungszeit"
+
+msgid "Cooking_time"
+msgstr "Kochzeit"
+
+msgid "List_view"
+msgstr "Listenansicht"
+
+msgid "Tile_view"
+msgstr "Kachelansicht"

@@ -38,7 +38,7 @@ class RecipesController extends FrontendController
         $recipesTable = TableRegistry::getTableLocator()->get('Recipes');
         $recipes = $recipesTable->findActiveRecipes();
         $this->set('recipes', $recipes);
-        $this->set('title_for_layout', 'Rezepte');
+        $this->set('title_for_layout', __('Recipes'));
     }
 
     public function detail(): ?Response

@@ -5686,3 +5686,27 @@ msgstr "Bulk orders"
 
 msgid "Matching_posts_and_recipes"
 msgstr "Matching posts and recipes"
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Variant"
+msgstr "Variant"
+
+msgid "Recipes"
+msgstr "Recipes"
+
+msgid "Servings"
+msgstr "Servings"
+
+msgid "Preparation_time"
+msgstr "Preparation time"
+
+msgid "Cooking_time"
+msgstr "Cooking time"
+
+msgid "List_view"
+msgstr "List view"
+
+msgid "Tile_view"
+msgstr "Tile view"
