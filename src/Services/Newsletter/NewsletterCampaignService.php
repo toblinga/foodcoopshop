@@ -65,7 +65,7 @@ class NewsletterCampaignService
 
     public static function getSendsPerMinute(): int
     {
-        $value = (int)Configure::read('appDb.FCS_NEWSLETTER_SENDS_PER_MINUTE');
+        $value = (int)MailTransportService::readSetting('FCS_NEWSLETTER_SENDS_PER_MINUTE');
         return $value > 0 ? $value : self::DEFAULT_SENDS_PER_MINUTE;
     }
 
@@ -326,10 +326,13 @@ class NewsletterCampaignService
             ->setHeaderCharset('utf-8')
             ->addHeaders([
                 'List-Unsubscribe' => '<' . $unsubscribeUrl . '>',
-                'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
                 'Precedence' => 'bulk',
                 'X-Auto-Response-Suppress' => 'OOF, AutoReply',
             ]);
+        if ($subjectPrefix === '') {
+            // RFC 8058 nur für echte Empfänger:innen (Testmails haben keinen Abmelde-Token)
+            $message->addHeaders(['List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click']);
+        }
         $message->setBodyHtml($personalized);
         $message->setBodyText($this->renderService->toText($personalized, $unsubscribeUrl));
         return $message;

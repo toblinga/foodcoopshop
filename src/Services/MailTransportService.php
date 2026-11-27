@@ -39,9 +39,30 @@ class MailTransportService
     public const TRANSPORT_DEFAULT = 'default';
     public const TRANSPORT_RELAY = 'relay';
 
+    /**
+     * Liest eine Einstellung frisch aus der Datenbank. Queue-Worker laufen bis zu 6 Minuten und hätten sonst
+     * noch den Wert vom Start (Configure appDb.*). Fallback: Configure.
+     */
+    public static function readSetting(string $name): mixed
+    {
+        try {
+            $row = TableRegistry::getTableLocator()->get('Configurations')->find()
+                ->select(['value'])
+                ->where(['name' => $name, 'active' => APP_ON])
+                ->disableHydration()
+                ->first();
+            if (is_array($row)) {
+                return $row['value'];
+            }
+        } catch (\Throwable $e) {
+            // z. B. Tabelle noch nicht migriert
+        }
+        return Configure::read('appDb.' . $name);
+    }
+
     public static function getMode(): string
     {
-        $mode = (string)Configure::read('appDb.FCS_MAIL_TRANSPORT');
+        $mode = (string)self::readSetting('FCS_MAIL_TRANSPORT');
         return $mode === self::MODE_RELAY ? self::MODE_RELAY : self::MODE_OWN_SMTP;
     }
 
@@ -61,7 +82,7 @@ class MailTransportService
 
     public static function getMaxPerMinute(): int
     {
-        return max(0, (int)Configure::read('appDb.FCS_MAIL_MAX_PER_MINUTE'));
+        return max(0, (int)self::readSetting('FCS_MAIL_MAX_PER_MINUTE'));
     }
 
     /**

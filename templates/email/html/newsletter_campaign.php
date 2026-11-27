@@ -18,6 +18,7 @@ declare(strict_types=1);
  * @license       https://opensource.org/licenses/AGPL-3.0
  * @link          https://www.foodcoopshop.com
  */
+$themeColor = (string)$themeColor;
 foreach ($blocks as $block) {
     switch ($block['type']) {
         case 'heading':

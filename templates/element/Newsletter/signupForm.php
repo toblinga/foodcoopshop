@@ -11,10 +11,10 @@ declare(strict_types=1);
  * Newsletter-Anmeldeformular. Wird auf der Startseite (variant=teaser) und unter /newsletter (variant=page) genutzt.
  *
  * @var \App\View\AppView $this
- * @var string $variant teaser|page
- * @var array<string, string> $errors
- * @var array<string, mixed> $formData
- * @var string $consentText
+ * @var string|null $variant teaser|page
+ * @var array<string, string>|null $errors
+ * @var array<string, mixed>|null $formData
+ * @var string|null $consentText
  *
  * @since         FoodCoopShop 4.3.0
  * @license       https://opensource.org/licenses/AGPL-3.0
@@ -92,11 +92,14 @@ $headingClass = $headingFont !== '' ? 'font-' . $headingFont : '';
             ]); ?>
         </div>
         <div class="newsletter-consent<?php echo isset($errors['consent']) ? ' has-error' : ''; ?>">
-            <?php echo $this->Form->checkbox('Newsletter.consent', [
+            <?php
+            $consentCheckbox = $this->Form->checkbox('Newsletter.consent', [
                 'id' => $idPrefix . '-consent',
                 'checked' => !empty($formData['consent']),
                 'required' => true,
-            ]); ?>
+            ]);
+            echo is_array($consentCheckbox) ? implode('', $consentCheckbox) : $consentCheckbox;
+            ?>
             <label for="<?php echo $idPrefix; ?>-consent">
                 <?php echo h($consentText); ?>
                 Mehr dazu in der <a href="<?php echo h($this->Slug->getPrivacyPolicy()); ?>" target="_blank">Datenschutzerklärung</a>.

@@ -52,6 +52,10 @@ class NewsletterSender
                 $name = (string)($defaultFrom[$email] ?? '');
             }
         }
+        if ($email === '') {
+            // kein Standard-Absender konfiguriert: Adresse der Foodcoop
+            $email = (string)Configure::read('appDb.FCS_APP_EMAIL');
+        }
         if ($name === '') {
             $name = (string)Configure::read('appDb.FCS_APP_NAME');
         }

@@ -155,8 +155,8 @@ class NewsletterRenderService
         return str_replace(
             [self::PLACEHOLDER_FIRST_NAME, self::PLACEHOLDER_EMAIL, self::PLACEHOLDER_UNSUBSCRIBE_URL],
             [
-                h((string)($subscriber?->first_name ?? '')),
-                h((string)($subscriber?->email ?? '')),
+                h($subscriber !== null ? (string)$subscriber->first_name : ''),
+                h($subscriber !== null ? (string)$subscriber->email : ''),
                 h($unsubscribeUrl),
             ],
             $html,

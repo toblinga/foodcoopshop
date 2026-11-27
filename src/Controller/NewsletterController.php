@@ -9,6 +9,7 @@ use Cake\Cache\Cache;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
 use Cake\Validation\Validation;
 
 /**
@@ -150,7 +151,15 @@ class NewsletterController extends FrontendController
         }
         $entry['count']++;
         Cache::write($key, $entry);
-        return $entry['count'] > self::RATE_LIMIT_MAX;
+        if ($entry['count'] > self::RATE_LIMIT_MAX) {
+            return true;
+        }
+        // zusätzlich unabhängig vom Cache: Anmeldungen dieser IP in der letzten Stunde
+        $recent = $this->getTableLocator()->get('NewsletterSubscribers')->find()->where([
+            'consent_ip' => mb_substr($ip, 0, 45),
+            'consent_at >=' => DateTime::now()->subSeconds(self::RATE_LIMIT_WINDOW_SECONDS),
+        ])->count();
+        return $recent >= self::RATE_LIMIT_MAX;
     }
 
 }

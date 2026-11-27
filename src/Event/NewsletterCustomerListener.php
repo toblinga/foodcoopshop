@@ -38,7 +38,7 @@ class NewsletterCustomerListener implements EventListenerInterface
     }
 
     /**
-     * @param EventInterface<mixed> $event
+     * @param EventInterface<\Cake\ORM\Table> $event
      */
     public function afterSave(EventInterface $event, EntityInterface $entity): void
     {
@@ -57,7 +57,7 @@ class NewsletterCustomerListener implements EventListenerInterface
     }
 
     /**
-     * @param EventInterface<mixed> $event
+     * @param EventInterface<\Cake\ORM\Table> $event
      */
     public function afterDelete(EventInterface $event, EntityInterface $entity): void
     {

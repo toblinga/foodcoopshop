@@ -161,9 +161,6 @@ class NewsletterSubscriberService
     public function isConfirmationExpired(NewsletterSubscriber $subscriber): bool
     {
         $sentAt = $subscriber->confirmation_sent_at ?? $subscriber->created;
-        if ($sentAt === null) {
-            return false;
-        }
         return $sentAt->lessThan(DateTime::now()->subDays(self::CONFIRMATION_VALID_DAYS));
     }
 
@@ -425,7 +422,10 @@ class NewsletterSubscriberService
         $limit = DateTime::now()->subDays(self::CONFIRMATION_VALID_DAYS);
         $expired = $this->subscribersTable->find()->where([
             'NewsletterSubscribers.status' => NewsletterSubscriber::STATUS_PENDING,
-            'COALESCE(NewsletterSubscribers.confirmation_sent_at, NewsletterSubscribers.created) <' => $limit,
+            'OR' => [
+                ['NewsletterSubscribers.confirmation_sent_at <' => $limit],
+                ['NewsletterSubscribers.confirmation_sent_at IS' => null, 'NewsletterSubscribers.created <' => $limit],
+            ],
         ])->all();
         $count = 0;
         foreach ($expired as $subscriber) {
