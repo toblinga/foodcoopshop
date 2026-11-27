@@ -17,6 +17,10 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 use App\Services\Newsletter\NewsletterSubscriberService;
+use Cake\Core\Configure;
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace') . ".Helper.init();"
+]);
 ?>
 <div class="newsletter-page newsletter-message">
     <h1><?php echo h($title_for_layout); ?></h1>

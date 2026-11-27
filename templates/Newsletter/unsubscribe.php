@@ -18,6 +18,10 @@ declare(strict_types=1);
  * @license       https://opensource.org/licenses/AGPL-3.0
  * @link          https://www.foodcoopshop.com
  */
+use Cake\Core\Configure;
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace') . ".Helper.init();"
+]);
 ?>
 <?php if (!$done) { ?>
 <div class="newsletter-page newsletter-message">

@@ -17,6 +17,10 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 use App\Services\Newsletter\NewsletterSubscriberService;
+use Cake\Core\Configure;
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace') . ".Helper.init();"
+]);
 ?>
 <div class="newsletter-page newsletter-message newsletter-confirm-<?php echo h($result); ?>">
     <?php if ($result === NewsletterSubscriberService::CONFIRM_PENDING) { ?>
