@@ -22,7 +22,8 @@ use Cake\ORM\TableRegistry;
  * Einstellung FCS_MAIL_TRANSPORT:
  *  - own_smtp => EmailTransport "default" (eigener SMTP)
  *  - relay    => EmailTransport "relay" (externer Relay, in credentials.php / custom_config.php)
- * Ist "relay" gewählt, aber nicht konfiguriert, wird "default" genommen (mit Log-Eintrag).
+ *  - ses      => EmailTransport "ses" (Amazon SES über die SMTP-Schnittstelle, zur Laufzeit aus den FCS_SES_*-Einstellungen gebaut)
+ * Ist "relay" oder "ses" gewählt, aber nicht vollständig konfiguriert, wird "default" genommen (mit Log-Eintrag).
  *
  * Drosselung: FCS_MAIL_MAX_PER_MINUTE begrenzt alle Mails (gleitendes 60-Sekunden-Fenster), 0 = unbegrenzt.
  *
@@ -35,9 +36,17 @@ class MailTransportService
 
     public const MODE_OWN_SMTP = 'own_smtp';
     public const MODE_RELAY = 'relay';
+    public const MODE_SES = 'ses';
 
     public const TRANSPORT_DEFAULT = 'default';
     public const TRANSPORT_RELAY = 'relay';
+    public const TRANSPORT_SES = 'ses';
+
+    public const SES_TLS_TLS = 'tls';
+    public const SES_TLS_SSL = 'ssl';
+    public const SES_TLS_NONE = 'none';
+
+    public const SES_DEFAULT_PORT = 587;
 
     /**
      * Liest eine Einstellung frisch aus der Datenbank. Queue-Worker laufen bis zu 6 Minuten und hätten sonst
@@ -63,7 +72,11 @@ class MailTransportService
     public static function getMode(): string
     {
         $mode = (string)self::readSetting('FCS_MAIL_TRANSPORT');
-        return $mode === self::MODE_RELAY ? self::MODE_RELAY : self::MODE_OWN_SMTP;
+        return match ($mode) {
+            self::MODE_RELAY => self::MODE_RELAY,
+            self::MODE_SES => self::MODE_SES,
+            default => self::MODE_OWN_SMTP,
+        };
     }
 
     /**
@@ -71,13 +84,72 @@ class MailTransportService
      */
     public static function getTransportName(): string
     {
-        if (self::getMode() === self::MODE_RELAY) {
+        $mode = self::getMode();
+        if ($mode === self::MODE_RELAY) {
             if (TransportFactory::getConfig(self::TRANSPORT_RELAY) !== null) {
                 return self::TRANSPORT_RELAY;
             }
             Log::warning('FCS_MAIL_TRANSPORT = relay, aber EmailTransport "relay" ist nicht konfiguriert. Es wird "default" verwendet.');
         }
+        if ($mode === self::MODE_SES) {
+            $sesConfig = self::getSesTransportConfig();
+            if ($sesConfig !== null) {
+                // immer neu setzen, damit geänderte Einstellungen im laufenden Queue-Worker wirksam werden
+                if (TransportFactory::getConfig(self::TRANSPORT_SES) !== null) {
+                    TransportFactory::drop(self::TRANSPORT_SES);
+                }
+                TransportFactory::setConfig(self::TRANSPORT_SES, $sesConfig);
+                return self::TRANSPORT_SES;
+            }
+            Log::warning('FCS_MAIL_TRANSPORT = ses, aber die SES-Einstellungen sind unvollständig (FCS_SES_REGION, FCS_SES_SMTP_USERNAME, FCS_SES_SMTP_PASSWORD). Es wird "default" verwendet.');
+        }
         return self::TRANSPORT_DEFAULT;
+    }
+
+    /**
+     * Baut die EmailTransport-Konfiguration für Amazon SES (SMTP-Schnittstelle) aus den FCS_SES_*-Einstellungen.
+     * Gibt null zurück, wenn Region, Benutzername oder Passwort fehlen.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function getSesTransportConfig(): ?array
+    {
+        $region = trim((string)self::readSetting('FCS_SES_REGION'));
+        $username = trim((string)self::readSetting('FCS_SES_SMTP_USERNAME'));
+        $password = (string)self::readSetting('FCS_SES_SMTP_PASSWORD');
+        if ($region === '' || $username === '' || $password === '') {
+            return null;
+        }
+
+        $host = trim((string)self::readSetting('FCS_SES_SMTP_HOST'));
+        if ($host === '') {
+            $host = 'email-smtp.' . $region . '.amazonaws.com';
+        }
+        $port = (int)self::readSetting('FCS_SES_SMTP_PORT');
+        if ($port <= 0) {
+            $port = self::SES_DEFAULT_PORT;
+        }
+
+        $tlsMode = (string)self::readSetting('FCS_SES_TLS');
+        if ($tlsMode === self::SES_TLS_SSL) {
+            // implizites TLS (Port 465): Verbindung sofort verschlüsselt, Cake-Socket über "tls://"-Präfix
+            $host = 'tls://' . $host;
+            $startTls = false;
+        } else {
+            // STARTTLS (Port 587) oder unverschlüsselt (nur für lokale Tests)
+            $startTls = $tlsMode !== self::SES_TLS_NONE;
+        }
+
+        return [
+            'className' => 'Smtp',
+            'host' => $host,
+            'port' => $port,
+            'timeout' => 30,
+            'username' => $username,
+            'password' => $password,
+            'client' => null,
+            'tls' => $startTls,
+        ];
     }
 
     public static function getMaxPerMinute(): int
