@@ -38,6 +38,7 @@ use Authorization\AuthorizationService;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authorization\AuthorizationServiceProviderInterface;
 use Cake\Http\ServerRequest;
+use App\Middleware\RedirectFallbackMiddleware;
 use App\Policy\RequestPolicy;
 use App\Event\NewsletterCustomerListener;
 use Cake\Event\EventManager;
@@ -242,6 +243,9 @@ class Application extends BaseApplication
         ->add(new ErrorHandlerMiddleware(Configure::read('Error')))
 
         ;
+
+        // Outermost layer: 404 fallback for old URLs (table redirects, see RedirectFallbackMiddleware)
+        $middlewareQueue->prepend(new RedirectFallbackMiddleware());
 
         return $middlewareQueue;
     }
