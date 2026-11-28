@@ -6056,3 +6056,21 @@ msgstr "Newsletter: Einwilligungstext im Anmeldeformular"
 
 msgid "Configuration_subtext_FCS_NEWSLETTER_CONSENT_TEXT"
 msgstr "Wird bei jeder Anmeldung mitgespeichert. Der Link zur Datenschutzerklärung wird automatisch ergänzt."
+
+msgid "Configuration_text_FCS_NEWSLETTER_SIZE_WARNING_KB"
+msgstr "Newsletter: Größenwarnung (KB)"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_SIZE_WARNING_KB"
+msgstr "Ab dieser Größe zeigt der Editor eine rote Warnung (Mail ist groß). Der Versand bleibt möglich. Standard 200."
+
+msgid "Configuration_text_FCS_NEWSLETTER_SIZE_STOP_KB"
+msgstr "Newsletter: Größengrenze für den Versand (KB)"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_SIZE_STOP_KB"
+msgstr "Ab dieser Größe wird der Versand verweigert. Darf nicht unter der Warnung liegen. Standard 500."
+
+msgid "The_size_warning_must_not_be_above_the_stop_limit."
+msgstr "Die Größenwarnung darf nicht über der Versandgrenze liegen."
+
+msgid "The_stop_limit_must_not_be_below_the_size_warning."
+msgstr "Die Versandgrenze darf nicht unter der Größenwarnung liegen."

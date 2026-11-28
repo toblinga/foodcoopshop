@@ -182,6 +182,38 @@ class ConfigurationsTable extends AppTable
         return $this->getNumberRangeValidator($validator, 'value', 1, 1000);
     }
 
+    /**
+     * Warnung und Stopp sind ganze Zahlen >= 0; Stopp darf nicht kleiner als die Warnung sein.
+     * Der jeweils andere Wert wird aus der Datenbank gelesen (eine Zeile wird einzeln gespeichert).
+     */
+    public function validationFcsNewsletterSizeWarningKb(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        $validator = $this->getNumberRangeValidator($validator, 'value', 0, 100000);
+        $validator->add('value', 'notAboveStop', [
+            'rule' => fn($value) => (int)$value <= $this->getStoredSizeValue('FCS_NEWSLETTER_SIZE_STOP_KB', 100000),
+            'message' => __('The_size_warning_must_not_be_above_the_stop_limit.'),
+        ]);
+        return $validator;
+    }
+
+    public function validationFcsNewsletterSizeStopKb(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        $validator = $this->getNumberRangeValidator($validator, 'value', 0, 100000);
+        $validator->add('value', 'notBelowWarning', [
+            'rule' => fn($value) => (int)$value >= $this->getStoredSizeValue('FCS_NEWSLETTER_SIZE_WARNING_KB', 0),
+            'message' => __('The_stop_limit_must_not_be_below_the_size_warning.'),
+        ]);
+        return $validator;
+    }
+
+    private function getStoredSizeValue(string $name, int $default): int
+    {
+        $row = $this->find()->select(['value'])->where(['name' => $name])->disableHydration()->first();
+        return is_array($row) && is_numeric($row['value']) ? (int)$row['value'] : $default;
+    }
+
     public function validationFcsNewsletterSenderEmail(Validator $validator): Validator
     {
         $validator->allowEmptyString('value');
