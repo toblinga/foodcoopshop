@@ -89,8 +89,11 @@ if (!$isDraft) {
     return;
 }
 
+$mainColor = (string)Configure::read('app.customThemeMainColor');
 $config = [
     'campaignId' => $id,
+    'brandColor' => preg_match('/^#[0-9a-fA-F]{6}$/', $mainColor) ? $mainColor : '#800000',
+    'baseUrl' => rtrim((string)Configure::read('App.fullBaseUrl'), '/'),
     'logoUrl' => $logoUrl,
     'initial' => $initial,
     'urls' => [

@@ -30,12 +30,13 @@
         return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.text) + '</svg>';
     }
 
-    var SHOP = 'https://www.example.org/shop';
+    var BASE = (root.NL_CONFIG && root.NL_CONFIG.baseUrl) || '';
+    var SHOP = BASE + '/shop';
 
     var DEFS = {
         header: {
             label: 'Kopf mit Logo', group: 'Grundlagen',
-            make: function () { return { data: { logo: (root.NL_CONFIG && root.NL_CONFIG.logoUrl) || '', alt: 'Beispiel-Foodcoop', logoWidth: 140, tagline: 'Beispiel-Untertitel', url: 'https://www.example.org' }, style: { bg: 'brand' } }; },
+            make: function () { return { data: { logo: (root.NL_CONFIG && root.NL_CONFIG.logoUrl) || '', alt: 'Beispiel-Foodcoop', logoWidth: 140, tagline: 'Beispiel-Untertitel', url: BASE || '/' }, style: { bg: 'brand' } }; },
             fields: [
                 { key: 'data.logo', label: 'Logo', type: 'image', altKey: 'data.alt' },
                 { key: 'data.logoWidth', label: 'Logo-Breite', type: 'range', min: 80, max: 260, step: 10, unit: 'px' },
