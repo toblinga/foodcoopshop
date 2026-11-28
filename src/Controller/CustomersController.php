@@ -396,6 +396,7 @@ class CustomersController extends FrontendController
 
                 $this->setRequest($this->getRequest()->withoutData('Customers.active'));
                 $this->setRequest($this->getRequest()->withoutData('Customers.id_default_group'));
+                $this->setRequest($this->getRequest()->withoutData('Customers.is_api_user'));
 
                 if (Configure::read('appDb.FCS_DEFAULT_NEW_MEMBER_ACTIVE')) {
                     $this->setRequest($this->getRequest()->withData('Customers.activate_email_code', StringComponent::createRandomString(12)));

@@ -5799,3 +5799,27 @@ msgstr "The size warning must not be above the sending limit."
 
 msgid "The_stop_limit_must_not_be_below_the_size_warning."
 msgstr "The sending limit must not be below the size warning."
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Variant"
+msgstr "Variant"
+
+msgid "Recipes"
+msgstr "Recipes"
+
+msgid "Servings"
+msgstr "Servings"
+
+msgid "Preparation_time"
+msgstr "Preparation time"
+
+msgid "Cooking_time"
+msgstr "Cooking time"
+
+msgid "List_view"
+msgstr "List view"
+
+msgid "Tile_view"
+msgstr "Tile view"

@@ -1566,6 +1566,34 @@ body.blog_posts.detail #inner-content ul {
 body.blog_posts.detail .blog-wrapper {
     margin-top: 10px;
 }
+@media only screen and (max-width: 767px) {
+    body.blog_posts.detail #inner-content {
+        display: flex;
+        flex-direction: column;
+    }
+    body.blog_posts.detail #inner-content > * {
+        order: 4;
+    }
+    body.blog_posts.detail #inner-content > h1 {
+        order: 1;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper + p {
+        order: 2;
+        display: none;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper {
+        order: 3;
+        float: none;
+    }
+    body.blog_posts.detail #inner-content > .img-wrapper img {
+        float: none;
+        width: 100%;
+        height: auto;
+        max-height: 50vh;
+        object-fit: cover;
+        margin-left: 0;
+    }
+}
 body.pages.home #content {
     display: grid;
     grid-template-columns: var(--sidebar-width) 10px minmax(0, 1fr) 10px;
@@ -2450,30 +2478,238 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
     }
 }
 
-/* ---------- Produkt-Detailseite am Handy: Menge in einer Zeile (Minus, Feld, Plus), Spalte rechts breiter ----------
-   Nur body.products.detail und unter 768 px; Warenkorb-Logik unberuehrt. */
+/* ---------- Produkt-Detailseite am Handy (unter 768 px): gestapelte Ansicht (Mockup Vorschlag A) ----------
+   Reihenfolge: Bild, Name, Preis mit Einheit, Menge (Minus | Feld | Plus) mit Warenkorb-Button,
+   Info-Zeilen (Abholtag, Hersteller), Zutaten unter "Mehr anzeigen".
+   Umsetzung: .pw ist ein Grid; c2, c3, .descriptions, .ew und .amount-wrapper sind display: contents,
+   damit ihre Kinder direkt im Grid liegen. Nur body.products.detail; Desktop und Listen bleiben unveraendert. */
 @media (max-width: 767px) {
-    body.products.detail .pw .c1 {
-        width: 70px !important;
+    /* Der Produktname steht jetzt im Produktblock (.heading h4), daher entfaellt der Seitentitel darueber */
+    body.products.detail #inner-content > h1 {
+        display: none;
     }
-    body.products.detail .pw .c2 {
-        width: 130px !important;
-    }
-    body.products.detail .pw .c3 {
-        width: 150px !important;
-    }
-    body.products.detail .ew .amount-wrapper {
-        display: flex !important;
-        flex-wrap: nowrap;
+
+    body.products.detail .pw {
+        display: grid !important;
+        grid-template-columns: 44px 76px 44px minmax(0, 1fr);
+        column-gap: 8px;
+        row-gap: 8px;
         align-items: center;
-        gap: 2px;
+        float: none !important;
+        width: 100% !important;
+        padding: 12px 16px 16px !important;
+        box-sizing: border-box;
+    }
+    body.products.detail .pw .c2,
+    body.products.detail .pw .c3,
+    body.products.detail .pw .descriptions,
+    body.products.detail .pw .ew.active,
+    body.products.detail .pw .amount-wrapper {
+        display: contents !important;
+    }
+    body.products.detail .pw .c2 > *,
+    body.products.detail .pw .descriptions > *,
+    body.products.detail .pw .c3 > :not(.ew):not(.unity) {
+        grid-column: 1 / -1;
+    }
+
+    /* Bild oben, zentriert */
+    body.products.detail .pw .c1 {
+        grid-column: 1 / -1;
+        order: -30;
+        float: none !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0;
+        text-align: center;
+    }
+    body.products.detail .pw .c1 img {
+        display: block;
+        width: 100% !important;
+        max-width: 320px !important;
+        height: auto !important;
+        max-height: 320px;
+        margin: 0 auto !important;
+        object-fit: contain;
+    }
+
+    /* Name in grosser dunkelroter Schrift */
+    body.products.detail .pw .heading {
+        grid-column: 1 / -1;
+        order: -20;
+        float: none !important;
+        width: 100% !important;
+    }
+    body.products.detail .pw .heading h4 {
+        float: none !important;
+        margin: 0 !important;
+        font-size: 26px !important;
+        line-height: 1.2 !important;
+        font-weight: 700;
+        color: #8B1A1A;
+    }
+    body.products.detail .pw .heading h4 a.product-name {
+        color: #8B1A1A;
+    }
+
+    /* Preis (Zeile 3, links) und Einheit daneben (rechts) */
+    body.products.detail .pw .ew.active > .line:has(> .price) {
+        grid-column: 1 / span 2;
+        grid-row: 3;
+        order: -10;
+        float: none !important;
+        width: auto !important;
+        display: block;
+    }
+    body.products.detail .pw .price,
+    body.products.detail .pw .price-asterisk {
+        font-size: 28px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        color: #8B1A1A;
+        margin: 0 !important;
+        float: none !important;
+    }
+    body.products.detail .pw .ew .deposit {
+        float: none !important;
+        margin: 0 !important;
+    }
+    body.products.detail .pw .unity {
+        grid-column: 3 / span 2;
+        grid-row: 3;
+        order: -9;
+        align-self: center;
+        margin: 0 !important;
+        font-size: 14px;
+        color: #666;
+        word-break: normal;
+    }
+
+    /* Menge (Zeile 4): Minus | Feld | Plus | Warenkorb ueber die Restbreite */
+    body.products.detail .pw .amount-wrapper .as-minus {
+        grid-column: 1;
+        grid-row: 4;
+        order: -6;
+    }
+    body.products.detail .pw .amount-wrapper input[name="amount"] {
+        grid-column: 2;
+        grid-row: 4;
+        order: -5;
+    }
+    body.products.detail .pw .amount-wrapper .as-plus {
+        grid-column: 3;
+        grid-row: 4;
+        order: -4;
+    }
+    body.products.detail .pw .ew.active > .line:has(> .btn-cart) {
+        grid-column: 4;
+        grid-row: 4;
+        order: -3;
+        float: none !important;
+        width: auto !important;
+        display: block;
+    }
+    body.products.detail .pw .ew.active > .line:has(> .not-available-info:empty) {
+        display: none;
+    }
+    body.products.detail .pw .amount-wrapper > :not(input):not(.as) {
+        grid-column: 1 / -1;
+        grid-row: 5;
+        order: -2;
+    }
+    body.products.detail .pw .amount-wrapper > .below-input {
+        text-align: left;
+        font-size: 13px;
+        color: #666;
+    }
+    body.products.detail .pw .amount-wrapper .as {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
         float: none;
+        border: 1px solid #bbb;
+        border-radius: 8px;
+        background: #fff;
+    }
+    body.products.detail .pw .amount-wrapper .as .fas {
+        display: inline-block !important;
+        float: none !important;
+        margin: 0 !important;
+        font-size: 20px;
+        color: #444;
+    }
+    body.products.detail .pw .amount-wrapper .as-minus.disabled {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+    body.products.detail .pw .amount-wrapper input[name="amount"] {
+        box-sizing: border-box !important;
+        width: 76px !important;
+        height: 44px !important;
+        margin: 0;
+        float: none;
+        padding: 4px;
+        font-size: 18px;
+        text-align: center;
+        border: 1px solid #bbb;
+        border-radius: 8px;
+    }
+    body.products.detail .pw .ew .btn-cart:not(.btn-danger) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
         width: 100%;
+        height: 44px;
+        margin: 0;
+        padding: 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #8B1A1A;
+        background: #fff;
+        border: 1px solid #8B1A1A;
+        border-radius: 8px;
+        float: none;
     }
-    body.products.detail .ew .amount-wrapper a.as-minus {
-        order: -1;
+
+    /* Kurzbeschreibung, Info-Zeilen und aufklappbare Zutaten */
+    body.products.detail .pw .description-short {
+        order: 0;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #555;
     }
-    body.products.detail .ew .amount-wrapper input[name="amount"] {
-        width: 46px !important;
+    body.products.detail .pw .product-info-lines {
+        order: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #555;
+    }
+    body.products.detail .pw .product-info-lines > br:first-child {
+        display: none;
+    }
+    body.products.detail .pw .toggle-link {
+        order: 10;
+        display: block;
+        margin: 0 !important;
+        padding: 12px 0 4px;
+        border-top: 1px solid #ddd;
+        font-size: 15px;
+        font-weight: 700;
+        color: #8B1A1A;
+    }
+    body.products.detail .pw .toggle-content {
+        order: 11;
+        display: none;
+        margin: 0 !important;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #555;
     }
 }

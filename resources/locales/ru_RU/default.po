@@ -5304,3 +5304,27 @@ msgstr "{0} {1} был успешно связан."
 
 msgid "Matching_posts_and_recipes"
 msgstr "Подходящие статьи и рецепты"
+
+msgid "Shop"
+msgstr "Магазин"
+
+msgid "Variant"
+msgstr "Вариант"
+
+msgid "Recipes"
+msgstr "Рецепты"
+
+msgid "Servings"
+msgstr "Порции"
+
+msgid "Preparation_time"
+msgstr "Время подготовки"
+
+msgid "Cooking_time"
+msgstr "Время приготовления"
+
+msgid "List_view"
+msgstr "Списком"
+
+msgid "Tile_view"
+msgstr "Плитками"

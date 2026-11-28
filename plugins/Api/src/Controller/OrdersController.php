@@ -323,7 +323,9 @@ class OrdersController extends ApiAppController
         $timeHelper = Configure::read('app.timeHelper');
         $oldDay = $timeHelper->getDateFormattedWithWeekday(strtotime($from->format('Y-m-d')));
         $newDay = $timeHelper->getDateFormattedWithWeekday(strtotime($to->format('Y-m-d')));
-        $reason = htmlspecialchars_decode(strip_tags(trim((string) ($body['reason'] ?? '')), '<strong><b>'));
+        // Grund ist reiner Text: alle Tags und Attribute raus, danach escapen,
+        // weil der ActionLog-Text und die E-Mail als HTML ausgegeben werden
+        $reason = htmlspecialchars(strip_tags(trim((string) ($body['reason'] ?? ''))), ENT_QUOTES, 'UTF-8');
         $ids = [];
         foreach ($rows as $od) {
             $entity = $orderDetailsTable->patchEntity($od, ['pickup_day' => $to->format('Y-m-d')]);
@@ -381,6 +383,83 @@ class OrdersController extends ApiAppController
             'total_price_tax_incl' => (float) $od->total_price_tax_incl,
             'deposit' => (float) $od->deposit,
         ];
+    }
+
+    /**
+     * PUT /api/v1/pickup-day-comment – comment of a member for one pickup day (the same field as the comment in the
+     * admin order list, shown in the order list and the order PDF). Body: {"customer_id": 12, "pickup_day":
+     * "2026-11-27", "comment": "Bitte Tasche mitbringen"}. An empty comment clears it. Only for a day on which the
+     * member has an order, and only if the order comment is switched on in the settings. `?dry_run=1` shows the
+     * change without saving. Action log "order_comment_changed" (with the token name as the acting user).
+     */
+    public function comment(): Response
+    {
+        if ($r = $this->requirePermission(P::API_ORDERS_WRITE)) {
+            return $r;
+        }
+        if (!Configure::read('appDb.FCS_ORDER_COMMENT_ENABLED')) {
+            return $this->error(409, 'order comments are switched off in the settings');
+        }
+        $body = $this->body();
+        $dryRun = !empty($this->getRequest()->getQuery('dry_run'));
+        $customerId = (int) ($body['customer_id'] ?? 0);
+        $day = $this->parseDay((string) ($body['pickup_day'] ?? ''));
+        if ($customerId < 1 || $day === null) {
+            return $this->error(422, 'customer_id and pickup_day (YYYY-MM-DD) are required');
+        }
+        if (!isset($body['comment']) || !is_string($body['comment'])) {
+            return $this->error(422, 'comment must be a text (empty text clears the comment)');
+        }
+        // same cleaning as the admin form: no HTML except bold
+        $comment = htmlspecialchars_decode(strip_tags(trim($body['comment']), '<strong><b>'));
+        if (mb_strlen($comment) > 500) {
+            return $this->error(422, 'comment has at most 500 characters');
+        }
+        $dayString = $day->format('Y-m-d');
+        if ($dayString < (new Date())->format('Y-m-d')) {
+            return $this->error(422, 'pickup_day must not be in the past');
+        }
+
+        /** @var \App\Model\Entity\Customer|null $customer */
+        $customer = $this->getTableLocator()->get('Customers')->find('all',
+            conditions: ['Customers.id_customer' => $customerId, 'Customers.active' => 1],
+        )->first();
+        if ($customer === null || !empty($customer->is_api_user)) {
+            return $this->error(404, 'customer not found or not active');
+        }
+        $hasOrder = $this->getTableLocator()->get('OrderDetails')->find()
+            ->where(['OrderDetails.id_customer' => $customerId, 'OrderDetails.pickup_day' => $dayString])
+            ->count() > 0;
+        if (!$hasOrder) {
+            return $this->error(404, 'no order of this customer on that pickup day');
+        }
+
+        $pickupDaysTable = $this->getTableLocator()->get('PickupDays');
+        $existing = $pickupDaysTable->find('all', conditions: ['customer_id' => $customerId, 'pickup_day' => $dayString])->first();
+        $summary = [
+            'customer' => ['id' => $customerId, 'name' => trim((string) $customer->name)],
+            'pickup_day' => $dayString,
+            'comment' => $comment,
+            'previous_comment' => (string) ($existing?->comment ?? ''),
+        ];
+        if ($dryRun) {
+            return $this->json(['dry_run' => true] + $summary);
+        }
+
+        $result = $pickupDaysTable->insertOrUpdate(
+            ['customer_id' => $customerId, 'pickup_day' => $dayString],
+            ['comment' => $comment],
+        );
+        if ($result === false) {
+            return $this->error(422, 'comment not saved', ['items' => [['message' => 'comment could not be saved']]]);
+        }
+
+        $this->getTableLocator()->get('ActionLogs')->customSave(
+            'order_comment_changed', (int) $this->customer->id_customer, $customerId, 'customers',
+            __('The_pickup_day_comment_of_{0}_was_changed:', [$customer->name]) . ' <div class="changed">'
+            . htmlspecialchars($comment) . ' </div> ' . $dayString,
+        );
+        return $this->json(['dry_run' => false, 'saved' => true] + $summary);
     }
 
     public function index(): Response
