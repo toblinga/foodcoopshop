@@ -5690,13 +5690,67 @@ msgid "Configuration_text_FCS_MAIL_TRANSPORT"
 msgstr "Mail route for all emails"
 
 msgid "Configuration_subtext_FCS_MAIL_TRANSPORT"
-msgstr "Own SMTP = EmailTransport \"default\", relay = EmailTransport \"relay\" (credentials in credentials.php). Applies to all emails (orders, reminders, password, newsletter)."
+msgstr "Own SMTP = EmailTransport \"default\", relay = EmailTransport \"relay\" (credentials in credentials.php), Amazon SES = EmailTransport \"ses\" (FCS_SES_* settings). Applies to all emails (orders, reminders, password, newsletter)."
 
 msgid "Mail_transport_own_smtp"
 msgstr "Own SMTP"
 
 msgid "Mail_transport_relay"
 msgstr "External relay"
+
+msgid "Mail_transport_ses"
+msgstr "Amazon SES (SMTP)"
+
+msgid "Configuration_text_FCS_SES_REGION"
+msgstr "Amazon SES: AWS region"
+
+msgid "Configuration_subtext_FCS_SES_REGION"
+msgstr "E.g. eu-central-1. Needed for the default SMTP host."
+
+msgid "Configuration_text_FCS_SES_SMTP_HOST"
+msgstr "Amazon SES: SMTP host"
+
+msgid "Configuration_subtext_FCS_SES_SMTP_HOST"
+msgstr "Empty = email-smtp.<region>.amazonaws.com. Only fill in if a different host should be used."
+
+msgid "Configuration_text_FCS_SES_SMTP_PORT"
+msgstr "Amazon SES: SMTP port"
+
+msgid "Configuration_subtext_FCS_SES_SMTP_PORT"
+msgstr "587 (STARTTLS, default), 465 (implicit TLS) or 25."
+
+msgid "Configuration_text_FCS_SES_TLS"
+msgstr "Amazon SES: encryption"
+
+msgid "Configuration_subtext_FCS_SES_TLS"
+msgstr "STARTTLS for port 587, SSL for port 465, no encryption only for tests."
+
+msgid "Ses_tls_starttls"
+msgstr "STARTTLS (tls)"
+
+msgid "Ses_tls_ssl"
+msgstr "SSL/TLS (ssl)"
+
+msgid "Ses_tls_none"
+msgstr "none"
+
+msgid "Configuration_text_FCS_SES_SMTP_USERNAME"
+msgstr "Amazon SES: SMTP username"
+
+msgid "Configuration_subtext_FCS_SES_SMTP_USERNAME"
+msgstr "SMTP credentials from the SES console (SMTP settings), not the AWS access key itself."
+
+msgid "Configuration_text_FCS_SES_SMTP_PASSWORD"
+msgstr "Amazon SES: SMTP password"
+
+msgid "Configuration_subtext_FCS_SES_SMTP_PASSWORD"
+msgstr "Warning: the value is stored and shown in plain text in the database and in the admin view."
+
+msgid "Please_enter_a_valid_aws_region,_e.g._eu-central-1."
+msgstr "Please enter a valid AWS region, e.g. eu-central-1."
+
+msgid "Please_enter_a_valid_host_name_without_protocol."
+msgstr "Please enter a valid host name without protocol."
 
 msgid "Configuration_text_FCS_MAIL_MAX_PER_MINUTE"
 msgstr "Maximum emails per minute (all emails)"
