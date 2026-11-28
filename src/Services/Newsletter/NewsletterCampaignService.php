@@ -190,6 +190,12 @@ class NewsletterCampaignService
             return $this->resume($campaign);
         }
 
+        // Groessenpruefung vor jeder Schreibaktion: bei Verweigerung bleibt die Kampagne unveraendert
+        $size = (new NewsletterSizeService($this->renderService))->measure($campaign);
+        if ($size['level'] === NewsletterSizeService::LEVEL_STOP) {
+            throw new NewsletterTooLargeException(NewsletterSizeService::stopMessage($size));
+        }
+
         $this->render($campaign);
 
         $connection = $this->recipientsTable->getConnection();

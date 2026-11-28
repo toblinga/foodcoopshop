@@ -481,6 +481,20 @@ class ConfigurationsFixture extends AppFixture
             'position' => 3410,
         ],
         [
+            'name' => 'FCS_NEWSLETTER_SIZE_WARNING_KB',
+            'active' => 1,
+            'value' => '200',
+            'type' => 'number',
+            'position' => 3411,
+        ],
+        [
+            'name' => 'FCS_NEWSLETTER_SIZE_STOP_KB',
+            'active' => 1,
+            'value' => '500',
+            'type' => 'number',
+            'position' => 3412,
+        ],
+        [
             'name' => 'FCS_NEWSLETTER_SENDER_NAME',
             'active' => 1,
             'value' => '',

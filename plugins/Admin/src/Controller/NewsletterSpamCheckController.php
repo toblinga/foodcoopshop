@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Controller;
 
 use App\Model\Entity\NewsletterCampaign;
+use App\Services\Newsletter\NewsletterSizeService;
 use App\Services\Newsletter\SpamCheck\CampaignSpamCheckService;
 use Cake\I18n\DateTime;
 
@@ -68,6 +69,7 @@ class NewsletterSpamCheckController extends AdminAppController
         }
 
         $result = (new CampaignSpamCheckService())->check($campaign, $options, $html);
+        $size = (new NewsletterSizeService())->measure($campaign, $html);
 
         // 'ok' und 'messages' entsprechen der Kurzform, die der Editor-Prototyp erwartet
         $messages = array_map(fn($f) => [
@@ -85,8 +87,15 @@ class NewsletterSpamCheckController extends AdminAppController
             'campaignId' => $campaign->id,
             'checkedAt' => DateTime::now()->toIso8601String(),
             'result' => $result->toArray(),
+            // Mailgroesse (ohne verlinkte Bilder); sizeLevel: ok | warning | stop
+            'sizeBytes' => $size['bytes'],
+            'sizeLevel' => $size['level'],
+            'warningKb' => $size['warningKb'],
+            'stopKb' => $size['stopKb'],
+            'linkedImages' => $size['linkedImages'],
+            'linkedImageCount' => $size['linkedImageCount'],
         ]);
-        $this->viewBuilder()->setOption('serialize', ['status', 'ok', 'messages', 'campaignId', 'checkedAt', 'result']);
+        $this->viewBuilder()->setOption('serialize', ['status', 'ok', 'messages', 'campaignId', 'checkedAt', 'result', 'sizeBytes', 'sizeLevel', 'warningKb', 'stopKb', 'linkedImages', 'linkedImageCount']);
     }
 
 }

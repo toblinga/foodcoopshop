@@ -7,6 +7,7 @@ use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\Newsletter\NewsletterCampaignService;
 use App\Services\Newsletter\NewsletterEditorService;
+use App\Services\Newsletter\NewsletterTooLargeException;
 use App\View\Helper\MyHtmlHelper;
 use App\View\Helper\SlugHelper;
 use Cake\Core\Configure;
@@ -250,6 +251,8 @@ class NewsletterCampaignsController extends AdminAppController
         }
         try {
             $total = $this->campaignService()->start($campaign);
+        } catch (NewsletterTooLargeException $e) {
+            return $this->jsonError($e->getMessage(), 422);
         } catch (Throwable $e) {
             return $this->jsonError($e->getMessage(), 500);
         }
