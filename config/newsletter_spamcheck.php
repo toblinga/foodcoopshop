@@ -199,6 +199,9 @@ return [
             'level' => 'warning',
             // DKIM laesst sich nur mit bekanntem Selektor pruefen
             'selectors' => ['brevo1', 'brevo2', 'mail', 'default', 'dkim', 'google', 'selector1', 'selector2', 'k1', 's1'],
+            // Eigene Selektoren ergaenzen, ohne die Standardliste zu ersetzen. In newsletter_spamcheck.custom.php:
+            // 'rules' => ['DNS_DKIM' => ['extraSelectors' => ['mein-selektor']]]
+            'extraSelectors' => [],
         ],
         'HTML_SCRIPT' => ['level' => 'error'],
         'HTML_FORM' => ['level' => 'warning'],
@@ -230,13 +233,13 @@ return [
         ],
     ],
 
-    // Platzhalter, die erst beim Versand je Empfaenger:in ersetzt werden.
+    // Platzhalter, die beim Versand je Empfaenger:in ersetzt werden, sind im Renderer
+    // (NewsletterRenderService::SEND_TIME_PLACEHOLDERS) festgelegt und gelten immer als bekannt.
+    // Hier nur zusaetzliche Schreibweisen, z. B. aus dem Editor (html_cache).
     // Alles andere in {{ }}, [[ ]], *|...|* oder %%...%% gilt als nicht ersetzt.
     // Ersatztext-Form {{name|Ersatz}} zaehlt wie {{name}}.
     'knownPlaceholders' => [
-        // NewsletterRenderService::PLACEHOLDER_* und Editor (html_cache)
-        '{{first_name}}', '{{last_name}}', '{{email}}', '{{unsubscribe_url}}',
-        // Schreibweise im Editor
+        '{{last_name}}',
         '{{vorname}}', '{{nachname}}',
     ],
     'placeholderPattern' => '/\{\{\s*[^{}]{1,60}\s*\}\}|\[\[\s*[^\[\]]{1,60}\s*\]\]|\*\|[A-Z0-9_]{1,40}\|\*|%%[A-Za-z0-9_]{1,40}%%/u',

@@ -533,6 +533,36 @@ class NewsletterSpamCheckServiceTest extends TestCase
         $this->assertSame([], $dns->queries);
     }
 
+    public function testSendTimePlaceholdersInLinksAreValid(): void
+    {
+        // Vom Renderer je Empfaenger:in ersetzt: kein Fehler
+        $html = $this->body($this->longText() . '<p><a href="{{webansicht_url}}">Im Browser ansehen</a> · <a href="{{unsubscribe_url}}">Abmelden</a></p>');
+        $result = $this->service()->check($html, self::GOOD_SUBJECT, self::GOOD_PREHEADER, self::goodOptions());
+        $this->assertFalse($result->hasRule('LINK_PLACEHOLDER'));
+        $this->assertFalse($result->hasRule('PLACEHOLDER_UNREPLACED'));
+
+        // Unbekannter Platzhalter bleibt ein Fehler
+        $html = $this->body($this->longText() . '<p><a href="{{gibtsnicht}}">Link</a></p>');
+        $result = $this->service()->check($html, self::GOOD_SUBJECT, self::GOOD_PREHEADER, self::goodOptions());
+        $this->assertCount(1, $result->byRule('LINK_PLACEHOLDER'));
+    }
+
+    public function testDkimExtraSelectorIsConfigurable(): void
+    {
+        $html = $this->body($this->longText());
+        $records = [
+            'news.example.org' => ['v=spf1 -all'],
+            '_dmarc.example.org' => ['v=DMARC1; p=none'],
+            'eigen._domainkey.news.example.org' => ['v=DKIM1; k=rsa; p=MIIB'],
+        ];
+        $result = $this->service([], new FakeDnsResolver($records))->check($html, self::GOOD_SUBJECT, self::GOOD_PREHEADER, self::goodOptions());
+        $this->assertTrue($result->hasRule('DNS_DKIM'), 'eigener Selektor ist ohne Konfiguration unbekannt');
+
+        $override = ['rules' => ['DNS_DKIM' => ['extraSelectors' => ['eigen']]]];
+        $result = $this->service($override, new FakeDnsResolver($records))->check($html, self::GOOD_SUBJECT, self::GOOD_PREHEADER, self::goodOptions());
+        $this->assertFalse($result->hasRule('DNS_DKIM'));
+    }
+
     public function testActiveContent(): void
     {
         $html = $this->body($this->longText() . '<p onclick="x()">Klick</p><select><option>1</option></select><object data="x.swf"></object>');

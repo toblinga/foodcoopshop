@@ -43,6 +43,14 @@ class NewsletterRenderService
     public const PLACEHOLDER_UNSUBSCRIBE_URL = '{{unsubscribe_url}}';
     public const PLACEHOLDER_WEBVIEW_URL = '{{webansicht_url}}';
 
+    // Platzhalter, die render() je Empfaenger:in beim Versand ersetzt (auch der Spamcheck nutzt diese Liste)
+    public const SEND_TIME_PLACEHOLDERS = [
+        self::PLACEHOLDER_FIRST_NAME,
+        self::PLACEHOLDER_EMAIL,
+        self::PLACEHOLDER_UNSUBSCRIBE_URL,
+        self::PLACEHOLDER_WEBVIEW_URL,
+    ];
+
     /**
      * HTML mit Platzhaltern (wird als html_cache gespeichert).
      */
@@ -168,7 +176,7 @@ class NewsletterRenderService
             $html,
         );
         return str_replace(
-            [self::PLACEHOLDER_FIRST_NAME, self::PLACEHOLDER_EMAIL, self::PLACEHOLDER_UNSUBSCRIBE_URL, self::PLACEHOLDER_WEBVIEW_URL],
+            self::SEND_TIME_PLACEHOLDERS,
             [
                 h($subscriber !== null ? (string)$subscriber->first_name : ''),
                 h($subscriber !== null ? (string)$subscriber->email : ''),

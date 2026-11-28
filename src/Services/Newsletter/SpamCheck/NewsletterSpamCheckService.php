@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services\Newsletter\SpamCheck;
 
+use App\Services\Newsletter\NewsletterRenderService;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Dom\Node;
@@ -790,7 +791,7 @@ class NewsletterSpamCheckService
         if (!preg_match_all((string)$this->config['placeholderPattern'], $text, $m)) {
             return [];
         }
-        $known = array_map(fn($p) => $this->normalizePlaceholder((string)$p), (array)$this->config['knownPlaceholders']);
+        $known = array_map(fn($p) => $this->normalizePlaceholder((string)$p), $this->knownPlaceholders());
         $unknown = [];
         foreach ($m[0] as $placeholder) {
             if (!in_array($this->normalizePlaceholder($placeholder), $known, true)) {
@@ -808,9 +809,19 @@ class NewsletterSpamCheckService
         return mb_strtolower((string)preg_replace('/\s+/u', '', $placeholder));
     }
 
+    /**
+     * Versand-Platzhalter aus dem Renderer plus Editor-Schreibweisen aus der Konfiguration
+     *
+     * @return list<string>
+     */
+    private function knownPlaceholders(): array
+    {
+        return array_merge(NewsletterRenderService::SEND_TIME_PLACEHOLDERS, (array)$this->config['knownPlaceholders']);
+    }
+
     private function knownList(): string
     {
-        return implode(', ', array_slice((array)$this->config['knownPlaceholders'], 0, 6));
+        return implode(', ', array_slice($this->knownPlaceholders(), 0, 6));
     }
 
     // ------------------------------------------------------------------ Pflichtangaben
@@ -992,7 +1003,9 @@ class NewsletterSpamCheckService
         $dkim = $this->rule('DNS_DKIM');
         if ($dkim['enabled'] ?? true) {
             $found = false;
-            foreach ((array)$dkim['selectors'] as $selector) {
+            // Standardliste plus eigene Selektoren (rules.DNS_DKIM.extraSelectors)
+            $selectors = array_values(array_unique(array_merge((array)$dkim['selectors'], (array)($dkim['extraSelectors'] ?? []))));
+            foreach ($selectors as $selector) {
                 $name = $selector . '._domainkey.' . $fromDomain;
                 $txt = $this->dns->txt($name);
                 if ($txt !== null) {
@@ -1009,7 +1022,7 @@ class NewsletterSpamCheckService
                 }
             }
             if (!$found) {
-                $this->add('DNS_DKIM', ['domain' => $fromDomain, 'selectors' => implode(', ', (array)$dkim['selectors'])], null, 'dns', $level);
+                $this->add('DNS_DKIM', ['domain' => $fromDomain, 'selectors' => implode(', ', $selectors)], null, 'dns', $level);
             }
         }
     }
