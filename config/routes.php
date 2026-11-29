@@ -20,6 +20,8 @@ return function (RouteBuilder $routes) {
 
         $routes->connect('/'.__('route_sign_in'), ['controller' => 'Customers', 'action' => 'login']);
         $routes->connect('/'.__('route_sign_out'), ['controller' => 'Customers', 'action' => 'logout']);
+        $routes->connect('/login-einmal-code', ['controller' => 'Customers', 'action' => 'loginOtp']);
+        $routes->connect('/login-einmal-code/eingeben', ['controller' => 'Customers', 'action' => 'loginOtpVerify']);
         $routes->connect('/'.__('route_registration'), ['controller' => 'Customers', 'action' => 'login']);
         $routes->connect('/'.__('route_registration_successful'), ['controller' => 'Customers', 'action' => 'registrationSuccessful']);
         $routes->connect('/'.__('route_information_about_right_of_withdrawal'), ['controller' => 'Carts', 'action' => 'generateRightOfWithdrawalInformationPdf']);

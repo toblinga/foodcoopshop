@@ -54,6 +54,7 @@ class AppController extends Controller
         $identity = $this->getRequest()->getAttribute('identity');
         $this->identity = $identity;
         $this->set('identity', $identity);
+        $this->enforceSessionInactivityTimeout();
 
         if ($this->formProtectionEnabled && !$this->getRequest()->is('json') && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
             $this->loadComponent('FormProtection');
@@ -70,6 +71,37 @@ class AppController extends Controller
         $this->set('isMobile', $isMobile);
         $this->set('isSafari', $isSafari);
         parent::beforeFilter($event);
+    }
+
+    /**
+     * Sitzungs-Inaktivitaet (gilt fuer Passwort- und Einmal-Code-Login gleichermassen, da beide
+     * ueber denselben Authentication-Service und dieselbe Session angemeldet werden).
+     * Jeder Request eines angemeldeten Kontos setzt "FCS.lastActivity" in der Session neu.
+     * Ist der Zeitstempel aelter als FCS_SESSION_INACTIVITY_MINUTES (Standard 60, 0 = aus),
+     * wird abgemeldet (Session-Eintrag und Remember-me-Cookie werden entfernt).
+     * API-Requests mit Authorization-Header sind ausgenommen.
+     */
+    protected function enforceSessionInactivityTimeout(): void
+    {
+        if ($this->identity === null || $this->getRequest()->hasHeader('Authorization')) {
+            return;
+        }
+
+        $rawMinutes = Configure::read('appDb.FCS_SESSION_INACTIVITY_MINUTES');
+        $inactivityMinutes = $rawMinutes === null ? 60 : (int) $rawMinutes;
+
+        $session = $this->getRequest()->getSession();
+        $now = time();
+        $lastActivity = $session->read('FCS.lastActivity');
+
+        if ($inactivityMinutes > 0 && is_int($lastActivity) && ($now - $lastActivity) > $inactivityMinutes * 60) {
+            $this->Authentication->logout();
+            $this->identity = null;
+            $this->set('identity', null);
+            return;
+        }
+
+        $session->write('FCS.lastActivity', $now);
     }
 
     public function afterFilter(EventInterface $event): void

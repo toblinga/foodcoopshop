@@ -130,6 +130,14 @@ if ($this->getRequest()->is('get')) {
     <div class="sc"></div>
     <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-in-alt"></i> <?php echo __('Sign_in'); ?></button>
 
+    <?php if (\App\Services\LoginOtpService::isEnabled() && !$enableBarCodeLogin) { ?>
+        <div class="sc"></div>
+        <p class="login-method-choice">
+            <strong><?php echo __('Sign_in_with_password'); ?></strong> &middot;
+            <a href="<?php echo $this->Url->build(['controller' => 'Customers', 'action' => 'loginOtp']); ?>"><?php echo __('Sign_in_with_one_time_code'); ?></a>
+        </p>
+    <?php } ?>
+
     <?php echo $this->Form->end(); ?>
 
 
