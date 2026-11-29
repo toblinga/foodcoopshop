@@ -51,6 +51,7 @@ use Cake\Http\Middleware\EncryptedCookieMiddleware;
 use Cake\Http\Middleware\RateLimitMiddleware;
 use Cake\Utility\Security;
 use App\Controller\Component\StringComponent;
+use App\Authenticator\AppCookieAuthenticator;
 use Authentication\Identifier\PasswordIdentifier;
 
 /**
@@ -396,11 +397,17 @@ class Application extends BaseApplication
             ]);
         }
 
-        $service->loadAuthenticator('Authentication.Cookie', [
+        // Remember-me-Cookie: gleitende Lebensdauer (verlaengert sich bei jeder Aktivitaet), Standard 180 Tage
+        $rememberMeDays = (int) Configure::read('appDb.FCS_REMEMBER_ME_DAYS');
+        if ($rememberMeDays <= 0) {
+            $rememberMeDays = 180;
+        }
+        $service->loadAuthenticator('App.AppCookie', [
             'fields' => $fields,
             'loginUrl' => Configure::read('app.slugHelper')->getLogin(),
             'cookie' => [
-                'expires' => new DateTime('+30 day'),
+                'name' => AppCookieAuthenticator::COOKIE_NAME,
+                'expires' => new DateTime('+' . $rememberMeDays . ' day'),
             ],
             'identifier' => $passwordIdentifier,
         ]);
