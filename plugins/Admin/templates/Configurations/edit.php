@@ -64,6 +64,18 @@ $label = $configuration->fulltext;
 switch ($configuration->type) {
     case 'number':
     case 'text':
+        if (str_ends_with($configuration->name, '_PASSWORD')) {
+            echo $this->Form->control('Configurations.value', [
+                'type' => 'password',
+                'value' => '',
+                'autocomplete' => 'new-password',
+                'class' => 'long',
+                'label' => $label,
+                'placeholder' => __('Leer lassen = bisheriges Passwort behalten'),
+                'escape' => false
+            ]);
+            break;
+        }
         echo $this->Form->control('Configurations.value', [
             'type' => 'text',
             'class' => 'long',

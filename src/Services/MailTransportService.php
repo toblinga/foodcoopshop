@@ -69,6 +69,38 @@ class MailTransportService
         return Configure::read('appDb.' . $name);
     }
 
+    /**
+     * Verschlüsselt ein Geheimnis (z. B. SMTP-Passwort) vor dem Speichern in der Datenbank.
+     * Schlüssel = Security.salt (in custom_config.php). Ändert man den Salt, sind gespeicherte Werte nicht mehr lesbar.
+     */
+    public static function encryptSecret(string $plain): string
+    {
+        if ($plain === '') {
+            return '';
+        }
+        return base64_encode(\Cake\Utility\Security::encrypt($plain, (string)Configure::read('Security.salt')));
+    }
+
+    /**
+     * Entschlüsselt ein gespeichertes Geheimnis. Ist der Wert nicht verschlüsselt (Altbestand), wird er unverändert zurückgegeben.
+     */
+    public static function decryptSecret(string $stored): string
+    {
+        if ($stored === '') {
+            return '';
+        }
+        $raw = base64_decode($stored, true);
+        if ($raw === false) {
+            return $stored;
+        }
+        try {
+            $plain = \Cake\Utility\Security::decrypt($raw, (string)Configure::read('Security.salt'));
+        } catch (\Throwable $e) {
+            return $stored;
+        }
+        return is_string($plain) ? $plain : $stored;
+    }
+
     public static function getMode(): string
     {
         $mode = (string)self::readSetting('FCS_MAIL_TRANSPORT');
@@ -116,7 +148,7 @@ class MailTransportService
     {
         $region = trim((string)self::readSetting('FCS_SES_REGION'));
         $username = trim((string)self::readSetting('FCS_SES_SMTP_USERNAME'));
-        $password = (string)self::readSetting('FCS_SES_SMTP_PASSWORD');
+        $password = self::decryptSecret((string)self::readSetting('FCS_SES_SMTP_PASSWORD'));
         if ($region === '' || $username === '' || $password === '') {
             return null;
         }

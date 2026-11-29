@@ -104,8 +104,11 @@ $this->element('addScript', [
                 echo '<td>';
 
                 $isFontConfig = in_array($configuration->name, ['FCS_FONT_HEADER_PROMO_TITLE', 'FCS_FONT_BLOCK_HEADING']);
+                $isSecret = str_ends_with($configuration->name, '_PASSWORD');
                 echo match($configuration->type) {
-                    'number', 'text', 'textarea', 'textarea_big' => $configuration->value,
+                    'number', 'text', 'textarea', 'textarea_big' => $isSecret
+                        ? ($configuration->value !== '' ? '••••••••' : '')
+                        : $configuration->value,
                     'textarea_css' => !empty(trim($configuration->value)) ? __('Custom CSS is available.') : __('No custom CSS available.'),
                     'dropdown' => $isFontConfig
                         ? $this->Configuration->getFontPreview($configuration->name, $configuration->value)

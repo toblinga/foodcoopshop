@@ -65,7 +65,6 @@ foreach ($blogPostList as $blogPost) {
             echo '<span class="blog-card-more">Weiterlesen &rarr;</span>';
         echo '</span>';
     echo '</span>';
-    echo '<span class="date">' . $blogPost->modified->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateNTimeShort')) . '</span>';
     echo '</a>';
 }
 echo '</div>';

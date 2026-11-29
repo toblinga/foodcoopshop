@@ -96,6 +96,14 @@ class ConfigurationsController extends AdminAppController
             $validatorExists = true;
         }
 
+        // Passwort-Felder: leer lassen = bisherigen Wert behalten
+        $isSecret = str_ends_with($configuration->name, '_PASSWORD');
+        $requestData = $this->getRequest()->getData();
+        if ($isSecret && ($requestData['Configurations']['value'] ?? '') === '') {
+            unset($requestData['Configurations']['value']);
+            $this->setRequest($this->getRequest()->withParsedBody($requestData));
+        }
+
         $configuration = $configurationsTable->patchEntity(
             $configuration,
             $this->getRequest()->getData(),
@@ -111,10 +119,14 @@ class ConfigurationsController extends AdminAppController
             if ($configuration->type == 'textarea_css') {
                 $configuration->value = (new CssConfigurationService())->format($configuration->value);
             }
+            if ($isSecret && $configuration->value !== '') {
+                $configuration->value = \App\Services\MailTransportService::encryptSecret($configuration->value);
+            }
             $configuration = $configurationsTable->save($configuration);
             $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
             $this->Flash->success(__('The_setting_has_been_changed_successfully.'));
-            $actionLogsTable->customSave('configuration_changed', $this->identity->getId(), 0, 'configurations', __('The_setting_{0}_has_been_changed_to_{1}.', ['"' . $configuration->name . '"', '<i>"' . $configuration->value . '"</i>']));
+            $logValue = str_ends_with($configuration->name, '_PASSWORD') ? '********' : $configuration->value;
+            $actionLogsTable->customSave('configuration_changed', $this->identity->getId(), 0, 'configurations', __('The_setting_{0}_has_been_changed_to_{1}.', ['"' . $configuration->name . '"', '<i>"' . $logValue . '"</i>']));
             if ($configuration->name == PickupDayExceptionService::CONFIGURATION_NAME) {
                 return $this->redirect(Configure::read('app.slugHelper')->getConfigurationEdit($configuration->name));
             }
