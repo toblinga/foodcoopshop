@@ -6,17 +6,18 @@ use Migrations\BaseMigration;
 /**
  * Verschlüsselt das bereits gespeicherte SES-SMTP-Passwort (FCS_SES_SMTP_PASSWORD).
  * Bereits verschlüsselte Werte bleiben unverändert (mehrfaches Ausführen ist sicher).
- * Hinweis: Der Schlüssel ist Security.salt. Ein geänderter Salt macht den Wert unlesbar.
+ * Hinweis: Der Schlüssel ist Security.secretKey (nicht der Salt). Ein geänderter Schlüssel macht den Wert unlesbar.
+ * fetchRow() liefert ein assoziatives Array, deshalb Zugriff über den Spaltennamen 'value'.
  */
 class EncryptSesPassword extends BaseMigration
 {
     public function up(): void
     {
         $row = $this->fetchRow("SELECT value FROM fcs_configuration WHERE name = 'FCS_SES_SMTP_PASSWORD'");
-        if (!$row || (string)$row[0] === '') {
+        if (!$row || (string)$row['value'] === '') {
             return;
         }
-        $stored = (string)$row[0];
+        $stored = (string)$row['value'];
         if (\App\Services\MailTransportService::decryptSecret($stored) !== $stored) {
             return; // bereits verschlüsselt
         }
@@ -28,10 +29,10 @@ class EncryptSesPassword extends BaseMigration
     public function down(): void
     {
         $row = $this->fetchRow("SELECT value FROM fcs_configuration WHERE name = 'FCS_SES_SMTP_PASSWORD'");
-        if (!$row || (string)$row[0] === '') {
+        if (!$row || (string)$row['value'] === '') {
             return;
         }
-        $plain = \App\Services\MailTransportService::decryptSecret((string)$row[0]);
+        $plain = \App\Services\MailTransportService::decryptSecret((string)$row['value']);
         $this->execute("UPDATE fcs_configuration SET value = '" . addslashes($plain) . "' WHERE name = 'FCS_SES_SMTP_PASSWORD'");
     }
 }

@@ -70,15 +70,30 @@ class MailTransportService
     }
 
     /**
+     * Schlüssel für die Verschlüsselung von Geheimnissen (z. B. SES-SMTP-Passwort).
+     * Eigener Schlüssel Security.secretKey in custom_config.php (mind. 32 Zeichen).
+     * Bewusst NICHT der Security.salt: der Salt fließt in Transaktions- und Kundencodes ein,
+     * ein Wechsel würde deren Zuordnung (z. B. Überweisungen) brechen.
+     */
+    private static function getSecretKey(): string
+    {
+        $key = (string)Configure::read('Security.secretKey');
+        if (strlen($key) < 32) {
+            throw new \RuntimeException('Security.secretKey fehlt oder ist zu kurz (mind. 32 Zeichen) in custom_config.php.');
+        }
+        return $key;
+    }
+
+    /**
      * Verschlüsselt ein Geheimnis (z. B. SMTP-Passwort) vor dem Speichern in der Datenbank.
-     * Schlüssel = Security.salt (in custom_config.php). Ändert man den Salt, sind gespeicherte Werte nicht mehr lesbar.
+     * Ändert man den Schlüssel Security.secretKey, sind gespeicherte Werte nicht mehr lesbar.
      */
     public static function encryptSecret(string $plain): string
     {
         if ($plain === '') {
             return '';
         }
-        return base64_encode(\Cake\Utility\Security::encrypt($plain, (string)Configure::read('Security.salt')));
+        return base64_encode(\Cake\Utility\Security::encrypt($plain, self::getSecretKey()));
     }
 
     /**
@@ -94,7 +109,7 @@ class MailTransportService
             return $stored;
         }
         try {
-            $plain = \Cake\Utility\Security::decrypt($raw, (string)Configure::read('Security.salt'));
+            $plain = \Cake\Utility\Security::decrypt($raw, self::getSecretKey());
         } catch (\Throwable $e) {
             return $stored;
         }
