@@ -1439,6 +1439,10 @@ body.carts .cart:not(#cart) .btn-success.btn-order {
     margin-bottom: 20px;
     height: 300px;
 }
+/* carousel only takes horizontal swipes; vertical touch gestures keep scrolling the page */
+.blog-wrapper.swiper {
+    touch-action: pan-y;
+}
 .blog-wrapper::after {
     content: '';
     display: table;
