@@ -7,6 +7,7 @@ use App\Mailer\AppMailer;
 use App\Model\Entity\Customer;
 use Cake\Core\Configure;
 use Cake\I18n\DateTime;
+use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Security;
 
@@ -76,6 +77,11 @@ class LoginOtpService
      */
     public function requestCode(Customer $customer): bool
     {
+        // Einmal-Code nur fuer Kundenkonten, nicht fuer Admin-Konten
+        if (!self::isEligible($customer)) {
+            return false;
+        }
+
         $table = TableRegistry::getTableLocator()->get('LoginOtps');
         $customerId = (int) $customer->id_customer;
         $now = DateTime::now();
@@ -105,6 +111,8 @@ class LoginOtpService
         ]);
         $table->saveOrFail($entity);
 
+        // Direktversand statt Queue: der Code darf nicht als Klartext in queued_jobs landen.
+        // Den Code im Fehlerfall nicht loggen, nur die Exception-Klasse.
         $email = new AppMailer();
         $email->viewBuilder()->setTemplate('login_otp_code');
         $email->setSubject(__('Your_one_time_code_for_{0}', [Configure::read('appDb.FCS_APP_NAME')]))
@@ -114,9 +122,26 @@ class LoginOtpService
                 'customer' => $customer,
                 'validityMinutes' => $validityMinutes,
             ]);
-        $email->addToQueue();
+        $email->setTransport(MailTransportService::getTransportName());
+        try {
+            MailTransportService::waitForSendSlot();
+            $email->deliver();
+        } catch (\Throwable $e) {
+            // Code als verbraucht markieren, damit er nicht mehr nutzbar ist
+            $table->updateAll(['used' => true], ['id' => $entity->id]);
+            Log::error('Einmal-Code-Mail konnte nicht gesendet werden: ' . get_class($e));
+            return false;
+        }
 
         return true;
+    }
+
+    /**
+     * Nur Kundenkonten duerfen sich per Einmal-Code anmelden (keine Admin- oder Superadmin-Konten).
+     */
+    public static function isEligible(Customer $customer): bool
+    {
+        return !$customer->isAdmin() && !$customer->isSuperadmin();
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Services\OrderCustomerService;
+use App\Authenticator\AppCookieAuthenticator;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
@@ -54,7 +55,7 @@ class AppController extends Controller
         $identity = $this->getRequest()->getAttribute('identity');
         $this->identity = $identity;
         $this->set('identity', $identity);
-        $this->enforceSessionInactivityTimeout();
+        $this->checkLoginState();
 
         if ($this->formProtectionEnabled && !$this->getRequest()->is('json') && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
             $this->loadComponent('FormProtection');
@@ -74,34 +75,53 @@ class AppController extends Controller
     }
 
     /**
-     * Sitzungs-Inaktivitaet (gilt fuer Passwort- und Einmal-Code-Login gleichermassen, da beide
-     * ueber denselben Authentication-Service und dieselbe Session angemeldet werden).
-     * Jeder Request eines angemeldeten Kontos setzt "FCS.lastActivity" in der Session neu.
-     * Ist der Zeitstempel aelter als FCS_SESSION_INACTIVITY_MINUTES (Standard 60, 0 = aus),
-     * wird abgemeldet (Session-Eintrag und Remember-me-Cookie werden entfernt).
+     * Anmeldezustand pruefen. Gilt fuer Passwort- und Einmal-Code-Login gleichermassen, da beide
+     * ueber dieselbe Authentication-Identitaet und Session angemeldet werden.
+     * - Sitzungsversion: Weicht "FCS.sessionVersion" in der Session von fcs_customer.session_version ab
+     *   (Passwortwechsel), wird abgemeldet. Fehlt der Eintrag (z. B. Cookie-Anmeldung in neuer Session),
+     *   wird die aktuelle Version uebernommen. Die Cookie-Anmeldung wird zusaetzlich durch den
+     *   Passwort-Hash im Cookie-Token ungueltig (AppCookieAuthenticator).
+     * - Cookie abgelaufen: War die Sitzung angemeldet (FCS.loggedIn) und ist jetzt keine Identitaet
+     *   mehr, erscheint ein Hinweis im aktuellen Request. Es gibt keine Weiterleitung.
+     * - Gleitende Verlaengerung: Bei jedem Request mit Cookie wird der Cookie neu gesetzt.
      * API-Requests mit Authorization-Header sind ausgenommen.
      */
-    protected function enforceSessionInactivityTimeout(): void
+    protected function checkLoginState(): void
     {
-        if ($this->identity === null || $this->getRequest()->hasHeader('Authorization')) {
+        if ($this->getRequest()->hasHeader('Authorization')) {
             return;
         }
-
-        $rawMinutes = Configure::read('appDb.FCS_SESSION_INACTIVITY_MINUTES');
-        $inactivityMinutes = $rawMinutes === null ? 60 : (int) $rawMinutes;
 
         $session = $this->getRequest()->getSession();
-        $now = time();
-        $lastActivity = $session->read('FCS.lastActivity');
 
-        if ($inactivityMinutes > 0 && is_int($lastActivity) && ($now - $lastActivity) > $inactivityMinutes * 60) {
-            $this->Authentication->logout();
-            $this->identity = null;
-            $this->set('identity', null);
+        if ($this->identity === null) {
+            if ($session->read('FCS.loggedIn') === true) {
+                $session->delete('FCS.loggedIn');
+                $session->delete('FCS.sessionVersion');
+                $this->Flash->error(__('You_have_been_signed_out.'));
+            }
             return;
         }
 
-        $session->write('FCS.lastActivity', $now);
+        $currentVersion = (int) $this->identity->get('session_version');
+        $sessionVersion = $session->read('FCS.sessionVersion');
+        if ($sessionVersion === null) {
+            $session->write('FCS.sessionVersion', $currentVersion);
+        } elseif ((int) $sessionVersion !== $currentVersion) {
+            $this->Authentication->logout();
+            $session->delete('FCS.loggedIn');
+            $session->delete('FCS.sessionVersion');
+            $this->identity = null;
+            $this->set('identity', null);
+            $this->Flash->error(__('You_have_been_signed_out.'));
+            return;
+        }
+
+        $session->write('FCS.loggedIn', true);
+
+        if (isset($this->getRequest()->getCookieParams()[AppCookieAuthenticator::COOKIE_NAME])) {
+            $this->Authentication->setIdentity($this->identity);
+        }
     }
 
     public function afterFilter(EventInterface $event): void
