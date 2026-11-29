@@ -5727,3 +5727,21 @@ msgstr "Newsletter: consent text in the signup form"
 
 msgid "Configuration_subtext_FCS_NEWSLETTER_CONSENT_TEXT"
 msgstr "Saved with every signup. The link to the privacy policy is added automatically."
+
+msgid "Configuration_text_FCS_NEWSLETTER_SIZE_WARNING_KB"
+msgstr "Newsletter: size warning (KB)"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_SIZE_WARNING_KB"
+msgstr "From this size the editor shows a red warning (mail is large). Sending stays possible. Default 200."
+
+msgid "Configuration_text_FCS_NEWSLETTER_SIZE_STOP_KB"
+msgstr "Newsletter: size limit for sending (KB)"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_SIZE_STOP_KB"
+msgstr "From this size sending is refused. Must not be below the warning. Default 500."
+
+msgid "The_size_warning_must_not_be_above_the_stop_limit."
+msgstr "The size warning must not be above the sending limit."
+
+msgid "The_stop_limit_must_not_be_below_the_size_warning."
+msgstr "The sending limit must not be below the size warning."

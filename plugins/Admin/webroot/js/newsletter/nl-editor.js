@@ -854,7 +854,46 @@
     function runCheck(opts) {
         finishEditing();
         return NLCheck.check({ doc: S.doc, meta: S.meta }, currentHtml(false), opts || {})
+            .then(function (res) { applySizeState(res); return res; })
             .catch(function (e) { return { failed: true, error: e.message, messages: [] }; });
+    }
+
+    // Mailgroesse (Server-Pruefung): Ampel in der Pruefung, Versandknopf bei "stop" gesperrt.
+    // Der Server prueft beim Versand ohnehin erneut.
+    function sizeStopText(res) {
+        return 'Zu groß zum Versenden: Die Mail ist ' + kbText(res.sizeBytes) + ' KB groß, die Grenze liegt bei ' + res.stopKb + ' KB. Bitte Bilder verkleinern oder Inhalt kürzen.';
+    }
+
+    function kbText(bytes) { return (bytes / 1024).toFixed(1).replace('.', ','); }
+
+    function applySizeState(res) {
+        var btn = $('#btn-send');
+        if (!btn || !res || !res.sizeLevel) return;
+        var blocked = res.sizeLevel === 'stop';
+        btn.disabled = blocked;
+        btn.title = blocked ? sizeStopText(res) : '';
+    }
+
+    function refreshSize() {
+        NLCheck.check({ doc: S.doc, meta: S.meta }, currentHtml(false), {})
+            .then(applySizeState).catch(function () { /* naechste Pruefung zeigt den Fehler */ });
+    }
+
+    function sizeBlock(res) {
+        var lvl = res.sizeLevel;
+        var label = lvl === 'stop' ? 'Zu groß zum Versenden' : (lvl === 'warning' ? 'Mail ist groß' : 'Größe in Ordnung');
+        var box = h('div', { class: 'check-sum ' + (lvl === 'stop' ? 'bad' : (lvl === 'warning' ? 'warn' : 'good')), 'aria-live': 'polite' },
+            '<span class="dot ' + (lvl === 'ok' ? 'green' : 'red') + '" aria-hidden="true"></span><span>' + esc(label) + '</span> ' +
+            '<span class="score">' + esc(kbText(res.sizeBytes)) + ' KB</span>');
+        var frag = h('div', {}, '');
+        frag.appendChild(box);
+        frag.appendChild(h('small', { class: 'help' }, 'Warnung ab ' + esc(res.warningKb) + ' KB, Versand gesperrt ab ' + esc(res.stopKb) + ' KB.'));
+        if (res.linkedImageCount > 0) {
+            frag.appendChild(h('small', { class: 'help' }, res.linkedImageCount === 1
+                ? 'Ein verlinktes Bild wird nicht mitgezählt.'
+                : esc(res.linkedImageCount) + ' verlinkte Bilder werden nicht mitgezählt.'));
+        }
+        return frag;
     }
 
     function focusField(field) {
@@ -872,6 +911,7 @@
             box.appendChild(h('small', { class: 'help' }, esc(res.error || '') + ' Testmail und Versand bleiben möglich.'));
             return;
         }
+        if (res.sizeLevel) box.appendChild(sizeBlock(res));
         var n = { error: 0, warning: 0, info: 0 };
         msgs.forEach(function (m) { n[m.level] = (n[m.level] || 0) + 1; });
         var r = res.result || {};
@@ -956,9 +996,10 @@
      * beim Versand an alle muss zusaetzlich "Ich habe die Fehler gelesen" angehakt sein.
      * fn bekommt das Pruefergebnis (fuer die Warnungszahl im Versanddialog).
      */
-    function guarded(actionLabel, fn, requireAck) {
+    function guarded(actionLabel, fn, requireAck, blockOnSize) {
         toast('Prüfe …');
         runCheck({ checkLinks: true }).then(function (res) {
+            if (blockOnSize && res.sizeLevel === 'stop') { toast(sizeStopText(res)); return; }
             var errs = (res.messages || []).filter(function (m) { return m.level === 'error'; });
             if (!errs.length) { fn(res); return; }
             var box = h('div', {});
@@ -1048,7 +1089,7 @@
                     } }]
                 });
             });
-        }, true);
+        }, true, true);
     }
 
     function showProgress() {
@@ -1115,6 +1156,7 @@
         renderCanvas(); renderPanel(); commit();
         if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) setDevice('mobile');
         setStatus('Entwurf geladen', 'ok');
+        refreshSize();
     }
 
     root.NLEditor = {
