@@ -19,6 +19,7 @@ use App\Services\SanitizeService;
 use App\Model\Entity\Customer;
 use Cake\Http\Response;
 use App\Model\Table\CartsTable;
+use App\Services\LoginOtpService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -59,6 +60,8 @@ class CustomersController extends FrontendController
         $this->Authentication->allowUnauthenticated([
             'login',
             'logout',
+            'loginOtp',
+            'loginOtpVerify',
             'registration',
             'registrationSuccessful',
             'newPasswordRequest',
@@ -517,6 +520,87 @@ class CustomersController extends FrontendController
             $this->cartService->doEmptyCart();
         }
 
+    }
+
+    /**
+     * Einmal-Code-Login, Schritt 1: E-Mail eingeben, Code wird versendet.
+     * Die Antwort ist immer gleich, damit nicht erkennbar ist, ob ein Konto existiert.
+     */
+    public function loginOtp(): ?Response
+    {
+        if (!LoginOtpService::isEnabled()) {
+            throw new NotFoundException();
+        }
+        if ($this->identity !== null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getHome());
+        }
+
+        $this->set('title_for_layout', __('Sign_in_with_one_time_code'));
+
+        if ($this->getRequest()->is('post')) {
+            $session = $this->getRequest()->getSession();
+            $session->delete(LoginOtpService::SESSION_KEY_CUSTOMER_ID);
+
+            $email = trim((string) $this->getRequest()->getData('email'));
+            // gleiche Suche wie beim Passwort-Login (Customers::findAuth: nur aktive Konten)
+            $customer = $email === '' ? null : $this->getTableLocator()->get('Customers')->find('auth')
+                ->where(['Customers.email' => $email])
+                ->first();
+
+            if ($customer !== null) {
+                $loginOtpService = new LoginOtpService();
+                if ($loginOtpService->requestCode($customer)) {
+                    $session->write(LoginOtpService::SESSION_KEY_CUSTOMER_ID, (int) $customer->id_customer);
+                }
+            }
+
+            $this->Flash->success(__('If_an_account_exists_a_code_was_sent'));
+            return $this->redirect(['controller' => 'Customers', 'action' => 'loginOtpVerify']);
+        }
+
+        return null;
+    }
+
+    /**
+     * Einmal-Code-Login, Schritt 2: Code pruefen und anmelden (gleicher Authentication-Mechanismus wie Passwort-Login).
+     */
+    public function loginOtpVerify(): ?Response
+    {
+        if (!LoginOtpService::isEnabled()) {
+            throw new NotFoundException();
+        }
+        if ($this->identity !== null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getHome());
+        }
+
+        $this->set('title_for_layout', __('Sign_in_with_one_time_code'));
+
+        if ($this->getRequest()->is('post')) {
+            $session = $this->getRequest()->getSession();
+            $customerId = (int) $session->read(LoginOtpService::SESSION_KEY_CUSTOMER_ID);
+            $code = (string) $this->getRequest()->getData('code');
+
+            $loginOtpService = new LoginOtpService();
+            $isValid = $customerId > 0 && $loginOtpService->verifyCode($customerId, $code);
+            if (!$isValid) {
+                $this->Flash->error(__('The_one_time_code_is_invalid_or_expired'));
+                return null;
+            }
+
+            $customer = $this->getTableLocator()->get('Customers')->find('auth')
+                ->where(['Customers.id_customer' => $customerId])
+                ->first();
+            $session->delete(LoginOtpService::SESSION_KEY_CUSTOMER_ID);
+            if ($customer === null) {
+                $this->Flash->error(__('The_one_time_code_is_invalid_or_expired'));
+                return null;
+            }
+
+            $this->Authentication->setIdentity($customer);
+            return $this->redirect(Configure::read('app.slugHelper')->getHome());
+        }
+
+        return null;
     }
 
     public function logout(): Response
