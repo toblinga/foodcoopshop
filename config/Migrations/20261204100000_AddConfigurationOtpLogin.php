@@ -4,10 +4,10 @@ declare(strict_types=1);
 use Migrations\BaseMigration;
 
 /**
- * Einmal-Code-Login per E-Mail und Sitzungs-Inaktivitaet:
+ * Einmal-Code-Login per E-Mail und Remember-me-Cookie:
  * - FCS_OTP_LOGIN_ENABLED: 1 = Option "Einmal-Code per E-Mail" auf der Login-Seite anzeigen, 0 = aus
  * - FCS_OTP_VALIDITY_MINUTES: Gueltigkeit eines Codes in Minuten (Standard 10)
- * - FCS_SESSION_INACTIVITY_MINUTES: Inaktivitaet in Minuten, nach der abgemeldet wird (Standard 60, 0 = aus)
+ * - FCS_REMEMBER_ME_DAYS: Lebensdauer des Remember-me-Cookies in Tagen, gleitend verlaengert (Standard 180)
  *
  * Die Zeilen werden nur angelegt, wenn es sie noch nicht gibt (mehrfaches Ausfuehren ist sicher).
  */
@@ -21,7 +21,7 @@ class AddConfigurationOtpLogin extends BaseMigration
         return [
             ['FCS_OTP_LOGIN_ENABLED', '1', 'number', 3420],
             ['FCS_OTP_VALIDITY_MINUTES', '10', 'number', 3421],
-            ['FCS_SESSION_INACTIVITY_MINUTES', '60', 'number', 3422],
+            ['FCS_REMEMBER_ME_DAYS', '180', 'number', 3422],
         ];
     }
 
