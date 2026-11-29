@@ -30,6 +30,12 @@ trait EditTrait
         $this->set('title_for_layout', __('Edit_my_profile'));
         $this->_processForm($this->identity->getId());
         if (empty($this->getRequest()->getData())) {
+            // Sitzungsuebersicht nur fuer das eigene Konto
+            $customerId = (int) $this->identity->getId();
+            $this->set('customerSessions', (new \App\Services\CustomerSessionService())->listActiveSessions(
+                $customerId,
+                \App\Services\CustomerSessionService::getCurrentToken($this->getRequest()),
+            ));
             return $this->render('edit');
         }
         return null;

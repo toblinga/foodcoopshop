@@ -5856,3 +5856,51 @@ msgstr "Your one-time code is:"
 
 msgid "Code_valid_for_{0}_minutes"
 msgstr "The code is valid for {0} minutes. If you did not request it, you can ignore this email."
+
+msgid "Session_overview_title"
+msgstr "Active sessions"
+
+msgid "Session_overview_none"
+msgstr "No active sessions."
+
+msgid "Session_overview_created"
+msgstr "Signed in on"
+
+msgid "Session_overview_last_seen"
+msgstr "Last active"
+
+msgid "Session_overview_method"
+msgstr "Sign-in method"
+
+msgid "Session_overview_device"
+msgstr "Device"
+
+msgid "Session_overview_current"
+msgstr "this session"
+
+msgid "Session_overview_end"
+msgstr "End"
+
+msgid "Session_overview_end_others"
+msgstr "End all other sessions"
+
+msgid "Session_overview_end_all"
+msgstr "End all sessions"
+
+msgid "Session_overview_method_password"
+msgstr "Password"
+
+msgid "Session_overview_method_otp"
+msgstr "One-time code"
+
+msgid "Session_overview_unknown_device"
+msgstr "Unknown device"
+
+msgid "Session_overview_ended"
+msgstr "The session has been ended."
+
+msgid "Session_overview_ended_others"
+msgstr "All other sessions have been ended."
+
+msgid "Session_overview_ended_all"
+msgstr "All sessions have been ended."

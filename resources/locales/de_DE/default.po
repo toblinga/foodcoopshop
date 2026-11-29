@@ -6182,3 +6182,51 @@ msgstr "Dein Einmal-Code lautet:"
 
 msgid "Code_valid_for_{0}_minutes"
 msgstr "Der Code ist {0} Minuten gültig. Falls du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren."
+
+msgid "Session_overview_title"
+msgstr "Aktive Sitzungen"
+
+msgid "Session_overview_none"
+msgstr "Keine aktiven Sitzungen."
+
+msgid "Session_overview_created"
+msgstr "Angemeldet am"
+
+msgid "Session_overview_last_seen"
+msgstr "Zuletzt aktiv"
+
+msgid "Session_overview_method"
+msgstr "Anmeldeweg"
+
+msgid "Session_overview_device"
+msgstr "Gerät"
+
+msgid "Session_overview_current"
+msgstr "diese Sitzung"
+
+msgid "Session_overview_end"
+msgstr "Beenden"
+
+msgid "Session_overview_end_others"
+msgstr "Alle anderen beenden"
+
+msgid "Session_overview_end_all"
+msgstr "Alle Sitzungen beenden"
+
+msgid "Session_overview_method_password"
+msgstr "Passwort"
+
+msgid "Session_overview_method_otp"
+msgstr "Einmal-Code"
+
+msgid "Session_overview_unknown_device"
+msgstr "Unbekanntes Gerät"
+
+msgid "Session_overview_ended"
+msgstr "Die Sitzung wurde beendet."
+
+msgid "Session_overview_ended_others"
+msgstr "Alle anderen Sitzungen wurden beendet."
+
+msgid "Session_overview_ended_all"
+msgstr "Alle Sitzungen wurden beendet."

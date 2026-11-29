@@ -249,7 +249,12 @@ if ($identity->isSuperadmin()) {
     echo '<a class="delete-customer-button btn btn-danger" href="javascript:void(0);">'.__('Delete_member_irrevocably?').'</a>';
 }
 
-echo $this->Form->end(); ?>
+echo $this->Form->end();
+
+// Sitzungsuebersicht (eigenes Konto): ausserhalb des Profil-Formulars, da die Aktionen eigene Formulare sind
+if ($isOwnProfile && isset($customerSessions)) {
+    echo $this->element('customerSessions', ['sessions' => $customerSessions]);
+} ?>
 
 <div class="sc"></div>
 
