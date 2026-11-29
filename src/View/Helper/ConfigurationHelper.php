@@ -66,6 +66,13 @@ class ConfigurationHelper extends Helper
                 return [
                     'own_smtp' => __('Mail_transport_own_smtp'),
                     'relay' => __('Mail_transport_relay'),
+                    'ses' => __('Mail_transport_ses'),
+                ];
+            case 'FCS_SES_TLS':
+                return [
+                    'tls' => __('Ses_tls_starttls'),
+                    'ssl' => __('Ses_tls_ssl'),
+                    'none' => __('Ses_tls_none'),
                 ];
             case 'FCS_CASHLESS_PAYMENT_ADD_TYPE':
                 return $this->getCashlessPaymentAddTypeOptions();
