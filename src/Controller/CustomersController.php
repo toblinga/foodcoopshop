@@ -20,6 +20,7 @@ use App\Model\Entity\Customer;
 use Cake\Http\Response;
 use App\Model\Table\CartsTable;
 use App\Services\LoginOtpService;
+use App\Authenticator\AppCookieAuthenticator;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -591,11 +592,15 @@ class CustomersController extends FrontendController
                 ->where(['Customers.id_customer' => $customerId])
                 ->first();
             $session->delete(LoginOtpService::SESSION_KEY_CUSTOMER_ID);
-            if ($customer === null) {
+            if ($customer === null || !LoginOtpService::isEligible($customer)) {
                 $this->Flash->error(__('The_one_time_code_is_invalid_or_expired'));
                 return null;
             }
 
+            // Remember-me-Cookie fuer den Einmal-Code-Login setzen (gleitende Lebensdauer)
+            $this->setRequest($this->getRequest()->withAttribute(AppCookieAuthenticator::ATTRIBUTE_REMEMBER_ME, true));
+            $session->write('FCS.sessionVersion', (int) $customer->get('session_version'));
+            $session->write('FCS.loggedIn', true);
             $this->Authentication->setIdentity($customer);
             return $this->redirect(Configure::read('app.slugHelper')->getHome());
         }
