@@ -6,6 +6,9 @@ namespace App\Controller;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\OrderCustomerService;
 use App\Authenticator\AppCookieAuthenticator;
+use App\Services\CustomerSessionService;
+use Cake\Http\Cookie\Cookie;
+use Cake\I18n\DateTime;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
@@ -131,25 +134,90 @@ class AppController extends Controller
             return;
         }
 
+        $customerId = (int) $this->identity->getId();
+        $sessionService = new CustomerSessionService();
+        $userAgent = $this->getRequest()->getHeaderLine('User-Agent');
+        $token = CustomerSessionService::getCurrentToken($this->getRequest());
+
+        // 1. Sitzungsversion (Passwortwechsel, "alle beenden")
         $currentVersion = (int) $this->identity->get('session_version');
-        $sessionVersion = $session->read('FCS.sessionVersion');
+        $sessionVersion = $session->read(CustomerSessionService::SESSION_KEY_VERSION);
         if ($sessionVersion === null) {
-            $session->write('FCS.sessionVersion', $currentVersion);
+            $session->write(CustomerSessionService::SESSION_KEY_VERSION, $currentVersion);
         } elseif ((int) $sessionVersion !== $currentVersion) {
-            $this->Authentication->logout();
-            $session->delete('FCS.loggedIn');
-            $session->delete('FCS.sessionVersion');
-            $this->identity = null;
-            $this->set('identity', null);
+            $this->endCurrentLogin($customerId, $token);
             $this->Flash->error(__('You_have_been_signed_out.'));
             return;
         }
 
-        $session->write('FCS.loggedIn', true);
+        // 2. Sitzungseintrag: neue Anmeldung anlegen, sonst pruefen ob der Eintrag noch gilt
+        $pendingMethod = $session->read(CustomerSessionService::SESSION_KEY_PENDING_LOGIN);
+        $session->delete(CustomerSessionService::SESSION_KEY_PENDING_LOGIN);
+        if (is_string($pendingMethod) && $pendingMethod !== '') {
+            $token = $sessionService->createSession($customerId, $pendingMethod, $userAgent);
+            $row = $sessionService->findOwnSession($customerId, $token);
+        } else {
+            $row = $token !== null ? $sessionService->findOwnSession($customerId, $token) : null;
+            if ($row !== null && (bool) $row->get('revoked')) {
+                $this->endCurrentLogin($customerId, $token);
+                $this->Flash->error(__('You_have_been_signed_out.'));
+                return;
+            }
+            if ($row === null) {
+                // Anmeldung ohne Eintrag (z. B. Altbestand oder Cookie-Anmeldung): Eintrag nachtragen
+                $token = $sessionService->createSession($customerId, CustomerSessionService::METHOD_PASSWORD, $userAgent);
+                $row = $sessionService->findOwnSession($customerId, $token);
+            }
+        }
+        if ($row !== null) {
+            $sessionService->touchSession($row);
+        }
 
+        $session->write(CustomerSessionService::SESSION_KEY_TOKEN, $token);
+        $session->write('FCS.loggedIn', true);
+        $this->setResponse($this->getResponse()->withCookie(Cookie::create(
+            CustomerSessionService::COOKIE_NAME,
+            $token,
+            [
+                'expires' => DateTime::now()->addDays(CustomerSessionService::getRememberMeDays()),
+                'path' => '/',
+                'httponly' => true,
+                'secure' => $this->getRequest()->is('ssl'),
+                'samesite' => Cookie::SAMESITE_LAX,
+            ],
+        )));
+
+        // 3. Gleitende Verlaengerung des Remember-me-Cookies
         if (isset($this->getRequest()->getCookieParams()[AppCookieAuthenticator::COOKIE_NAME])) {
             $this->Authentication->setIdentity($this->identity);
         }
+    }
+
+    /**
+     * Beendet die Anmeldung dieses Browsers: Eintrag revoken, Cookies entfernen, abmelden.
+     */
+    protected function endCurrentLogin(int $customerId, ?string $token): void
+    {
+        if ($token !== null) {
+            $sessionService = new CustomerSessionService();
+            $row = $sessionService->findOwnSession($customerId, $token);
+            if ($row !== null) {
+                $sessionService->revokeOwnSession($customerId, (int) $row->get('id'));
+            }
+        }
+
+        $this->Authentication->logout();
+
+        $session = $this->getRequest()->getSession();
+        $session->delete('FCS.loggedIn');
+        $session->delete(CustomerSessionService::SESSION_KEY_VERSION);
+        $session->delete(CustomerSessionService::SESSION_KEY_TOKEN);
+        $this->setResponse($this->getResponse()->withCookie(
+            Cookie::create(CustomerSessionService::COOKIE_NAME, '')->withExpired(),
+        ));
+
+        $this->identity = null;
+        $this->set('identity', null);
     }
 
     public function afterFilter(EventInterface $event): void
