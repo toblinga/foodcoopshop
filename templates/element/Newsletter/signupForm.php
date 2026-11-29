@@ -88,6 +88,7 @@ $headingClass = $headingFont !== '' ? 'font-' . $headingFont : '';
                 'id' => $idPrefix . '-website',
                 'tabindex' => '-1',
                 'autocomplete' => 'off',
+                'aria-hidden' => 'true',
                 'value' => '',
             ]); ?>
         </div>
