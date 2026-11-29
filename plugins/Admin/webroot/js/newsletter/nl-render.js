@@ -28,8 +28,12 @@
         head: "Georgia, 'Times New Roman', Times, serif"
     };
 
+    // Hauptfarbe der Foodcoop (FCS-Einstellung app.customThemeMainColor, kommt als NL_CONFIG.brandColor); Fallback #800000
+    var cfgBrand = root.NL_CONFIG && root.NL_CONFIG.brandColor;
+    if (/^#[0-9a-fA-F]{6}$/.test(String(cfgBrand || ''))) { T.brand = cfgBrand; }
+
     /** Farben, die im Text-Editor angeboten werden (Corporate Design). */
-    var CD_COLORS = ['#800000', '#a64d4d', '#5c0000', '#2b2b2b', '#6b6b6b', '#4d7a2f', '#ffffff'];
+    var CD_COLORS = [T.brand, '#a64d4d', '#5c0000', '#2b2b2b', '#6b6b6b', '#4d7a2f', '#ffffff'];
 
     var BG = { white: T.white, soft: T.soft, brand: T.brand };
 
