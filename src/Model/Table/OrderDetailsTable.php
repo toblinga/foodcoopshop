@@ -645,6 +645,37 @@ class OrderDetailsTable extends AppTable
     }
 
     /**
+     * Number of orders (distinct pickup days) per customer up to and including $upToPickupDay (Y-m-d).
+     * Uses one aggregated query for all given customers.
+     *
+     * @param list<int> $customerIds
+     * @return array<int, int>
+     */
+    public function getOrderCountUpToPickupDayByCustomerIds(array $customerIds, string $upToPickupDay): array
+    {
+        if (empty($customerIds)) {
+            return [];
+        }
+
+        $query = $this->find('all', conditions: [
+            'OrderDetails.id_customer IN' => $customerIds,
+            'OrderDetails.pickup_day <=' => $upToPickupDay,
+        ]);
+        $query->select([
+            'OrderDetails.id_customer',
+            'order_count' => $query->func()->count('DISTINCT(OrderDetails.pickup_day)'),
+        ]);
+        $query->groupBy('OrderDetails.id_customer');
+
+        $countMap = [];
+        foreach ($query->toArray() as $result) {
+            $countMap[(int) $result->id_customer] = (int) $result->order_count;
+        }
+
+        return $countMap;
+    }
+
+    /**
      * @param list<int> $customerIds
      * @return array<int, Date>
      */
@@ -854,9 +885,10 @@ class OrderDetailsTable extends AppTable
 
     /**
      * @param list<\App\Model\Entity\OrderDetail> $orderDetails
+     * @param string|null $upToPickupDay Y-m-d; if set, the cumulative order count of each customer up to this day is added
      * @return list<array<string, mixed>>
      */
-    public function prepareOrderDetailsGroupedByCustomer(array $orderDetails): array
+    public function prepareOrderDetailsGroupedByCustomer(array $orderDetails, ?string $upToPickupDay = null): array
     {
         $preparedOrderDetails = [];
         foreach ($orderDetails as $orderDetail) {
@@ -886,9 +918,25 @@ class OrderDetailsTable extends AppTable
             $preparedOrderDetails[] = $preparedOrderDetail;
         }
 
+        // one aggregated query per map instead of one query per customer
+        $customerIds = array_values(array_unique(array_map(fn($row) => (int) $row['customer_id'], $preparedOrderDetails)));
+        $differentPickupDayCounts = $this->getDifferentPickupDayCountByCustomerIds($customerIds);
+        $orderCountsUpToPickupDay = $upToPickupDay !== null
+            ? $this->getOrderCountUpToPickupDayByCustomerIds($customerIds, $upToPickupDay)
+            : [];
+
         foreach($preparedOrderDetails as &$orderDetail) {
-            $orderDetail['different_pickup_day_count'] = $this->getDifferentPickupDayCountByCustomerId($orderDetail['customer_id']);
+            $customerId = (int) $orderDetail['customer_id'];
+            $orderDetail['different_pickup_day_count'] = $differentPickupDayCounts[$customerId] ?? 0;
+            if ($upToPickupDay !== null) {
+                $orderCount = $orderCountsUpToPickupDay[$customerId] ?? 0;
+                $orderDetail['order_count_up_to_pickup_day'] = $orderCount;
+                if ($orderCount > 0 && $orderCount % 10 === 0) {
+                    $orderDetail['row_class'] = array_merge($orderDetail['row_class'] ?? [], ['order-count-milestone']);
+                }
+            }
         }
+        unset($orderDetail);
         return $preparedOrderDetails;
     }
 

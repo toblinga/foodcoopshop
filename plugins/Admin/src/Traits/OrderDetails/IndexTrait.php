@@ -131,7 +131,7 @@ trait IndexTrait
             ],
         ])->toArray();
 
-        $orderDetails = $this->prepareGroupedOrderDetails($orderDetails, $groupBy);
+        $orderDetails = $this->prepareGroupedOrderDetails($orderDetails, $groupBy, $pickupDay);
 
         $this->set('orderDetails', $orderDetails);
 
@@ -175,7 +175,7 @@ trait IndexTrait
      * @param \App\Model\Entity\OrderDetail[] $orderDetails
      * @return \App\Model\Entity\OrderDetail[]|list<array<string, mixed>>
      */
-   private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy): array
+   private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy, array $pickupDay): array
     {
 
         $preparedOrderDetails = [];
@@ -183,7 +183,12 @@ trait IndexTrait
 
         switch ($groupBy) {
             case 'customer':
-                $preparedOrderDetails = $orderDetailsTable->prepareOrderDetailsGroupedByCustomer($orderDetails);
+                // cumulative order count up to the last viewed pickup day (end of range if a range is selected)
+                // pickupDay is empty when a single order detail is requested by id
+                $upToPickupDay = empty($pickupDay)
+                    ? null
+                    : Configure::read('app.timeHelper')->formatToDbFormatDate($pickupDay[count($pickupDay) - 1]);
+                $preparedOrderDetails = $orderDetailsTable->prepareOrderDetailsGroupedByCustomer($orderDetails, $upToPickupDay);
                 if (Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')) {
                     $invoicesTable = $this->getTableLocator()->get('Invoices');
                     foreach($preparedOrderDetails as &$orderDetail) {
