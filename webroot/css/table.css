@@ -169,3 +169,24 @@ table.list div.td-spanned > .right {
     flex: 1 1 auto;
     text-align: right;
 }
+/* order overview grouped by member: cumulative order count up to the viewed pickup day */
+table.list span.order-count-badge {
+    display: inline-block;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background-color: #dfdfdf;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+table.list tr.order-count-milestone td {
+    background-color: var(--warning-yellow);
+    color: white;
+    font-weight: bold;
+}
+table.list tr.order-count-milestone span.order-count-badge {
+    background-color: white;
+    color: #333;
+}

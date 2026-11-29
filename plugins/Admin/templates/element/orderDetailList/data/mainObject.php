@@ -121,6 +121,11 @@ if ($groupBy == 'customer') {
         ]).'"></i> ' . $name;
     }
     echo $name;
+    if (!empty($orderDetail['order_count_up_to_pickup_day'])) {
+        $orderCountTitle = __('Order_count_until_pickup_day_{0}', [$orderDetail['order_count_up_to_pickup_day']]);
+        echo ' <span class="order-count-badge" title="' . h($orderCountTitle) . '">'
+            . $orderDetail['order_count_up_to_pickup_day'] . '</span>';
+    }
     echo '</div>';
 }
 if ($groupBy == 'product') {

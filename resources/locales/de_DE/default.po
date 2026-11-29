@@ -2811,6 +2811,9 @@ msgstr "Neuer Wert"
 msgid "Newbie_has_{0}_orders."
 msgstr "Neuling: Hat erst {0}x bestellt."
 
+msgid "Order_count_until_pickup_day_{0}"
+msgstr "Bestellungen bis einschließlich Abholtag: {0}"
+
 msgid "News"
 msgstr "Aktuelles"
 
