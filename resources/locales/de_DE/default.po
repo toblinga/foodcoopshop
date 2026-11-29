@@ -1,4 +1,4 @@
-msgid "(Link_only_works_for_superadmins)."
+﻿msgid "(Link_only_works_for_superadmins)."
 msgstr "(Link nur für Superadmins)."
 
 msgid "1_day_ahead"
@@ -7067,3 +7067,35 @@ msgstr "Variante neu angelegt"
 
 msgid "API_log_template"
 msgstr "Vorlage"
+msgid "Sign_in_with_password"
+msgstr "Mit Passwort anmelden"
+
+msgid "Sign_in_with_one_time_code"
+msgstr "Einmal-Code per E-Mail"
+
+msgid "Send_one_time_code"
+msgstr "Code senden"
+
+msgid "One_time_code"
+msgstr "Einmal-Code"
+
+msgid "Request_new_code"
+msgstr "Neuen Code anfordern"
+
+msgid "Enter_the_code_sent_by_email"
+msgstr "Bitte gib den Code ein, den wir dir per E-Mail gesendet haben."
+
+msgid "If_an_account_exists_a_code_was_sent"
+msgstr "Wenn ein Konto existiert, wurde ein Code versendet."
+
+msgid "The_one_time_code_is_invalid_or_expired"
+msgstr "Der Code ist ungültig, abgelaufen oder wurde bereits verwendet."
+
+msgid "Your_one_time_code_for_{0}"
+msgstr "Dein Einmal-Code für {0}"
+
+msgid "Your_one_time_code_is"
+msgstr "Dein Einmal-Code lautet:"
+
+msgid "Code_valid_for_{0}_minutes"
+msgstr "Der Code ist {0} Minuten gültig. Falls du ihn nicht angefordert hast, kannst du diese E-Mail ignorieren."

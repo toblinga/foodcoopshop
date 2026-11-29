@@ -1,4 +1,4 @@
-msgid "(Link_only_works_for_superadmins)."
+﻿msgid "(Link_only_works_for_superadmins)."
 msgstr "(Link only works for superadmins)."
 
 msgid "1_day_ahead"
@@ -6730,3 +6730,35 @@ msgstr "variant created"
 
 msgid "API_log_template"
 msgstr "Template"
+msgid "Sign_in_with_password"
+msgstr "Sign in with password"
+
+msgid "Sign_in_with_one_time_code"
+msgstr "Sign in with a one-time code by email"
+
+msgid "Send_one_time_code"
+msgstr "Send code"
+
+msgid "One_time_code"
+msgstr "One-time code"
+
+msgid "Request_new_code"
+msgstr "Request a new code"
+
+msgid "Enter_the_code_sent_by_email"
+msgstr "Please enter the code we sent you by email."
+
+msgid "If_an_account_exists_a_code_was_sent"
+msgstr "If an account exists, a code has been sent."
+
+msgid "The_one_time_code_is_invalid_or_expired"
+msgstr "The code is invalid, expired or has already been used."
+
+msgid "Your_one_time_code_for_{0}"
+msgstr "Your one-time code for {0}"
+
+msgid "Your_one_time_code_is"
+msgstr "Your one-time code is:"
+
+msgid "Code_valid_for_{0}_minutes"
+msgstr "The code is valid for {0} minutes. If you did not request it, you can ignore this email."
