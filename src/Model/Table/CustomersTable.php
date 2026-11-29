@@ -49,7 +49,12 @@ class CustomersTable extends AppTable
     public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
         if (!$entity->isNew() && $entity->isDirty('passwd')) {
-            $entity->set('session_version', (int) $entity->get('session_version') + 1);
+            // Version aus der Datenbank lesen, nicht aus dem Entity (koennte partiell geladen sein)
+            $stored = $this->find()->select(['session_version'])->where(['id_customer' => $entity->get('id_customer')])->first();
+            $newVersion = ($stored !== null ? (int) $stored->get('session_version') : 0) + 1;
+            $entity->set('session_version', $newVersion);
+            // andere Sitzungen beenden, aktuelle behalten (innerhalb der Save-Transaktion)
+            \App\Services\CustomerSessionService::onPasswordChanged((int) $entity->get('id_customer'), $newVersion);
         }
     }
 

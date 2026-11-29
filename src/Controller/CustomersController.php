@@ -20,6 +20,8 @@ use Cake\Http\Response;
 use App\Model\Table\CartsTable;
 use App\Services\LoginOtpService;
 use App\Authenticator\AppCookieAuthenticator;
+use App\Services\CustomerSessionService;
+use Cake\Http\Cookie\Cookie;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -344,7 +346,8 @@ class CustomersController extends FrontendController
             if ($this->getRequest()->is('post')) {
                 $result = $this->Authentication->getResult();
                 if ($result->isValid()) {
-                    $target = $this->Authentication->getLoginRedirect() ?? Configure::read('app.slugHelper')->getHome();
+                    $this->getRequest()->getSession()->write(CustomerSessionService::SESSION_KEY_PENDING_LOGIN, CustomerSessionService::METHOD_PASSWORD);
+                    $target =$this->Authentication->getLoginRedirect() ?? Configure::read('app.slugHelper')->getHome();
                     return $this->redirect($target);
                 } else {
                     $errorMessageSigningInFailed = __('Signing_in_failed_account_inactive_or_password_wrong?');
@@ -596,6 +599,7 @@ class CustomersController extends FrontendController
             $this->setRequest($this->getRequest()->withAttribute(AppCookieAuthenticator::ATTRIBUTE_REMEMBER_ME, true));
             $session->write('FCS.sessionVersion', (int) $customer->get('session_version'));
             $session->write('FCS.loggedIn', true);
+            $session->write(CustomerSessionService::SESSION_KEY_PENDING_LOGIN, CustomerSessionService::METHOD_OTP);
             $this->Authentication->setIdentity($customer);
             return $this->redirect(Configure::read('app.slugHelper')->getHome());
         }
@@ -608,6 +612,19 @@ class CustomersController extends FrontendController
 
         $this->emptyCartOnSelfServiceLogout();
 
+        // Sitzungseintrag dieses Browsers beenden und Cookie entfernen
+        $token = CustomerSessionService::getCurrentToken($this->getRequest());
+        if ($this->identity !== null && $token !== null) {
+            $sessionService = new CustomerSessionService();
+            $row = $sessionService->findOwnSession((int) $this->identity->getId(), $token);
+            if ($row !== null) {
+                $sessionService->revokeOwnSession((int) $this->identity->getId(), (int) $row->get('id'));
+            }
+        }
+        $this->setResponse($this->getResponse()->withCookie(
+            Cookie::create(CustomerSessionService::COOKIE_NAME, '')->withExpired(),
+        ));
+
         $this->getRequest()->getSession()->destroy();
         $this->Flash->success(__('You_have_been_signed_out.'));
 
@@ -618,5 +635,69 @@ class CustomersController extends FrontendController
         }
         return $this->redirect($redirectUrl);
 
+    }
+
+    /**
+     * Sitzungsuebersicht: eine einzelne Sitzung des angemeldeten Kontos beenden.
+     * Die Sitzung wird ueber id_customer des angemeldeten Kontos gesucht (kein Zugriff auf fremde Sitzungen).
+     */
+    public function revokeOwnCustomerSession(int $sessionId): ?Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        if ($this->identity === null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getLogin());
+        }
+
+        $customerId = (int) $this->identity->getId();
+        $sessionService = new CustomerSessionService();
+        $token = CustomerSessionService::getCurrentToken($this->getRequest());
+        $currentRow = $token !== null ? $sessionService->findOwnSession($customerId, $token) : null;
+        $isCurrent = $currentRow !== null && (int) $currentRow->get('id') === $sessionId;
+
+        if ($sessionService->revokeOwnSession($customerId, $sessionId) === 0) {
+            throw new NotFoundException('session not found');
+        }
+
+        if ($isCurrent) {
+            $this->endCurrentLogin($customerId, null);
+            $this->Flash->success(__('Session_overview_ended'));
+            return $this->redirect(Configure::read('app.slugHelper')->getLogin());
+        }
+
+        $this->Flash->success(__('Session_overview_ended'));
+        return $this->redirect($this->referer());
+    }
+
+    /**
+     * Sitzungsuebersicht: alle anderen Sitzungen des Kontos beenden, die aktuelle bleibt.
+     */
+    public function revokeOtherOwnCustomerSessions(): ?Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        if ($this->identity === null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getLogin());
+        }
+
+        $token = CustomerSessionService::getCurrentToken($this->getRequest());
+        (new CustomerSessionService())->revokeOtherSessions((int) $this->identity->getId(), $token);
+        $this->Flash->success(__('Session_overview_ended_others'));
+        return $this->redirect($this->referer());
+    }
+
+    /**
+     * Sitzungsuebersicht: alle Sitzungen des Kontos beenden, inklusive der aktuellen. Erhoeht die Sitzungsversion.
+     */
+    public function revokeAllOwnCustomerSessions(): ?Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        if ($this->identity === null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getLogin());
+        }
+
+        $customerId = (int) $this->identity->getId();
+        (new CustomerSessionService())->revokeAllSessionsAndBumpVersion($customerId);
+        $this->endCurrentLogin($customerId, null);
+        $this->Flash->success(__('Session_overview_ended_all'));
+        return $this->redirect(Configure::read('app.slugHelper')->getLogin());
     }
 }
