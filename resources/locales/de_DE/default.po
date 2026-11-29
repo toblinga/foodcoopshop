@@ -4422,9 +4422,6 @@ msgstr "Das ungefähre Liefergewicht muss eine Zahl sein."
 msgid "The_approximate_weight_needs_to_be_greater_than_0."
 msgstr "Das ungefähre Liefergewicht muss eine positive Zahl sein."
 
-msgid "Further_news"
-msgstr "Weitere Beiträge"
-
 msgid "Continue_to_finish_cart"
 msgstr "Weiter zu \"Warenkorb abschließen\""
 
