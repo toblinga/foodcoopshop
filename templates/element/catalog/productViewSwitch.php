@@ -14,9 +14,9 @@ declare(strict_types=1);
 $isTileView = (bool) ($isTileView ?? false);
 ?>
 <span class="product-view-switch">
-    <a href="javascript:void(0);" data-view="liste" class="view-switch-list<?php echo !$isTileView ? ' active' : ''; ?>" title="Listenansicht" aria-label="Listenansicht">
+    <a href="javascript:void(0);" data-view="liste" class="view-switch-list<?php echo !$isTileView ? ' active' : ''; ?>" title="<?php echo h(__('List_view')); ?>" aria-label="<?php echo h(__('List_view')); ?>">
         <i class="fas fa-list"></i>
-    </a><a href="javascript:void(0);" data-view="kacheln" class="view-switch-tiles<?php echo $isTileView ? ' active' : ''; ?>" title="Kachelansicht" aria-label="Kachelansicht">
+    </a><a href="javascript:void(0);" data-view="kacheln" class="view-switch-tiles<?php echo $isTileView ? ' active' : ''; ?>" title="<?php echo h(__('Tile_view')); ?>" aria-label="<?php echo h(__('Tile_view')); ?>">
         <i class="fas fa-th-large"></i>
     </a>
 </span>

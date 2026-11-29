@@ -330,10 +330,18 @@ class CarddavController extends ApiAppController
         }
 
         $xml = $this->responseXml($resource, $cards, $requested);
+        // jede Auflistung mit Kontaktdaten wird protokolliert, wie REPORT und GET
+        $listed = $resource['type'] === 'card' ? 1 : 0;
         if ($this->getRequest()->getHeaderLine('Depth') !== '0') {
             foreach ($this->children($resource, $cards) as $child) {
                 $xml .= $this->responseXml($child, $cards, $requested);
+                if (($child['type'] ?? '') === 'card') {
+                    $listed++;
+                }
             }
+        }
+        if ($listed > 0) {
+            $this->logDelivery($listed);
         }
         return $this->multistatus($xml);
     }

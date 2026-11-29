@@ -150,6 +150,32 @@ class CustomersControllerTest extends AppCakeTestCase
 
     }
 
+    public function testCustomerEditCannotSetApiUser(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $this->loginAsSuperadmin();
+        $customerId = Configure::read('test.customerId');
+        $data = [
+            'Customers' => [
+                'firstname' => 'John',
+                'lastname' => 'Doe',
+                'is_api_user' => 1,
+                'address_customer' => [
+                    'email' => Configure::read('test.loginEmailCustomer'),
+                    'postcode' => 5555,
+                    'city' => 'Demo City',
+                    'phone_mobile' => '06604343434',
+                    'phone' => '06604343434',
+                    'address2' => 'Top 2',
+                ],
+            ],
+            'referer' => '/',
+        ];
+        $this->post($this->Slug->getCustomerEdit($customerId), $data);
+        $customer = $customersTable->get($customerId);
+        $this->assertFalse((bool) $customer->is_api_user);
+    }
+
     public function testChangePasswordNotOk(): void
     {
 

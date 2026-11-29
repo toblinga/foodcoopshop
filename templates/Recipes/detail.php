@@ -35,13 +35,13 @@ $hasImage = !empty($recipe->image) && file_exists(WWW_ROOT . 'files' . DS . 'lie
 <?php
 $details = [];
 if (!empty($recipe->servings)) {
-    $details[] = '<b>Portionen:</b> ' . h($recipe->servings);
+    $details[] = '<b>' . h(__('Servings')) . ':</b> ' . h($recipe->servings);
 }
 if (!empty($recipe->prep_time)) {
-    $details[] = '<b>Vorbereitungszeit:</b> ' . h($recipe->prep_time);
+    $details[] = '<b>' . h(__('Preparation_time')) . ':</b> ' . h($recipe->prep_time);
 }
 if (!empty($recipe->cook_time)) {
-    $details[] = '<b>Kochzeit:</b> ' . h($recipe->cook_time);
+    $details[] = '<b>' . h(__('Cooking_time')) . ':</b> ' . h($recipe->cook_time);
 }
 if (!empty($details)) {
     echo '<p>' . implode(' &middot; ', $details) . '</p>';

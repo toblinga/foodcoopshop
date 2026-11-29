@@ -6128,3 +6128,27 @@ msgstr "Die Größenwarnung darf nicht über der Versandgrenze liegen."
 
 msgid "The_stop_limit_must_not_be_below_the_size_warning."
 msgstr "Die Versandgrenze darf nicht unter der Größenwarnung liegen."
+
+msgid "Shop"
+msgstr "Shop"
+
+msgid "Variant"
+msgstr "Variante"
+
+msgid "Recipes"
+msgstr "Rezepte"
+
+msgid "Servings"
+msgstr "Portionen"
+
+msgid "Preparation_time"
+msgstr "Vorbereitungszeit"
+
+msgid "Cooking_time"
+msgstr "Kochzeit"
+
+msgid "List_view"
+msgstr "Listenansicht"
+
+msgid "Tile_view"
+msgstr "Kachelansicht"

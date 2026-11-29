@@ -30,14 +30,23 @@ class PagesPolicy implements RequestPolicyInterface
 
         switch ($request->getParam('action')) {
             case 'detail':
-                $pageId = (int) $request->getParam('idAndSlug');
-                $pagesTable = TableRegistry::getTableLocator()->get('Pages');
-                $page = $pagesTable->find('all',
-                    conditions: [
-                        'Pages.id_page' => $pageId,
+                // gleiche Adressformen wie PagesController::detail():
+                // alte Adresse /content/{id}-{slug} und neue Adresse /ueber-uns/darum-bio
+                $idAndSlug = $request->getParam('idAndSlug');
+                if ($idAndSlug === null) {
+                    $slugPath = implode('/', (array) $request->getParam('pass', []));
+                    $conditions = [
+                        'Pages.slug' => $slugPath,
                         'Pages.active' => APP_ON,
-                    ]
-                )->first();
+                    ];
+                } else {
+                    $conditions = [
+                        'Pages.id_page' => (int) $idAndSlug,
+                        'Pages.active' => APP_ON,
+                    ];
+                }
+                $pagesTable = TableRegistry::getTableLocator()->get('Pages');
+                $page = $pagesTable->find('all', conditions: $conditions)->first();
                 if (!empty($page) && $identity === null && $page->is_private) {
                     return false;
                 }

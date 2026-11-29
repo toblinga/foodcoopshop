@@ -267,6 +267,27 @@ class PagesControllerTest extends AppCakeTestCase
         $this->assertAccessDeniedFlashMessage();
     }
 
+    public function testPageDetailOnlinePrivateSlugAddressLoggedOut(): void
+    {
+        $pageId = 3;
+        $this->changePage($pageId, 1);
+        $page = $this->getTableLocator()->get('Pages')->get($pageId);
+        $newAddress = Configure::read('app.slugHelper')->getPagePath($page);
+        $this->get($newAddress);
+        $this->assertAccessDeniedFlashMessage();
+    }
+
+    public function testPageDetailOnlinePrivateSlugAddressLoggedIn(): void
+    {
+        $this->loginAsCustomer();
+        $pageId = 3;
+        $this->changePage($pageId, 1);
+        $page = $this->getTableLocator()->get('Pages')->get($pageId);
+        $newAddress = Configure::read('app.slugHelper')->getPagePath($page);
+        $this->get($newAddress);
+        $this->assertResponseCode(200);
+    }
+
     public function testPageDetailOnlinePrivateLoggedIn(): void
     {
         $this->loginAsCustomer();
