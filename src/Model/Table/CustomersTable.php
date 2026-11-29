@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use Cake\Utility\Hash;
+use Cake\Event\EventInterface;
+use Cake\Datasource\EntityInterface;
+use ArrayObject;
 use Cake\Core\Configure;
 use Cake\Routing\Router;
 use Cake\Utility\Security;
@@ -38,6 +41,17 @@ use Authentication\PasswordHasher\DefaultPasswordHasher;
  */
 class CustomersTable extends AppTable
 {
+
+    /**
+     * Bei jeder Passwortaenderung wird session_version erhoeht.
+     * Angemeldete Sitzungen mit alter Version werden beim naechsten Request abgemeldet.
+     */
+    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
+    {
+        if (!$entity->isNew() && $entity->isDirty('passwd')) {
+            $entity->set('session_version', (int) $entity->get('session_version') + 1);
+        }
+    }
 
     public function initialize(array $config): void
     {
