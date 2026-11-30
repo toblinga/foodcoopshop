@@ -120,14 +120,13 @@ if ($groupBy == 'customer') {
             $orderDetail['different_pickup_day_count'],
         ]).'"></i> ' . $name;
     }
-    echo $name;
+    // Paket-Icon vor dem Namen, wie die Karotte
     if (!empty($orderDetail['order_round_numbers']) && ($identity->isAdmin() || $identity->isSuperadmin())) {
         foreach ($orderDetail['order_round_numbers'] as $orderRoundNumber) {
-            echo ' <span class="order-round-marker" title="' . h(__('order_round_marker_tooltip', [$orderRoundNumber])) . '">';
-                echo '<i class="fas fa-box ok"></i>';
-            echo '</span>';
+            echo '<span class="order-round-marker" title="' . h(__('order_round_marker_tooltip', [$orderRoundNumber])) . '"><i class="fas fa-box ok"></i></span> ';
         }
     }
+    echo $name;
     echo '</div>';
 }
 if ($groupBy == 'product') {
