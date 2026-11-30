@@ -27,7 +27,13 @@ foreach ($orderDetails as $od) {
     $pdf->Ln(5);
     $customerHtml = '<h1 style="font-size:24px;">' . $od[0]->customer->name . '</h1>';
     $pdf->writeHTML($customerHtml, true, false, true, false, '');
-    $pdf->writeHTML('<h3>' .__('Pickup_day') . ': ' . $od[0]->pickup_day->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateLong2')) . ' / ID: ' . $od[0]->customer->id_customer . '</h3>', true, false, true, false, '');
+    // Paket-Markierung: Icon als Bild (wie fa-box in der Uebersicht), danach die Bestellnummer. Nur Admin/Superadmin und nur markierte Bestellungen
+    $orderRoundHtml = '';
+    if (!empty($orderRoundNumbers[$od[0]->id_customer])) {
+        $orderRoundIconPath = ROOT . DS . 'webroot' . DS . 'img' . DS . 'order-round-box.svg';
+        $orderRoundHtml = ' / <img src="' . $orderRoundIconPath . '" height="12" width="12" alt="Paket"> ' . (int) $orderRoundNumbers[$od[0]->id_customer] . '. Bestellung';
+    }
+    $pdf->writeHTML('<h3>' .__('Pickup_day') . ': ' . $od[0]->pickup_day->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateLong2')) . ' / ID: ' . $od[0]->customer->id_customer . $orderRoundHtml . '</h3>', true, false, true, false, '');
 
     if (Configure::read('appDb.FCS_ORDER_COMMENT_ENABLED') && !empty($od[0]->pickup_day_entity) && $od[0]->pickup_day_entity->comment != '') {
         $pdf->SetRightMargin(16);
