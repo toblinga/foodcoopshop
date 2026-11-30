@@ -142,7 +142,29 @@ class NewsletterRenderService
         // Event-Handler und javascript:-Links entfernen
         $html = (string)preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
         $html = (string)preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1="#"', $html);
-        return trim($html);
+        return trim(self::cleanListHtml($html));
+    }
+
+    /**
+     * Leere Listenpunkte und leere Listen entfernen. Eine Liste, deren erster Punkt eine Anrede ist
+     * ("Hallo ...", "Liebe ..."), wird zu Absaetzen, damit sie nicht als nummerierte Liste erscheint.
+     * Spiegel: plugins/Admin/webroot/js/newsletter/nl-render.js (cleanLists).
+     */
+    public static function cleanListHtml(string $html): string
+    {
+        $html = (string)preg_replace('~<li\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*/?>)*</li>~i', '', $html);
+        $html = (string)preg_replace('~<(ul|ol)\b[^>]*>\s*</\1>~i', '', $html);
+        return (string)preg_replace_callback('~<(ul|ol)\b[^>]*>(.*?)</\1>~is', function (array $m): string {
+            preg_match_all('~<li\b[^>]*>(.*?)</li>~is', $m[2], $items);
+            if (empty($items[1])) {
+                return $m[0];
+            }
+            $first = trim(str_replace("\u{00a0}", ' ', strip_tags($items[1][0])));
+            if (preg_match('~^(Hallo|Liebe[rs]?|Guten Tag|Servus)\b~u', $first) !== 1) {
+                return $m[0];
+            }
+            return implode('', array_map(fn(string $item): string => '<p>' . $item . '</p>', $items[1]));
+        }, $html);
     }
 
     public function sanitizeUrl(string $url): string

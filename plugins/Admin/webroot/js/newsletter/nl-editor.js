@@ -238,8 +238,8 @@
             colors: { 'Farben der Foodcoop': R.CD_COLORS },
             colorPickerDefaultTab: 'color',
             link: { noFollowCheckbox: false, openInNewTabCheckbox: false, modeClassName: false },
-            // Listen-Buttons ('ul', 'ol') bewusst entfernt: Sie erzeugen leere Punkte und verwandeln Anreden in "1. Hallo ..."
-            buttons: ['bold', 'italic', 'underline', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
+            // Listen: leere Punkte und Anreden als Liste werden beim Speichern bereinigt (R.cleanLists)
+            buttons: ['bold', 'italic', 'underline', '|', 'ul', 'ol', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
             controls: {
                 brush: { tooltip: 'Textfarbe' },
                 nlPlaceholder: {
@@ -270,7 +270,7 @@
         el.innerHTML = R.get(b.data, path) || '<p></p>';
         var ed = root.Jodit.make(el, joditOptions(tb));
         blkEl.classList.add('editing');
-        ed.events.on('change', function (v) { R.set(b.data, path, v); S.dirty = true; commitSoon(); });
+        ed.events.on('change', function (v) { R.set(b.data, path, R.cleanLists(v)); S.dirty = true; commitSoon(); });
         S.editors.push({ ed: ed, id: id, path: path, block: b });
         setTimeout(function () { try { ed.s.focus(); } catch (e) { el.focus(); } }, 0);
     }
@@ -304,7 +304,7 @@
         if (!S.editors.length) return;
         var ids = {};
         S.editors.forEach(function (x) {
-            try { R.set(x.block.data, x.path, x.ed.value); } catch (e) { /* */ }
+            try { R.set(x.block.data, x.path, R.cleanLists(x.ed.value)); } catch (e) { /* */ }
             try { x.ed.destruct(); } catch (e) { /* */ }
             ids[x.id] = 1;
         });

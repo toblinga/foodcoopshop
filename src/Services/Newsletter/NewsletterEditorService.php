@@ -286,6 +286,8 @@ class NewsletterEditorService
         $html = (string)preg_replace('#</?(script|iframe|object|embed|form)\b[^>]*>#i', '', $html);
         $html = (string)preg_replace('/\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
         $html = (string)preg_replace('/(href|src)\s*=\s*(["\'])\s*(javascript|vbscript|data:(?!image\/))[^"\']*\2/i', '$1="#"', $html);
+        // leere Listenpunkte entfernen, Anreden nie als Liste speichern
+        $html = NewsletterRenderService::cleanListHtml($html);
         return trim($html);
     }
 
