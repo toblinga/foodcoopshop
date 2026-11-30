@@ -15,7 +15,7 @@ $this->element('addScript', ['script' =>
 <div class="recipes-grid">
 <?php foreach ($recipes as $recipe) {
     $recipeUrl = $this->Slug->getBlogPostDetail((int) $recipe->id_blog_post, $recipe->title);
-    $imageSrc = $this->Html->getBlogPostImageSrc($recipe, 'home');
+    $imageSrc = $this->Html->getBlogPostImageSrc($recipe, 'single');
     ?>
     <article class="recipe-card">
         <a href="<?php echo h($recipeUrl); ?>">
