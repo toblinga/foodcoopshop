@@ -5847,3 +5847,12 @@ msgstr "The mail route \"{0}\" is not fully configured. The test email uses the 
 
 msgid "Testmail_queued"
 msgstr "Test email to {0} is queued (mail route: {1}). The queue worker sends it. If sending fails there, the error appears in the queue jobs."
+
+msgid "Image_credit"
+msgstr "Image credit"
+
+msgid "Image_credit_placeholder"
+msgstr "e.g. Photo: name"
+
+msgid "Please enter at most {0} characters for the image credit."
+msgstr "Please enter at most {0} characters for the image credit."

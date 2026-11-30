@@ -6173,3 +6173,12 @@ msgstr "Der Mailweg \"{0}\" ist nicht vollständig konfiguriert. Die Testmail ge
 
 msgid "Testmail_queued"
 msgstr "Testmail an {0} ist eingereiht (Mailweg: {1}). Der Versand passiert im Queue-Worker. Schlägt er dort fehl, steht der Fehler in den Queue-Jobs."
+
+msgid "Image_credit"
+msgstr "Bildnachweis / Credit"
+
+msgid "Image_credit_placeholder"
+msgstr "z. B. Foto: Name"
+
+msgid "Please enter at most {0} characters for the image credit."
+msgstr "Bitte höchstens {0} Zeichen für den Bildnachweis eingeben."

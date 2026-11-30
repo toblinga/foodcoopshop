@@ -68,6 +68,10 @@ if (!empty($homeBlocks)) {
                     if (!empty($block->image)) {
                         echo '<div class="home-block-image">';
                             echo $this->Html->image($this->Html->getBlockImageSrc($block));
+                            $imageCredit = trim((string)($block->image_credit ?? ''));
+                            if ($imageCredit !== '') {
+                                echo '<p class="home-block-image-credit">' . h($imageCredit) . '</p>';
+                            }
                         echo '</div>';
                     }
                     echo '<div class="home-block-body">';
