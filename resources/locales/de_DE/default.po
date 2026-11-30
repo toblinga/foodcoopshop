@@ -6185,3 +6185,21 @@ msgstr "Bitte höchstens {0} Zeichen für den Bildnachweis eingeben."
 
 msgid "order_round_marker_tooltip"
 msgstr "{0}. Bestellung dieses Mitglieds"
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_ENABLED"
+msgstr "Schneeeffekt aktiv"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_ENABLED"
+msgstr "Zeigt auf allen öffentlichen Seiten (Startseite, Shop, Produktseiten, Blog, Rezepte, Infoseiten, Newsletter-Anmeldung) einen dezenten Schneefall. Wirkt nur innerhalb des unten eingestellten Zeitraums. Keine Cookies, kein Tracking, keine Datenspeicherung. Wer „weniger Bewegung“ im Betriebssystem eingestellt hat, sieht keinen Effekt."
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_FROM"
+msgstr "Schneeeffekt von (Datum)"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_FROM"
+msgstr "Erster Tag, an dem der Schneeeffekt angezeigt wird. Leer lassen = keine Begrenzung nach vorne."
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_TO"
+msgstr "Schneeeffekt bis (Datum)"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_TO"
+msgstr "Letzter Tag, an dem der Schneeeffekt angezeigt wird. Leer lassen = keine Begrenzung nach hinten."
