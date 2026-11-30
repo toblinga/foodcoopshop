@@ -148,7 +148,8 @@
             eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
             check: '<path d="M4 12l5 5L20 6"/>',
             mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-            send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'
+            send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
         }[n] || '';
         var fill = n === 'grip' ? 'currentColor' : 'none';
         return '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + fill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -1047,7 +1048,7 @@
 
     function updateScheduleLabel() {
         var when = formatScheduled(S.meta.scheduledAt);
-        $('#btn-schedule').innerHTML = '<span>' + (when ? 'Geplant: ' + when : 'Planen') + '</span>';
+        $('#btn-schedule').innerHTML = svg('clock') + '<span>' + (when ? 'Geplant: ' + when : 'Planen') + '</span>';
         // Button-Text nur setzen, wenn der Button schon aufgebaut ist (beim Start noch nicht)
         var sendLabel = $('#btn-send') && $('#btn-send').querySelector('span');
         if (sendLabel) { sendLabel.textContent = S.meta.scheduledAt ? 'Sofort senden' : 'Versenden'; }
