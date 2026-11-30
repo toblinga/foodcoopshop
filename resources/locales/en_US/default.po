@@ -5299,8 +5299,6 @@ msgstr "0 or smaller than 0"
 msgid "Zero_price_abbreviation"
 msgstr "ZP"
 
-msgid "Zip"
-msgstr "Zip"
 
 msgid "{0,plural,=1{1_customer} other{#_customers}}_were_notified."
 msgstr "{0,plural,=1{1 member was} other{# members were}} got an email."
