@@ -6182,3 +6182,6 @@ msgstr "z. B. Foto: Name"
 
 msgid "Please enter at most {0} characters for the image credit."
 msgstr "Bitte höchstens {0} Zeichen für den Bildnachweis eingeben."
+
+msgid "order_round_marker_tooltip"
+msgstr "{0}. Bestellung dieses Mitglieds"

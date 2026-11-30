@@ -132,6 +132,9 @@ trait IndexTrait
         ])->toArray();
 
         $orderDetails = $this->prepareGroupedOrderDetails($orderDetails, $groupBy);
+        if ($groupBy == '') {
+            $orderDetails = $this->markOrderRoundDetails($orderDetails);
+        }
 
         $this->set('orderDetails', $orderDetails);
 
@@ -175,6 +178,46 @@ trait IndexTrait
      * @param \App\Model\Entity\OrderDetail[] $orderDetails
      * @return \App\Model\Entity\OrderDetail[]|list<array<string, mixed>>
      */
+    /**
+     * Markiert pro Mitglied und Abholtag die erste Zeile mit der Bestellnummer, wenn sie durch
+     * OrderRoundService::ROUND_SIZE teilbar ist (jede zehnte Bestellung). Die Zählung erfolgt
+     * über alle Abholtage des Mitglieds, nicht nur über den aktuell gefilterten Zeitraum.
+     *
+     * @param \App\Model\Entity\OrderDetail[] $orderDetails
+     * @return \App\Model\Entity\OrderDetail[]
+     */
+    private function markOrderRoundDetails(array $orderDetails): array
+    {
+        if (empty($orderDetails)) {
+            return $orderDetails;
+        }
+
+        $customerIds = [];
+        foreach ($orderDetails as $orderDetail) {
+            $customerIds[] = (int) $orderDetail->id_customer;
+        }
+
+        $orderRoundService = new \App\Services\Order\OrderRoundService();
+        $markedPickupDaysByCustomer = $orderRoundService->getMarkedPickupDaysByCustomerIds($customerIds);
+
+        $markedRows = [];
+        foreach ($orderDetails as $orderDetail) {
+            $customerId = (int) $orderDetail->id_customer;
+            $pickupDay = $orderDetail->pickup_day->format('Y-m-d');
+            $rowKey = $customerId . '|' . $pickupDay;
+            if (isset($markedRows[$rowKey])) {
+                continue;
+            }
+            $orderNumber = $markedPickupDaysByCustomer[$customerId][$pickupDay] ?? null;
+            if ($orderNumber !== null) {
+                $orderDetail->order_round_number = $orderNumber;
+                $markedRows[$rowKey] = true;
+            }
+        }
+
+        return $orderDetails;
+    }
+
    private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy): array
     {
 

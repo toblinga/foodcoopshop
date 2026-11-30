@@ -5854,3 +5854,6 @@ msgstr "e.g. Photo: name"
 
 msgid "Please enter at most {0} characters for the image credit."
 msgstr "Please enter at most {0} characters for the image credit."
+
+msgid "order_round_marker_tooltip"
+msgstr "{0}. order of this member"
