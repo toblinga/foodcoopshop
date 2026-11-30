@@ -198,7 +198,9 @@ return [
             'enabled' => true,
             'level' => 'warning',
             // DKIM laesst sich nur mit bekanntem Selektor pruefen
-            'selectors' => ['brevo1', 'brevo2', 'mail', 'default', 'dkim', 'google', 'selector1', 'selector2', 'k1', 's1'],
+            // SES-Selektoren fuer lieblingsspeis.at (Amazon SES vergibt zufaellige Namen, CNAME auf *.dkim.amazonses.com)
+            'selectors' => ['brevo1', 'brevo2', 'mail', 'default', 'dkim', 'google', 'selector1', 'selector2', 'k1', 's1',
+                'vo4onmtuuze2vysfwj6qzpjfzcs3rswz', 'tlcn65rssmdsyf4t6nlnomjmevemkzqk', 'trff35sa7oenik2utfwceriveiqne6rk'],
             // Eigene Selektoren ergaenzen, ohne die Standardliste zu ersetzen. In newsletter_spamcheck.custom.php:
             // 'rules' => ['DNS_DKIM' => ['extraSelectors' => ['mein-selektor']]]
             'extraSelectors' => [],
