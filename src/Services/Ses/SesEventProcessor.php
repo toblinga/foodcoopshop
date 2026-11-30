@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services\Ses;
 
+use App\Model\Entity\NewsletterSubscriber;
 use App\Model\Table\NewsletterSuppressionsTable;
 use App\Model\Table\SesEventsTable;
 use Cake\I18n\DateTime;
@@ -12,7 +13,8 @@ use Cake\ORM\TableRegistry;
  * Verarbeitet eine geprueften SNS-Notification von SES (Bounce oder Complaint).
  *
  * - Jede Meldung wird je Empfaenger in fcs_ses_events protokolliert (auch transiente Bounces).
- * - Permanente Bounces und Complaints kommen auf die Newsletter-Sperrliste.
+ * - Permanente Bounces und Complaints kommen auf die Newsletter-Sperrliste. Gibt es die Adresse als
+ *   Abonnent:in, wird deren Status auf unzustellbar gesetzt (zusaetzlich zur Sperrliste).
  * - Einzelne transiente Bounces werden nur protokolliert. Kommen SOFT_BOUNCE_THRESHOLD in
  *   SOFT_BOUNCE_WINDOW_DAYS zusammen, wird die Adresse mit dem Grund Transient-Serie gesperrt.
  * - Delivery, Open und Click werden bewusst nicht ausgewertet.
@@ -67,18 +69,31 @@ class SesEventProcessor
                 $result['recorded']++;
             }
 
-            if ($type === SesEventsTable::TYPE_BOUNCE_PERMANENT) {
-                $suppressionsTable->suppress($email, NewsletterSuppressionsTable::REASON_BOUNCE);
-                $result['suppressed']++;
-            } elseif ($type === SesEventsTable::TYPE_COMPLAINT) {
-                $suppressionsTable->suppress($email, NewsletterSuppressionsTable::REASON_COMPLAINT);
-                $result['suppressed']++;
-            } elseif ($type === SesEventsTable::TYPE_BOUNCE_TRANSIENT && $this->isTransientSeries($eventsTable, $email)) {
-                $suppressionsTable->suppress($email, NewsletterSuppressionsTable::REASON_TRANSIENT_SERIES);
+            $reason = match (true) {
+                $type === SesEventsTable::TYPE_BOUNCE_PERMANENT => NewsletterSuppressionsTable::REASON_BOUNCE,
+                $type === SesEventsTable::TYPE_COMPLAINT => NewsletterSuppressionsTable::REASON_COMPLAINT,
+                $type === SesEventsTable::TYPE_BOUNCE_TRANSIENT && $this->isTransientSeries($eventsTable, $email) => NewsletterSuppressionsTable::REASON_TRANSIENT_SERIES,
+                default => null,
+            };
+            if ($reason !== null) {
+                $suppressionsTable->suppress($email, $reason);
+                $this->markSubscriberBounced($email);
                 $result['suppressed']++;
             }
         }
         return $result;
+    }
+
+    /**
+     * Setzt den Abonnenten-Status auf "unzustellbar" (NewsletterSubscriber::STATUS_BOUNCED), falls es die
+     * Adresse als Abonnent:in gibt. Ohne Abonnent:in passiert nichts. Die Sperrliste bleibt davon unabhaengig.
+     */
+    private function markSubscriberBounced(string $email): void
+    {
+        TableRegistry::getTableLocator()->get('NewsletterSubscribers')->updateAll(
+            ['status' => NewsletterSubscriber::STATUS_BOUNCED, 'modified' => DateTime::now()],
+            ['email' => $email],
+        );
     }
 
     /**

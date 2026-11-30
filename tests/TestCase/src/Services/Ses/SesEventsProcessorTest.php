@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\src\Services\Ses;
 
+use App\Model\Entity\NewsletterSubscriber;
 use App\Model\Table\NewsletterSuppressionsTable;
 use App\Model\Table\SesEventsTable;
 use App\Services\Ses\SesEventProcessor;
@@ -156,6 +157,65 @@ class SesEventsProcessorTest extends AppCakeTestCase
 
         $this->assertCount(1, $this->suppressionEmails());
         $this->assertEquals(2, $this->getTableLocator()->get('SesEvents')->find()->count());
+    }
+
+    private function createSubscriber(string $email, string $status = NewsletterSubscriber::STATUS_ACTIVE): void
+    {
+        $table = $this->getTableLocator()->get('NewsletterSubscribers');
+        $table->saveOrFail($table->newEntity([
+            'email' => $email,
+            'status' => $status,
+            'token' => NewsletterSubscriber::generateToken(),
+            'source' => NewsletterSubscriber::SOURCE_IMPORT,
+        ]));
+    }
+
+    private function subscriberStatus(string $email): ?string
+    {
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->find()->where(['email' => $email])->first();
+        return $subscriber === null ? null : (string)$subscriber->status;
+    }
+
+    public function testPermanentBounceSetsSubscriberToBounced(): void
+    {
+        $this->createSubscriber('status-bounce@example.test');
+        (new SesEventProcessor())->process($this->snsNotification('status-1', $this->bounce('Permanent', ['status-bounce@example.test'])));
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $this->subscriberStatus('status-bounce@example.test'));
+    }
+
+    public function testComplaintSetsSubscriberToBounced(): void
+    {
+        $this->createSubscriber('status-complaint@example.test');
+        (new SesEventProcessor())->process($this->snsNotification('status-2', $this->complaint(['status-complaint@example.test'])));
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $this->subscriberStatus('status-complaint@example.test'));
+    }
+
+    public function testTransientSeriesSetsSubscriberToBounced(): void
+    {
+        $this->createSubscriber('status-serie@example.test');
+        $processor = new SesEventProcessor();
+        foreach (['status-s1', 'status-s2', 'status-s3'] as $messageId) {
+            $processor->process($this->snsNotification($messageId, $this->bounce('Transient', ['status-serie@example.test'])));
+        }
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $this->subscriberStatus('status-serie@example.test'));
+    }
+
+    public function testTransientBelowThresholdKeepsSubscriberActive(): void
+    {
+        $this->createSubscriber('status-unter@example.test');
+        $processor = new SesEventProcessor();
+        $processor->process($this->snsNotification('status-u1', $this->bounce('Transient', ['status-unter@example.test'])));
+        $processor->process($this->snsNotification('status-u2', $this->bounce('Transient', ['status-unter@example.test'])));
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $this->subscriberStatus('status-unter@example.test'));
+    }
+
+    public function testUnknownAddressGetsSuppressionButNoSubscriber(): void
+    {
+        (new SesEventProcessor())->process($this->snsNotification('status-unbekannt', $this->bounce('Permanent', ['niemand-status@example.test'])));
+        $this->assertNull($this->subscriberStatus('niemand-status@example.test'));
+        $this->assertEquals([
+            ['email' => 'niemand-status@example.test', 'reason' => NewsletterSuppressionsTable::REASON_BOUNCE],
+        ], $this->suppressionEmails());
     }
 
     public function testSoftBounceThresholdAndWindowAreConstants(): void
