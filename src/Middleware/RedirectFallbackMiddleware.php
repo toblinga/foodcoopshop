@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Services\Redirect\RedirectService;
+use Cake\Http\Exception\MissingControllerException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Routing\Exception\MissingRouteException;
@@ -26,6 +27,9 @@ use Psr\Http\Server\RequestHandlerInterface;
  * Wird nur wirksam, wenn die Antwort ohnehin 404 wäre. Pfade, die auf eine vorhandene
  * Controller-Action routen (inkl. CMS-Seiten), werden nie umgeleitet.
  * Die Zuordnung kommt aus der Tabelle redirects (gecacht, siehe RedirectService).
+ * Ein unbekannter Controller (MissingControllerException, z. B. alte Einzelsegment-Adressen)
+ * wird wie ein 404 behandelt. Unbekannte Actions (MissingActionException) sind bewusst nicht
+ * eingeschlossen: Ein Controller mit fehlender Action ist eher ein Code-Fehler als eine alte URL.
  *
  * @since         FoodCoopShop 4.3.0
  * @license       https://opensource.org/licenses/AGPL-3.0
@@ -40,7 +44,7 @@ class RedirectFallbackMiddleware implements MiddlewareInterface
         $exception = null;
         try {
             $response = $handler->handle($request);
-        } catch (MissingRouteException | NotFoundException $e) {
+        } catch (MissingRouteException | MissingControllerException | NotFoundException $e) {
             $exception = $e;
         }
 
