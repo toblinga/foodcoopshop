@@ -1,312 +1,320 @@
-# Newsletter in FoodCoopShop (Phase 1)
+# Newsletter in FoodCoopShop (LieblingsSpeis)
 
-Stand: 2026-11-27. Nur lokal, nichts in Produktion, nichts gepusht.
-Ziel: rapidmail (~250 Abonnent:innen) ablösen. Phase 1 = Datenmodell, öffentliche Anmeldung mit Double-Opt-in, Abmeldung, Kundenabgleich, Mailweg-Schalter, Versand-Kern mit Drosselung. Phase 2 (Admin-UI, Editor, Vorlagen, rapidmail-Import) baut darauf auf.
+Stand: 2026-11-30, Branch `lieblingsspeis`. Dieses Dokument beschreibt das gesamte Newsletter-Modul: Anmeldung, Abonnent:innen und Sperrliste, Kampagnen mit Editor und Vorlagen, Spam-Check, Versand (Mailweg, Drosselung, Termin), Befehle, Berechtigungen und die rechtlichen Punkte.
 
-## Wo es läuft
+Ziel war, rapidmail abzulösen. Das Modul ist ein Teil des Forks und ist nicht Teil des Originalprojekts.
 
-| Was | Wo |
+## Inhalt
+
+* [Ein- und Ausschalten](#ein--und-ausschalten)
+* [Anmeldung und Abmeldung (öffentlich)](#anmeldung-und-abmeldung-öffentlich)
+* [Abonnent:innen und Sperrliste](#abonnentinnen-und-sperrliste)
+* [Abgleich mit Kundenkonten](#abgleich-mit-kundenkonten)
+* [Kampagnen](#kampagnen)
+* [Editor, Bausteine, Vorlagen, Platzhalter, Bilder](#editor-bausteine-vorlagen-platzhalter-bilder)
+* [Größenprüfung](#größenprüfung)
+* [Spam-Check](#spam-check)
+* [Testmail](#testmail)
+* [Webansicht und Abmeldelink](#webansicht-und-abmeldelink)
+* [Mailweg und Drosselung](#mailweg-und-drosselung)
+* [Amazon SES einrichten](#amazon-ses-einrichten)
+* [Versand, Termin und Fortschritt](#versand-termin-und-fortschritt)
+* [Cron-Befehle](#cron-befehle)
+* [Berechtigungen](#berechtigungen)
+* [Rechtliches](#rechtliches)
+* [Offene Punkte](#offene-punkte)
+
+## Ein- und Ausschalten
+
+Das ganze Modul schaltet die Einstellung `FCS_NEWSLETTER_ENABLED` (Einstellungen) ein oder aus. Ist sie aus, liefert `/newsletter` eine 404-Seite, es gibt keinen Teaser auf der Startseite und keine Bestätigungsmails aus dem Kundenkonto. Der Menüpunkt „Newsletter“ im Admin-Bereich erscheint nur, wenn sie an ist.
+
+## Anmeldung und Abmeldung (öffentlich)
+
+| URL | Zweck |
 |---|---|
-| Git-Worktree | `/home/dev/fcs-newsletter` (WSL), Branch `feature/newsletter` (von `feature/startseite-shop`), nur lokale Commits |
-| Testinstanz | **http://127.0.0.1:8096** (Container `fcs8095-web`). Port 8095 ist auf dem Windows-Host durch eine portproxy-Regel (192.168.178.155:8095 → 8094) belegt, deshalb 8096. |
-| Code-Kopie | `/home/dev/fcs-8095` (Worktree + Laufzeitdateien aus `/home/dev/fcs-8094`) |
-| Datenbank | Container `fcs8095-db` (MariaDB, 127.0.0.1:3324, DB `fcs_8095`, Kopie von `fcs_8094`) |
-| Mailpit „eigener SMTP“ | `fcs8095-mailpit`, Web-UI **http://127.0.0.1:8026** |
-| Mailpit „Relay“ | `fcs8095-mailpit-relay`, Web-UI **http://127.0.0.1:8027** |
-| Test-DB für PHPUnit | Container `fcs8095-testdb` (MySQL 8), Testkopie `/home/dev/fcs-newsletter-test` |
-| Netz | `fcs8095net` |
+| `/newsletter` | Anmeldeseite (GET) und Anmeldung (POST). Der Anmeldeblock auf der Startseite sendet an dieselbe Stelle. |
+| `/newsletter/danke` | Gleiche Rückmeldung für neue, offene und bereits aktive Adressen. Es wird nicht verraten, ob eine Adresse schon existiert. |
+| `/newsletter/bestaetigen/{token}` | Double-Opt-in. GET zeigt nur eine Seite mit Knopf und ändert nichts (Link-Scanner lösen so nichts aus). POST bestätigt. Mögliche Ergebnisse: bestätigt, abgelaufen, ungültig. |
+| `/newsletter/abmelden/{token}` | GET zeigt nur das Formular. POST mit CSRF-Token meldet ab. |
+| `/newsletter/online/{kampagne}/{token}` | Webansicht einer versendeten Kampagne (siehe unten). |
 
-In `/home/dev/fcs-8095/config/custom_config.php` zeigen **beide** Transporte nur auf Mailpit:
-`EmailTransport.default` → `fcs8095-mailpit:1025`, `EmailTransport.relay` → `fcs8095-mailpit-relay:1025`. Es geht nichts nach außen.
+Ablauf der Anmeldung:
 
-Queue-Worker in 8095 (läuft nach Container-Neustart nicht von selbst):
-```sh
-wsl -e sh -c 'docker exec -d -u www-data fcs8095-web sh /var/www/html/tmp/queue-loop.sh'
-```
+1. Formular mit Name, E-Mail und Einwilligung (Pflicht). Der Einwilligungstext wird zusammen mit Zeitpunkt und IP gespeichert.
+2. Der Eintrag ist `pending`, eine Bestätigungsmail mit Link geht raus. Der Link ist 7 Tage gültig.
+3. Nach Klick auf „Bestätigen“ ist der Eintrag `active`.
 
-Skripte (Windows-Ordner `scripts/`):
-- `sync-8095.sh`: Worktree → `/home/dev/fcs-8095`, Caches leeren, CSS/JS-Bündel neu bauen.
-  `wsl -e bash -c 'tr -d "\r" < /mnt/c/claude/fcs-homepage/scripts/sync-8095.sh | bash'`
-- `run-newsletter-tests.sh`: PHPUnit mit eigener Test-DB.
-  `wsl -e bash -c 'tr -d "\r" < /mnt/c/claude/fcs-homepage/scripts/run-newsletter-tests.sh | bash -s -- --filter Newsletter'`
+Schutz gegen Missbrauch: Honeypot-Feld, höchstens 10 Anmeldungen pro Stunde und IP, und eine erneute Bestätigungsmail bei `pending` höchstens einmal pro Stunde.
 
-## Was gebaut ist
+Abmeldung: Jede Newsletter-Mail enthält einen Abmeldelink im Footer. Mail-Programme, die den Header `List-Unsubscribe-Post` auswerten, melden ohne Seitenaufruf ab (RFC 8058, One-Click). Das Ergebnis ist der Text „Du bist abgemeldet.“
 
-| Punkt | Status | Prüfung |
+## Abonnent:innen und Sperrliste
+
+Die Liste ist eine eigene Tabelle und getrennt von den Kundenkonten.
+
+Status:
+
+| Status | Bedeutung |
+|---|---|
+| `pending` | Anmeldung noch nicht bestätigt |
+| `active` | Empfängt den Newsletter |
+| `unsubscribed` | Abgemeldet (durch den Link, durch Admin oder durch das Kundenkonto) |
+| `bounced` | Permanente Zustellfehler, siehe Sperrliste |
+
+Quelle (Spalte `source`): Startseite, Kundenkonto, Import, Admin.
+
+Admin-Seite `/admin/newsletter-subscribers`: Suche, Filter nach Status und Quelle, Einwilligung mit Datum und IP, manuelles Abmelden und CSV-Export (Semikolon, UTF-8 mit BOM; Zellen mit Formeln werden entschärft).
+
+**Sperrliste.** Adressen, bei denen Amazon SES eine Zustellung dauerhaft verhindert, landen auf der Sperrliste und werden nicht mehr angeschrieben. Gründe:
+
+| Grund | Auslöser |
+|---|---|
+| Bounce (permanent) | SES meldet einen dauerhaften Zustellfehler, z. B. unbekanntes Postfach |
+| Complaint | Empfänger:in hat die Mail als Spam gemeldet |
+| Transient-Serie | 3 vorübergehende Bounces innerhalb von 7 Tagen |
+
+In der Abonnent:innen-Liste zeigt die Spalte „Gesperrt (SES)“ den Grund. Mit „Entsperren“ wird eine einzelne Adresse wieder freigegeben. Das ist nur sinnvoll, wenn der Fehler behoben ist (z. B. die Adresse wurde korrigiert). Die Sperrliste wird beim Versand geprüft; gesperrte Adressen werden übersprungen.
+
+Die Meldungen kommen über den Rückkanal von SES (Endpunkt `/ses/events`, siehe [Amazon SES einrichten](#amazon-ses-einrichten)).
+
+## Abgleich mit Kundenkonten
+
+Newsletter-Einträge und Kundenkonten werden per E-Mail-Adresse zusammengeführt (ohne Groß-/Kleinschreibung, getrimmt):
+
+* Wer ein Konto mit einer Adresse anlegt, die schon aktiv im Newsletter steht, wird verknüpft und bekommt keine zweite Bestätigung.
+* Wer im Konto „Newsletter“ anhakt und keinen aktiven Eintrag hat, bekommt eine Double-Opt-in-Mail.
+* Wer im Konto abhakt, wird `unsubscribed`. Die Abmeldung per Link setzt die Einstellung im Konto ebenfalls zurück.
+* Ändert jemand seine E-Mail-Adresse im Konto, wird der verknüpfte Eintrag mitgeändert.
+* Wird ein Konto gelöscht, bleibt der Newsletter-Eintrag ohne Verknüpfung erhalten.
+
+Der Abgleich läuft als Listener beim Speichern des Kundenkontos. Fehler werden protokolliert und blockieren das Speichern des Kontos nicht.
+
+Für bestehende Kunden mit Newsletter-Häkchen gibt es `bin/cake newsletter sync_customers` (idempotent).
+
+## Kampagnen
+
+Eine Kampagne ist ein Entwurf mit Betreff, Vorschautext (Preheader), Absender (optional) und Inhalt. Status: `draft`, `sending`, `sent`.
+
+Im Admin-Bereich unter „Newsletter“ → „Kampagnen“:
+
+* Liste mit Status, Empfänger:innen, verschickt und Fehlern.
+* Neu anlegen (leer oder aus einer Vorlage), kopieren, Entwurf löschen.
+* Entwürfe sind bearbeitbar. Versandte Kampagnen sind schreibgeschützt (der Server antwortet dann mit 409).
+* Versand planen oder sofort senden (siehe [Versand, Termin und Fortschritt](#versand-termin-und-fortschritt)).
+* Nach dem Versand: Fortschritt (aktualisiert sich alle 5 Sekunden) und Vorschau in Desktop- und Handy-Ansicht.
+
+Absender: Standard ist die Einstellung „Absendername“ bzw. „Absenderadresse“ (`FCS_NEWSLETTER_SENDER_NAME`, `FCS_NEWSLETTER_SENDER_EMAIL`). Leer heißt: Standard-Absender der Installation. Ein Absender am Entwurf überschreibt die Einstellung.
+
+## Editor, Bausteine, Vorlagen, Platzhalter, Bilder
+
+Der Editor ist ein Baukasten aus Bausteinen (Überschrift, Text, Bild, Knopf, Trenner, Abstand, Produkte aus dem Shop, Blog-Beitrag, Hinweis u. a.). Bedienung:
+
+* Blöcke per Drag & Drop sortieren, Rückgängig, automatisches Speichern.
+* Textbausteine mit Formatierung (Fett, Links, **Aufzählung und nummerierte Liste** über die Schaltflächen der Leiste).
+* Vorschau für Desktop und Handy.
+* Prüfpanel: zeigt den Spam-Check und die Größenprüfung; ein Klick auf einen Fund springt zum Block.
+
+**Bausteine und Vorlagen** (`/admin/newsletter-templates`): Ein gespeicherter Baustein kann in andere Kampagnen eingefügt werden. Eine Vorlage ist ein ganzer Entwurf, aus dem neue Kampagnen entstehen. Umbenennen und Löschen sind möglich.
+
+**Platzhalter.** In Betreff und Text können Platzhalter stehen. Die Redaktion schreibt sie so:
+
+| Platzhalter | Ergebnis |
+|---|---|
+| `{{vorname}}` | Vorname der Empfängerin / des Empfängers |
+| `{{nachname}}` | Nachname |
+| `{{email}}` | E-Mail-Adresse |
+| `{{vorname\|liebe Mitglieder}}` | Vorname, wenn leer der Ersatztext (`\|` trennt) |
+| `{{webansicht_url}}` | Link „Diese Mail im Browser ansehen“ |
+| `{{abmeldelink}}` | Abmeldelink (der Footer mit Abmeldung ist ohnehin immer dabei) |
+
+Im Editor werden die Platzhalter als Text eingetragen; die Vorschau zeigt Beispielwerte.
+
+**Bilder.** Hochladen im Editor. Große Bilder werden auf 1200 px Breite verkleinert und unter `webroot/files/images/newsletter/` gespeichert. Der Bildnachweis-Text wird nicht vom Newsletter, sondern von den Startseiten-Blöcken verwendet.
+
+**Impressum.** Der Pflicht-Fußbereich jeder Mail enthält einen Link auf `/impressum` und die Adresse der Foodcoop aus der Konfiguration. Die Seite `/impressum` muss als Infoseite unter dieser Adresse existieren.
+
+## Größenprüfung
+
+Jede Kampagne wird vor dem Versand auf die Größe der fertigen Mail geprüft (HTML plus Bilder, Textteil, Zuschlag für Header):
+
+| Stufe | Standard | Wirkung |
 |---|---|---|
-| Migrationen: 4 Tabellen + 6 Einstellungen + Übernahme `newsletter_enabled=1` | ✅ | in 8095 gelaufen, Test-DB über tests/bootstrap |
-| Anmeldeformular auf der Startseite (Teaser) und unter `/newsletter` | ✅ | HTTP, Browser bei 390 px (Mobile-UA) und Desktop |
-| Double-Opt-in-Mail, Bestätigungsseite, Link 7 Tage gültig | ✅ | PHPUnit, manuell: Formular → Mailpit → Link → active |
-| Keine Auskunft, ob Adresse existiert (gleiche Danke-Seite, gleiche Abmeldeseite) | ✅ | PHPUnit |
-| Honeypot, Rate-Limit (10 Anmeldungen/Stunde/IP), Einwilligung Pflicht | ✅ | PHPUnit |
-| Erneute Bestätigungsmail bei pending höchstens 1×/Stunde | ✅ | PHPUnit |
-| Abmeldung per Link (ein Klick) und One-Click-POST (RFC 8058) | ✅ | PHPUnit, curl gegen 8096 |
-| Kundenabgleich (verknüpfen, Haken, Abmeldung, E-Mail-Änderung, Löschen) | ✅ | PHPUnit |
-| Mailweg-Schalter own_smtp / relay für ALLE Queue-Mails | ✅ | PHPUnit, manuell: Testmail landet je nach Schalter in Mailpit 8026 bzw. 8027 |
-| Versand über Queue in Portionen, Drosselung, Wiederaufnahme, kein Doppelversand | ✅ | PHPUnit, manuell: 50 Empfänger:innen in 3 Portionen à 20 |
-| List-Unsubscribe + List-Unsubscribe-Post Header | ✅ | Mailpit-Header geprüft |
-| Testmail an eine Adresse | ✅ | Mailpit |
-| Seed-Befehl `newsletter_seed` | ✅ | PHPUnit, manuell (60 Einträge) |
-| Öffnungs-Tracking | bewusst nicht gebaut | – |
+| Warnung | ab 200 KB | Ampel rot im Prüfpanel, Versand möglich |
+| Stopp | ab 500 KB | Versand wird verweigert |
 
-Screenshots: `screenshots/newsletter/newsletter-seite-desktop.png`, `newsletter-seite-handy-390.jpg`, `startseite-teaser-handy-390.jpg`, `kampagnen-mail-handy-390.jpg`.
-(Die Dateien `editor-*.png` im selben Ordner stammen von einem anderen Agenten.)
+Einstellungen: `FCS_NEWSLETTER_SIZE_WARNING_KB` und `FCS_NEWSLETTER_SIZE_STOP_KB`. Die Stopp-Grenze darf nicht unter der Warnung liegen. Die Liste der größten Bilder hilft beim Verkleinern.
 
-## Datenmodell
+Hintergrund: Gmail kürzt Mails ab etwa 102 KB HTML („Nachricht gekürzt“). Die Warnung im Spam-Check (siehe unten) greift dafür früher.
 
-`fcs_newsletter_subscribers` – eigene Liste, getrennt von `fcs_customer`
-- `email` (unique, **immer getrimmt und kleingeschrieben** gespeichert → jede Adresse nur einmal), `first_name`, `last_name`
-- `status`: `pending` | `active` | `unsubscribed` | `bounced`
-- `id_customer` (nullable, einzige Verbindung zum Kundenkonto)
-- `token` (64 Hex, zufällig, unique) für Bestätigung **und** Abmeldung; neu bei erneuter Anmeldung nach Abmeldung
-- `source`: `startseite` | `kundenkonto` | `import` | `admin`
-- `consent_at`, `consent_ip`, `consent_text` (Einwilligungstext zum Zeitpunkt der Anmeldung + Formular), `confirmation_sent_at`, `confirmed_at`, `unsubscribed_at`, `created`, `modified`
+## Spam-Check
 
-`fcs_newsletter_campaigns`
-- `subject`, `preheader`, `blocks` (JSON, siehe unten), `html_cache` (gerendertes HTML mit Platzhaltern), `status`: `draft` | `sending` | `sent`
-- `sender_name`, `sender_email` (optional, überschreiben die Einstellung), `count_total`, `count_sent`, `count_failed`, `started_at`, `sent_at`
+Der Spam-Check prüft Betreff, Vorschautext, Inhalt, Bilder, Links, Absender und Mailheader und vergibt eine Punktzahl von 100 mit Ampel. Die Regeln stehen in `config/newsletter_spamcheck.php`, die Texte der Meldungen in `config/newsletter_spamcheck_messages.php`.
 
-`fcs_newsletter_campaign_recipients`
-- `campaign_id`, `subscriber_id` (**unique zusammen**), `email` (Momentaufnahme), `status`: `queued` | `sending` | `sent` | `failed` | `skipped`, `error`, `sent_at`
+Eigene Anpassungen gehören in `config/newsletter_spamcheck.custom.php`. Diese Datei gibt nur die abweichenden Schlüssel zurück und wird über die Standardwerte gelegt, damit Updates nicht überschrieben werden.
 
-`fcs_newsletter_templates` (für Phase 2)
-- `name`, `type`: `block` (Baustein) | `template` (Vorlage), `blocks` (JSON, gleiches Format)
+Stufen:
 
-Einstellungen (`fcs_configuration`, im Admin unter Einstellungen sichtbar):
-
-| Name | Standard | Bedeutung |
+| Stufe | Farbe | Bedeutung |
 |---|---|---|
-| `FCS_MAIL_TRANSPORT` | `own_smtp` | Mailweg für **alle** Mails: `own_smtp` = EmailTransport `default`, `relay` = EmailTransport `relay` |
-| `FCS_MAIL_MAX_PER_MINUTE` | 60 | Obergrenze aller Mails/Minute (0 = unbegrenzt) |
-| `FCS_NEWSLETTER_SENDS_PER_MINUTE` | 20 | Newsletter-Mails/Minute |
-| `FCS_NEWSLETTER_SENDER_NAME` | leer | eigener Absendername (leer = App-Name) |
-| `FCS_NEWSLETTER_SENDER_EMAIL` | leer | eigene Absenderadresse, z. B. Subdomain (leer = Standard-Absender) |
-| `FCS_NEWSLETTER_CONSENT_TEXT` | Text | Einwilligungstext im Formular, wird pro Anmeldung gespeichert |
+| Fehler | rot | Deutlicher Mangel. Vor Testmail und Versand muss die Redaktion bestätigen, dass sie die Fehler gelesen hat („Ich habe die Fehler gelesen“). |
+| Warnung | gelb | Sollte behoben werden. |
+| Hinweis | blau | Verbesserungsvorschlag. |
+| Info | grau | Nur zur Information, zählt nicht in die Punkte. |
 
-Ein-/Ausschalter des ganzen Moduls ist das bestehende `FCS_NEWSLETTER_ENABLED` (aus = `/newsletter` liefert 404, kein Teaser, keine Bestätigungsmails aus dem Kundenkonto). In 8095 ist es an.
+Wichtige Prüfungen (Auswahl, Stand der Regeln):
 
-## Regeln (Abgleich mit Kundenkonten)
+* **Betreff:** fehlt, Länge (Richtwert 30 bis 60 Zeichen), GROSSSCHREIBUNG, mehrere Satzzeichen, Werbewörter, Emojis, Platzhalter ohne Ersatz.
+* **Vorschautext:** fehlt, Länge, gleich wie der Betreff, versteckter Text.
+* **Inhalt:** leer, nur Bild ohne Text, Verhältnis Text zu Bild (mindestens 60 % Text, sonst Warnung, wenn wenig Text), Werbewörter, Platzhaltertext („Lorem ipsum“, „TODO“), Schriftgröße, versteckter Text, niedriger Kontrast, Skripte und Formulare im HTML.
+* **Bilder:** Alt-Text fehlt (auch bei verlinkten Bildern), Dateigröße (Warnung ab 200 KB, Fehler ab 1 MB), Gesamtgewicht, Breite über 600 px, Daten-URIs.
+* **HTML-Größe:** Warnung ab 90 KB, Fehler ab 102 KB.
+* **Links:** Anzahl (Warnung ab 25/50), Link-Verkürzer, IP-Adressen als Ziel, Linktext passt nicht zum Ziel, unverschlüsselt (http), leere Links, nicht ersetzte Platzhalter, nicht erreichbare Links (Prüfung über das Netz), Sperrlisten.
+* **Abmeldung und Impressum:** Abmeldelink fehlt (Fehler), Impressum fehlt, `List-Unsubscribe` fehlt oder nicht per https.
+* **Absender und DNS:** SPF, DKIM und DMARC der Absenderdomain (wenn DNS-Abfragen möglich sind), Freemail-Absender, „noreply“-Adressen.
+* **Textteil:** fehlt oder ist sehr kurz.
 
-- Erst Newsletter, dann Kundenkonto: Legt jemand mit derselben Adresse (ohne Groß/Klein, getrimmt) ein Konto an oder ändert seine Adresse darauf, wird der Eintrag verknüpft. Ist er `active`, wird `newsletter_enabled = 1` gesetzt – ohne neue Bestätigungsmail.
-- Kunde hakt „Newsletter“ an und es gibt keinen aktiven Eintrag: `pending` + Double-Opt-in-Mail. Die Registrierung selbst bestätigt die Adresse nicht.
-- Kunde hakt ab: Eintrag `unsubscribed`.
-- Abmeldung per Link: `newsletter_enabled = 0` beim verknüpften Kunden.
-- Bestätigung: `newsletter_enabled = 1`, Verknüpfung per Adresse, falls noch keine.
-- E-Mail-Änderung im Kundenkonto: Adresse beim verknüpften Eintrag wird mitgeändert (steht die neue Adresse schon in der Liste, wird jener Eintrag verknüpft).
-- Kunde gelöscht: Eintrag bleibt, `id_customer = NULL`.
-- Neue Anmeldung einer aktiven Adresse: keine zweite Zeile, keine Mail, gleiche Danke-Seite.
-- Abgelaufene `pending` (Link älter als 7 Tage) löscht `bin/cake newsletter purge_pending`; dabei wird `newsletter_enabled` des verknüpften Kunden auf 0 gesetzt.
+Der Spam-Check ist eine Hilfe, kein Urteil. Die Punkte sind Faustregeln. Wer die Meldung versteht, kann sie bewusst übergehen.
 
-Umgesetzt als globaler Listener `src/Event/NewsletterCustomerListener.php` (Model.afterSave/afterDelete der `CustomersTable`, registriert in `Application::registerGlobalListeners()`). Fehler im Abgleich werden geloggt, das Speichern des Kundenkontos scheitert nie daran. Änderungen per `updateAll` an `fcs_customer` lösen den Listener nicht aus.
+Die Prüfung läuft beim Öffnen der Vorschau, über „Erneut prüfen“ und vor Testmail und Versand. Netzfehler blockieren nie.
+
+## Testmail
+
+Im Editor „Testmail“ an eine Adresse. Die Testmail geht über dieselbe Warteschlange und denselben Mailweg wie der Versand, mit dem Betreff-Präfix „[Test] “. Sie enthält keinen Abmeldelink mit Token, weil sie zu keiner Abonnent:in gehört.
+
+Auf der Seite „Einstellungen“ gibt es einen Testmail-Button. Die Mail zeigt den aktiven Mailweg. Ist „Amazon SES“ gewählt, aber nicht vollständig eingerichtet, wird der Standard-Mailweg genommen und die Seite warnt.
+
+## Webansicht und Abmeldelink
+
+* **Webansicht** (`/newsletter/online/{kampagne}/{token}`): Jede Mail enthält „Diese Mail im Browser ansehen“. Ausgeliefert wird nur eine versendete Kampagne. Das Token ist an Kampagne und Security-Salt gebunden, fremde Kampagnen lassen sich nicht über zählende IDs abrufen.
+* **Abmeldelink** (`/newsletter/abmelden/{token}`): Im Footer jeder Kampagne. Das Token gilt für die Abonnent:in und bleibt bei einer Neuanmeldung nicht erhalten, sondern wird neu erzeugt.
 
 ## Mailweg und Drosselung
 
-- Zentral in `src/Services/MailTransportService.php`. `AppEmailTask` (alle Mails von `AppMailer::addToQueue()`: Bestellungen, Erinnerungen, Passwort, Double-Opt-in, Testmails) setzt den Transport aus `FCS_MAIL_TRANSPORT`, sofern der Job keinen eigenen nennt, und wartet bei Erreichen von `FCS_MAIL_MAX_PER_MINUTE` (gleitendes 60-s-Fenster, gezählt: erledigte AppEmail-Jobs + verschickte Newsletter-Mails).
-- Die Einstellungen werden im Worker **frisch aus der DB** gelesen, ein Umschalten wirkt sofort.
-- Ist `relay` gewählt, aber kein EmailTransport `relay` konfiguriert, wird `default` genommen (Log-Warnung).
-- Nicht betroffen: direkte Mails mit Profil `debug` (Fehler-Log-Mails, DB-Backup), die laufen wie bisher.
-- Konfiguration Produktion (in `config/credentials.php`), Beispiel:
-  ```php
-  'EmailTransport' => [
-      'default' => ['className' => 'Smtp', 'host' => 'mail.eigener-server.at', 'port' => 587, 'tls' => true, 'username' => '…', 'password' => '…'],
-      'relay'   => ['className' => 'Smtp', 'host' => 'smtp.relay-anbieter.example', 'port' => 587, 'tls' => true, 'username' => '…', 'password' => '…'],
-  ],
-  ```
-  Für eine eigene Newsletter-Absenderadresse (Subdomain) muss deren SPF/DKIM beim gewählten Relay eingerichtet sein.
+Die Einstellung `FCS_MAIL_TRANSPORT` bestimmt den Mailweg für **alle** Mails, die über die Warteschlange gehen (Bestellungen, Erinnerungen, Passwort, Anmeldung, Testmails und Newsletter):
 
-Newsletter-Versand:
-1. `start()` rendert die Kampagne, trägt alle `active` per `INSERT IGNORE` in `recipients` ein (unique campaign+subscriber) und legt **einen** Queue-Job `NewsletterBatch` an.
-2. Der Job verschickt höchstens `FCS_NEWSLETTER_SENDS_PER_MINUTE` minus bereits in den letzten 60 s verschickte (zusätzlich begrenzt durch `FCS_MAIL_MAX_PER_MINUTE`), direkt über den gewählten Transport, und legt den nächsten Job mit `notBefore +60 s` an (nur wenn keiner wartet).
-3. Vor jeder Mail wird der Empfänger atomar von `queued` auf `sending` gesetzt (`UPDATE … WHERE status = 'queued'`). Nur wer das schafft, verschickt. Damit auch bei Wiederaufnahme, erneutem Anstoßen und parallelen Workern höchstens eine Mail pro Adresse und Kampagne.
-4. Danach `sent` bzw. `failed` (mit Fehlertext). Inzwischen abgemeldete Adressen werden `skipped`.
-5. Ist nichts mehr `queued`/`sending`, wird die Kampagne `sent`.
-- Abbruch (Worker tot): `bin/cake newsletter resume <id>` stößt wieder an. Empfänger, die in `sending` hängen geblieben sind, bleiben unangetastet (sie könnten schon zugestellt sein). Nur mit `--retry-stuck <minuten>` werden sie neu eingereiht (Risiko einer Doppelzustellung, bewusst manuell).
-- In Produktion startet Cron alle 5 Minuten einen Worker (Laufzeit 6 Minuten), die Portionen laufen also ohne Zutun durch. ~250 Adressen bei 20/min ≈ 13 Minuten.
-
-Jede Mail: multipart (HTML + Text), Abmeldelink im Footer, Header `List-Unsubscribe: <…/newsletter/abmelden/TOKEN>`, `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, `Precedence: bulk`. Testmails haben keinen One-Click-Header (kein Token).
-
-## Öffentliche Adressen
-
-| URL | Zweck |
+| Wert | Mailweg |
 |---|---|
-| `/newsletter` | Anmeldeseite (GET), Anmeldung (POST, auch vom Startseiten-Teaser) |
-| `/newsletter/danke` | gleiche Rückmeldung für neue, offene und aktive Adressen |
-| `/newsletter/bestaetigen/{token}` | GET: nur Seite mit Knopf (ändert nichts, Link-Scanner lösen nichts aus); POST: bestätigt (Seiten: bestätigt / abgelaufen / ungültig) |
-| `/newsletter/abmelden/{token}` | GET: nur Formular mit Knopf (ändert nichts); POST mit Formular (CSRF-Token): abgemeldet; POST mit `List-Unsubscribe=One-Click` (RFC 8058, ohne CSRF, `Application::middleware`): Text `Du bist abgemeldet.` |
+| `own_smtp` (Standard) | eigener SMTP-Server (EmailTransport `default`) |
+| `relay` | externer Relay-Dienst (EmailTransport `relay`) |
+| `ses` | Amazon SES über die SMTP-Schnittstelle (aus den `FCS_SES_*`-Einstellungen gebaut) |
 
-## Befehle
+Ist `relay` oder `ses` gewählt, aber nicht vollständig konfiguriert, wird `default` genommen und ein Log-Eintrag geschrieben. Die Einstellung wird bei jedem Versandschritt frisch aus der Datenbank gelesen; ein Umschalten wirkt sofort.
 
-```sh
-# in 8095 (WSL):
-C="docker exec -u www-data -w /var/www/html fcs8095-web php bin/cake.php"
-$C newsletter status                 # Übersicht Liste, Mailweg, Kampagnen
-$C newsletter status <id>            # Fortschritt einer Kampagne (JSON)
-$C newsletter sync_customers         # Kund:innen mit newsletter_enabled=1 übernehmen (idempotent)
-$C newsletter purge_pending          # abgelaufene unbestätigte Anmeldungen löschen
-$C newsletter create_test_campaign [--subject "…"]
-$C newsletter render <id> [--out datei.html]
-$C newsletter send_test <id> <email> # Testmail über die Queue
-$C newsletter start <id>             # Versand anstoßen
-$C newsletter resume <id> [--retry-stuck 30]
-$C newsletter process <id>           # eine Portion sofort, ohne Queue (Test)
-$C newsletter_seed [anzahl]          # Testdaten, Standard 300
-$C newsletter_seed --reset           # Testdaten entfernen
-```
-
-Für Produktion: `purge_pending` täglich per Cron (oder in die FCS-Cronjobs aufnehmen, offen).
-
-### `newsletter_seed`
-
-- Erzeugt zufällige Abonnent:innen: ca. 80 % active, 10 % pending (rund ein Drittel davon mit abgelaufenem Link), 7 % unsubscribed, 3 % bounced; Quellen gemischt; Einwilligungen über die letzten 3 Jahre; Vor- und Nachnamen mit Umlauten; Adressen in gemischter Groß-/Kleinschreibung, **nur** unter `example.test`, `example.org`, `example.com`; IPs aus 192.0.2.0/24.
-- Etwa 20 aktive Einträge werden mit bestehenden Kunden verknüpft (nur `id_customer`; die Seed-Adresse bleibt eine example-Adresse, `newsletter_enabled` der Kunden wird nicht verändert).
-- Absichtliche Dubletten (gleiche Adresse großgeschrieben, mit Leerzeichen, anders kapitalisiert) werden zurückgewiesen (`duplicates_rejected`) bzw. über `importSubscriber()` als bestehend erkannt (`duplicates_merged`).
-- Läuft nur, wenn `debug` an ist oder **alle** konfigurierten EmailTransporte auf Mailpit/Debug/localhost zeigen; sonst Abbruch.
-- Markierung: `consent_text` beginnt mit `[SEED]`. `--reset` löscht genau diese Einträge (und ihre Empfänger-Zeilen).
-- Achtung: Speichert man ein verknüpftes Kundenkonto, schreibt der Abgleich die echte Kundenadresse in den Seed-Eintrag (so gewollt). Der Versand geht in 8095 trotzdem nur an Mailpit.
-
-## Struktur für Phase 2 (Admin-UI, Editor, Vorlagen, rapidmail-Import)
-
-Dateien:
-- Services: `src/Services/Newsletter/`
-  - `NewsletterSubscriberService` – Anmeldung, Bestätigung, Abmeldung, Abgleich, Import, Bereinigung
-  - `NewsletterCampaignService` – Kampagnen anlegen, rendern, Vorschau, Testmail, Versand
-  - `NewsletterRenderService` – Bausteine → HTML, Platzhalter, Textteil
-  - `NewsletterSender` – Absenderlogik
-  - `src/Services/MailTransportService.php` – Mailweg und Drosselung (allgemein)
-- Modelle: `src/Model/Table/Newsletter*Table.php`, `src/Model/Entity/Newsletter*.php` (Status-Konstanten in den Entities)
-- Queue: `src/Queue/Task/NewsletterBatchTask.php`
-- Öffentlich: `src/Controller/NewsletterController.php`, `templates/Newsletter/*`, Element `templates/element/Newsletter/signupForm.php`, CSS `webroot/css/newsletter.css` (in `asset_compress.ini` → frontend.css)
-- Mail-Templates: `templates/email/html/newsletter_confirmation.php` (Layout default), `templates/email/html/newsletter_campaign.php` + Layout `templates/layout/email/html/newsletter.php`
-- Befehle: `src/Command/NewsletterCommand.php`, `src/Command/NewsletterSeedCommand.php`
-- Tests: `tests/TestCase/src/Controller/NewsletterControllerTest.php`, `tests/TestCase/src/Services/NewsletterServicesTest.php`, Fixtures `tests/Fixture/Newsletter*Fixture.php`
-
-Admin-Controller (Phase 2) bitte FCS-typisch unter `plugins/Admin/src/Controller/NewsletterController.php` (bzw. `NewsletterCampaignsController`, `NewsletterSubscribersController`) mit Policy in `plugins/Admin/src/Policy/`, Templates in `plugins/Admin/templates/Newsletter…/`, Menüpunkt im Admin-Menü. Keine Versandlogik im Controller, nur die Service-Methoden unten.
-
-### Service-Schnittstelle (verbindlich)
+Zugangsdaten für `default` und `relay` stehen in `config/credentials.php` (Beispiel):
 
 ```php
-use App\Services\Newsletter\NewsletterCampaignService;
-use App\Services\Newsletter\NewsletterSubscriberService;
-use App\Services\Newsletter\NewsletterRenderService;
-
-$campaigns = new NewsletterCampaignService();
-$campaign = $campaigns->create(['subject' => '…', 'preheader' => '…', 'blocks' => [/* Liste */], 'sender_name' => null, 'sender_email' => null]);
-$campaign = $campaigns->get($id);
-$html     = $campaigns->render($campaign);          // speichert html_cache, Platzhalter bleiben drin
-$html     = $campaigns->preview($campaign);         // personalisierte Vorschau (nichts gespeichert) – für Editor/iframe
-$campaigns->sendTest($campaign, 'adresse@…');       // Testmail über die Queue, Betreff mit "[Test] "
-$count    = $campaigns->start($campaign);           // nur draft/sending; sent => RuntimeException
-$open     = $campaigns->resume($campaign, ?int $retryStuckAfterMinutes = null);
-$progress = $campaigns->getProgress($campaign);     // ['status','total','queued','sending','sent','failed','skipped']
-// Bearbeiten von Entwürfen: direkt NewsletterCampaignsTable patchEntity/save (nur status=draft erlauben!)
-
-$subscribers = new NewsletterSubscriberService();
-$subscribers->subscribe($email, $firstName, NewsletterSubscriber::SOURCE_ADMIN, $ip, $consentText); // Double-Opt-in
-$subscribers->importSubscriber(['email' => …, 'first_name' => …, 'last_name' => …, 'consent_at' => DateTime, 'consent_text' => …, 'consent_ip' => …, 'source' => 'import']);
-     // 'created' | 'exists' | 'invalid' – aktiv ohne Mail, für rapidmail-CSV (nur Kontakte mit Einwilligung importieren!)
-$subscribers->unsubscribe($subscriberEntity);
-$subscribers->confirm($token);                      // 'confirmed' | 'already_active' | 'expired' | 'invalid'
-$subscribers->purgeExpiredPending();
-$subscribers->importCustomersWithNewsletterEnabled();
-NewsletterSubscriberService::getUnsubscribeUrl($s); NewsletterSubscriberService::getConfirmUrl($s);
+'EmailTransport' => [
+    'default' => ['className' => 'Smtp', 'host' => 'mail.eigener-server.example', 'port' => 587, 'tls' => true, 'username' => '…', 'password' => '…'],
+    'relay'   => ['className' => 'Smtp', 'host' => 'smtp.relay-anbieter.example', 'port' => 587, 'tls' => true, 'username' => '…', 'password' => '…'],
+],
 ```
 
-### Bausteine (JSON in `blocks`, Kampagnen und Vorlagen)
+Für eine eigene Absenderadresse (Subdomain) müssen SPF und DKIM beim gewählten Dienst eingerichtet sein.
 
-```json
-[
-  {"type": "heading", "text": "Hallo {{first_name}}!", "level": 1},
-  {"type": "text", "html": "<p>Text mit <strong>Fett</strong> und <a href=\"https://…\">Link</a></p>"},
-  {"type": "image", "src": "/files/…/bild.jpg", "alt": "…", "href": "https://…"},
-  {"type": "button", "label": "Zum Shop", "href": "/shop"},
-  {"type": "divider"},
-  {"type": "spacer", "height": 24}
-]
-```
-- Erlaubte Tags im Text: `NewsletterRenderService::ALLOWED_TAGS`; `on*`-Attribute und `javascript:` werden entfernt.
-- Relative URLs (`/shop`) werden zu absoluten (`App.fullBaseUrl`).
-- Platzhalter: `{{first_name}}`, `{{email}}`, `{{unsubscribe_url}}` (Footer mit Abmeldelink ist immer im Layout).
-- Neue Bausteintypen: in `NewsletterRenderService::BLOCK_TYPES`/`prepareBlocks()` und `templates/email/html/newsletter_campaign.php` ergänzen.
+Drosselung:
 
+* `FCS_MAIL_MAX_PER_MINUTE` (Standard 60): Obergrenze aller Mails pro Minute, gleitendes 60-Sekunden-Fenster. 0 = unbegrenzt. Die Warteschlange wartet, wenn die Grenze erreicht ist.
+* `FCS_NEWSLETTER_SENDS_PER_MINUTE` (Standard 20): Newsletter-Mails pro Minute. Der Newsletter wird damit in Portionen verschickt; bei 250 Adressen dauert das rund 13 Minuten.
 
-## Editor und Admin-Oberfläche (Phase 2)
+Jede Newsletter-Mail ist mehrteilig (HTML und Text) und hat die Header `List-Unsubscribe`, `List-Unsubscribe-Post: List-Unsubscribe=One-Click` und `Precedence: bulk`.
 
-Prototyp, Technikwahl, Datenformat und Bedienung: `newsletter-editor/README.md`. Kurzfassung: eigener Bausteineditor (Vanilla-JS) mit Jodit (schon in FCS) für Inline-Text, 14 Bausteine, Drag & Drop, Rückgängig, Autospeichern, Vorschau Desktop/Handy, Prüfpanel.
+## Amazon SES einrichten
 
-**Rendern:** Der Browser rendert (`nl-render.js`) und schickt `blocks` (Editor-Dokument, `"format":"fcs-newsletter-blocks"`) **und** `html` an den Server. Der Server prüft das HTML (Pflicht `{{unsubscribe_url}}`, Skripte/Event-Handler/`javascript:` raus, Größe) und speichert es in `html_cache`. `NewsletterRenderService::render()` gibt bei Editor-Kampagnen `html_cache` zurück; der Phase-1-Renderer bleibt für das flache Format. Alte flache Kampagnen werden beim Öffnen ins Editor-Format übernommen.
+Amazon SES wird als Mailweg gewählt, wenn `FCS_MAIL_TRANSPORT = ses` ist. Die Zugangsdaten stehen in den Einstellungen unter „Amazon SES“:
 
-**Platzhalter:** Die Redaktion tippt `{{vorname}}`, `{{nachname}}`, `{{email}}`, auch mit Ersatztext `{{vorname|liebe Mitglieder}}`. In `html_cache` stehen `{{first_name}}`, `{{last_name}}`, `{{email}}`, `{{unsubscribe_url}}`. `personalize()` versteht jetzt zusätzlich `{{last_name}}` und `{{first_name|Ersatz}}` / `{{last_name|Ersatz}}`.
-
-### Dateien
-
-- `src/Services/Newsletter/NewsletterEditorService.php`: Startdokument, Laden/Speichern aus dem Editor, HTML-Bereinigung, Vorlagen/Bausteine, Bild-Upload (nach `webroot/files/images/newsletter/`, auf 1200 px verkleinert)
-- `src/Services/Newsletter/NewsletterRenderService.php`: `render()` (html_cache bei Editor-Format), `personalize()` (Ersatztext, Nachname)
-- Admin-Controller (Policies: nur Superadmin/Admin): `NewsletterCampaignsController`, `NewsletterTemplatesController`, `NewsletterSubscribersController` in `plugins/Admin/src/Controller/`, Policies in `plugins/Admin/src/Policy/`
-- Templates: `plugins/Admin/templates/NewsletterCampaigns/{index,edit}.php`, `NewsletterSubscribers/index.php`, `NewsletterTemplates/index.php`, Element `element/Newsletter/adminTabs.php`; Menüpunkt „Newsletter“ in `element/menu.php` (nur wenn `FCS_NEWSLETTER_ENABLED`)
-- JS/CSS: `plugins/Admin/webroot/js/newsletter/{nl-render,nl-blocks,nl-editor,fcs-adapters}.js`, `plugins/Admin/webroot/css/newsletter-editor.css` (nur auf der Editorseite geladen; Quelle ist `newsletter-editor/`, Kopie per `newsletter-editor/fcs-integration/deploy.sh`)
-- Test: `tests/TestCase/src/Services/NewsletterEditorServiceTest.php` (ohne DB)
-
-### Adressen (Admin)
-
-| URL | Zweck |
+| Einstellung | Wert |
 |---|---|
-| `/admin/newsletter-campaigns` | Kampagnenliste (Entwurf / wird gesendet / gesendet, Empfänger, verschickt, Fehler), kopieren, Entwurf löschen |
-| `/admin/newsletter-campaigns/add[?template=ID]` | neuer Entwurf (leer oder aus Vorlage), weiter zum Editor |
-| `/admin/newsletter-campaigns/edit/ID` | Entwurf: Editor. Sonst: Versandstand (Fortschritt, aktualisiert alle 5 s) und Vorschau Desktop/Handy |
-| `POST …/save/ID` (JSON) | `{blocks, html, subject, preheader, sender_name, sender_email}`, nur Entwürfe (sonst 409) |
-| `…/preview/ID` | personalisierte Vorschau (Beispielwerte) |
-| `POST …/send-test/ID` (JSON `{email}`) | Testmail über `sendTest()` |
-| `…/recipient-count/ID`, `POST …/start/ID`, `…/progress/ID` | Versand über `start()` / `getProgress()` |
-| `…/products?q=…`, `…/posts?q=…`, `…/media`, `POST …/upload` | Daten für die Bausteine (Preis brutto, Variante bzw. Grundpreis je kg) |
-| `/admin/newsletter-templates` (+ `items?type=`, `POST save`, `POST rename/ID`, `POST delete/ID`) | Vorlagen und gespeicherte Bausteine |
-| `/admin/newsletter-subscribers` (`?q=&status=&source=`, `POST unsubscribe/ID`, `export`) | Abonnent:innen: Suche, Filter, Einwilligung mit Datum/IP, manuell abmelden, CSV (Semikolon, UTF-8 mit BOM, Formel-Schutz) |
+| `FCS_SES_REGION` | z. B. `eu-central-1` |
+| `FCS_SES_SMTP_HOST` | leer = `email-smtp.<Region>.amazonaws.com` |
+| `FCS_SES_SMTP_PORT` | 587 (STARTTLS, Standard), 465 (SSL) oder 25 |
+| `FCS_SES_TLS` | `tls` (Port 587), `ssl` (Port 465), `none` (nur für Tests) |
+| `FCS_SES_SMTP_USERNAME` / `FCS_SES_SMTP_PASSWORD` | SMTP-Zugangsdaten aus der SES-Konsole, nicht der AWS-Zugangsschlüssel. Das Passwort wird verschlüsselt gespeichert. |
 
-Der Editor ruft für die Prüfung den Spam-Check-Endpoint (`POST /admin/newsletter/campaigns/{id}/check`, Formulardaten mit dem ungespeicherten Stand) auf; vor Testmail und Versand mit `checkLinks=1`. Bei Fehlern kommt ein Dialog, beim Versand an alle zusätzlich der Haken „Ich habe die Fehler gelesen“. Netzfehler blockieren nie. Im Prototyp prüft eine Attrappe mit derselben Kurzform (`ok`, `messages`).
+Schritte in der AWS-Konsole (einmalig):
 
-### Geprüft (8096, Mailpit)
+1. **Identität** anlegen: Domain der Absenderadresse (oder eine Subdomain).
+2. **DKIM** bestätigen: die drei CNAME-Einträge bei DNS eintragen.
+3. **MAIL-FROM-Domain** festlegen (eine Subdomain der Absenderdomain) und dafür MX und SPF eintragen.
+4. **DMARC** eintragen, zunächst mit `p=none`, damit Fehler sichtbar werden, bevor die Richtlinie verschärft wird.
+5. **Konfigurationssatz** mit einem **SNS-Thema** für Bounces und Complaints anlegen.
+6. Für das SNS-Thema ein **HTTPS-Abonnement** auf `https://<shop>/ses/events` einrichten. Der Endpunkt prüft die SNS-Signatur und nimmt nur POST an.
+7. **Sandbox**: Neue SES-Konten dürfen nur an verifizierte Adressen senden. Für den Versand an Mitglieder ist ein Produktionszugang bei AWS nötig (Antrag in der Konsole).
+8. Im Shop die Einstellungen eintragen, Mailweg auf `ses` stellen und eine Testmail senden.
 
-- Ablauf mit Playwright (Chrome) als Test-Superadmin: Kampagne anlegen → Betreff/Absender → Bild + Text mit Bild-Upload → 3 Produkte aus dem Shop → Blog-Beitrag → Knopf, Hinweis → Baustein speichern und wieder einfügen → Vorlage speichern → Autospeichern → Server-Vorschau aus `html_cache` → Prüfpanel mit echtem Endpoint, Klick springt zum Block → Testmail (kommt je nach `FCS_MAIL_TRANSPORT` in Mailpit 8026 oder 8027 an, in 8096 steht der Schalter auf `relay`) → Versand mit Bestätigungsdialog (49 Empfänger:innen) → Fortschritt → 49/49 verschickt, Mails in Mailpit mit persönlicher Anrede, Abmeldelink und `List-Unsubscribe`.
-- Abonnentenliste: Suche, Filter, manuell abmelden, CSV-Export. Admin-Seiten bei 390 px mit Handy-UA ohne horizontales Scrollen.
-- PHPUnit `NewsletterServicesTest` + `NewsletterControllerTest` nach der Änderung an `NewsletterRenderService` grün (24 Tests). phpstan auf die neuen PHP-Dateien ohne Befund.
-- Screenshots: `screenshots/newsletter/editor-*.png` (Prototyp) und `editor-fcs-*.png` (FCS).
-- Test-Login für 8096 (nur lokal, nicht im Repo): `scripts/newsletter-editor-testlogin.local.txt`.
+Die Meldungen (Bounces, Complaints) landen in der Tabelle `ses_events` und führen zur Sperrliste. Siehe [Offene Punkte](#offene-punkte) zum Konfigurationssatz.
 
-### Offen (Editor)
+## Versand, Termin und Fortschritt
 
-- Prüfpanel am Handy als unten fixierte Leiste mit Bottom-Sheet (Vorgabe Spam-Check Punkt 5): bisher steht das Panel in der Vorschau unter der Mail; Dialoge sind am Handy volle Breite mit Knöpfen untereinander.
-- Entprellte Prüfung nach jeder Änderung (Vorgabe Punkt 3) ist nicht gebaut; geprüft wird beim Öffnen der Vorschau, per „Erneut prüfen“ und vor Testmail/Versand.
-- In 8096 meldet der Check „Link auf eine IP-Adresse“ als Fehler, weil `App.fullBaseUrl` dort `http://127.0.0.1:8096` ist. In Produktion entfällt das.
-- Rezept-Teaser nutzt bis zum Rezept-Modell die Blogbeiträge.
-- Echte Mail-Clients (Outlook, Gmail, Apple Mail) sind nicht getestet, nur Chrome und Mailpit.
+Ablauf eines Versands:
+
+1. Beim Start wird die Kampagne gerendert und alle `active` Abonnent:innen werden als Empfänger:innen eingetragen (jede Adresse nur einmal pro Kampagne). Die Kampagne ist danach gesperrt.
+2. Es wird ein Versand-Job in die Warteschlange gelegt. Er verschickt je Minute höchstens `FCS_NEWSLETTER_SENDS_PER_MINUTE` Mails und plant den nächsten Schritt eine Minute später ein.
+3. Jeder Empfänger wird atomar von `queued` auf `sending` gesetzt, bevor die Mail rausgeht. So wird keine Adresse doppelt beliefert, auch bei mehreren Workern.
+4. Danach `sent` bzw. `failed` (mit Fehlertext). Inzwischen abgemeldete oder gesperrte Adressen werden `skipped`.
+5. Sind keine Empfänger mehr offen, ist die Kampagne `sent`.
+
+Termin: Ein Entwurf kann einen Versandtermin in Ortszeit bekommen (Feld „Versand planen“). Der Termin muss in der Zukunft liegen, leer heißt: Planung aufheben. „Sofort senden“ fragt vorher nach und startet den Versand direkt. Fällige geplante Kampagnen startet `bin/cake newsletter send_due` (Cron, alle 5 Minuten).
+
+Fortschritt: Status, Gesamt, wartend, verschickt, fehlgeschlagen und übersprungen. Die Anzeige aktualisiert sich alle 5 Sekunden.
+
+Abbruch: Stoppt der Worker, stößt `bin/cake newsletter resume <id>` den Versand wieder an. Empfänger, die im Status `sending` hängen geblieben sind, bleiben unangetastet, weil sie schon zugestellt sein könnten. Nur mit `--retry-stuck <minuten>` werden sie erneut eingereiht; das kann zu einer Doppelzustellung führen und ist bewusst manuell.
+
+## Cron-Befehle
+
+| Befehl | Häufigkeit | Zweck |
+|---|---|---|
+| `bin/cake queue run` | wie im Original (Worker per Cron, Laufzeit 6 Minuten) | Warteschlange: alle Mails, auch der Newsletter |
+| `bin/cake newsletter send_due` | alle 5 Minuten | geplante Kampagnen starten |
+| `bin/cake newsletter purge_pending` | täglich | abgelaufene, unbestätigte Anmeldungen löschen |
+
+Weitere Befehle (für Betrieb und Fehlersuche):
+
+```sh
+bin/cake newsletter status                 # Übersicht Liste, Mailweg, Kampagnen
+bin/cake newsletter status <id>            # Fortschritt einer Kampagne (JSON)
+bin/cake newsletter sync_customers         # Kund:innen mit Newsletter-Häkchen übernehmen
+bin/cake newsletter create_test_campaign   # Entwurf mit Beispielbausteinen
+bin/cake newsletter render <id> --out datei.html
+bin/cake newsletter send_test <id> <email> # Testmail über die Warteschlange
+bin/cake newsletter start <id>             # Versand anstoßen
+bin/cake newsletter resume <id> [--retry-stuck 30]
+bin/cake newsletter process <id>           # eine Portion sofort, ohne Warteschlange
+bin/cake newsletter import_library         # Standard-Bausteine und -Vorlage aus config/newsletter_library.json
+bin/cake newsletter import_archive --dir <ordner> [--dry-run]   # versendete Newsletter aus .eml-Dateien übernehmen
+bin/cake newsletter_seed [anzahl]          # Testdaten (nur Test-Installationen)
+bin/cake newsletter_seed --reset           # Testdaten entfernen
+```
+
+`newsletter_seed` läuft nur, wenn Debug an ist oder alle konfigurierten Mailwege auf einen Testserver zeigen. Die Testdaten nutzen nur Beispieldomains und sind mit `[SEED]` markiert.
+
+## Berechtigungen
+
+| Bereich | Wer |
+|---|---|
+| Newsletter-Verwaltung (Kampagnen, Vorlagen, Bausteine, Abonnent:innen, Sperrliste, Spam-Check, Versand) | Superadmin und Admin |
+| Anmeldung, Bestätigung, Abmeldung | alle, öffentlich (Token) |
+| Einstellungen des Mailwegs und Newsletters | Superadmin (wie alle Einstellungen) |
+| Webansicht | öffentlich, nur versendete Kampagnen |
+
+## Rechtliches
+
+* **Einwilligung:** Anmeldung nur mit aktivem Häkchen (Double-Opt-in). Gespeichert werden Einwilligungstext, Zeitpunkt und IP. Der Text ist in den Einstellungen änderbar (`FCS_NEWSLETTER_CONSENT_TEXT`).
+* **Datenschutzerklärung:** Der Link zur Datenschutzerklärung wird im Anmeldeformular automatisch ergänzt. Sie muss Versand, Speicherung der Einwilligung und die Sperrliste beschreiben.
+* **Abmeldung:** Jede Mail hat einen Abmeldelink und den One-Click-Header.
+* **Impressum:** Jede Mail hat einen Link auf `/impressum`.
+* **Tracking:** Der Newsletter-Code setzt keine Öffnungs-Pixel. Ob Amazon SES Klicks und Öffnungen aufzeichnet, hängt von der SES-Konfiguration ab. Dazu muss die Datenschutzerklärung eine Aussage machen (siehe offene Punkte).
 
 ## Offene Punkte
 
-- SMTP-Relay-Anbieter wählen; Zugangsdaten als EmailTransport `relay` in `credentials.php`; SPF/DKIM/DMARC für die Absenderdomain bzw. Newsletter-Subdomain.
-- Bounces: Status `bounced` existiert, wird aber noch nicht automatisch gesetzt (Webhook/Bounce-Postfach des Relays, Phase 3).
-- rapidmail-CSV-Import (Phase 2) über `importSubscriber()`; Einwilligungsdatum aus der CSV übernehmen.
-- Cronjob für `purge_pending` einrichten.
-- Bestätigung per Knopf (POST) seit der Härtung: Link-Scanner mancher Mail-Provider öffnen nur per GET und lösen so nichts aus. Token bleibt gleich, Ablauf 7 Tage.
-- Texte der öffentlichen Seiten sind deutsch im Code (nicht über die .po-Dateien), Einstellungs-Labels sind in de_DE/en_US.
-- `config/Migrations/schema-dump-default.lock` wurde nicht aktualisiert (Schreibrechte im Container); beim Upstream-PR mit `bin/cake migrations dump` neu erzeugen.
-- In der 8094/8095-Datenkopie passte die Tabelle `queued_jobs` nicht zur Queue-Plugin-Version (Spalte `failed` statt `attempts`); in 8095 von Hand umbenannt. **In Produktion prüfen**, sonst läuft der Queue-Worker nicht.
-- Stale Einträge in `queue_processes` aus der Kopie blockierten Worker („3/3 running“); in 8095 gelöscht.
-- Im Worktree liegen nicht committete Dateien eines anderen Agenten (Spam-Check: `config/newsletter_spamcheck*.php`, `src/Services/Newsletter/SpamCheck/`, `plugins/Admin/...NewsletterSpamCheck*`, Änderung an `plugins/Admin/config/routes.php`). Sie sind nicht Teil meiner Commits; `sync-8095.sh` kopiert sie aber mit nach 8095.
+Für den Auftraggeber zu entscheiden oder zu klären:
 
-## Tests
-
-- PHP-Lint aller neuen/geänderten Dateien: ok.
-- phpstan (Konfiguration des Projekts) auf alle neuen/geänderten Newsletter-Dateien: 0 Fehler.
-- PHPUnit `NewsletterControllerTest` (12 Tests) und `NewsletterServicesTest` (12 Tests): grün.
-- PHPUnit Gesamtlauf (890 Tests, eigene Test-DB) gegen Basis-Commit `bcf8baf9a` (806 Tests) verglichen: dieselben vorbestehenden Fehler (fehlendes `webroot/js/elfinder` in der Testumgebung → Admin-Seiten, `CustomersFrontendControllerTest::testRegistrationUserActive`, Stock-/Lists-/Payments-Tests u. a.). Zusätzliche Fehler im ersten Gesamtlauf (Carts, Customers, OrderDetailsEditPrice) kamen von einem parallel laufenden zweiten Testcontainer auf derselben Test-DB; im sauberen Einzellauf derselben Klassen identisch zur Basis (101 Tests, 1 vorbestehender Fehler). Neu fehlschlagend nur `NewsletterSpamCheckServiceTest` (2 Tests) – das sind nicht committete Dateien eines anderen Agenten im Worktree.
-- Achtung beim Testen: Test-DB `foodcoopshop-test` in `fcs8095-testdb` nie von zwei Läufen gleichzeitig benutzen (Fixtures kollidieren mit „Duplicate entry“). Ausgabe nicht mit `| head` abschneiden, sonst läuft der Container weiter.
-- Manuell in 8096: Anmeldung Startseite (390 px) → Mail in Mailpit → Link → active → Testkampagne an 50 Adressen (20/min, 3 Portionen) → Header geprüft → One-Click-POST → unsubscribed; Mailweg-Schalter relay → Mail in Mailpit 8027.
-
-## Zurücksetzen
-
-```powershell
-# Testinstanz und Test-DB komplett entfernen
-wsl -e sh -c 'docker rm -f fcs8095-web fcs8095-db fcs8095-mailpit fcs8095-mailpit-relay fcs8095-testdb; docker network rm fcs8095net; rm -rf /home/dev/fcs-8095 /home/dev/fcs-newsletter-test'
-# Worktree und Branch entfernen (Achtung: lokale Commits gehen verloren)
-wsl -e sh -c 'cd /home/dev/fcs-startseite && git worktree remove --force /home/dev/fcs-newsletter && git branch -D feature/newsletter'
-```
-Nur die Newsletter-Daten in 8095 zurücksetzen: `bin/cake migrations rollback -t 20261126120000` (rollt die drei Newsletter-Migrationen zurück: Tabellen und Einstellungen weg) bzw. `newsletter_seed --reset` für Testdaten.
+* **SES-Konfigurationssatz:** Im Code wird kein Konfigurationssatz an die Mails gehängt (kein Header `X-SES-CONFIGURATION-SET`). Bounces und Complaints kommen nur, wenn der Konfigurationssatz für die Absenderidentität als Standard hinterlegt ist oder ein Header ergänzt wird. Bitte in der SES-Konsole prüfen.
+* **Tracking-Hinweise:** Ob SES Klick- und Öffnungs-Tracking aktiv hat, und welcher Text dazu in die Datenschutzerklärung kommt, ist fachlich zu klären.
+* **Sperrliste:** Wie lange gesperrte Adressen gespeichert werden und ob die Sperre bei Löschung des Kontos bleibt, ist zu entscheiden.
+* **Impressum:** Die Seite `/impressum` muss als Infoseite bestehen.
+* **Cron:** Die drei Cron-Befehle müssen im Betrieb eingerichtet sein (siehe oben).
+* **Editor-Prüfpanel am Handy:** Die Ansicht als fixierte Leiste ist noch nicht gebaut.
+* **Entprellte Prüfung:** Der Spam-Check läuft beim Öffnen, bei „Erneut prüfen“ und vor Versand, nicht nach jeder Änderung.
+* **Öffnungs-Tracking:** bewusst nicht gebaut.
+* **Texte im Code:** Die Texte der öffentlichen Seiten sind deutsch im Code, nicht über die .po-Dateien. Einstellungs-Labels sind in de_DE und en_US übersetzt.
+* **Schema-Lock:** `config/Migrations/schema-dump-default.lock` ist nicht aktualisiert; beim Upstream-PR mit `bin/cake migrations dump` neu erzeugen.
