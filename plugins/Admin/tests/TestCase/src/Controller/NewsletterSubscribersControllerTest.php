@@ -13,6 +13,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\Ses\SesEventProcessor;
 use App\Model\Table\NewsletterSuppressionsTable;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
@@ -136,6 +137,26 @@ class NewsletterSubscribersControllerTest extends AppCakeTestCase
         $this->assertRedirect();
         $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
         $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $subscriber->status);
+    }
+
+    public function testSesBounceThenReleaseRestoresActiveStatus(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createSubscriber('ende-zu-ende@example.test');
+        // echte SES-Meldung: Verarbeitung setzt Sperre und Status "unzustellbar"
+        (new SesEventProcessor())->process([
+            'MessageId' => 'admin-e2e-' . bin2hex(random_bytes(6)), // pro Lauf eindeutig, sonst Dublettenschutz
+            'Message' => json_encode([
+                'notificationType' => 'Bounce',
+                'bounce' => ['bounceType' => 'Permanent', 'bouncedRecipients' => [['emailAddress' => 'ende-zu-ende@example.test']]],
+            ]),
+        ]);
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $this->getTableLocator()->get('NewsletterSubscribers')->get($id)->status);
+
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $this->assertRedirect();
+        $this->assertFalse($this->isSuppressed('ende-zu-ende@example.test'));
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $this->getTableLocator()->get('NewsletterSubscribers')->get($id)->status);
     }
 
     public function testUnsuppressKeepsActiveSubscriberActive(): void
