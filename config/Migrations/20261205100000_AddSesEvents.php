@@ -23,7 +23,8 @@ class AddSesEvents extends BaseMigration
             ->addIndex(['email'], ['name' => 'idx_ses_events_email'])
             ->create();
 
-        $this->table('fcs_newsletter_suppressions', ['id' => false, 'primary_key' => ['id']])
+        // Collation wie bei den Newsletter-Tabellen, sonst scheitert der Abgleich mit der Empfaengerliste (Error 1267)
+        $this->table('fcs_newsletter_suppressions', ['id' => false, 'primary_key' => ['id'], 'encoding' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci'])
             ->addColumn('id', 'integer', ['identity' => true, 'signed' => false, 'null' => false])
             ->addColumn('email', 'string', ['limit' => 255, 'null' => false])
             // bounce oder complaint
