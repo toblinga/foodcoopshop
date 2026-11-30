@@ -330,3 +330,10 @@ button.check-item:hover { border-color: var(--brand); }
 
 /* Edit-Modus im Textbaustein: gleiche Schrift und Zeilenhoehe wie in der gerenderten Mail (textStyle in nl-render.js) */
 .blk .rt, .blk .rt .jodit-wysiwyg { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; }
+
+/* Listen im Ansicht-Modus (Textbaustein nicht in Bearbeitung): webroot/css/reset.css setzt global
+   ul, li { list-style: none } und ul { padding-left: 0 !important }. Die Mail-Vorschau (iframe) ist davon
+   nicht betroffen. Nur innerhalb der Bausteine zuruecksetzen. */
+.blk-body ul { list-style-type: disc; padding-left: 22px !important; }
+.blk-body ol { list-style-type: decimal; padding-left: 22px !important; }
+.blk-body li { list-style: inherit; }
