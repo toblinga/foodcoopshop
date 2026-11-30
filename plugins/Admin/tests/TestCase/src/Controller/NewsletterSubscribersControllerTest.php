@@ -33,12 +33,12 @@ class NewsletterSubscribersControllerTest extends AppCakeTestCase
         $this->getTableLocator()->get('NewsletterSuppressions')->getConnection()->execute('DELETE FROM fcs_newsletter_suppressions');
     }
 
-    private function createSubscriber(string $email): int
+    private function createSubscriber(string $email, string $status = NewsletterSubscriber::STATUS_ACTIVE): int
     {
         $table = $this->getTableLocator()->get('NewsletterSubscribers');
         $subscriber = $table->newEntity([
             'email' => $email,
-            'status' => NewsletterSubscriber::STATUS_ACTIVE,
+            'status' => $status,
             'token' => NewsletterSubscriber::generateToken(),
             'source' => NewsletterSubscriber::SOURCE_IMPORT,
         ]);
@@ -100,6 +100,54 @@ class NewsletterSubscribersControllerTest extends AppCakeTestCase
         $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
         $this->assertRedirect();
         $this->assertFalse($this->isSuppressed('nie-gesperrt@example.test'));
+    }
+
+    private function addSesEvent(string $email): void
+    {
+        $eventsTable = $this->getTableLocator()->get('SesEvents');
+        $eventsTable->saveOrFail($eventsTable->newEntity([
+            'type' => 'bounce_permanent',
+            'email' => $email,
+            'raw_message_id' => 'test-' . $email,
+            'created' => \Cake\I18n\DateTime::now(),
+        ]));
+    }
+
+    public function testUnsuppressResetsBouncedSubscriberWithSesEvent(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createSubscriber('ses-bounced@example.test', NewsletterSubscriber::STATUS_BOUNCED);
+        $this->addSesEvent('ses-bounced@example.test');
+        $this->suppress('ses-bounced@example.test', NewsletterSuppressionsTable::REASON_BOUNCE);
+
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $this->assertRedirect();
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $subscriber->status);
+    }
+
+    public function testUnsuppressKeepsBouncedStatusWithoutSesEvent(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createSubscriber('manuell-bounced@example.test', NewsletterSubscriber::STATUS_BOUNCED);
+        $this->suppress('manuell-bounced@example.test', NewsletterSuppressionsTable::REASON_COMPLAINT);
+
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $this->assertRedirect();
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $subscriber->status);
+    }
+
+    public function testUnsuppressKeepsActiveSubscriberActive(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createSubscriber('aktiv-bleibt@example.test');
+        $this->addSesEvent('aktiv-bleibt@example.test');
+        $this->suppress('aktiv-bleibt@example.test', NewsletterSuppressionsTable::REASON_TRANSIENT_SERIES);
+
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $subscriber->status);
     }
 
     public function testUnsuppressRequiresPost(): void
