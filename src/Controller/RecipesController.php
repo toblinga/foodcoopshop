@@ -33,38 +33,42 @@ class RecipesController extends FrontendController
         ]);
     }
 
+    /**
+     * Rezepte sind Blog-Beitraege, die als Rezept erkannt werden (BlogPost::isRecipe).
+     * Bilder und Inhalte kommen damit aus derselben Ablage wie alle Blog-Beitraege.
+     */
     public function index(): void
     {
-        $recipesTable = TableRegistry::getTableLocator()->get('Recipes');
-        $recipes = $recipesTable->findActiveRecipes();
+        $blogPosts = TableRegistry::getTableLocator()->get('BlogPosts')->findBlogPosts();
+        $list = is_array($blogPosts) ? $blogPosts : $blogPosts->toArray();
+        $recipes = array_values(array_filter($list, fn ($blogPost) => $blogPost->isRecipe()));
         $this->set('recipes', $recipes);
         $this->set('title_for_layout', __('Recipes'));
     }
 
+    /**
+     * Alte Rezept-Adressen (/rezepte/{id}-{slug}) werden auf den Blog-Beitrag mit gleichem Titel umgeleitet.
+     */
     public function detail(): ?Response
     {
         $recipeId = (int) $this->getRequest()->getParam('idAndSlug');
-
-        $recipesTable = TableRegistry::getTableLocator()->get('Recipes');
-        $recipe = $recipesTable->find('all', conditions: [
-            'Recipes.active' => APP_ON,
+        $recipe = TableRegistry::getTableLocator()->get('Recipes')->find('all', conditions: [
             'Recipes.id_recipe' => $recipeId,
         ])->first();
-
         if (empty($recipe)) {
             throw new RecordNotFoundException('recipe not found');
         }
 
-        // Nur bei falschem Slug einmal auf die kanonische URL umleiten.
-        // Die kanonische URL nutzt dieselbe slugify()-Funktion, daher entsteht keine Schleife.
-        $correctSlug = StringComponent::slugify($recipe->title);
-        $givenSlug = StringComponent::removeIdFromSlug((string) $this->getRequest()->getParam('idAndSlug'));
-        if ($correctSlug != $givenSlug) {
-            return $this->redirect('/rezepte/' . $recipeId . '-' . $correctSlug);
+        $wantedSlug = StringComponent::slugify($recipe->title);
+        $blogPosts = TableRegistry::getTableLocator()->get('BlogPosts')->findBlogPosts();
+        $list = is_array($blogPosts) ? $blogPosts : $blogPosts->toArray();
+        foreach ($list as $blogPost) {
+            if ($blogPost->isRecipe() && StringComponent::slugify($blogPost->title) == $wantedSlug) {
+                $url = '/' . __('route_news_detail') . '/' . $blogPost->id_blog_post . '-' . $wantedSlug;
+                return $this->redirect($url, 301);
+            }
         }
 
-        $this->set('recipe', $recipe);
-        $this->set('title_for_layout', $recipe->title);
-        return null;
+        throw new RecordNotFoundException('recipe not found');
     }
 }
