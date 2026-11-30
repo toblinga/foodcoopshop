@@ -408,6 +408,7 @@ class NewsletterCampaignService
                 'List-Unsubscribe' => '<' . $unsubscribeUrl . '>',
                 'Precedence' => 'bulk',
                 'X-Auto-Response-Suppress' => 'OOF, AutoReply',
+                'X-SES-MESSAGE-TAGS' => 'mail_type=newsletter',
             ]);
         if ($subjectPrefix === '') {
             // RFC 8058 nur für echte Empfänger:innen (Testmails haben keinen Abmelde-Token)

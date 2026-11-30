@@ -58,12 +58,14 @@ class SesEventProcessor
 
         $suppressionsTable = TableRegistry::getTableLocator()->get('NewsletterSuppressions');
         $result['status'] = 'processed';
+        $mailType = $this->extractMailType($payload);
         foreach ($entries as [$type, $email]) {
             $event = $eventsTable->newEntity([
                 'type' => $type,
                 'email' => $email,
                 'raw_message_id' => $messageId,
                 'created' => DateTime::now(),
+                'mail_type' => $mailType,
             ]);
             if ($eventsTable->save($event) !== false) {
                 $result['recorded']++;
@@ -116,6 +118,18 @@ class SesEventProcessor
      * @param array<string, mixed> $payload
      * @return list<array{0: string, 1: string}> Paare aus Typ und E-Mail-Adresse
      */
+    /**
+     * Mailtyp aus der SES-Markierung (Tag "mail_type") der urspruenglichen Mail, z. B. "newsletter".
+     */
+    public function extractMailType(array $payload): ?string
+    {
+        $value = $payload['mail']['tags']['mail_type'][0] ?? null;
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+        return mb_substr($value, 0, 32);
+    }
+
     public function extractEntries(array $payload): array
     {
         $entries = [];
