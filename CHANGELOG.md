@@ -10,12 +10,12 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 
 - Newsletter: Versand planen (Termin in Ortszeit, „Sofort senden“ mit Rückfrage), Testmail-Dialog mit Versand über die Warteschlange, Listen-Schaltflächen im Editor (Aufzählung und nummerierte Liste), Platzhalter `{{vorname}}`, `{{webansicht_url}}` und `{{abmeldelink}}`, Impressum-Link im Fußbereich, Spam-Check mit SPF-, DKIM- und DMARC-Prüfung. Neuer Befehl `bin/cake newsletter send_due` (per Cron alle 5 Minuten). Beschreibung: [NEWSLETTER.md](NEWSLETTER.md).
 - Newsletter: Sperrliste und Abonnent:innen-Liste mit Spalte „Gesperrt (SES)“ und Entsperren pro Adresse. Gründe: permanenter Bounce, Beschwerde, Serie vorübergehender Fehler (3 in 7 Tagen).
-- Scaleway Transactional Email als empfohlener Mailweg (`FCS_MAIL_TRANSPORT = tem`, Einstellungen „Scaleway TEM“). Bounce- und Beschwerde-Meldungen sind für Scaleway über `/tem/events` vorgesehen (Branch `feature/scaleway-tem`). Amazon SES bleibt als Option `ses` wählbar. Einrichtung in [NEWSLETTER.md](NEWSLETTER.md). Die Testmail zeigt den aktiven Mailweg und warnt, wenn auf den Standard zurückgefallen wird.
+- Amazon SES als empfohlener Mailweg (`FCS_MAIL_TRANSPORT = ses`, Region eu-north-1, Einstellungen „Amazon SES“). Bounce- und Beschwerde-Meldungen kommen über SNS an `/ses/events`. Einrichtung in [NEWSLETTER.md](NEWSLETTER.md). Die Testmail zeigt den aktiven Mailweg und warnt, wenn auf den Standard zurückgefallen wird.
 - Startseite: Bildnachweis (Credit) pro Block als kleine Zeile unter dem Foto.
 - Bestellübersicht: Paket-Icon für jede 10., 20., 30. ... Bestellung eines Mitglieds (nur Admin und Superadmin). Die Zählung läuft über alle Abholtage in zeitlicher Reihenfolge; stornierte Artikel fehlen in der Tabelle und zählen nicht. Auch im PDF „Bestellungen je Mitglied“ (nur mit Sortierung nach Lagerort), mit Paket-Symbol in der Abholtag-Zeile.
 - Weiterleitungen alter URLs: neue Tabelle `fcs_redirects`, Daten aus `config/redirects/weiterleitungen.csv` und `root_slugs.csv` per Migration. Die Weiterleitung greift nur bei Adressen, die sonst 404 liefern; Produkt-Adressen bleiben 404.
 - Geänderte Standards: Autorenseiten leiten auf `/ueber-uns`, das Impressum liegt unter `/impressum`.
-- Datenschutzerklärung (de_DE): Hosting bei Hetzner, Mailversand über Scaleway (Frankreich, Auftragsverarbeiter), Newsletter (Speicherung, Sperrliste, Abmeldung), Adressbuch (vCard und CardDAV). Offene Stellen sind als [PRÜFEN] und [ENTSCHEIDUNG] markiert.
+- Datenschutzerklärung (de_DE): Hosting bei Hetzner, Mailversand über Amazon SES (Region eu-north-1, Auftragsverarbeiter), Newsletter (Speicherung, Sperrliste, Abmeldung), Adressbuch (vCard und CardDAV). Offene Stellen sind als [PRÜFEN] und [ENTSCHEIDUNG] markiert.
 
 ## unreleased (Fork)
 

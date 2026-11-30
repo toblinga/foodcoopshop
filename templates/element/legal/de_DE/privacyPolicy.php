@@ -98,8 +98,8 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 <p>Die Daten werden gelöscht, sobald die jeweilige Konversation beendet ist. Nimmt der Nutzer per E-Mail Kontakt mit uns auf, kann er der Speicherung seiner personenbezogenen Daten jederzeit widersprechen. In einem solchen Fall kann die Konversation nicht fortgeführt werden, und die im Zuge der Kontaktaufnahme gespeicherten Daten werden gelöscht.</p>
 
 <h3>3.4 Mailversand</h3>
-<p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über Scaleway Transactional Email versendet. Scaleway hat seinen Sitz in Frankreich. Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Scaleway übermittelt. Scaleway verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag.</p>
-<p>[PRÜFEN: Auftragsverarbeitungsvertrag (AVV) mit Scaleway abgeschlossen?]</p>
+<p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über Amazon Simple Email Service (Amazon Web Services EMEA SARL, Luxemburg; Verarbeitung in der AWS-Region eu-north-1 (Stockholm, Schweden)) versendet. Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Amazon übermittelt. Amazon verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag. Eine Übermittlung in ein Drittland kann dabei nicht ausgeschlossen werden; die Absicherung erfolgt über den Auftragsverarbeitungsvertrag von Amazon einschließlich der EU-Standardvertragsklauseln [PRÜFEN: Absicherung bestätigen].</p>
+<p>[PRÜFEN: Auftragsverarbeitungsvertrag (AVV) mit Amazon Web Services abgeschlossen (in der AWS-Konsole akzeptiert)?]</p>
 
 <h3>3.5 Cookies</h3>
 <p><b>3.5.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
@@ -180,7 +180,7 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
   <li>Anmeldestatus (unbestätigt, aktiv, abgemeldet, gesperrt)</li>
   <li>Zustellstatus der Newsletter (zugestellt, Bounce, Beschwerde)</li>
 </ul>
-<p>Der Newsletter wird über Scaleway (Scaleway Transactional Email, Frankreich) versendet. Dabei werden die Empfängeradresse und der Inhalt der Mail an diesen Dienst übermittelt.</p>
+<p>Der Newsletter wird über Amazon Simple Email Service (Amazon Web Services) versendet. Dabei werden die Empfängeradresse und der Inhalt der Mail an diesen Dienst übermittelt.</p>
 <p><b>3.7.2 Sperrliste</b></p>
 <p>Schlägt die Zustellung an eine Adresse dauerhaft fehl (permanenter Bounce), wird eine Beschwerde über eine Mail eingereicht oder treten wiederholt vorübergehende Zustellfehler auf (drei innerhalb von sieben Tagen), wird die Adresse für den Newsletter gesperrt. An gesperrte Adressen wird kein Newsletter mehr versendet.</p>
 <p><b>3.7.3 Abmeldung und Widerruf</b></p>
