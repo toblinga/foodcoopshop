@@ -191,7 +191,7 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 <p><b>3.6.2 Datenübermittlung außerhalb der EU</b></p>
 <p>AWS ist ein Unternehmen mit Sitz in den USA. Die Übermittlung personenbezogener Daten in ein Land außerhalb der EU kann daher erfolgen. Zur Absicherung dieser Übermittlung verweisen wir auf die Standardvertragsklauseln von AWS. Informationen dazu bietet AWS in seinen Datenschutz- und Vertragsunterlagen.</p>
 <p><b>3.6.3 Klick- und Öffnungs-Tracking</b></p>
-<p>[ENTSCHEIDUNG: Klick- und Öffnungs-Tracking über Amazon SES (awstrack.me) bleibt / entfällt. Bei Beibehaltung: Beschreibung, welche Klicks und Öffnungen erfasst werden, und Rechtsgrundlage ergänzen.]</p>
+<p>Bei Newsletter-Mails werden Öffnungen und Klicks nicht erfasst.</p>
 
 <h3>3.7 Newsletter</h3>
 <p><b>3.7.1 Beschreibung und Umfang der Datenverarbeitung</b></p>

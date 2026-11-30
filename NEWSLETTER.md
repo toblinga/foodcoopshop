@@ -302,19 +302,19 @@ bin/cake newsletter_seed --reset           # Testdaten entfernen
 * **Datenschutzerklärung:** Der Link zur Datenschutzerklärung wird im Anmeldeformular automatisch ergänzt. Sie muss Versand, Speicherung der Einwilligung und die Sperrliste beschreiben.
 * **Abmeldung:** Jede Mail hat einen Abmeldelink und den One-Click-Header.
 * **Impressum:** Jede Mail hat einen Link auf `/impressum`.
-* **Tracking:** Der Newsletter-Code setzt keine Öffnungs-Pixel. Ob Amazon SES Klicks und Öffnungen aufzeichnet, hängt von der SES-Konfiguration ab. Dazu muss die Datenschutzerklärung eine Aussage machen (siehe offene Punkte).
+* **Tracking:** Klick- und Öffnungs-Tracking ist für den Versand über SES abgeschaltet (Entscheidung des Auftraggebers). Die Datenschutzerklärung (Abschnitt 3.6.3) sagt, dass bei Newsletter-Mails Öffnungen und Klicks nicht erfasst werden. Der Newsletter-Code setzt keine Öffnungs-Pixel.
 
 ## Offene Punkte
 
 Für den Auftraggeber zu entscheiden oder zu klären:
 
 * **SES-Konfigurationssatz:** Im Code wird kein Konfigurationssatz an die Mails gehängt (kein Header `X-SES-CONFIGURATION-SET`). Bounces und Complaints kommen nur, wenn der Konfigurationssatz für die Absenderidentität als Standard hinterlegt ist oder ein Header ergänzt wird. Bitte in der SES-Konsole prüfen.
-* **Tracking-Hinweise:** Ob SES Klick- und Öffnungs-Tracking aktiv hat, und welcher Text dazu in die Datenschutzerklärung kommt, ist fachlich zu klären.
+* **Tracking-Abschaltung im SES:** Das Abschalten ist Entscheidung des Auftraggebers. Im Code wird die Einstellung nicht gesetzt. Sie muss im SES-Konfigurationssatz (Klick- und Öffnungs-Tracking aus) geprüft werden, sonst stimmt die Aussage in der Datenschutzerklärung nicht.
 * **Sperrliste:** Wie lange gesperrte Adressen gespeichert werden und ob die Sperre bei Löschung des Kontos bleibt, ist zu entscheiden.
 * **Impressum:** Die Seite `/impressum` muss als Infoseite bestehen.
 * **Cron:** Die drei Cron-Befehle müssen im Betrieb eingerichtet sein (siehe oben).
 * **Editor-Prüfpanel am Handy:** Die Ansicht als fixierte Leiste ist noch nicht gebaut.
 * **Entprellte Prüfung:** Der Spam-Check läuft beim Öffnen, bei „Erneut prüfen“ und vor Versand, nicht nach jeder Änderung.
-* **Öffnungs-Tracking:** bewusst nicht gebaut.
+* **Öffnungs- und Klick-Tracking:** abgeschaltet, nicht gebaut (siehe oben).
 * **Texte im Code:** Die Texte der öffentlichen Seiten sind deutsch im Code, nicht über die .po-Dateien. Einstellungs-Labels sind in de_DE und en_US übersetzt.
 * **Schema-Lock:** `config/Migrations/schema-dump-default.lock` ist nicht aktualisiert; beim Upstream-PR mit `bin/cake migrations dump` neu erzeugen.
