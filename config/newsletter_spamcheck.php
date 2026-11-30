@@ -241,6 +241,8 @@ return [
     'knownPlaceholders' => [
         '{{last_name}}',
         '{{vorname}}', '{{nachname}}',
+        // Versand-Platzhalter, die im Newsletter-Text stehen koennen (werden beim Versand ersetzt)
+        '{{webansicht_url}}', '{{abmeldelink}}',
     ],
     'placeholderPattern' => '/\{\{\s*[^{}]{1,60}\s*\}\}|\[\[\s*[^\[\]]{1,60}\s*\]\]|\*\|[A-Z0-9_]{1,40}\|\*|%%[A-Za-z0-9_]{1,40}%%/u',
 

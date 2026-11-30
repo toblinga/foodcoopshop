@@ -88,7 +88,8 @@ class NewsletterEditorService
             'orgName' => (string)Configure::read('appDb.FCS_APP_NAME'),
             'orgAddress' => (string)preg_replace('/\s*,\s*(,\s*)+/', ', ', $address),
             'orgEmail' => (string)Configure::read('appDb.FCS_APP_EMAIL'),
-            'imprintUrl' => $base . '/' . __('route_imprint'),
+            // Impressum liegt als Seite unter /impressum (route_imprint ist nicht uebersetzt -> 404)
+            'imprintUrl' => $base . '/impressum',
             'privacyUrl' => $base . '/' . __('route_privacy_policy'),
             'shopUrl' => $base,
         ];
