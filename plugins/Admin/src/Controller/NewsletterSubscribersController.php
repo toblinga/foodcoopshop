@@ -79,7 +79,13 @@ class NewsletterSubscribersController extends AdminAppController
         foreach ($rows as $row) {
             $counts[$row['status']] = (int)$row['n'];
         }
-        $this->set(compact('subscribers', 'counts'));
+        // Sperrliste der angezeigten Seite (SES-Bounce/Complaint), damit die Sperre direkt in der Liste steht
+        $pageEmails = [];
+        foreach ($subscribers as $subscriber) {
+            $pageEmails[] = (string)$subscriber->email;
+        }
+        $suppressions = $this->getTableLocator()->get('NewsletterSuppressions')->findForEmails($pageEmails);
+        $this->set(compact('subscribers', 'counts', 'suppressions'));
         $this->set('q', (string)$this->getRequest()->getQuery('q'));
         $this->set('status', (string)$this->getRequest()->getQuery('status'));
         $this->set('source', (string)$this->getRequest()->getQuery('source'));
@@ -95,6 +101,20 @@ class NewsletterSubscribersController extends AdminAppController
         $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
         (new NewsletterSubscriberService())->unsubscribe($subscriber);
         $this->Flash->success(h($subscriber->email) . ' wurde abgemeldet.');
+        return $this->redirect($this->referer('/admin/newsletter-subscribers'));
+    }
+
+    public function unsuppress(int $id): ?Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        /** @var NewsletterSubscriber $subscriber */
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $removed = $this->getTableLocator()->get('NewsletterSuppressions')->remove((string)$subscriber->email);
+        if ($removed) {
+            $this->Flash->success(h($subscriber->email) . ' ist wieder für den Newsletter freigegeben.');
+        } else {
+            $this->Flash->error(h($subscriber->email) . ' stand nicht auf der Sperrliste.');
+        }
         return $this->redirect($this->referer('/admin/newsletter-subscribers'));
     }
 
