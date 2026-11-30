@@ -238,8 +238,8 @@
             colors: { 'Farben der Foodcoop': R.CD_COLORS },
             colorPickerDefaultTab: 'color',
             link: { noFollowCheckbox: false, openInNewTabCheckbox: false, modeClassName: false },
-            // Nummerierte Liste ('ol') bewusst entfernt: Sie hat Begruessungen wie "Hallo" in "1. Hallo ..." verwandelt
-            buttons: ['bold', 'italic', 'underline', '|', 'ul', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
+            // Listen-Buttons ('ul', 'ol') bewusst entfernt: Sie erzeugen leere Punkte und verwandeln Anreden in "1. Hallo ..."
+            buttons: ['bold', 'italic', 'underline', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
             controls: {
                 brush: { tooltip: 'Textfarbe' },
                 nlPlaceholder: {
