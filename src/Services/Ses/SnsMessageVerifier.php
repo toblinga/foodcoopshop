@@ -102,10 +102,8 @@ class SnsMessageVerifier
             return $this->fail('Signatur ist kein gueltiges Base64');
         }
 
+        // wirft CertificateUnavailableException, wenn das Zertifikat nicht geladen werden kann
         $pem = $this->loadCertificate($certUrl);
-        if ($pem === null) {
-            return $this->fail('Zertifikat konnte nicht geladen werden');
-        }
         $publicKey = openssl_pkey_get_public($pem);
         if ($publicKey === false) {
             return $this->fail('Zertifikat enthaelt keinen gueltigen Schluessel');
@@ -167,14 +165,18 @@ class SnsMessageVerifier
         return (bool)preg_match('/^([a-z0-9-]+\.)+amazonaws\.com(\.cn)?$/', $host);
     }
 
-    private function loadCertificate(string $url): ?string
+    /**
+     * @throws CertificateUnavailableException wenn kein brauchbares Zertifikat geladen werden kann
+     */
+    private function loadCertificate(string $url): string
     {
         if (isset(self::$certCache[$url])) {
             return self::$certCache[$url];
         }
         $pem = ($this->certFetcher)($url);
-        if ($pem === null || $pem === '' || openssl_x509_read($pem) === false) {
-            return null;
+        // @: openssl meldet ungueltiges PEM als Warnung; der Rueckgabewert wird ausgewertet
+        if ($pem === null || $pem === '' || @openssl_x509_read($pem) === false) {
+            throw new CertificateUnavailableException('Zertifikat nicht ladbar: ' . $url);
         }
         self::$certCache[$url] = $pem;
         return $pem;
@@ -188,15 +190,21 @@ class SnsMessageVerifier
 
     /**
      * Standard-Abruf des Zertifikats, nur nach Pruefung der URL (siehe isAllowedCertUrl).
+     *
+     * @throws CertificateUnavailableException bei Netzfehler oder HTTP-Status ungleich 200
      */
     public static function fetchCertificate(string $url): ?string
     {
         if (!self::isAllowedCertUrl($url)) {
             return null;
         }
-        $response = (new Client(['timeout' => 5, 'redirect' => false]))->get($url);
+        try {
+            $response = (new Client(['timeout' => 5, 'redirect' => false]))->get($url);
+        } catch (\Throwable $e) {
+            throw new CertificateUnavailableException('Abruf fehlgeschlagen: ' . $e->getMessage(), 0, $e);
+        }
         if (!$response->isOk()) {
-            return null;
+            throw new CertificateUnavailableException('HTTP ' . $response->getStatusCode() . ' beim Zertifikatsabruf');
         }
         return (string)$response->getStringBody();
     }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Services\Ses\CertificateUnavailableException;
 use App\Services\Ses\SesEventProcessor;
 use App\Services\Ses\SnsMessageVerifier;
 use Cake\Event\EventInterface;
@@ -47,7 +48,14 @@ class SesEventsController extends AppController
         }
 
         $verifier = new SnsMessageVerifier();
-        if (!$verifier->verify($message)) {
+        try {
+            $verified = $verifier->verify($message);
+        } catch (CertificateUnavailableException $e) {
+            // Kein Urteil ueber die Nachricht: Zertifikat gerade nicht abrufbar. 503 laesst SNS wiederholen.
+            Log::warning('SES-Rueckkanal: Zertifikat nicht abrufbar, SNS wird wiederholen: ' . $e->getMessage());
+            return $this->getResponse()->withStatus(503)->withStringBody('Service Unavailable');
+        }
+        if (!$verified) {
             return $this->reject(403, $verifier->getLastError());
         }
         if ($headerType !== (string)$message['Type']) {

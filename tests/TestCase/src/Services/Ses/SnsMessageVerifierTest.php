@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Test\TestCase\src\Services\Ses;
 
+use App\Services\Ses\CertificateUnavailableException;
 use App\Services\Ses\SnsMessageVerifier;
 use Cake\TestSuite\TestCase;
 use OpenSSLAsymmetricKey;
@@ -151,6 +152,43 @@ class SnsMessageVerifierTest extends TestCase
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('https://sns.eu-west-1.amazonaws.com.evil.example/?x=1'));
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('http://sns.eu-west-1.amazonaws.com/?x=1'));
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('https://example.com/?x=1'));
+    }
+
+    private function assertCertificateUnavailable(callable $fn): void
+    {
+        try {
+            $fn();
+            $this->fail('Erwartet: CertificateUnavailableException');
+        } catch (CertificateUnavailableException) {
+            $this->addToAssertionCount(1);
+        }
+    }
+
+    public function testFetcherErrorIsReportedAsUnavailableNotAsForgery(): void
+    {
+        $verifier = new SnsMessageVerifier(function (): ?string {
+            throw new CertificateUnavailableException('HTTP 503 beim Zertifikatsabruf');
+        });
+        $this->assertCertificateUnavailable(fn () => $verifier->verify($this->signedMessage()));
+    }
+
+    public function testMissingCertificateIsUnavailable(): void
+    {
+        $verifier = new SnsMessageVerifier(fn (): ?string => null);
+        $this->assertCertificateUnavailable(fn () => $verifier->verify($this->signedMessage()));
+    }
+
+    public function testBrokenCertificateIsUnavailable(): void
+    {
+        $verifier = new SnsMessageVerifier(fn (): ?string => 'das ist kein PEM');
+        $this->assertCertificateUnavailable(fn () => $verifier->verify($this->signedMessage()));
+    }
+
+    public function testWrongSignatureStillIsAForgeryNotUnavailable(): void
+    {
+        $message = $this->signedMessage();
+        $message['Message'] = 'verfaelscht';
+        $this->assertFalse($this->verifier()->verify($message));
     }
 
     private function timestampAt(\DateTimeImmutable $now, int $offsetSeconds): string
