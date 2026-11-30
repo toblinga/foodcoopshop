@@ -13,12 +13,17 @@ use Cake\ORM\TableRegistry;
  *
  * - Jede Meldung wird je Empfaenger in fcs_ses_events protokolliert (auch transiente Bounces).
  * - Permanente Bounces und Complaints kommen auf die Newsletter-Sperrliste.
- * - Transiente Bounces werden nur protokolliert, nicht gesperrt.
+ * - Einzelne transiente Bounces werden nur protokolliert. Kommen SOFT_BOUNCE_THRESHOLD in
+ *   SOFT_BOUNCE_WINDOW_DAYS zusammen, wird die Adresse mit dem Grund Transient-Serie gesperrt.
  * - Delivery, Open und Click werden bewusst nicht ausgewertet.
  * - Eine Meldung mit bereits bekannter SNS-MessageId wird kein zweites Mal verarbeitet.
  */
 class SesEventProcessor
 {
+
+    // Ab so vielen transienten Bounces innerhalb des Fensters wird die Adresse gesperrt (Grund: Transient-Serie)
+    public const SOFT_BOUNCE_THRESHOLD = 3;
+    public const SOFT_BOUNCE_WINDOW_DAYS = 7;
 
     /**
      * @param array<string, mixed> $snsMessage gepruefter SNS-Body vom Typ Notification
@@ -68,9 +73,27 @@ class SesEventProcessor
             } elseif ($type === SesEventsTable::TYPE_COMPLAINT) {
                 $suppressionsTable->suppress($email, NewsletterSuppressionsTable::REASON_COMPLAINT);
                 $result['suppressed']++;
+            } elseif ($type === SesEventsTable::TYPE_BOUNCE_TRANSIENT && $this->isTransientSeries($eventsTable, $email)) {
+                $suppressionsTable->suppress($email, NewsletterSuppressionsTable::REASON_TRANSIENT_SERIES);
+                $result['suppressed']++;
             }
         }
         return $result;
+    }
+
+    /**
+     * Wiederholte transiente Bounces: ab SOFT_BOUNCE_THRESHOLD Meldungen innerhalb von SOFT_BOUNCE_WINDOW_DAYS
+     * gilt die Adresse als dauerhaft gestoert. Die Meldung, die gerade gespeichert wurde, zaehlt mit.
+     */
+    public function isTransientSeries(\Cake\ORM\Table $eventsTable, string $email): bool
+    {
+        $since = DateTime::now()->subDays(self::SOFT_BOUNCE_WINDOW_DAYS);
+        $count = $eventsTable->find()->where([
+            'email' => $email,
+            'type' => SesEventsTable::TYPE_BOUNCE_TRANSIENT,
+            'created >=' => $since,
+        ])->count();
+        return $count >= self::SOFT_BOUNCE_THRESHOLD;
     }
 
     /**
