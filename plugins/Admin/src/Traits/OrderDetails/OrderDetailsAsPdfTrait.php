@@ -26,7 +26,8 @@ trait OrderDetailsAsPdfTrait
         $pickupDay = [$this->getRequest()->getQuery('pickupDay')];
         $order = $this->getRequest()->getQuery('order') ?? null;
         $pdfWriter = new OrderDetailsPdfWriterService();
-        $pdfWriter->prepareAndSetData($pickupDay, $order);
+        $withOrderRoundNumbers = $this->identity->isAdmin() || $this->identity->isSuperadmin();
+        $pdfWriter->prepareAndSetData($pickupDay, $order, $withOrderRoundNumbers);
         die($pdfWriter->writeInline());
     }
 

@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App\Services\PdfWriter;
 
 use App\Services\Pdf\ListTcpdfService;
+use App\Services\Order\OrderRoundService;
 use Cake\Core\Configure;
 use App\Controller\Component\StringComponent;
 use Cake\ORM\TableRegistry;
@@ -36,8 +37,9 @@ class OrderDetailsPdfWriterService extends PdfWriterService
 
     /**
      * @param list<string> $pickupDay
+     * @param bool $withOrderRoundNumbers true, wenn die markierte Bestellnummer (jede zehnte) je Mitglied ausgegeben werden soll
      */
-    public function prepareAndSetData(array $pickupDay, ?string $order): void
+    public function prepareAndSetData(array $pickupDay, ?string $order, bool $withOrderRoundNumbers = false): void
     {
 
         /** @var \App\Model\Table\OrderDetailsTable $orderDetailsTable */
@@ -85,11 +87,39 @@ class OrderDetailsPdfWriterService extends PdfWriterService
             }
             $preparedOrderDetails[$orderDetail->id_customer][] = $orderDetail;
         }
+        $orderRoundNumbers = [];
+        if ($withOrderRoundNumbers) {
+            $orderRoundNumbers = $this->getMarkedOrderRoundNumbersForPickupDay(array_keys($preparedOrderDetails), $pickupDay[0]);
+        }
+
         $this->setData([
             'orderDetails' => $preparedOrderDetails,
             'order' => $order,
+            'orderRoundNumbers' => $orderRoundNumbers,
         ]);
-        
+
+    }
+
+    /**
+     * Markierte Bestellnummern (jede zehnte) der Mitglieder fuer genau diesen Abholtag.
+     * Eine Datenbankabfrage fuer alle Mitglieder des PDFs.
+     *
+     * @param list<int> $customerIds
+     * @return array<int, int> customerId => Bestellnummer
+     */
+    private function getMarkedOrderRoundNumbersForPickupDay(array $customerIds, string $pickupDay): array
+    {
+        $pickupDayTimestamp = OrderRoundService::toTimestamp($pickupDay);
+        $orderRoundNumbers = [];
+        $markedPickupDays = (new OrderRoundService())->getMarkedPickupDaysByCustomerIds($customerIds);
+        foreach ($markedPickupDays as $customerId => $pickupDays) {
+            foreach ($pickupDays as $markedPickupDay => $orderNumber) {
+                if (OrderRoundService::toTimestamp((string) $markedPickupDay) === $pickupDayTimestamp) {
+                    $orderRoundNumbers[(int) $customerId] = $orderNumber;
+                }
+            }
+        }
+        return $orderRoundNumbers;
     }
 
 }
