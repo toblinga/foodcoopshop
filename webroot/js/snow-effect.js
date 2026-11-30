@@ -1,6 +1,6 @@
 /**
  * Schneeeffekt (Canvas). Wird nur geladen, wenn der Admin-Schalter aktiv ist und das Datum im Zeitraum liegt.
- * - ca. 60 Flocken, Canvas hinter den Inhalten (pointer-events: none, Klicks werden nicht blockiert)
+ * - ca. 60 Flocken, Canvas am Ende des body, ueber den Inhalten (pointer-events: none, Klicks werden nicht blockiert)
  * - pausiert, wenn der Tab nicht sichtbar ist
  * - startet nicht, wenn das Betriebssystem "weniger Bewegung" meldet (prefers-reduced-motion)
  * - kein Cookie, kein Tracking, keine Daten
@@ -20,12 +20,13 @@
     var canvas = document.createElement('canvas');
     canvas.id = 'snow-effect-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+    canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1000;';
     var ctx = canvas.getContext('2d');
     if (!ctx) {
         return;
     }
-    document.body.insertBefore(canvas, document.body.firstChild);
+    document.body.appendChild(canvas);
+    document.body.classList.add('snow-effect-active');
 
     var width = 0;
     var height = 0;

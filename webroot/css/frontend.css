@@ -2721,3 +2721,9 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
         color: #555;
     }
 }
+
+/* Schneeeffekt aktiv: Shop-Hintergrund etwa 12 % dunkler, damit die Flocken sichtbar sind */
+body.snow-effect-active #container,
+body.snow-effect-active #content {
+    background: #e0e0e0;
+}
