@@ -2,14 +2,29 @@
 declare(strict_types=1);
 
 /**
- * Rezeptliste: nutzt dieselben Blog-Karten wie der Blog (Bilder aus blog_posts).
+ * Rezeptliste: Rasteransicht wie bisher, Daten und Bilder kommen aus den Blog-Beitraegen (blog_posts).
  */
 ?>
 
 <h1><?php echo h($title_for_layout); ?></h1>
 
-<?php
-echo $this->element('blogPosts', [
-    'blogPosts' => $recipes,
-    'useCarousel' => false,
-]);
+<div class="recipes-grid">
+<?php foreach ($recipes as $recipe) {
+    $recipeUrl = $this->Slug->getBlogPostDetail((int) $recipe->id_blog_post, $recipe->title);
+    $imageSrc = $this->Html->getBlogPostImageSrc($recipe, 'home');
+    ?>
+    <article class="recipe-card">
+        <a href="<?php echo h($recipeUrl); ?>">
+            <img src="<?php echo h($imageSrc); ?>" alt="<?php echo h($recipe->title); ?>" loading="lazy" />
+        </a>
+        <div class="recipe-card-body">
+            <h3>
+                <a href="<?php echo h($recipeUrl); ?>"><?php echo h($recipe->title); ?></a>
+            </h3>
+            <?php if (!empty($recipe->short_description)) { ?>
+                <p><?php echo h($recipe->short_description); ?></p>
+            <?php } ?>
+        </div>
+    </article>
+<?php } ?>
+</div>
