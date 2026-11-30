@@ -187,6 +187,12 @@ trait IndexTrait
      * @param string[] $pickupDay
      * @return array<int, array<string, mixed>>
      */
+    private function toIsoPickupDay(string $day): string
+    {
+        $date = \DateTime::createFromFormat('d.m.Y', $day);
+        return $date ? $date->format('Y-m-d') : $day;
+    }
+
     private function markOrderRoundCustomers(array $preparedOrderDetails, array $pickupDay): array
     {
         if (empty($preparedOrderDetails) || empty($pickupDay)) {
@@ -201,8 +207,9 @@ trait IndexTrait
         $orderRoundService = new \App\Services\Order\OrderRoundService();
         $markedPickupDaysByCustomer = $orderRoundService->getMarkedPickupDaysByCustomerIds($customerIds);
 
-        $from = $pickupDay[0];
-        $to = $pickupDay[1] ?? $pickupDay[0];
+        // Filter kommt als TT.MM.JJJJ, die markierten Abholtage als JJJJ-MM-TT. Als Text verglichen wuerde nichts passen.
+        $from = $this->toIsoPickupDay($pickupDay[0]);
+        $to = $this->toIsoPickupDay($pickupDay[1] ?? $pickupDay[0]);
 
         foreach ($preparedOrderDetails as $index => $orderDetail) {
             $customerId = (int) $orderDetail['customer_id'];
