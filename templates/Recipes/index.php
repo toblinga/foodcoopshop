@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+$this->element('addScript', ['script' =>
+    \Cake\Core\Configure::read('app.jsNamespace').".Helper.init();"
+]);
+
 /**
  * Rezeptliste: Rasteransicht wie bisher, Daten und Bilder kommen aus den Blog-Beitraegen (blog_posts).
  */
