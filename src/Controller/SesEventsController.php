@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Services\Ses\SesEventProcessor;
 use App\Services\Ses\SnsMessageVerifier;
 use Cake\Event\EventInterface;
 use Cake\Http\Client;
@@ -69,7 +70,8 @@ class SesEventsController extends AppController
                 break;
 
             case SnsMessageVerifier::TYPE_NOTIFICATION:
-                // Verarbeitung (Bounce/Complaint) folgt im naechsten Baustein
+                $result = (new SesEventProcessor())->process($message);
+                Log::info('SES-Rueckkanal: ' . json_encode($result));
                 break;
         }
 
