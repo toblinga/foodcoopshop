@@ -139,6 +139,9 @@
 .blk.editing .rt-toolbar { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
 .blk.editing [data-edit-rich] { outline: 2px solid #f0b400; outline-offset: 2px; min-height: 1.5em; }
 .rt-toolbar .jodit-toolbar__box { border-radius: 0 !important; background: #fff !important; }
+/* Editor-Textfeld voll breit und ohne Einrueckung wie in der Vorschau. admin.css (float:right) und mobile.css (float:left)
+   setzen .jodit-container global schwebend; Ursache der schmalen rechten Spalte. */
+.blk .jodit-container { float: none; margin: 0; width: 100%; }
 
 /* Einfuegezonen */
 .ins { position: relative; height: 0; z-index: 5; }
