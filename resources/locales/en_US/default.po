@@ -1070,7 +1070,7 @@ msgid "Configuration_subtext_FCS_NETWORK_PLUGIN_ENABLED"
 msgstr "<a href=\"https://foodcoopshop.github.io/netzwerk-modul\" target=\"_blank\">Infos to the network module</a>"
 
 msgid "Configuration_subtext_FCS_NEWSLETTER_ENABLED"
-msgstr "Shows newsletter checkbox on registration."
+msgstr "Newsletter sign-up via the start page, the /newsletter page and the customer account (with confirmation e-mail). When off, the newsletter pages return 404 and the start page shows no sign-up block."
 
 msgid "Configuration_subtext_FCS_NO_DELIVERY_DAYS_GLOBAL"
 msgstr "Here you can define delivery-free days for the whole food-coop."

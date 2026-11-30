@@ -180,3 +180,47 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 <p><b>3.4.7 Datenweitergabe an helloCash</b></p>
 <p>Die personenbezogenen Daten der Mitglieder werden zum Zweck der Rechnungs- bzw. Belegerstellung an helloCash (www.hellocash.at) übermittelt. <a href="https://hellocash.at/datenschutz" target="_blank">Zur Datenschutzerklärung von helloCash.</a></p>
 <?php } ?>
+
+<h3>3.5 Hosting</h3>
+<p>Die Webseite wird bei der Hetzner Online GmbH gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf der Webseite anfallenden Daten (siehe 3.1) und die Daten, die in der Software gespeichert werden (siehe 3.4), in unserem Auftrag.</p>
+<p>[PRÜFEN: Auftragsverarbeitungsvertrag mit Hetzner abgeschlossen? Zeitpunkt der ausschließlichen Nutzung von Hetzner festlegen.]</p>
+
+<h3>3.6 Mailversand über Amazon SES</h3>
+<p><b>3.6.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
+<p>E-Mails der Software (Bestätigungen und Benachrichtigungen zu Bestellungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über Amazon Web Services (AWS), Dienst Amazon Simple Email Service (Amazon SES), versendet. Dabei werden die Empfänger- und Absenderdaten (E-Mail-Adressen, Name) sowie der Inhalt der E-Mail an AWS übermittelt und dort verarbeitet.</p>
+<p><b>3.6.2 Datenübermittlung außerhalb der EU</b></p>
+<p>AWS ist ein Unternehmen mit Sitz in den USA. Die Übermittlung personenbezogener Daten in ein Land außerhalb der EU kann daher erfolgen. Zur Absicherung dieser Übermittlung verweisen wir auf die Standardvertragsklauseln von AWS. Informationen dazu bietet AWS in seinen Datenschutz- und Vertragsunterlagen.</p>
+<p><b>3.6.3 Klick- und Öffnungs-Tracking</b></p>
+<p>[ENTSCHEIDUNG: Klick- und Öffnungs-Tracking über Amazon SES (awstrack.me) bleibt / entfällt. Bei Beibehaltung: Beschreibung, welche Klicks und Öffnungen erfasst werden, und Rechtsgrundlage ergänzen.]</p>
+
+<h3>3.7 Newsletter</h3>
+<p><b>3.7.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
+<p>Für den Newsletter speichern wir folgende Daten:</p>
+<ul>
+  <li>E-Mail-Adresse sowie optional Vor- und Nachname</li>
+  <li>Zeitpunkt und IP-Adresse der Einwilligung sowie der Einwilligungstext, dem zugestimmt wurde</li>
+  <li>Status der Anmeldung (unbestätigt, aktiv, abgemeldet, gesperrt)</li>
+  <li>Zustellungsstatus der versendeten Newsletter (zugestellt, fehlgeschlagen, Zustellfehler)</li>
+</ul>
+<p>Die Anmeldung erfolgt mit Bestätigungslink (Double-Opt-in). Bei einem dauerhaften Zustellfehler (permanenter Bounce), einer Beschwerde (Spam-Meldung) oder wiederholten vorübergehenden Zustellfehlern (3 innerhalb von 7 Tagen) wird die Adresse auf eine Sperrliste gesetzt. An gesperrte Adressen wird kein Newsletter mehr versendet. Die Meldungen zu Zustellung und Beschwerden erhalten wir von Amazon SES über Amazon Simple Notification Service (SNS) und speichern sie.</p>
+<p><b>3.7.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
+<p>Rechtsgrundlage für den Newsletter ist die Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.</p>
+<p><b>3.7.3 Abmeldung</b></p>
+<p>Abonnent:innen können sich jederzeit über den Abmeldelink in jedem Newsletter oder über die Abmeldeseite abmelden. Nach der Abmeldung wird kein Newsletter mehr an die Adresse versendet.</p>
+<p><b>3.7.4 Dauer der Speicherung</b></p>
+<p>[PRÜFEN: Speicherdauer der Abonnent:innen-Daten, der Zustellungsstatus und der Sperrliste festlegen.]</p>
+
+<h3>3.8 Kontaktdaten als vCard und CardDAV (Adressbuch)</h3>
+<p><b>3.8.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
+<p>Mitglieder können ihre Kontaktdaten in das Adressbuch ihres Mobiltelefons oder Computers übernehmen, entweder als vCard-Datei oder über das Protokoll CardDAV (nur lesend). Übertragen werden:</p>
+<ul>
+  <li>Vorname und Nachname</li>
+  <li>E-Mail-Adresse</li>
+  <li>Telefonnummern (Mobil- und Festnetznummer)</li>
+  <li>Anschrift (Straße, PLZ, Ort)</li>
+</ul>
+<p>Welche Mitglieder dort enthalten sind, legt der Betreiber fest: nur Mitglieder, die dem zugestimmt haben (Standard), alle aktiven Mitglieder außer jenen, die widersprochen haben, oder alle aktiven Mitglieder. Zusätzlich kann auf Mitglieder mit einer Bestellung in den letzten Monaten beschränkt werden.</p>
+<p><b>3.8.2 Zugriff</b></p>
+<p>Zugriff auf die Kontaktdaten haben nur Personen oder Anwendungen, denen der Betreiber ein Zugriffstoken mit der Berechtigung „Kontakte lesen“ gegeben hat. Das Mitgliedskonto allein (Anmeldung mit Benutzername und Passwort) genügt dafür nicht. Jede Abfrage wird im Aktionsprotokoll festgehalten. Über diesen Weg können keine Daten geändert werden.</p>
+<p><b>3.8.3 Rechtsgrundlage, Widerspruch</b></p>
+<p>[PRÜFEN: Rechtsgrundlage für die Aufnahme der Kontaktdaten je gewählter Einstellung festlegen.] Mitglieder können der Aufnahme im eigenen Profil widersprechen, sofern der Betreiber diese Möglichkeit eingerichtet hat.</p>
