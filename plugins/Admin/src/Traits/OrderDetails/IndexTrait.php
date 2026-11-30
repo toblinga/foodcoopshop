@@ -215,7 +215,8 @@ trait IndexTrait
             $customerId = (int) $orderDetail['customer_id'];
             $orderNumbers = [];
             foreach ($markedPickupDaysByCustomer[$customerId] ?? [] as $markedPickupDay => $orderNumber) {
-                if ($markedPickupDay >= $from && $markedPickupDay <= $to) {
+                $ts = \App\Services\Order\OrderRoundService::toTimestamp((string)$markedPickupDay);
+                if ($ts >= \App\Services\Order\OrderRoundService::toTimestamp($from) && $ts <= \App\Services\Order\OrderRoundService::toTimestamp($to)) {
                     $orderNumbers[] = $orderNumber;
                 }
             }

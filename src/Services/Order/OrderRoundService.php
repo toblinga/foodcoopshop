@@ -87,6 +87,21 @@ class OrderRoundService
      * @param list<array{id_customer: int|string, pickup_day: string}> $rows distinct Mitglied/Abholtag-Kombinationen
      * @return array<int, array<string, int>> customerId => (Abholtag => Bestellnummer)
      */
+    /**
+     * Datum (JJJJ-MM-TT, TT.MM.JJ oder TT.MM.JJJJ) in einen Zeitstempel fuer den Vergleich umwandeln.
+     */
+    public static function toTimestamp(string $day): int
+    {
+        foreach (['Y-m-d', 'd.m.Y', 'd.m.y'] as $format) {
+            $date = \DateTime::createFromFormat('!' . $format, trim($day));
+            if ($date !== false) {
+                return $date->getTimestamp();
+            }
+        }
+
+        return (int)strtotime($day);
+    }
+
     public static function numberPickupDaysByCustomer(array $rows): array
     {
         $daysByCustomer = [];
@@ -97,7 +112,8 @@ class OrderRoundService
         $result = [];
         foreach ($daysByCustomer as $customerId => $days) {
             $pickupDays = array_keys($days);
-            sort($pickupDays, SORT_STRING);
+            // Nach echtem Datum sortieren: die Abholtage koennen als Text in verschiedenen Formaten vorliegen
+            usort($pickupDays, fn(string $a, string $b): int => self::toTimestamp($a) <=> self::toTimestamp($b));
             $number = 0;
             foreach ($pickupDays as $pickupDay) {
                 $result[$customerId][$pickupDay] = ++$number;
