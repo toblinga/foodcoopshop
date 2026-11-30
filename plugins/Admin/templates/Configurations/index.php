@@ -185,6 +185,26 @@ $this->element('addScript', [
 
     <br />
 
+    <h2 class="info"><?php echo __('Testmail_heading'); ?></h2>
+    <p>
+        <?php
+            $currentMailMode = \App\Services\MailTransportService::getMode();
+            echo __('Testmail_current_transport', [__('Mail_transport_' . $currentMailMode)]);
+        ?>
+        <br /><?php echo __('Testmail_queue_hint'); ?>
+    </p>
+    <?php echo $this->Form->create(null, ['url' => ['controller' => 'Configurations', 'action' => 'sendTestEmail']]); ?>
+        <?php echo $this->Form->control('recipient', [
+            'type' => 'email',
+            'label' => __('Testmail_recipient_label'),
+            'required' => true,
+            'value' => Configure::read('app.hostingEmail'),
+        ]); ?>
+        <?php echo $this->Form->button(__('Send_test_email'), ['class' => 'btn btn-outline-light']); ?>
+    <?php echo $this->Form->end(); ?>
+
+    <br />
+
 
     <h2 class="info"><?php echo __('The_following_settings_can_not_be_changed_in_the_admin_area.'); ?></h2>
 

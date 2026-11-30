@@ -5823,3 +5823,27 @@ msgstr "List view"
 
 msgid "Tile_view"
 msgstr "Tile view"
+
+msgid "Testmail_heading"
+msgstr "Send test email"
+
+msgid "Testmail_current_transport"
+msgstr "Active mail route: {0}"
+
+msgid "Testmail_queue_hint"
+msgstr "The test email is queued and sent by the queue worker, not immediately. The queue jobs show whether sending worked."
+
+msgid "Testmail_recipient_label"
+msgstr "Recipient address"
+
+msgid "Testmail_invalid_recipient"
+msgstr "Please enter a valid email address."
+
+msgid "Testmail_queue_failed"
+msgstr "The test email could not be queued: {0}"
+
+msgid "Testmail_transport_fallback"
+msgstr "The mail route \"{0}\" is not fully configured. The test email uses the default SMTP instead."
+
+msgid "Testmail_queued"
+msgstr "Test email to {0} is queued (mail route: {1}). The queue worker sends it. If sending fails there, the error appears in the queue jobs."

@@ -6149,3 +6149,27 @@ msgstr "Listenansicht"
 
 msgid "Tile_view"
 msgstr "Kachelansicht"
+
+msgid "Testmail_heading"
+msgstr "Testmail versenden"
+
+msgid "Testmail_current_transport"
+msgstr "Aktiver Mailweg: {0}"
+
+msgid "Testmail_queue_hint"
+msgstr "Die Testmail wird eingereiht und vom Queue-Worker verschickt, nicht sofort. Ob der Versand geklappt hat, zeigen die Queue-Jobs."
+
+msgid "Testmail_recipient_label"
+msgstr "Empfänger-Adresse"
+
+msgid "Testmail_invalid_recipient"
+msgstr "Bitte eine gültige E-Mail-Adresse eingeben."
+
+msgid "Testmail_queue_failed"
+msgstr "Die Testmail konnte nicht eingereiht werden: {0}"
+
+msgid "Testmail_transport_fallback"
+msgstr "Der Mailweg \"{0}\" ist nicht vollständig konfiguriert. Die Testmail geht deshalb über den Standard-SMTP."
+
+msgid "Testmail_queued"
+msgstr "Testmail an {0} ist eingereiht (Mailweg: {1}). Der Versand passiert im Queue-Worker. Schlägt er dort fehl, steht der Fehler in den Queue-Jobs."

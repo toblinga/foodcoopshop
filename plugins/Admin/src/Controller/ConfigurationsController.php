@@ -211,16 +211,48 @@ class ConfigurationsController extends AdminAppController
         $this->set('title_for_layout', __('Settings'));
     }
 
-    public function sendTestEmail(): void
+    /**
+     * Testmail an eine eingegebene Adresse. Der Versand läuft über die Queue (AppEmailTask),
+     * deshalb meldet die Antwort nur, ob die Mail eingereiht wurde und welcher Mailweg gilt.
+     * Sofort erkennbare Probleme (ungültige Adresse, Mailweg nicht vollständig konfiguriert,
+     * Einreihen fehlgeschlagen) werden direkt angezeigt.
+     */
+    public function sendTestEmail(): ?Response
     {
-        $this->set('title_for_layout', __('Send_test_email'));
-        $email = new AppMailer(false);
-        $email->setTo(Configure::read('app.hostingEmail'))
-        ->setSubject(__('Test_email'))
-        ->viewBuilder()->setTemplate('send_test_email_template');
-        $email->setAttachments([
+        if (!$this->getRequest()->is('post')) {
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        $recipient = trim((string)$this->getRequest()->getData('recipient'));
+        if (!\Cake\Validation\Validation::email($recipient)) {
+            $this->Flash->error(__('Testmail_invalid_recipient'));
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        $mode = \App\Services\MailTransportService::getMode();
+        $transport = \App\Services\MailTransportService::getTransportName();
+        $modeLabel = __('Mail_transport_' . $mode);
+        $fallback = $mode !== \App\Services\MailTransportService::MODE_OWN_SMTP
+            && $transport === \App\Services\MailTransportService::TRANSPORT_DEFAULT;
+
+        try {
+            $email = new AppMailer(false);
+            $email->setTo($recipient)
+                ->setSubject(__('Test_email'));
+            $email->viewBuilder()->setTemplate('send_test_email_template');
+            $email->setAttachments([
                 WWW_ROOT . DS . 'files' . DS . 'images' . DS . Configure::read('app.logoFileName'),
-            ])
-        ->addToQueue();
+            ]);
+            $email->addToQueue();
+        } catch (\Throwable $e) {
+            $this->Flash->error(__('Testmail_queue_failed', [$e->getMessage()]));
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        if ($fallback) {
+            $this->Flash->warning(__('Testmail_transport_fallback', [$modeLabel]));
+        }
+        $this->Flash->success(__('Testmail_queued', [$recipient, $modeLabel]));
+        return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
     }
 }
