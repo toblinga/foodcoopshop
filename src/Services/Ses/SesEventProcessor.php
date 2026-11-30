@@ -92,7 +92,8 @@ class SesEventProcessor
     {
         TableRegistry::getTableLocator()->get('NewsletterSubscribers')->updateAll(
             ['status' => NewsletterSubscriber::STATUS_BOUNCED, 'modified' => DateTime::now()],
-            ['email' => $email],
+            // Abmeldung ist eine bewusste Entscheidung der Person und bleibt erhalten
+            ['email' => $email, 'status !=' => NewsletterSubscriber::STATUS_UNSUBSCRIBED],
         );
     }
 

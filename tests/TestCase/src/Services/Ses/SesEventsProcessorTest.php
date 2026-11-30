@@ -209,6 +209,16 @@ class SesEventsProcessorTest extends AppCakeTestCase
         $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $this->subscriberStatus('status-unter@example.test'));
     }
 
+    public function testUnsubscribedStatusIsNotOverwrittenButSuppressionIsStillSet(): void
+    {
+        $this->createSubscriber('status-abgemeldet@example.test', NewsletterSubscriber::STATUS_UNSUBSCRIBED);
+        (new SesEventProcessor())->process($this->snsNotification('status-ab', $this->bounce('Permanent', ['status-abgemeldet@example.test'])));
+        $this->assertEquals(NewsletterSubscriber::STATUS_UNSUBSCRIBED, $this->subscriberStatus('status-abgemeldet@example.test'));
+        $this->assertEquals([
+            ['email' => 'status-abgemeldet@example.test', 'reason' => NewsletterSuppressionsTable::REASON_BOUNCE],
+        ], $this->suppressionEmails());
+    }
+
     public function testUnknownAddressGetsSuppressionButNoSubscriber(): void
     {
         (new SesEventProcessor())->process($this->snsNotification('status-unbekannt', $this->bounce('Permanent', ['niemand-status@example.test'])));
