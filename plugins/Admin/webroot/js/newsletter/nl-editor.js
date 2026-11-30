@@ -1048,7 +1048,9 @@
     function updateScheduleLabel() {
         var when = formatScheduled(S.meta.scheduledAt);
         $('#btn-schedule').innerHTML = '<span>' + (when ? 'Geplant: ' + when : 'Planen') + '</span>';
-        $('#btn-send').querySelector('span').textContent = S.meta.scheduledAt ? 'Sofort senden' : 'Versenden';
+        // Button-Text nur setzen, wenn der Button schon aufgebaut ist (beim Start noch nicht)
+        var sendLabel = $('#btn-send') && $('#btn-send').querySelector('span');
+        if (sendLabel) { sendLabel.textContent = S.meta.scheduledAt ? 'Sofort senden' : 'Versenden'; }
     }
 
     function openScheduleDialog() {
