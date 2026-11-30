@@ -6016,7 +6016,7 @@ msgid "Configuration_text_FCS_MAIL_TRANSPORT"
 msgstr "Mailweg für alle E-Mails"
 
 msgid "Configuration_subtext_FCS_MAIL_TRANSPORT"
-msgstr "Eigener SMTP = EmailTransport „default“, Relay = EmailTransport „relay“ (Zugangsdaten in credentials.php), Amazon SES = EmailTransport „ses“ (Einstellungen FCS_SES_*). Gilt für alle Mails (Bestellungen, Erinnerungen, Passwort, Newsletter)."
+msgstr "Empfohlen: Scaleway Transactional Email (Mailweg „tem“, Einstellungen FCS_TEM_*). Weitere Wahl: Eigener SMTP = EmailTransport „default“, Relay = EmailTransport „relay“ (Zugangsdaten in credentials.php), Amazon SES = EmailTransport „ses“ (Einstellungen FCS_SES_*). Gilt für alle Mails (Bestellungen, Erinnerungen, Passwort, Newsletter, Testmails)."
 
 msgid "Mail_transport_own_smtp"
 msgstr "Eigener SMTP"

@@ -17,7 +17,7 @@ Ziel war, rapidmail abzulösen. Das Modul ist ein Teil des Forks und ist nicht T
 * [Testmail](#testmail)
 * [Webansicht und Abmeldelink](#webansicht-und-abmeldelink)
 * [Mailweg und Drosselung](#mailweg-und-drosselung)
-* [Amazon SES einrichten](#amazon-ses-einrichten)
+* [Scaleway einrichten](#scaleway-einrichten)
 * [Versand, Termin und Fortschritt](#versand-termin-und-fortschritt)
 * [Cron-Befehle](#cron-befehle)
 * [Berechtigungen](#berechtigungen)
@@ -65,17 +65,17 @@ Quelle (Spalte `source`): Startseite, Kundenkonto, Import, Admin.
 
 Admin-Seite `/admin/newsletter-subscribers`: Suche, Filter nach Status und Quelle, Einwilligung mit Datum und IP, manuelles Abmelden und CSV-Export (Semikolon, UTF-8 mit BOM; Zellen mit Formeln werden entschärft).
 
-**Sperrliste.** Adressen, bei denen Amazon SES eine Zustellung dauerhaft verhindert, landen auf der Sperrliste und werden nicht mehr angeschrieben. Gründe:
+**Sperrliste.** Adressen, bei denen der Versanddienst eine Zustellung dauerhaft verhindert, landen auf der Sperrliste und werden nicht mehr angeschrieben. Gründe:
 
 | Grund | Auslöser |
 |---|---|
-| Bounce (permanent) | SES meldet einen dauerhaften Zustellfehler, z. B. unbekanntes Postfach |
+| Bounce (permanent) | Der Versanddienst meldet einen dauerhaften Zustellfehler, z. B. unbekanntes Postfach |
 | Complaint | Empfänger:in hat die Mail als Spam gemeldet |
 | Transient-Serie | 3 vorübergehende Bounces innerhalb von 7 Tagen |
 
 In der Abonnent:innen-Liste zeigt die Spalte „Gesperrt (SES)“ den Grund. Mit „Entsperren“ wird eine einzelne Adresse wieder freigegeben. Das ist nur sinnvoll, wenn der Fehler behoben ist (z. B. die Adresse wurde korrigiert). Die Sperrliste wird beim Versand geprüft; gesperrte Adressen werden übersprungen.
 
-Die Meldungen kommen über den Rückkanal von SES (Endpunkt `/ses/events`, siehe [Amazon SES einrichten](#amazon-ses-einrichten)).
+Die Meldungen kommen über den Rückkanal des Versanddienstes: bei Scaleway über den Webhook `/tem/events`, bei Amazon SES über `/ses/events` (siehe [Scaleway einrichten](#scaleway-einrichten)).
 
 ## Abgleich mit Kundenkonten
 
@@ -181,7 +181,7 @@ Die Prüfung läuft beim Öffnen der Vorschau, über „Erneut prüfen“ und vo
 
 Im Editor „Testmail“ an eine Adresse. Die Testmail geht über dieselbe Warteschlange und denselben Mailweg wie der Versand, mit dem Betreff-Präfix „[Test] “. Sie enthält keinen Abmeldelink mit Token, weil sie zu keiner Abonnent:in gehört.
 
-Auf der Seite „Einstellungen“ gibt es einen Testmail-Button. Die Mail zeigt den aktiven Mailweg. Ist „Amazon SES“ gewählt, aber nicht vollständig eingerichtet, wird der Standard-Mailweg genommen und die Seite warnt.
+Auf der Seite „Einstellungen“ gibt es einen Testmail-Button. Die Mail zeigt den aktiven Mailweg. Ist ein Mailweg gewählt, der nicht vollständig eingerichtet ist (z. B. Scaleway ohne Zugangsdaten), wird der Standard-Mailweg genommen und die Seite warnt.
 
 ## Webansicht und Abmeldelink
 
@@ -194,11 +194,14 @@ Die Einstellung `FCS_MAIL_TRANSPORT` bestimmt den Mailweg für **alle** Mails, d
 
 | Wert | Mailweg |
 |---|---|
-| `own_smtp` (Standard) | eigener SMTP-Server (EmailTransport `default`) |
+| `tem` (empfohlen) | Scaleway Transactional Email über die SMTP-Schnittstelle (aus den `FCS_TEM_*`-Einstellungen gebaut) |
+| `own_smtp` (Standard der Einstellung) | eigener SMTP-Server (EmailTransport `default`) |
 | `relay` | externer Relay-Dienst (EmailTransport `relay`) |
 | `ses` | Amazon SES über die SMTP-Schnittstelle (aus den `FCS_SES_*`-Einstellungen gebaut) |
 
-Ist `relay` oder `ses` gewählt, aber nicht vollständig konfiguriert, wird `default` genommen und ein Log-Eintrag geschrieben. Die Einstellung wird bei jedem Versandschritt frisch aus der Datenbank gelesen; ein Umschalten wirkt sofort.
+Der Wert `tem` steht nur zur Verfügung, wenn die Umsetzung aus dem Branch `feature/scaleway-tem` eingebaut ist (siehe [Offene Punkte](#offene-punkte)).
+
+Ist `tem`, `relay` oder `ses` gewählt, aber nicht vollständig konfiguriert, wird `default` genommen und ein Log-Eintrag geschrieben. Die Einstellung wird bei jedem Versandschritt frisch aus der Datenbank gelesen; ein Umschalten wirkt sofort.
 
 Zugangsdaten für `default` und `relay` stehen in `config/credentials.php` (Beispiel):
 
@@ -218,30 +221,33 @@ Drosselung:
 
 Jede Newsletter-Mail ist mehrteilig (HTML und Text) und hat die Header `List-Unsubscribe`, `List-Unsubscribe-Post: List-Unsubscribe=One-Click` und `Precedence: bulk`.
 
-## Amazon SES einrichten
+## Scaleway einrichten
 
-Amazon SES wird als Mailweg gewählt, wenn `FCS_MAIL_TRANSPORT = ses` ist. Die Zugangsdaten stehen in den Einstellungen unter „Amazon SES“:
+Der empfohlene Mailweg ist Scaleway Transactional Email (Scaleway, Frankreich). Er wird gewählt, wenn `FCS_MAIL_TRANSPORT = tem` ist. Die Zugangsdaten stehen in den Einstellungen unter „Scaleway TEM“:
 
 | Einstellung | Wert |
 |---|---|
-| `FCS_SES_REGION` | z. B. `eu-central-1` |
-| `FCS_SES_SMTP_HOST` | leer = `email-smtp.<Region>.amazonaws.com` |
-| `FCS_SES_SMTP_PORT` | 587 (STARTTLS, Standard), 465 (SSL) oder 25 |
-| `FCS_SES_TLS` | `tls` (Port 587), `ssl` (Port 465), `none` (nur für Tests) |
-| `FCS_SES_SMTP_USERNAME` / `FCS_SES_SMTP_PASSWORD` | SMTP-Zugangsdaten aus der SES-Konsole, nicht der AWS-Zugangsschlüssel. Das Passwort wird verschlüsselt gespeichert. |
+| `FCS_TEM_SMTP_HOST` | leer = `smtp.tem.scaleway.com` |
+| `FCS_TEM_SMTP_PORT` | 587 (STARTTLS, Standard), 2587 (STARTTLS), 465 oder 2465 (implizites TLS) |
+| `FCS_TEM_SMTP_USERNAME` | Projekt-ID aus der Scaleway-Konsole |
+| `FCS_TEM_SMTP_PASSWORD` | API-Secret-Key mit Berechtigung für Transactional Email. Wird verschlüsselt gespeichert. |
 
-Schritte in der AWS-Konsole (einmalig):
+Schritte (einmalig, in der Scaleway-Konsole und im Shop):
 
-1. **Identität** anlegen: Domain der Absenderadresse (oder eine Subdomain).
-2. **DKIM** bestätigen: die drei CNAME-Einträge bei DNS eintragen.
-3. **MAIL-FROM-Domain** festlegen (eine Subdomain der Absenderdomain) und dafür MX und SPF eintragen.
-4. **DMARC** eintragen, zunächst mit `p=none`, damit Fehler sichtbar werden, bevor die Richtlinie verschärft wird.
-5. **Konfigurationssatz** mit einem **SNS-Thema** für Bounces und Complaints anlegen.
-6. Für das SNS-Thema ein **HTTPS-Abonnement** auf `https://<shop>/ses/events` einrichten. Der Endpunkt prüft die SNS-Signatur und nimmt nur POST an.
-7. **Sandbox**: Neue SES-Konten dürfen nur an verifizierte Adressen senden. Für den Versand an Mitglieder ist ein Produktionszugang bei AWS nötig (Antrag in der Konsole).
-8. Im Shop die Einstellungen eintragen, Mailweg auf `ses` stellen und eine Testmail senden.
+1. Projekt anlegen und **Transactional Email** aktivieren.
+2. **Absenderdomain** (oder Subdomain) hinzufügen und die angezeigten DNS-Einträge für SPF und DKIM setzen. Warten, bis die Domain verifiziert ist. [PRÜFEN: Schritte und Einträge laut aktueller Scaleway-Dokumentation]
+3. **DMARC** eintragen, zunächst mit `p=none`, damit Fehler sichtbar werden, bevor die Richtlinie verschärft wird.
+4. **API-Schlüssel** mit Berechtigung für Transactional Email anlegen (Secret Key).
+5. Im Shop: Mailweg auf `tem` stellen, Projekt-ID und Secret Key eintragen und eine Testmail senden.
+6. **Webhook** in Scaleway für die Ereignisse `email_dropped` (dauerhafter Fehler), `email_deferred` (vorübergehender Fehler) und `email_spam` (Beschwerde) auf `https://<shop>/tem/events` (POST) einrichten. Die Signaturprüfung ist noch nicht bestätigt, siehe [Offene Punkte](#offene-punkte).
 
-Die Meldungen (Bounces, Complaints) landen in der Tabelle `ses_events` und führen zur Sperrliste. Siehe [Offene Punkte](#offene-punkte) zum Konfigurationssatz.
+Die Meldungen (Bounces, Beschwerden) werden in die Sperrliste übernommen; die Auswertung entspricht der des SES-Rückkanals.
+
+### Amazon SES (weiterhin wählbar)
+
+Amazon SES ist als Option `ses` weiterhin im Mailweg-Schalter verfügbar. Die Einstellungen heißen `FCS_SES_REGION`, `FCS_SES_SMTP_HOST`, `FCS_SES_SMTP_PORT`, `FCS_SES_TLS`, `FCS_SES_SMTP_USERNAME` und `FCS_SES_SMTP_PASSWORD`. Der Rückkanal kommt über SNS an `https://<shop>/ses/events`. Die Einrichtung in der AWS-Konsole (Identität, DKIM, MAIL-FROM-Domain, DMARC, Konfigurationssatz mit SNS-Thema, HTTPS-Abonnement, Sandbox) ist nur nötig, wenn Amazon SES tatsächlich genutzt wird. Sie ist in diesem Dokument nicht mehr beschrieben. [PRÜFEN: Ob SES als Option bleibt; sonst Abschnitt streichen.]
+
+Die Meldungen aus SES landen in der Tabelle `ses_events` und führen zur Sperrliste. Siehe [Offene Punkte](#offene-punkte) zum Konfigurationssatz.
 
 ## Versand, Termin und Fortschritt
 
@@ -302,14 +308,13 @@ bin/cake newsletter_seed --reset           # Testdaten entfernen
 * **Datenschutzerklärung:** Der Link zur Datenschutzerklärung wird im Anmeldeformular automatisch ergänzt. Sie muss Versand, Speicherung der Einwilligung und die Sperrliste beschreiben.
 * **Abmeldung:** Jede Mail hat einen Abmeldelink und den One-Click-Header.
 * **Impressum:** Jede Mail hat einen Link auf `/impressum`.
-* **Tracking:** Klick- und Öffnungs-Tracking ist für den Versand über SES abgeschaltet (Entscheidung des Auftraggebers). Die Datenschutzerklärung (Abschnitt 3.6.3) sagt, dass bei Newsletter-Mails Öffnungen und Klicks nicht erfasst werden. Der Newsletter-Code setzt keine Öffnungs-Pixel.
+* **Tracking:** Klick- und Öffnungs-Tracking ist für den Newsletter-Versand abgeschaltet (Entscheidung des Auftraggebers). Die Datenschutzerklärung (Abschnitt 3.6.3) sagt, dass bei Newsletter-Mails Öffnungen und Klicks nicht erfasst werden. Der Newsletter-Code setzt keine Öffnungs-Pixel.
 
 ## Offene Punkte
 
 Für den Auftraggeber zu entscheiden oder zu klären:
 
-* **SES-Konfigurationssatz:** Im Code wird kein Konfigurationssatz an die Mails gehängt (kein Header `X-SES-CONFIGURATION-SET`). Bounces und Complaints kommen nur, wenn der Konfigurationssatz für die Absenderidentität als Standard hinterlegt ist oder ein Header ergänzt wird. Bitte in der SES-Konsole prüfen.
-* **Tracking-Abschaltung im SES:** Das Abschalten ist Entscheidung des Auftraggebers. Im Code wird die Einstellung nicht gesetzt. Sie muss im SES-Konfigurationssatz (Klick- und Öffnungs-Tracking aus) geprüft werden, sonst stimmt die Aussage in der Datenschutzerklärung nicht.
+* **SES-Konfigurationssatz (nur falls SES genutzt wird):** Im Code wird kein Konfigurationssatz an die Mails gehängt (kein Header `X-SES-CONFIGURATION-SET`). Bounces und Complaints kommen nur, wenn der Konfigurationssatz für die Absenderidentität als Standard hinterlegt ist oder ein Header ergänzt wird. Bitte in der SES-Konsole prüfen.
 * **Sperrliste:** Wie lange gesperrte Adressen gespeichert werden und ob die Sperre bei Löschung des Kontos bleibt, ist zu entscheiden.
 * **Impressum:** Die Seite `/impressum` muss als Infoseite bestehen.
 * **Cron:** Die drei Cron-Befehle müssen im Betrieb eingerichtet sein (siehe oben).

@@ -5688,7 +5688,7 @@ msgid "Configuration_text_FCS_MAIL_TRANSPORT"
 msgstr "Mail route for all emails"
 
 msgid "Configuration_subtext_FCS_MAIL_TRANSPORT"
-msgstr "Own SMTP = EmailTransport \"default\", relay = EmailTransport \"relay\" (credentials in credentials.php), Amazon SES = EmailTransport \"ses\" (FCS_SES_* settings). Applies to all emails (orders, reminders, password, newsletter)."
+msgstr "Recommended: Scaleway Transactional Email (mail route \"tem\", FCS_TEM_* settings). Other choices: own SMTP = EmailTransport \"default\", relay = EmailTransport \"relay\" (credentials in credentials.php), Amazon SES = EmailTransport \"ses\" (FCS_SES_* settings). Applies to all emails (orders, reminders, password, newsletter, test emails)."
 
 msgid "Mail_transport_own_smtp"
 msgstr "Own SMTP"

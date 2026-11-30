@@ -98,8 +98,8 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 <p>Die Daten werden gelöscht, sobald die jeweilige Konversation beendet ist. Nimmt der Nutzer per E-Mail Kontakt mit uns auf, kann er der Speicherung seiner personenbezogenen Daten jederzeit widersprechen. In einem solchen Fall kann die Konversation nicht fortgeführt werden, und die im Zuge der Kontaktaufnahme gespeicherten Daten werden gelöscht.</p>
 
 <h3>3.4 Mailversand</h3>
-<p>E-Mails aus der Software (Bestätigungen zu Bestellungen, Erinnerungen, Passwort-Mails) werden über den Mailweg des Betreibers versendet.</p>
-<p>[PRÜFEN: Versanddienst für Bestell-, Erinnerungs- und Passwort-Mails bestätigen. Falls Amazon SES genutzt wird, die Übermittlung in die USA beschreiben.]</p>
+<p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über Scaleway Transactional Email versendet. Scaleway hat seinen Sitz in Frankreich. Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Scaleway übermittelt. Scaleway verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag.</p>
+<p>[PRÜFEN: Auftragsverarbeitungsvertrag (AVV) mit Scaleway abgeschlossen?]</p>
 
 <h3>3.5 Cookies</h3>
 <p><b>3.5.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
