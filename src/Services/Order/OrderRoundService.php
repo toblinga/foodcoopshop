@@ -92,14 +92,20 @@ class OrderRoundService
      */
     public static function toTimestamp(string $day): int
     {
-        foreach (['Y-m-d', 'd.m.Y', 'd.m.y'] as $format) {
-            $date = \DateTime::createFromFormat('!' . $format, trim($day));
-            if ($date !== false) {
-                return $date->getTimestamp();
-            }
+        $day = trim($day);
+        // Format anhand der Schreibweise waehlen: "d.m.Y" wuerde zweistellige Jahre als Jahr 22 n. Chr. lesen
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+            $format = 'Y-m-d';
+        } elseif (preg_match('/^\d{2}\.\d{2}\.\d{4}$/', $day)) {
+            $format = 'd.m.Y';
+        } elseif (preg_match('/^\d{2}\.\d{2}\.\d{2}$/', $day)) {
+            $format = 'd.m.y';
+        } else {
+            return (int)strtotime($day);
         }
+        $date = \DateTime::createFromFormat('!' . $format, $day);
 
-        return (int)strtotime($day);
+        return $date !== false ? $date->getTimestamp() : 0;
     }
 
     public static function numberPickupDaysByCustomer(array $rows): array
