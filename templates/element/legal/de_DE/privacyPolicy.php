@@ -19,17 +19,22 @@ use Cake\Core\Configure;
 
 <h1>Datenschutzerklärung</h1>
 
-<h2>1. Verantwortlicher (Betreiber)</h2>
+<p>Diese Datenschutzerklärung gilt für die Webseite lieblingsspeis.at und den Shop unter shop.lieblingsspeis.at.</p>
 
-<p><?php echo $this->Html->getPlatformOwnerForLegalTexts(); ?></p>
+<h2>1. Verantwortlicher und Aufsicht</h2>
 
-<h3>Kontaktdaten des Datenschutzbeauftragten</h3>
+<h3>1.1 Verantwortlicher</h3>
+<p>Verantwortlich für die Datenverarbeitung auf dieser Webseite und im Shop ist:</p>
+<p>Armin Steinwandter<br />
+Stadtplatz 16/1<br />
+4150 Rohrbach-Berg<br />
+E-Mail: post@lieblingsspeis.at<br />
+Telefon: +43 681 10398152</p>
 
-<p>Es wurde aufgrund der fehlenden Notwendigkeit kein Datenschutzbeauftragter bestellt.<br />
-Betroffene können sich jederzeit direkt an den Verantwortlichen wenden.</p>
+<h3>1.2 Datenschutzbeauftragter</h3>
+<p>Es wurde kein Datenschutzbeauftragter bestellt. Betroffene können sich jederzeit direkt an den Verantwortlichen wenden.</p>
 
-<h3>Zuständige Aufsichtsbehörde</h3>
-
+<h3>1.3 Zuständige Aufsichtsbehörde</h3>
 <p>Österreichische Datenschutzbehörde<br />
 Barichgasse 40-42<br />
 A-1030 Wien<br />
@@ -38,27 +43,32 @@ E-Mail: dsb@dsb.gv.at<br />
 Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 </p>
 
-<h2>2. Allgemeines zur Datenverarbeitung</h2>
+<h2>2. Allgemeines</h2>
 
-<p>Wir legen großen Wert auf den Schutz Ihrer personenbezogenen Daten und haben entsprechend den gesetzlichen Vorgaben für die elektronische Kommunikation und den Datenschutz die vorgeschriebenen organisatorischen, vertraglichen und technischen Maßnahmen getroffen, um sicherzustellen, dass zufällige oder vorsätzliche Manipulationen, Verluste, Zerstörungen oder der Zugriff unberechtigter Personen verhindert werden.</p>
+<h3>2.1 Schutz Ihrer Daten</h3>
+<p>Wir legen großen Wert auf den Schutz Ihrer personenbezogenen Daten. Wir haben die organisatorischen, vertraglichen und technischen Maßnahmen getroffen, die die gesetzlichen Vorgaben für die elektronische Kommunikation und den Datenschutz verlangen, damit zufällige oder vorsätzliche Manipulationen, Verluste, Zerstörungen oder der Zugriff unberechtigter Personen verhindert werden.</p>
+<p>Als Verantwortlicher im Sinne der EU-Datenschutz-Grundverordnung (DSGVO) stellen wir sicher, dass personenbezogene Daten nur für legitime Zwecke, auf Basis einer Rechtsgrundlage, im nötigen Umfang und für die erforderliche Dauer verarbeitet werden.</p>
 
-<p>Als Verantwortlicher im Sinne der EU-Datenschutz-Grundverordnung (kurz DSGVO) stellen wir sicher, dass Verarbeitungstätigkeiten Ihrer personenbezogen Daten nur für legitime Zwecke, auf Basis einer Rechtsgrundlage, im nötigen Umfang und für die erforderliche Dauer durchgeführt werden.</p>
+<h3>2.2 Ihre Rechte</h3>
+<p>Sie haben gegenüber dem Verantwortlichen die folgenden Rechte nach der DSGVO: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen eine Verarbeitung auf Grundlage berechtigter Interessen (Art. 21).</p>
+<p>Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Die bis zum Widerruf erfolgte Verarbeitung bleibt davon unberührt.</p>
+<p>Für Anfragen wenden Sie sich bitte an post@lieblingsspeis.at. Mitglieder haben zudem jederzeit das Recht auf kostenlose Auskunft (siehe 3.6).</p>
 
-<p>Wenn Sie der Meinung sind, dass die Verarbeitung Ihrer Daten gegen Datenschutzrecht verstößt oder Ihre Ansprüche sonst in einer Weise verletzt worden sind, können Sie Kontakt mit uns aufnehmen oder Beschwerde bei der Datenschutzbehörde einlegen.</p>
+<h3>2.3 Beschwerde</h3>
+<p>Wenn Sie der Meinung sind, dass die Verarbeitung Ihrer Daten gegen das Datenschutzrecht verstößt, können Sie sich an den Verantwortlichen wenden oder Beschwerde bei der Datenschutzbehörde einlegen (siehe 1.3).</p>
 
 <h2>3. Datenverarbeitungen</h2>
 
-<h3>3.1 Bereitstellung der Webseite und Erstellung von Logfiles</h3>
+<h3>3.1 Bereitstellung der Webseite und Logfiles</h3>
 <p><b>3.1.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>Bei jedem Aufruf unserer Internetseite erfasst unser System automatisiert Daten und Informationen des aufrufenden Gerätes.</p>
-<p>Folgende Daten werden hierbei erhoben:</p>
+<p>Bei jedem Aufruf unserer Internetseite erfasst unser System automatisiert Daten und Informationen des aufrufenden Gerätes. Folgende Daten werden erhoben:</p>
 <ul>
   <li>Informationen über den Browsertyp und die verwendete Version</li>
   <li>Das Betriebssystem des aufrufenden Gerätes</li>
   <li>Die IP-Adresse des aufrufenden Gerätes</li>
   <li>Datum und Uhrzeit des Zugriffs</li>
-  <li>Webseiten, von denen das System des Nutzers auf unsere Internetseite gelangt </li>
-  <li>Adresse der abgerufenen Seite/Datei </li>
+  <li>Webseiten, von denen das System des Nutzers auf unsere Internetseite gelangt</li>
+  <li>Adresse der abgerufenen Seite/Datei</li>
   <li>übertragene Datenmenge</li>
   <li>Webseiten, die vom System des Nutzers über unsere Webseite aufgerufen werden</li>
 </ul>
@@ -70,45 +80,44 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
 <p>Die Speicherung in Logfiles erfolgt, um die Funktionsfähigkeit der Webseite sicherzustellen. Zudem dienen uns die Daten zur Optimierung der Webseite und zur Sicherstellung der Sicherheit unserer informationstechnischen Systeme. Eine personenbezogene Auswertung der Daten zu Marketingzwecken findet in diesem Zusammenhang nicht statt.</p>
 <p>In diesen Zwecken liegt auch unser berechtigtes Interesse an der Datenverarbeitung nach Art. 6 Abs. 1 lit. f DSGVO.</p>
 <p><b>3.1.4 Dauer der Speicherung</b></p>
-<p>Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes ihrer Erhebung nicht mehr erforderlich sind. Die gespeicherten Logfiles werden nach spätestens 6 Monaten gelöscht. In begründeten Einzelfällen können Auszüge aus Logfiles länger gespeichert werden, soweit und solange dies zur Abwehr von Angriffen oder zur Durchsetzung von Rechtsansprüchen erforderlich ist.</p>
+<p>Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes ihrer Erhebung nicht mehr erforderlich sind. Die Logfiles werden nach [ENTSCHEIDUNG: Löschfrist Logfiles 8 Tage oder 6 Monate] gelöscht. In begründeten Einzelfällen können Auszüge aus Logfiles länger gespeichert werden, soweit und solange dies zur Abwehr von Angriffen oder zur Durchsetzung von Rechtsansprüchen erforderlich ist.</p>
 <p><b>3.1.5 Widerspruchs- und Beseitigungsmöglichkeit</b></p>
 <p>Die Verarbeitung der Daten zur Bereitstellung der Webseite und die Speicherung der Daten in Logfiles ist für den Betrieb der Internetseite zwingend erforderlich. Es besteht folglich seitens des Nutzers keine Widerspruchsmöglichkeit.</p>
 
-<h3>3.2 E-Mail-Kontakt</h3>
-<p><b>3.2.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>Es ist eine Kontaktaufnahme über die auf der Webseite bereitgestellten E-Mail-Adressen möglich. In diesem Fall werden die mit der E-Mail übermittelten personenbezogenen Daten des Nutzers gespeichert.</p>
-<p>Es erfolgt in diesem Zusammenhang keine Weitergabe der Daten an Dritte. Die Daten werden ausschließlich für die Verarbeitung der Konversation verwendet.</p>
-<p><b>3.2.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
-<p>Rechtsgrundlage für die Verarbeitung der Daten, die im Zuge einer Übersendung einer E-Mail übermittelt werden, ist Art. 6 Abs. 1 lit. f DSGVO. Zielt der E-Mail-Kontakt auf den Abschluss eines Vertrages, so ist eine zusätzliche Rechtsgrundlage für die Verarbeitung Art. 6 Abs. 1 lit. b DSGVO.</p>
-<p><b>3.2.3 Zweck der Datenverarbeitung</b></p>
-<p>Die Verarbeitung der personenbezogenen Daten aus der übermittelten E-Mail dient uns allein zur Bearbeitung der Kontaktaufnahme.</p>
-<p>In diesem Zweck liegt auch unser berechtigtes Interesse an der Datenverarbeitung nach Art. 6 Abs. 1 lit. f DSGVO.</p>
-<p><b>3.2.4 Dauer der Speicherung</b></p>
-<p>Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes ihrer Erhebung nicht mehr erforderlich sind. Für die personenbezogenen Daten, die per E-Mail übersandt wurden, ist dies dann der Fall, wenn die jeweilige Konversation mit dem Nutzer beendet ist. Beendet ist die Konversation dann, wenn sich aus den Umständen entnehmen lässt, dass der betroffene Sachverhalt abschließend geklärt ist.</p>
-<p><b>3.2.5 Widerspruchs- und Beseitigungsmöglichkeit</b></p>
-<p>Nimmt der Nutzer per E-Mail Kontakt mit uns auf, so kann er der Speicherung seiner personenbezogenen Daten jederzeit widersprechen. In einem solchen Fall kann die Konversation nicht fortgeführt werden.</p>
-<p>Alle personenbezogenen Daten, die im Zuge der Kontaktaufnahme gespeichert wurden, werden in diesem Fall gelöscht.</p>
+<h3>3.2 Hosting</h3>
+<p>Die Webseite wird ausschließlich bei Hetzner gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf der Webseite anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
+<p>[PRÜFEN: Umstellungsdatum und Auftragsverarbeitungsvertrag Hetzner]</p>
+<p>[PRÜFEN: bisheriger Hosting-Anbieter velogrid GmbH, gilt bis zum Umstellungsdatum]</p>
 
-<h3>3.3 Verwendung von Cookies</h3>
+<h3>3.3 E-Mail-Kontakt</h3>
 <p><b>3.3.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>Bei Cookies handelt es sich um Textdateien, die im Internetbrowser bzw. vom Internetbrowser auf dem Computersystem des Nutzers gespeichert werden. Ruft ein Nutzer eine Webseite auf, so kann ein Cookie auf dem Betriebssystem des Nutzers gespeichert werden. Dieses Cookie enthält eine charakteristische Zeichenfolge, die eine eindeutige Identifizierung des Browsers beim erneuten Aufrufen der Webseite ermöglicht.</p>
-<p>Wir setzen eigene Cookies ein, um festzustellen, ob Sie eingeloggt sind.</p>
-<p>Die auf diese Weise erhobenen Daten der Nutzer werden durch technische Vorkehrungen pseudonymisiert. Daher ist eine Zuordnung der Daten zum aufrufenden Nutzer nicht mehr möglich. Die Daten werden nicht gemeinsam mit sonstigen personenbezogenen Daten der Nutzer gespeichert.</p>
-<p>Beim Login in den internen Bereich unserer Webseite wird vom Nutzer durch das Aktivieren der Checkbox „Angemeldet bleiben und Cookie akzeptieren“ eine Einwilligung zur Verwendung von Cookies zum Zweck der Log-In-Wiedererkennung eingeholt. In diesem Zusammenhang erfolgt auch ein Hinweis auf diese Datenschutzerklärung.</p>
+<p>Es ist eine Kontaktaufnahme über die auf der Webseite bereitgestellten E-Mail-Adressen möglich. In diesem Fall werden die mit der E-Mail übermittelten personenbezogenen Daten des Nutzers gespeichert. Eine Weitergabe der Daten an Dritte findet in diesem Zusammenhang nicht statt. Die Daten werden ausschließlich für die Bearbeitung der Konversation verwendet.</p>
 <p><b>3.3.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
-<p>Die Rechtsgrundlage für die Verarbeitung personenbezogener Daten unter Verwendung von Cookies ist Art. 6 Abs. 1 lit. a DSGVO.</p>
-<p><b>3.3.3 Zweck der Datenverarbeitung</b></p>
-<p>Der Zweck der Verwendung von Cookies ist, die Nutzung von Webseiten für die Nutzer zu vereinfachen und sicherer zu gestalten. Einige Funktionen unserer Internetseite können ohne den Einsatz von Cookies nicht angeboten werden. Für diese ist es erforderlich, dass der Browser auch nach einem Seitenwechsel wiedererkannt wird.</p>
-<p>Die durch Cookies erhobenen Nutzerdaten werden <b>nicht zur Erstellung von Nutzerprofilen verwendet</b>.</p>
-<p><b>3.3.4 Dauer der Speicherung, Widerspruchs- und Beseitigungsmöglichkeit</b></p>
-<p>Cookies werden auf dem Rechner des Nutzers gespeichert und von diesem an unsere Seite übermittelt. Daher haben Sie als Nutzer auch die volle Kontrolle über die Verwendung von Cookies. Durch eine Änderung der Einstellungen in Ihrem Internetbrowser können Sie die Übertragung von Cookies deaktivieren oder einschränken. Bereits gespeicherte Cookies können jederzeit gelöscht werden. Dies kann auch automatisiert erfolgen. Werden Cookies für unsere Webseite deaktiviert, können möglicherweise nicht mehr alle Funktionen der Webseite vollumfänglich genutzt werden.</p>
-<p><a name="cookies"><b>3.3.5 Liste der Cookies</b></a></p>
-<p>Eigene Cookies:</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Zielt der E-Mail-Kontakt auf den Abschluss eines Vertrages, so ist zusätzlich Art. 6 Abs. 1 lit. b DSGVO Rechtsgrundlage.</p>
+<p><b>3.3.3 Dauer der Speicherung und Widerspruch</b></p>
+<p>Die Daten werden gelöscht, sobald die jeweilige Konversation beendet ist. Nimmt der Nutzer per E-Mail Kontakt mit uns auf, kann er der Speicherung seiner personenbezogenen Daten jederzeit widersprechen. In einem solchen Fall kann die Konversation nicht fortgeführt werden, und die im Zuge der Kontaktaufnahme gespeicherten Daten werden gelöscht.</p>
+
+<h3>3.4 Mailversand</h3>
+<p>E-Mails aus der Software (Bestätigungen zu Bestellungen, Erinnerungen, Passwort-Mails) werden über den Mailweg des Betreibers versendet.</p>
+<p>[PRÜFEN: Versanddienst für Bestell-, Erinnerungs- und Passwort-Mails bestätigen. Falls Amazon SES genutzt wird, die Übermittlung in die USA beschreiben.]</p>
+
+<h3>3.5 Cookies</h3>
+<p><b>3.5.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
+<p>Bei Cookies handelt es sich um Textdateien, die vom Internetbrowser auf dem Computersystem des Nutzers gespeichert werden. Ruft ein Nutzer eine Webseite auf, so kann ein Cookie auf dem Betriebssystem des Nutzers gespeichert werden. Dieses Cookie enthält eine charakteristische Zeichenfolge, die eine eindeutige Identifizierung des Browsers beim erneuten Aufrufen der Webseite ermöglicht.</p>
+<p>Wir setzen eigene Cookies ein, um festzustellen, ob Sie eingeloggt sind, und um Ihre Einstellungen zu speichern. Die so erhobenen Daten werden durch technische Vorkehrungen pseudonymisiert und nicht gemeinsam mit sonstigen personenbezogenen Daten gespeichert.</p>
+<p>Beim Login in den internen Bereich unserer Webseite wird vom Nutzer durch das Aktivieren der Checkbox „Angemeldet bleiben und Cookie akzeptieren“ eine Einwilligung zur Verwendung von Cookies zum Zweck der Log-In-Wiedererkennung eingeholt.</p>
+<p><b>3.5.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
+<p>Die Rechtsgrundlage für Cookies, die zur Bereitstellung der Funktionen notwendig sind, ist Art. 6 Abs. 1 lit. f DSGVO. Für die Log-In-Wiedererkennung ist es Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).</p>
+<p><b>3.5.3 Zweck der Datenverarbeitung</b></p>
+<p>Cookies vereinfachen die Nutzung der Webseite und machen sie sicherer. Einige Funktionen der Webseite können ohne Cookies nicht angeboten werden. Die durch Cookies erhobenen Nutzerdaten werden <b>nicht zur Erstellung von Nutzerprofilen verwendet</b>.</p>
+<p><b>3.5.4 Dauer der Speicherung, Widerspruchs- und Beseitigungsmöglichkeit</b></p>
+<p>Sie können die Übertragung von Cookies in Ihrem Internetbrowser deaktivieren oder einschränken und bereits gespeicherte Cookies jederzeit löschen. Werden Cookies deaktiviert, können möglicherweise nicht mehr alle Funktionen der Webseite genutzt werden.</p>
+<p><a name="cookies"><b>3.5.5 Liste der Cookies</b></a></p>
 <ul>
     <li>
         CookieAuth<br />
         Dauer: 30 Tage<br />
-        Zweck: Speichert, ob der Benutzer die Log-In-Wiedererkennungsfunktion "Angemeldet bleiben" verwendet.
+        Zweck: Speichert, ob der Benutzer die Log-In-Wiedererkennungsfunktion „Angemeldet bleiben“ verwendet.
     </li>
     <li>
         SelectedOrderDetailIds<br />
@@ -127,8 +136,8 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
     </li>
 </ul>
 
-<h3>3.4 Verwaltung von Mitgliedern, Herstellern und Bestellungen</h3>
-<p><b>3.4.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
+<h3>3.6 Mitglieder, Hersteller und Bestellungen</h3>
+<p><b>3.6.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
 <p>Zur Abwicklung der Bestellungen ist es notwendig, Mitglieder und Hersteller als Benutzer in der Software anzulegen, damit die Mitglieder ihre jeweiligen Bestellungen zusammenstellen und diese automatisiert an die Hersteller verschickt werden können.</p>
 <p>Folgende Daten werden hierbei für die Mitglieder verarbeitet:</p>
 <ul>
@@ -141,86 +150,75 @@ Web: <a href="https://www.dsb.gv.at" target="_blank">https://www.dsb.gv.at</a>
   <li>Bildaufzeichnungsdaten (optionales Profilfoto)</li>
   <li>Anwender-/Benutzerdaten (Benutzername, Hashwert des Passworts - nicht für andere auslesbar! - , Benutzerrollen, Benutzerrechte, etc.)</li>
 </ul>
-
-<?php if (in_array(Configure::read('app.contactsMode'), ['all', 'opt_out'], true)) { ?>
-<p>Name, Telefonnummer(n), E-Mail-Adresse und Anschrift der Mitglieder werden zusätzlich im Adressbuch der Mobiltelefone und Computer des Betreibers gespeichert und mit der Software synchronisiert. Das dient dazu, Mitglieder bei Rückfragen zu Bestellungen, Abholungen und Lieferungen telefonisch oder per Nachricht zu erreichen und eingehende Anrufe und Nachrichten Mitgliedern zuzuordnen. Die Daten werden nicht an Dritte weitergegeben; sie werden gelöscht, sobald das Mitglied nicht mehr aktiv ist.<?php if (Configure::read('app.contactsMode') === 'opt_out') { ?> Mitglieder können dem im eigenen Profil jederzeit widersprechen.<?php } ?></p>
-<?php } ?>
-
 <p>Für Hersteller werden weiters folgende Daten verarbeitet:</p>
 <ul>
   <li>Firmendaten (UID-Nr, Firmenbuch-Nr, etc.)</li>
   <li>Profildaten (Logo, Beschreibung)</li>
   <li>Name des Herstellers sowie Profildaten sind auf der Webseite des Betreibers öffentlich einsehbar (sofern diese Funktion aktiviert ist).</li>
 </ul>
-
-<p><b>3.4.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
+<p><b>3.6.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
 <p>Rechtsgrundlage für die Verarbeitung der Daten im Zuge der Verwaltung der Bestellungen ist Art. 6 Abs. 1 lit. b DSGVO.</p>
-<p><b>3.4.3 Zweck der Datenverarbeitung</b></p>
-<p>Die Verarbeitung der personenbezogenen Daten dient uns zur Administration der Benutzer (Mitglieder), der Hersteller und zur Abwicklung der Bestellungen und zur dafür notwendigen Kommunikation.</p>
-
+<p><b>3.6.3 Zweck der Datenverarbeitung</b></p>
+<p>Die Verarbeitung der personenbezogenen Daten dient zur Administration der Benutzer (Mitglieder), der Hersteller, zur Abwicklung der Bestellungen und zur dafür notwendigen Kommunikation.</p>
 <p>Zur Ermöglichung einer personalisierten Lieferung (z.B. werden Produkte vom Hersteller vorgepackt und mit dem Namen des Mitglieds versehen) wird der Name des bestellenden Mitglieds an den Hersteller weitergeleitet.</p>
-<p>Der Betreiber vereinbart mit den Herstellern eine Vereinbarung zur Auftragsverarbeitung, welche die Hersteller anhält, die DSGVO-Richtlinien einzuhalten.</p>
-<p>Der Betreiber kontrolliert, überwacht aber haftet nicht für die Art und Weise, in der Hersteller die zur Verfügung gestellten Daten verarbeiten.</p>
-
-<p><b>3.4.4 Dauer der Speicherung</b></p>
-<p>Die personenbezogene Verarbeitung erfolgt für die Dauer der Registrierung plus 40 Monate nach Vertragsbeendigung.</p>
-<p>Nach Ablauf dieser Frist wird jedenfalls der Personenbezug gelöscht.</p>
-<p>Danach erfolgt eine personenbezogene Datenverarbeitung von Finanzdaten noch bis zum Ende der gesetzlichen Aufbewahrungspflicht (derzeit grundsätzlich 7 Jahre).</p>
-
-<p><b>3.4.5 Widerspruchs- und Beseitigungsmöglichkeit</b></p>
+<p>Der Betreiber vereinbart mit den Herstellern eine Vereinbarung zur Auftragsverarbeitung, welche die Hersteller anhält, die DSGVO-Richtlinien einzuhalten. Der Betreiber kontrolliert, haftet aber nicht für die Art und Weise, in der Hersteller die zur Verfügung gestellten Daten verarbeiten.</p>
+<p><b>3.6.4 Dauer der Speicherung</b></p>
+<p>Die personenbezogene Verarbeitung erfolgt für die Dauer der Registrierung plus 40 Monate nach Vertragsbeendigung. Nach Ablauf dieser Frist wird jedenfalls der Personenbezug gelöscht.</p>
+<p>Finanzdaten werden danach noch bis zum Ende der gesetzlichen Aufbewahrungspflicht (derzeit grundsätzlich 7 Jahre) personenbezogen verarbeitet.</p>
+<p><b>3.6.5 Widerspruchs- und Beseitigungsmöglichkeit</b></p>
 <p>Die Verarbeitung der Daten zur Verwaltung der Mitglieder und der Bestellungen ist für die Vertragserfüllung zwingend erforderlich. Es besteht folglich seitens des Nutzers keine Widerspruchsmöglichkeit außer der Beendigung des Vertragsverhältnisses.</p>
-<p>Mitglieder können ihr Benutzerprofil der eingesetzten Software nicht eigenständig löschen, die Löschung muss bei einem Administrator angefragt werden.</p>
-<p>Daten, die für eine etwaige weiteregehende Vertragserfüllung notwendig sind, werden dabei jedoch nicht gelöscht.</p>
-<p>Daten, für welche eine gesetzliche Aufbewahrungsfrist gilt, werden dabei für die Dauer dieser Frist jedoch nicht gelöscht.</p>
-
-<p><b>3.4.6 Auskunftsrecht</b></p>
+<p>Mitglieder können ihr Benutzerprofil der eingesetzten Software nicht eigenständig löschen; die Löschung muss bei einem Administrator angefragt werden. Daten, die für eine weitergehende Vertragserfüllung notwendig sind, und Daten mit gesetzlicher Aufbewahrungsfrist werden für die Dauer dieser Fristen nicht gelöscht.</p>
+<p><b>3.6.6 Auskunftsrecht</b></p>
 <p>Das Mitglied hat jederzeit das Recht auf kostenlose Auskunft.</p>
-
-<?php if (Configure::read('appDb.FCS_HELLO_CASH_API_ENABLED')) { ?>
-<p><b>3.4.7 Datenweitergabe an helloCash</b></p>
-<p>Die personenbezogenen Daten der Mitglieder werden zum Zweck der Rechnungs- bzw. Belegerstellung an helloCash (www.hellocash.at) übermittelt. <a href="https://hellocash.at/datenschutz" target="_blank">Zur Datenschutzerklärung von helloCash.</a></p>
-<?php } ?>
-
-<h3>3.5 Hosting</h3>
-<p>Die Webseite wird bei der Hetzner Online GmbH gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf der Webseite anfallenden Daten (siehe 3.1) und die Daten, die in der Software gespeichert werden (siehe 3.4), in unserem Auftrag.</p>
-<p>[PRÜFEN: Auftragsverarbeitungsvertrag mit Hetzner abgeschlossen? Zeitpunkt der ausschließlichen Nutzung von Hetzner festlegen.]</p>
-
-<h3>3.6 Mailversand über Amazon SES</h3>
-<p><b>3.6.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>E-Mails der Software (Bestätigungen und Benachrichtigungen zu Bestellungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über Amazon Web Services (AWS), Dienst Amazon Simple Email Service (Amazon SES), versendet. Dabei werden die Empfänger- und Absenderdaten (E-Mail-Adressen, Name) sowie der Inhalt der E-Mail an AWS übermittelt und dort verarbeitet.</p>
-<p><b>3.6.2 Datenübermittlung außerhalb der EU</b></p>
-<p>AWS ist ein Unternehmen mit Sitz in den USA. Die Übermittlung personenbezogener Daten in ein Land außerhalb der EU kann daher erfolgen. Zur Absicherung dieser Übermittlung verweisen wir auf die Standardvertragsklauseln von AWS. Informationen dazu bietet AWS in seinen Datenschutz- und Vertragsunterlagen.</p>
-<p><b>3.6.3 Klick- und Öffnungs-Tracking</b></p>
-<p>Bei Newsletter-Mails werden Öffnungen und Klicks nicht erfasst.</p>
 
 <h3>3.7 Newsletter</h3>
 <p><b>3.7.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>Für den Newsletter speichern wir folgende Daten:</p>
+<p>Sie können sich über die Webseite oder im Kundenkonto für unseren Newsletter anmelden. Die Anmeldung wird mit einem Bestätigungslink bestätigt (Double-Opt-in). Dafür speichern wir:</p>
 <ul>
-  <li>E-Mail-Adresse sowie optional Vor- und Nachname</li>
-  <li>Zeitpunkt und IP-Adresse der Einwilligung sowie der Einwilligungstext, dem zugestimmt wurde</li>
-  <li>Status der Anmeldung (unbestätigt, aktiv, abgemeldet, gesperrt)</li>
-  <li>Zustellungsstatus der versendeten Newsletter (zugestellt, fehlgeschlagen, Zustellfehler)</li>
+  <li>Name und E-Mail-Adresse</li>
+  <li>Zeitpunkt und IP-Adresse der Einwilligung sowie den Einwilligungstext</li>
+  <li>Anmeldestatus (unbestätigt, aktiv, abgemeldet, gesperrt)</li>
+  <li>Zustellstatus der Newsletter (zugestellt, Bounce, Beschwerde)</li>
 </ul>
-<p>Die Anmeldung erfolgt mit Bestätigungslink (Double-Opt-in). Bei einem dauerhaften Zustellfehler (permanenter Bounce), einer Beschwerde (Spam-Meldung) oder wiederholten vorübergehenden Zustellfehlern (3 innerhalb von 7 Tagen) wird die Adresse auf eine Sperrliste gesetzt. An gesperrte Adressen wird kein Newsletter mehr versendet. Die Meldungen zu Zustellung und Beschwerden erhalten wir von Amazon SES über Amazon Simple Notification Service (SNS) und speichern sie.</p>
-<p><b>3.7.2 Rechtsgrundlage für die Datenverarbeitung</b></p>
-<p>Rechtsgrundlage für den Newsletter ist die Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.</p>
-<p><b>3.7.3 Abmeldung</b></p>
-<p>Abonnent:innen können sich jederzeit über den Abmeldelink in jedem Newsletter oder über die Abmeldeseite abmelden. Nach der Abmeldung wird kein Newsletter mehr an die Adresse versendet.</p>
-<p><b>3.7.4 Dauer der Speicherung</b></p>
-<p>[PRÜFEN: Speicherdauer der Abonnent:innen-Daten, der Zustellungsstatus und der Sperrliste festlegen.]</p>
+<p>Der Newsletter wird über Scaleway (Scaleway Transactional Email, Frankreich) versendet. Dabei werden die Empfängeradresse und der Inhalt der Mail an diesen Dienst übermittelt.</p>
+<p><b>3.7.2 Sperrliste</b></p>
+<p>Schlägt die Zustellung an eine Adresse dauerhaft fehl (permanenter Bounce), wird eine Beschwerde über eine Mail eingereicht oder treten wiederholt vorübergehende Zustellfehler auf (drei innerhalb von sieben Tagen), wird die Adresse für den Newsletter gesperrt. An gesperrte Adressen wird kein Newsletter mehr versendet.</p>
+<p><b>3.7.3 Abmeldung und Widerruf</b></p>
+<p>Jede Newsletter-Mail enthält einen Abmeldelink. Sie können Ihre Einwilligung jederzeit widerrufen, indem Sie sich abmelden. Die Abmeldung ist auch über die Abmeldeseite möglich. Nach der Abmeldung wird kein Newsletter mehr an die Adresse versendet.</p>
+<p><b>3.7.4 Rechtsgrundlage für die Datenverarbeitung</b></p>
+<p>Rechtsgrundlage für den Newsletter ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.</p>
+<p><b>3.7.5 Öffnungs- und Klick-Tracking</b></p>
+<p>Bei Newsletter-Mails werden Öffnungen und Klicks nicht erfasst.</p>
+<p><b>3.7.6 Dauer der Speicherung</b></p>
+<p>[PRÜFEN: Speicherdauer der Abonnent:innen-Daten, des Zustellstatus und der Sperrliste festlegen]</p>
 
-<h3>3.8 Kontaktdaten als vCard und CardDAV (Adressbuch)</h3>
+<h3>3.8 Kontaktdaten der Mitglieder auf dem Mobiltelefon</h3>
 <p><b>3.8.1 Beschreibung und Umfang der Datenverarbeitung</b></p>
-<p>Mitglieder können ihre Kontaktdaten in das Adressbuch ihres Mobiltelefons oder Computers übernehmen, entweder als vCard-Datei oder über das Protokoll CardDAV (nur lesend). Übertragen werden:</p>
+<p>Mitarbeitende der LieblingsSpeis können die Kontaktdaten der Mitglieder auf ihrem Mobiltelefon oder Computer speichern, als vCard-Datei oder über eine Adressbuch-Synchronisation (nur lesend). Übertragen werden:</p>
 <ul>
-  <li>Vorname und Nachname</li>
+  <li>Name (Vorname und Nachname)</li>
   <li>E-Mail-Adresse</li>
   <li>Telefonnummern (Mobil- und Festnetznummer)</li>
   <li>Anschrift (Straße, PLZ, Ort)</li>
 </ul>
-<p>Welche Mitglieder dort enthalten sind, legt der Betreiber fest: nur Mitglieder, die dem zugestimmt haben (Standard), alle aktiven Mitglieder außer jenen, die widersprochen haben, oder alle aktiven Mitglieder. Zusätzlich kann auf Mitglieder mit einer Bestellung in den letzten Monaten beschränkt werden.</p>
-<p><b>3.8.2 Zugriff</b></p>
-<p>Zugriff auf die Kontaktdaten haben nur Personen oder Anwendungen, denen der Betreiber ein Zugriffstoken mit der Berechtigung „Kontakte lesen“ gegeben hat. Das Mitgliedskonto allein (Anmeldung mit Benutzername und Passwort) genügt dafür nicht. Jede Abfrage wird im Aktionsprotokoll festgehalten. Über diesen Weg können keine Daten geändert werden.</p>
-<p><b>3.8.3 Rechtsgrundlage, Widerspruch</b></p>
-<p>[PRÜFEN: Rechtsgrundlage für die Aufnahme der Kontaktdaten je gewählter Einstellung festlegen.] Mitglieder können der Aufnahme im eigenen Profil widersprechen, sofern der Betreiber diese Möglichkeit eingerichtet hat.</p>
+<p>Welche Mitglieder enthalten sind, legt der Betreiber fest: nur Mitglieder, die dem zugestimmt haben, alle aktiven Mitglieder außer jenen, die widersprochen haben, oder alle aktiven Mitglieder. Zusätzlich kann auf Mitglieder mit einer Bestellung in den letzten Monaten beschränkt werden.</p>
+<p><b>3.8.2 Zugriff und Protokollierung</b></p>
+<p>Zugriff auf die Kontaktdaten haben nur Personen oder Anwendungen mit einer eigenen, vom Betreiber vergebenen Berechtigung „Kontakte lesen“. Das Mitgliedskonto allein (Anmeldung mit Benutzername und Passwort) genügt dafür nicht. Jede Abfrage der Kontaktdaten wird im Aktionsprotokoll festgehalten. Über diesen Weg können keine Daten geändert werden.</p>
+<p><b>3.8.3 Rechtsgrundlage und Widerspruch</b></p>
+<p>[PRÜFEN: Rechtsgrundlage für die Aufnahme der Kontaktdaten je gewählter Einstellung festlegen]</p>
+<p>Mitglieder können der Aufnahme im eigenen Profil widersprechen, sofern der Betreiber diese Möglichkeit eingerichtet hat.</p>
+
+<h3>3.9 Web-Analyse mit Matomo</h3>
+<p>Zur statistischen Auswertung der Nutzung der Webseite setzen wir Matomo ein. Matomo wird von uns selbst betrieben. Die Daten werden anonym verarbeitet und nicht an Dritte weitergegeben.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in der Auswertung zur Verbesserung der Webseite.</p>
+<p>[PRÜFEN: Matomo-Bestätigung, falls nötig]</p>
+
+<h3>3.10 Postwerbung</h3>
+<p>[PRÜFEN: Postwerbung noch aktiv? Falls sie aktiv bleibt, den Text zur Postwerbung aus der bisherigen Hauptseite hier einfügen.]</p>
+
+<?php if (Configure::read('appDb.FCS_HELLO_CASH_API_ENABLED')) { ?>
+<h3>3.11 Datenweitergabe an helloCash</h3>
+<p>Die personenbezogenen Daten der Mitglieder werden zum Zweck der Rechnungs- bzw. Belegerstellung an helloCash (www.hellocash.at) übermittelt. <a href="https://hellocash.at/datenschutz" target="_blank">Zur Datenschutzerklärung von helloCash.</a></p>
+<?php } ?>
+
+<p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
