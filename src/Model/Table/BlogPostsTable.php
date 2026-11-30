@@ -91,6 +91,37 @@ class BlogPostsTable extends AppTable
         return $this->getConditionShowOnStartPage($blogPosts, $showOnStartPage);
     }
 
+    /**
+     * Alle aktiven, fuer den Besucher sichtbaren Blog-Beitraege (unabhaengig vom Startseiten-Datum).
+     *
+     * @return list<\App\Model\Entity\BlogPost>
+     */
+    public function findAllVisibleBlogPosts(): array
+    {
+        if (!Configure::read('app.isBlogFeatureEnabled')) {
+            return [];
+        }
+
+        $conditions = [
+            $this->aliasField('active') => APP_ON,
+        ];
+        $identity = Router::getRequest()->getAttribute('identity');
+        if ($identity === null) {
+            $conditions[$this->aliasField('is_private')] = APP_OFF;
+            $conditions[] = '(Manufacturers.is_private IS NULL OR Manufacturers.is_private = ' . APP_OFF . ')';
+        }
+
+        return $this->find('all',
+            conditions: $conditions,
+            order: [
+                $this->aliasField('modified') => 'DESC',
+            ],
+            contain: [
+                'Manufacturers',
+            ],
+        )->all()->toArray();
+    }
+
     public const TABLE_MAP_MANUFACTURERS = 'fcs_blog_post_manufacturers';
     public const TABLE_MAP_PRODUCTS = 'fcs_blog_post_products';
 

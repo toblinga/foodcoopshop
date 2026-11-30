@@ -39,8 +39,7 @@ class RecipesController extends FrontendController
      */
     public function index(): void
     {
-        $blogPosts = TableRegistry::getTableLocator()->get('BlogPosts')->findBlogPosts();
-        $list = is_array($blogPosts) ? $blogPosts : $blogPosts->toArray();
+        $list = TableRegistry::getTableLocator()->get('BlogPosts')->findAllVisibleBlogPosts();
         $recipes = array_values(array_filter($list, fn ($blogPost) => $blogPost->isRecipe()));
         $this->set('recipes', $recipes);
         $this->set('title_for_layout', __('Recipes'));
@@ -60,8 +59,7 @@ class RecipesController extends FrontendController
         }
 
         $wantedSlug = StringComponent::slugify($recipe->title);
-        $blogPosts = TableRegistry::getTableLocator()->get('BlogPosts')->findBlogPosts();
-        $list = is_array($blogPosts) ? $blogPosts : $blogPosts->toArray();
+        $list = TableRegistry::getTableLocator()->get('BlogPosts')->findAllVisibleBlogPosts();
         foreach ($list as $blogPost) {
             if ($blogPost->isRecipe() && StringComponent::slugify($blogPost->title) == $wantedSlug) {
                 $url = '/' . __('route_news_detail') . '/' . $blogPost->id_blog_post . '-' . $wantedSlug;
