@@ -85,6 +85,63 @@ class MailTransportServiceTest extends AppCakeTestCase
         }
     }
 
+    private function configureCompleteTem(): void
+    {
+        $this->changeConfiguration('FCS_MAIL_TRANSPORT', MailTransportService::MODE_TEM);
+        $this->changeConfiguration('FCS_TEM_SMTP_USERNAME', 'example-project-id');
+        $this->changeConfiguration('FCS_TEM_SMTP_PASSWORD', MailTransportService::encryptSecret('example-tem-secret'));
+    }
+
+    public function testTemModeWithCompleteSettingsUsesTemTransport(): void
+    {
+        $this->configureCompleteTem();
+        try {
+            $this->assertEquals('tem', MailTransportService::getTransportName());
+            $config = TransportFactory::getConfig('tem');
+            $this->assertEquals('smtp.tem.scaleway.com', $config['host']);
+            $this->assertEquals(587, $config['port']);
+            $this->assertEquals('example-project-id', $config['username']);
+            $this->assertEquals('example-tem-secret', $config['password']);
+            $this->assertTrue($config['tls']);
+        } finally {
+            TransportFactory::drop('tem');
+        }
+    }
+
+    public function testTemImplicitTlsOnPort465(): void
+    {
+        $this->configureCompleteTem();
+        $this->changeConfiguration('FCS_TEM_SMTP_PORT', '465');
+        try {
+            $this->assertEquals('tem', MailTransportService::getTransportName());
+            $config = TransportFactory::getConfig('tem');
+            $this->assertEquals('tls://smtp.tem.scaleway.com', $config['host']);
+            $this->assertFalse($config['tls']);
+        } finally {
+            TransportFactory::drop('tem');
+        }
+    }
+
+    public function testTemModeFallsBackToDefaultWhenCredentialsMissing(): void
+    {
+        $this->changeConfiguration('FCS_MAIL_TRANSPORT', MailTransportService::MODE_TEM);
+        $this->changeConfiguration('FCS_TEM_SMTP_USERNAME', '');
+        $this->changeConfiguration('FCS_TEM_SMTP_PASSWORD', MailTransportService::encryptSecret('example-tem-secret'));
+        try {
+            $this->assertEquals('default', MailTransportService::getTransportName());
+            $this->assertNull(TransportFactory::getConfig('tem'));
+        } finally {
+            TransportFactory::drop('tem');
+        }
+    }
+
+    public function testTemPasswordIsStoredEncryptedAndDecrypted(): void
+    {
+        $stored = MailTransportService::encryptSecret('example-tem-secret');
+        $this->assertNotEquals('example-tem-secret', $stored);
+        $this->assertEquals('example-tem-secret', MailTransportService::decryptSecret($stored));
+    }
+
     public function testOwnSmtpIsDefaultTransport(): void
     {
         $this->changeConfiguration('FCS_MAIL_TRANSPORT', MailTransportService::MODE_OWN_SMTP);

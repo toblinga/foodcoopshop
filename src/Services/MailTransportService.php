@@ -23,6 +23,7 @@ use Cake\ORM\TableRegistry;
  *  - own_smtp => EmailTransport "default" (eigener SMTP)
  *  - relay    => EmailTransport "relay" (externer Relay, in credentials.php / custom_config.php)
  *  - ses      => EmailTransport "ses" (Amazon SES über die SMTP-Schnittstelle, zur Laufzeit aus den FCS_SES_*-Einstellungen gebaut)
+ *  - tem      => EmailTransport "tem" (Scaleway Transactional Email, SMTP, zur Laufzeit aus den FCS_TEM_*-Einstellungen gebaut)
  * Ist "relay" oder "ses" gewählt, aber nicht vollständig konfiguriert, wird "default" genommen (mit Log-Eintrag).
  *
  * Drosselung: FCS_MAIL_MAX_PER_MINUTE begrenzt alle Mails (gleitendes 60-Sekunden-Fenster), 0 = unbegrenzt.
@@ -37,16 +38,22 @@ class MailTransportService
     public const MODE_OWN_SMTP = 'own_smtp';
     public const MODE_RELAY = 'relay';
     public const MODE_SES = 'ses';
+    public const MODE_TEM = 'tem';
 
     public const TRANSPORT_DEFAULT = 'default';
     public const TRANSPORT_RELAY = 'relay';
     public const TRANSPORT_SES = 'ses';
+    public const TRANSPORT_TEM = 'tem';
 
     public const SES_TLS_TLS = 'tls';
     public const SES_TLS_SSL = 'ssl';
     public const SES_TLS_NONE = 'none';
 
     public const SES_DEFAULT_PORT = 587;
+
+    // Scaleway Transactional Email: SMTP-Host laut Scaleway-Doku, STARTTLS auf 587 (bzw. 2587), implizites TLS auf 465 (bzw. 2465)
+    public const TEM_DEFAULT_HOST = 'smtp.tem.scaleway.com';
+    public const TEM_DEFAULT_PORT = 587;
 
     /**
      * Liest eine Einstellung frisch aus der Datenbank. Queue-Worker laufen bis zu 6 Minuten und hätten sonst
@@ -122,6 +129,7 @@ class MailTransportService
         return match ($mode) {
             self::MODE_RELAY => self::MODE_RELAY,
             self::MODE_SES => self::MODE_SES,
+            self::MODE_TEM => self::MODE_TEM,
             default => self::MODE_OWN_SMTP,
         };
     }
@@ -150,7 +158,58 @@ class MailTransportService
             }
             Log::warning('FCS_MAIL_TRANSPORT = ses, aber die SES-Einstellungen sind unvollständig (FCS_SES_REGION, FCS_SES_SMTP_USERNAME, FCS_SES_SMTP_PASSWORD). Es wird "default" verwendet.');
         }
+        if ($mode === self::MODE_TEM) {
+            $temConfig = self::getTemTransportConfig();
+            if ($temConfig !== null) {
+                self::applyTransportConfig(self::TRANSPORT_TEM, $temConfig);
+                return self::TRANSPORT_TEM;
+            }
+            Log::warning('FCS_MAIL_TRANSPORT = tem, aber die Scaleway-Einstellungen sind unvollständig (FCS_TEM_SMTP_USERNAME, FCS_TEM_SMTP_PASSWORD). Es wird "default" verwendet.');
+        }
         return self::TRANSPORT_DEFAULT;
+    }
+
+    /**
+     * Gemeinsame Stelle, die einen EmailTransport aus einer SMTP-Konfiguration anlegt (SES und Scaleway TEM).
+     * Immer neu setzen, damit geänderte Einstellungen im laufenden Queue-Worker wirksam werden.
+     *
+     * @param array<string, mixed> $config
+     */
+    private static function applyTransportConfig(string $transportName, array $config): void
+    {
+        if (TransportFactory::getConfig($transportName) !== null) {
+            TransportFactory::drop($transportName);
+        }
+        TransportFactory::setConfig($transportName, $config);
+    }
+
+    /**
+     * Gemeinsamer SMTP-Aufbau für alle SMTP-basierten Mailwege (Amazon SES, Scaleway TEM).
+     * $tlsMode: self::SES_TLS_TLS (STARTTLS), self::SES_TLS_SSL (implizites TLS) oder self::SES_TLS_NONE.
+     *
+     * @return array<string, mixed>
+     */
+    private static function buildSmtpTransportConfig(string $host, int $port, string $tlsMode, string $username, string $password): array
+    {
+        if ($tlsMode === self::SES_TLS_SSL) {
+            // implizites TLS (Port 465): Verbindung sofort verschlüsselt, Cake-Socket über "tls://"-Präfix
+            $host = 'tls://' . $host;
+            $startTls = false;
+        } else {
+            // STARTTLS (Port 587) oder unverschlüsselt (nur für lokale Tests)
+            $startTls = $tlsMode !== self::SES_TLS_NONE;
+        }
+
+        return [
+            'className' => 'Smtp',
+            'host' => $host,
+            'port' => $port,
+            'timeout' => 30,
+            'username' => $username,
+            'password' => $password,
+            'client' => null,
+            'tls' => $startTls,
+        ];
     }
 
     /**
@@ -177,26 +236,35 @@ class MailTransportService
             $port = self::SES_DEFAULT_PORT;
         }
 
-        $tlsMode = (string)self::readSetting('FCS_SES_TLS');
-        if ($tlsMode === self::SES_TLS_SSL) {
-            // implizites TLS (Port 465): Verbindung sofort verschlüsselt, Cake-Socket über "tls://"-Präfix
-            $host = 'tls://' . $host;
-            $startTls = false;
-        } else {
-            // STARTTLS (Port 587) oder unverschlüsselt (nur für lokale Tests)
-            $startTls = $tlsMode !== self::SES_TLS_NONE;
+        return self::buildSmtpTransportConfig($host, $port, (string)self::readSetting('FCS_SES_TLS'), $username, $password);
+    }
+
+    /**
+     * Baut die EmailTransport-Konfiguration für Scaleway Transactional Email aus den FCS_TEM_*-Einstellungen.
+     * Gibt null zurück, wenn Benutzername (Projekt-ID) oder Passwort (API-Secret-Key) fehlen.
+     * Verschlüsselung: Port 465 bzw. 2465 = implizites TLS, sonst STARTTLS (Port 587 bzw. 2587).
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function getTemTransportConfig(): ?array
+    {
+        $username = trim((string)self::readSetting('FCS_TEM_SMTP_USERNAME'));
+        $password = self::decryptSecret((string)self::readSetting('FCS_TEM_SMTP_PASSWORD'));
+        if ($username === '' || $password === '') {
+            return null;
         }
 
-        return [
-            'className' => 'Smtp',
-            'host' => $host,
-            'port' => $port,
-            'timeout' => 30,
-            'username' => $username,
-            'password' => $password,
-            'client' => null,
-            'tls' => $startTls,
-        ];
+        $host = trim((string)self::readSetting('FCS_TEM_SMTP_HOST'));
+        if ($host === '') {
+            $host = self::TEM_DEFAULT_HOST;
+        }
+        $port = (int)self::readSetting('FCS_TEM_SMTP_PORT');
+        if ($port <= 0) {
+            $port = self::TEM_DEFAULT_PORT;
+        }
+        $tlsMode = in_array($port, [465, 2465], true) ? self::SES_TLS_SSL : self::SES_TLS_TLS;
+
+        return self::buildSmtpTransportConfig($host, $port, $tlsMode, $username, $password);
     }
 
     public static function getMaxPerMinute(): int

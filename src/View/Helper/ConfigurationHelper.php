@@ -67,6 +67,7 @@ class ConfigurationHelper extends Helper
                     'own_smtp' => __('Mail_transport_own_smtp'),
                     'relay' => __('Mail_transport_relay'),
                     'ses' => __('Mail_transport_ses'),
+                    'tem' => __('Mail_transport_tem'),
                 ];
             case 'FCS_SES_TLS':
                 return [

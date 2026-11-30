@@ -166,7 +166,35 @@ class ConfigurationsTable extends AppTable
 
     public function validationFcsMailTransport(Validator $validator): Validator
     {
-        $validator->inList('value', [MailTransportService::MODE_OWN_SMTP, MailTransportService::MODE_RELAY, MailTransportService::MODE_SES], __('Please_choose_one_of_the_available_options.'));
+        $validator->inList('value', [MailTransportService::MODE_OWN_SMTP, MailTransportService::MODE_RELAY, MailTransportService::MODE_SES, MailTransportService::MODE_TEM], __('Please_choose_one_of_the_available_options.'));
+        return $validator;
+    }
+
+    public function validationFcsTemSmtpHost(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        $validator->maxLength('value', 255);
+        $validator->regex('value', '/^[a-zA-Z0-9.-]+$/', __('Please_enter_a_valid_host_name_without_protocol.'));
+        return $validator;
+    }
+
+    public function validationFcsTemSmtpPort(Validator $validator): Validator
+    {
+        $validator->numeric('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 1, 65535);
+    }
+
+    public function validationFcsTemSmtpUsername(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        $validator->maxLength('value', 255);
+        return $validator;
+    }
+
+    public function validationFcsTemSmtpPassword(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        $validator->maxLength('value', 255);
         return $validator;
     }
 

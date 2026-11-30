@@ -6027,6 +6027,9 @@ msgstr "Externer Relay"
 msgid "Mail_transport_ses"
 msgstr "Amazon SES (SMTP)"
 
+msgid "Mail_transport_tem"
+msgstr "Scaleway Transactional Email (SMTP)"
+
 msgid "Configuration_text_FCS_SES_REGION"
 msgstr "Amazon SES: AWS-Region"
 
@@ -6071,6 +6074,30 @@ msgstr "Amazon SES: SMTP-Passwort"
 
 msgid "Configuration_subtext_FCS_SES_SMTP_PASSWORD"
 msgstr "Achtung: Der Wert wird in der Datenbank und in der Admin-Ansicht im Klartext gespeichert und angezeigt."
+
+msgid "Configuration_text_FCS_TEM_SMTP_HOST"
+msgstr "Scaleway TEM: SMTP-Host"
+
+msgid "Configuration_subtext_FCS_TEM_SMTP_HOST"
+msgstr "Leer = smtp.tem.scaleway.com. Nur ausfüllen, wenn ein anderer Host verwendet werden soll."
+
+msgid "Configuration_text_FCS_TEM_SMTP_PORT"
+msgstr "Scaleway TEM: SMTP-Port"
+
+msgid "Configuration_subtext_FCS_TEM_SMTP_PORT"
+msgstr "587 (STARTTLS, Standard), 2587 (STARTTLS), 465 oder 2465 (implizites TLS)."
+
+msgid "Configuration_text_FCS_TEM_SMTP_USERNAME"
+msgstr "Scaleway TEM: SMTP-Benutzername"
+
+msgid "Configuration_subtext_FCS_TEM_SMTP_USERNAME"
+msgstr "Die Projekt-ID aus der Scaleway-Konsole."
+
+msgid "Configuration_text_FCS_TEM_SMTP_PASSWORD"
+msgstr "Scaleway TEM: SMTP-Passwort"
+
+msgid "Configuration_subtext_FCS_TEM_SMTP_PASSWORD"
+msgstr "Der API-Secret-Key mit Transactional-Email-Berechtigung. Wird verschlüsselt in der Datenbank gespeichert."
 
 msgid "Please_enter_a_valid_aws_region,_e.g._eu-central-1."
 msgstr "Bitte eine gültige AWS-Region eingeben, z. B. eu-central-1."
