@@ -173,6 +173,7 @@ if ($identity->isSuperadmin() || $identity->isAdmin()) {
             'children' => [
                 ['slug' => '/admin/newsletter-campaigns', 'name' => 'Kampagnen', 'options' => ['fa-icon' => 'fa-fw ok fa-paper-plane']],
                 ['slug' => '/admin/newsletter-subscribers', 'name' => 'Abonnent:innen', 'options' => ['fa-icon' => 'fa-fw ok fa-users']],
+                ['slug' => '/admin/newsletter-ses-events', 'name' => 'Rückmeldungen', 'options' => ['fa-icon' => 'fa-fw ok fa-envelope-open']],
                 ['slug' => '/admin/newsletter-templates', 'name' => 'Vorlagen und Bausteine', 'options' => ['fa-icon' => 'fa-fw ok fa-th-large']],
             ],
         ];

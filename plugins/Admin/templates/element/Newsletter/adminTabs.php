@@ -17,6 +17,7 @@ declare(strict_types=1);
 $tabs = [
     'campaigns' => ['Kampagnen', '/admin/newsletter-campaigns', 'fa-paper-plane'],
     'subscribers' => ['Abonnent:innen', '/admin/newsletter-subscribers', 'fa-users'],
+    'rueckmeldungen' => ['Rückmeldungen', '/admin/newsletter-ses-events', 'fa-envelope-open'],
     'templates' => ['Vorlagen und Bausteine', '/admin/newsletter-templates', 'fa-th-large'],
 ];
 // Hauptfarbe der Foodcoop (app.customThemeMainColor), Fallback Weinrot
