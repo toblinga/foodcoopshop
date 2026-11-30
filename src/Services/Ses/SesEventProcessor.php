@@ -133,7 +133,8 @@ class SesEventProcessor
     public function extractEntries(array $payload): array
     {
         $entries = [];
-        $notificationType = (string)($payload['notificationType'] ?? '');
+        // Ereignisziele eines Konfigurationssatzes schicken "eventType", Benachrichtigungen der Identitaet "notificationType"
+        $notificationType = (string)($payload['notificationType'] ?? $payload['eventType'] ?? '');
 
         if ($notificationType === 'Bounce') {
             $permanent = (string)($payload['bounce']['bounceType'] ?? '') === 'Permanent';
