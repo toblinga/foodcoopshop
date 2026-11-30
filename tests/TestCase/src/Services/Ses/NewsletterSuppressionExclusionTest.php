@@ -108,6 +108,25 @@ class NewsletterSuppressionExclusionTest extends AppCakeTestCase
         );
     }
 
+    public function testSkippedTextCoversAllSuppressionReasons(): void
+    {
+        $this->createSubscriber('serie-text@example.test');
+        (new NewsletterSuppressionsTable())->suppress('serie-text@example.test', NewsletterSuppressionsTable::REASON_TRANSIENT_SERIES);
+
+        $service = new NewsletterCampaignService();
+        $campaign = $this->createCampaign($service);
+        $service->start($campaign);
+
+        $error = (string)$this->getTableLocator()->get('NewsletterCampaignRecipients')->find()
+            ->select(['error'])
+            ->where(['campaign_id' => $campaign->id, 'email' => 'serie-text@example.test'])
+            ->firstOrFail()->error;
+        $this->assertEquals(NewsletterCampaignService::SUPPRESSED_ERROR, $error);
+        $this->assertStringContainsString('Bounce', $error);
+        $this->assertStringContainsString('Beschwerde', $error);
+        $this->assertStringContainsString('Transient-Serie', $error);
+    }
+
     public function testCampaignWithoutSuppressionsSendsToEveryone(): void
     {
         $this->createSubscriber('x@example.test');

@@ -48,7 +48,7 @@ class NewsletterCampaignService
     public const QUEUE_TASK = 'NewsletterBatch';
     public const DEFAULT_SENDS_PER_MINUTE = 20;
     public const BATCH_INTERVAL_SECONDS = 60;
-    public const SUPPRESSED_ERROR = 'Adresse auf der SES-Sperrliste (Bounce/Beschwerde)';
+    public const SUPPRESSED_ERROR = 'Adresse auf der SES-Sperrliste (Bounce, Beschwerde oder Transient-Serie)';
 
     protected NewsletterCampaignsTable $campaignsTable;
     protected NewsletterCampaignRecipientsTable $recipientsTable;
