@@ -26,7 +26,8 @@ trait OrderDetailsAsPdfTrait
         $pickupDay = [$this->getRequest()->getQuery('pickupDay')];
         $order = $this->getRequest()->getQuery('order') ?? null;
         $pdfWriter = new OrderDetailsPdfWriterService();
-        $withOrderRoundNumbers = $this->identity->isAdmin() || $this->identity->isSuperadmin();
+        // Paket-Markierung nur im PDF mit Lagerort-Sortierung (order=storageLocation), nur fuer Admin/Superadmin
+        $withOrderRoundNumbers = $order === 'storageLocation' && ($this->identity->isAdmin() || $this->identity->isSuperadmin());
         $pdfWriter->prepareAndSetData($pickupDay, $order, $withOrderRoundNumbers);
         die($pdfWriter->writeInline());
     }
