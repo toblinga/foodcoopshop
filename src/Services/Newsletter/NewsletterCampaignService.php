@@ -11,6 +11,7 @@ use App\Model\Table\NewsletterCampaignsTable;
 use App\Services\MailTransportService;
 use Cake\Core\Configure;
 use Cake\I18n\DateTime;
+use Cake\Log\Log;
 use Cake\Mailer\Message;
 use Cake\Mailer\TransportFactory;
 use Cake\ORM\TableRegistry;
@@ -47,6 +48,7 @@ class NewsletterCampaignService
     public const QUEUE_TASK = 'NewsletterBatch';
     public const DEFAULT_SENDS_PER_MINUTE = 20;
     public const BATCH_INTERVAL_SECONDS = 60;
+    public const SUPPRESSED_ERROR = 'Adresse auf der SES-Sperrliste (Bounce, Beschwerde oder Transient-Serie)';
 
     protected NewsletterCampaignsTable $campaignsTable;
     protected NewsletterCampaignRecipientsTable $recipientsTable;
@@ -206,6 +208,23 @@ class NewsletterCampaignService
             [$campaign->id, NewsletterCampaignRecipient::STATUS_QUEUED, NewsletterSubscriber::STATUS_ACTIVE],
         );
 
+        // Adressen auf der SES-Sperrliste (Bounce/Complaint) werden nicht verschickt, sondern als "skipped" markiert
+        $suppressed = $connection->execute(
+            'UPDATE ' . $this->recipientsTable->getTable() . ' r '
+            . 'INNER JOIN ' . TableRegistry::getTableLocator()->get('NewsletterSuppressions')->getTable() . ' x ON x.email = r.email '
+            . 'SET r.status = ?, r.error = ?, r.modified = NOW() '
+            . 'WHERE r.campaign_id = ? AND r.status = ?',
+            [
+                NewsletterCampaignRecipient::STATUS_SKIPPED,
+                self::SUPPRESSED_ERROR,
+                $campaign->id,
+                NewsletterCampaignRecipient::STATUS_QUEUED,
+            ],
+        )->rowCount();
+        if ($suppressed > 0) {
+            Log::info('Newsletter-Kampagne ' . $campaign->id . ': ' . $suppressed . ' Adresse(n) wegen SES-Sperre uebersprungen');
+        }
+
         // nur draft -> sending (atomar), damit zwei gleichzeitige Starts nicht zweimal anstoßen
         $this->campaignsTable->updateAll(
             ['status' => NewsletterCampaign::STATUS_SENDING, 'started_at' => DateTime::now()],
@@ -294,6 +313,7 @@ class NewsletterCampaignService
                 $html = $this->render($campaign);
             }
             $transport = TransportFactory::get(MailTransportService::getTransportName());
+            $suppressionsTable = TableRegistry::getTableLocator()->get('NewsletterSuppressions');
 
             $ids = $this->recipientsTable->find()
                 ->select(['id'])
@@ -321,6 +341,12 @@ class NewsletterCampaignService
                 $subscriber = $recipient->newsletter_subscriber;
                 if ($subscriber === null || $subscriber->status !== NewsletterSubscriber::STATUS_ACTIVE) {
                     $this->markRecipient($id, NewsletterCampaignRecipient::STATUS_SKIPPED, 'Abonnent:in nicht mehr aktiv');
+                    $result['skipped']++;
+                    continue;
+                }
+                // Sperre kann erst nach dem Anlegen der Empfaengerliste dazugekommen sein (Bounce waehrend des Versands)
+                if ($suppressionsTable->isSuppressed($subscriber->email)) {
+                    $this->markRecipient($id, NewsletterCampaignRecipient::STATUS_SKIPPED, self::SUPPRESSED_ERROR);
                     $result['skipped']++;
                     continue;
                 }

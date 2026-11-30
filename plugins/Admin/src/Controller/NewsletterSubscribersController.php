@@ -79,7 +79,13 @@ class NewsletterSubscribersController extends AdminAppController
         foreach ($rows as $row) {
             $counts[$row['status']] = (int)$row['n'];
         }
-        $this->set(compact('subscribers', 'counts'));
+        // Sperrliste der angezeigten Seite (SES-Bounce/Complaint), damit die Sperre direkt in der Liste steht
+        $pageEmails = [];
+        foreach ($subscribers as $subscriber) {
+            $pageEmails[] = (string)$subscriber->email;
+        }
+        $suppressions = $this->getTableLocator()->get('NewsletterSuppressions')->findForEmails($pageEmails);
+        $this->set(compact('subscribers', 'counts', 'suppressions'));
         $this->set('q', (string)$this->getRequest()->getQuery('q'));
         $this->set('status', (string)$this->getRequest()->getQuery('status'));
         $this->set('source', (string)$this->getRequest()->getQuery('source'));
@@ -96,6 +102,40 @@ class NewsletterSubscribersController extends AdminAppController
         (new NewsletterSubscriberService())->unsubscribe($subscriber);
         $this->Flash->success(h($subscriber->email) . ' wurde abgemeldet.');
         return $this->redirect($this->referer('/admin/newsletter-subscribers'));
+    }
+
+    public function unsuppress(int $id): ?Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        /** @var NewsletterSubscriber $subscriber */
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $removed = $this->getTableLocator()->get('NewsletterSuppressions')->remove((string)$subscriber->email);
+        if ($removed) {
+            $reset = $this->resetBouncedStatusIfFromSes($subscriber);
+            $this->Flash->success(h($subscriber->email) . ' ist wieder für den Newsletter freigegeben.'
+                . ($reset ? ' Status wurde auf aktiv zurückgesetzt.' : ''));
+        } else {
+            $this->Flash->error(h($subscriber->email) . ' stand nicht auf der Sperrliste.');
+        }
+        return $this->redirect($this->referer('/admin/newsletter-subscribers'));
+    }
+
+    /**
+     * Setzt den Status "unzustellbar" nur dann auf aktiv zurueck, wenn es eine SES-Meldung zu dieser Adresse gibt.
+     * Ein von Hand gesetzter Status ohne SES-Meldung bleibt unangetastet.
+     */
+    private function resetBouncedStatusIfFromSes(NewsletterSubscriber $subscriber): bool
+    {
+        if ($subscriber->status !== NewsletterSubscriber::STATUS_BOUNCED) {
+            return false;
+        }
+        $hasSesEvent = $this->getTableLocator()->get('SesEvents')->exists(['email' => mb_strtolower((string)$subscriber->email)]);
+        if (!$hasSesEvent) {
+            return false;
+        }
+        $subscriber->status = NewsletterSubscriber::STATUS_ACTIVE;
+        $this->getTableLocator()->get('NewsletterSubscribers')->saveOrFail($subscriber);
+        return true;
     }
 
     public function export(): Response

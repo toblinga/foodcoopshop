@@ -12,6 +12,7 @@ declare(strict_types=1);
  * @license       https://opensource.org/licenses/AGPL-3.0
  * @link          https://www.foodcoopshop.com
  */
+use App\Model\Table\NewsletterSuppressionsTable;
 use Cake\Core\Configure;
 
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . '.Admin.init();']);
@@ -54,6 +55,7 @@ echo '<th>' . $this->Paginator->sort('NewsletterSubscribers.status', 'Status') .
 echo '<th>' . $this->Paginator->sort('NewsletterSubscribers.source', 'Quelle') . '</th>';
 echo '<th>' . $this->Paginator->sort('NewsletterSubscribers.consent_at', 'Einwilligung') . '</th>';
 echo '<th>Bestätigt / abgemeldet</th>';
+echo '<th>Gesperrt (SES)</th>';
 echo '<th></th>';
 echo '</tr>';
 $i = 0;
@@ -66,7 +68,20 @@ foreach ($subscribers as $s) {
     echo '<td>' . h($sourceLabels[$s->source] ?? $s->source) . '</td>';
     echo '<td title="' . h((string)$s->consent_text) . '">' . $fmt($s->consent_at) . ($s->consent_ip ? '<br /><small>' . h($s->consent_ip) . '</small>' : '') . '</td>';
     echo '<td>' . ($s->unsubscribed_at ? 'abgemeldet ' . $fmt($s->unsubscribed_at) : $fmt($s->confirmed_at)) . '</td>';
+    $suppression = $suppressions[mb_strtolower((string)$s->email)] ?? null;
+    echo '<td>';
+    if ($suppression) {
+        echo '<span class="nl-badge bounced">' . h(NewsletterSuppressionsTable::reasonLabel((string)$suppression->reason)) . '</span>';
+        echo '<br /><small>seit ' . $fmt($suppression->created) . '</small>';
+    }
+    echo '</td>';
     echo '<td class="nl-actions">';
+    if ($suppression) {
+        echo $this->Form->postLink('<i class="fas fa-envelope-open ok"></i> Entsperren', '/admin/newsletter-subscribers/unsuppress/' . $s->id, [
+            'class' => 'btn btn-outline-light', 'escape' => false,
+            'confirm' => h($s->email) . ' wieder für den Newsletter freigeben? Die Adresse bekommt danach wieder Newsletter, sofern sie aktiv ist. Wenn sie erneut Bounces oder Beschwerden verursacht, wird sie wieder gesperrt.',
+        ]);
+    }
     if (in_array($s->status, ['active', 'pending'], true)) {
         echo $this->Form->postLink('<i class="fas fa-user-slash not-ok"></i> Abmelden', '/admin/newsletter-subscribers/unsubscribe/' . $s->id, [
             'class' => 'btn btn-outline-light', 'escape' => false,
@@ -76,7 +91,7 @@ foreach ($subscribers as $s) {
     echo '</td>';
     echo '</tr>';
 }
-echo '<tr><td colspan="7"><b>' . $i . '</b> von ' . $this->Paginator->counter('{{count}}') . ' Einträgen';
+echo '<tr><td colspan="8"><b>' . $i . '</b> von ' . $this->Paginator->counter('{{count}}') . ' Einträgen';
 if ($this->Paginator->hasPage(2)) {
     echo ' <ul class="nl-pages">' . $this->Paginator->prev('‹ zurück') . $this->Paginator->numbers() . $this->Paginator->next('weiter ›') . '</ul>';
 }
