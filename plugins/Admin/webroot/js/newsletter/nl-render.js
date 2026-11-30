@@ -134,6 +134,8 @@
                 if (tag === 'DIV' || tag === 'H1' || tag === 'H2' || tag === 'H3' || tag === 'H4' || tag === 'BLOCKQUOTE') tag = 'P';
                 if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT') return;
                 if (!ALLOWED[tag]) { walk(n, dst); return; }
+                // leere Listenpunkte gar nicht uebernehmen
+                if (tag === 'LI' && isEmptyItem(n)) return;
                 var el = document.createElement(tag === 'B' ? 'STRONG' : (tag === 'I' ? 'EM' : tag));
                 if (tag === 'A') {
                     var href = safeUrl(n.getAttribute('href'));
@@ -165,6 +167,30 @@
             last.style.marginBottom = '0';
         }
         return out.innerHTML;
+    }
+
+    function isEmptyItem(li) {
+        return !String(li.textContent || '').replace(/ /g, ' ').trim() && !(li.querySelector && li.querySelector('img'));
+    }
+
+    var GREETING_RE = /^(Hallo|Liebe[rs]?|Guten Tag|Servus)\b/;
+
+    /**
+     * Leere Listenpunkte und leere Listen entfernen. Listen, deren erster Punkt eine Anrede ist
+     * (Hallo, Liebe ...), werden zu Absaetzen. Spiegel von NewsletterRenderService::cleanListHtml (PHP).
+     */
+    function cleanLists(html) {
+        var s = String(html || '');
+        s = s.replace(/<li\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*\/?>)*<\/li>/gi, '');
+        s = s.replace(/<(ul|ol)\b[^>]*>\s*<\/\1>/gi, '');
+        return s.replace(/<(ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/gi, function (whole, tag, inner) {
+            var items = [], re = /<li\b[^>]*>([\s\S]*?)<\/li>/gi, m;
+            while ((m = re.exec(inner)) !== null) items.push(m[1]);
+            if (!items.length) return whole;
+            var first = items[0].replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+            if (!GREETING_RE.test(first)) return whole;
+            return items.map(function (x) { return '<p>' + x + '</p>'; }).join('');
+        });
     }
 
     /** Textstil fuer Fliesstext-Zellen. */
@@ -544,6 +570,7 @@
         renderEmail: renderEmail,
         normalize: normalize,
         cleanRich: cleanRich,
+        cleanLists: cleanLists,
         fillPlaceholders: fillPlaceholders,
         toServerPlaceholders: toServerPlaceholders,
         safeUrl: safeUrl,
