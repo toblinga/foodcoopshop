@@ -40,11 +40,6 @@ echo '<td class="customer-field">';
     }
     echo '<span class="customer-name-for-dialog">' . $customerName . '</span>';
     echo '<span class="customer-id-for-dialog hide">' . $orderDetail->id_customer . '</span>';
-    if (isset($orderDetail->order_round_number) && ($identity->isAdmin() || $identity->isSuperadmin())) {
-        echo ' <span class="order-round-marker" title="' . h(__('order_round_marker_tooltip', [$orderDetail->order_round_number])) . '">';
-            echo '<i class="fas fa-box ok"></i>';
-        echo '</span>';
-    }
 echo '</td>';
 
 ?>

@@ -121,6 +121,13 @@ if ($groupBy == 'customer') {
         ]).'"></i> ' . $name;
     }
     echo $name;
+    if (!empty($orderDetail['order_round_numbers']) && ($identity->isAdmin() || $identity->isSuperadmin())) {
+        foreach ($orderDetail['order_round_numbers'] as $orderRoundNumber) {
+            echo ' <span class="order-round-marker" title="' . h(__('order_round_marker_tooltip', [$orderRoundNumber])) . '">';
+                echo '<i class="fas fa-box ok"></i>';
+            echo '</span>';
+        }
+    }
     echo '</div>';
 }
 if ($groupBy == 'product') {

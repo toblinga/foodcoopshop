@@ -132,8 +132,8 @@ trait IndexTrait
         ])->toArray();
 
         $orderDetails = $this->prepareGroupedOrderDetails($orderDetails, $groupBy);
-        if ($groupBy == '') {
-            $orderDetails = $this->markOrderRoundDetails($orderDetails);
+        if ($groupBy == 'customer' && ($this->identity->isAdmin() || $this->identity->isSuperadmin())) {
+            $orderDetails = $this->markOrderRoundCustomers($orderDetails, $pickupDay);
         }
 
         $this->set('orderDetails', $orderDetails);
@@ -179,43 +179,43 @@ trait IndexTrait
      * @return \App\Model\Entity\OrderDetail[]|list<array<string, mixed>>
      */
     /**
-     * Markiert pro Mitglied und Abholtag die erste Zeile mit der Bestellnummer, wenn sie durch
-     * OrderRoundService::ROUND_SIZE teilbar ist (jede zehnte Bestellung). Die Zählung erfolgt
-     * über alle Abholtage des Mitglieds, nicht nur über den aktuell gefilterten Zeitraum.
+     * Ermittelt pro Mitglied die Bestellnummern (jede zehnte Bestellung, OrderRoundService::ROUND_SIZE),
+     * die im angezeigten Zeitraum liegen. Die Zählung erfolgt über alle Abholtage des Mitglieds.
+     * Wird nur in der Gruppierung pro Mitglied verwendet.
      *
-     * @param \App\Model\Entity\OrderDetail[] $orderDetails
-     * @return \App\Model\Entity\OrderDetail[]
+     * @param array<int, array<string, mixed>> $preparedOrderDetails
+     * @param string[] $pickupDay
+     * @return array<int, array<string, mixed>>
      */
-    private function markOrderRoundDetails(array $orderDetails): array
+    private function markOrderRoundCustomers(array $preparedOrderDetails, array $pickupDay): array
     {
-        if (empty($orderDetails)) {
-            return $orderDetails;
+        if (empty($preparedOrderDetails) || empty($pickupDay)) {
+            return $preparedOrderDetails;
         }
 
         $customerIds = [];
-        foreach ($orderDetails as $orderDetail) {
-            $customerIds[] = (int) $orderDetail->id_customer;
+        foreach ($preparedOrderDetails as $orderDetail) {
+            $customerIds[] = (int) $orderDetail['customer_id'];
         }
 
         $orderRoundService = new \App\Services\Order\OrderRoundService();
         $markedPickupDaysByCustomer = $orderRoundService->getMarkedPickupDaysByCustomerIds($customerIds);
 
-        $markedRows = [];
-        foreach ($orderDetails as $orderDetail) {
-            $customerId = (int) $orderDetail->id_customer;
-            $pickupDay = $orderDetail->pickup_day->format('Y-m-d');
-            $rowKey = $customerId . '|' . $pickupDay;
-            if (isset($markedRows[$rowKey])) {
-                continue;
+        $from = $pickupDay[0];
+        $to = $pickupDay[1] ?? $pickupDay[0];
+
+        foreach ($preparedOrderDetails as $index => $orderDetail) {
+            $customerId = (int) $orderDetail['customer_id'];
+            $orderNumbers = [];
+            foreach ($markedPickupDaysByCustomer[$customerId] ?? [] as $markedPickupDay => $orderNumber) {
+                if ($markedPickupDay >= $from && $markedPickupDay <= $to) {
+                    $orderNumbers[] = $orderNumber;
+                }
             }
-            $orderNumber = $markedPickupDaysByCustomer[$customerId][$pickupDay] ?? null;
-            if ($orderNumber !== null) {
-                $orderDetail->order_round_number = $orderNumber;
-                $markedRows[$rowKey] = true;
-            }
+            $preparedOrderDetails[$index]['order_round_numbers'] = $orderNumbers;
         }
 
-        return $orderDetails;
+        return $preparedOrderDetails;
     }
 
    private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy): array
