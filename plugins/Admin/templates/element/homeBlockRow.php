@@ -56,6 +56,16 @@ if (!empty($block['tmp_image'])) {
                 echo '<div class="error-message block-error-message">' . h($imagePositionError) . '</div>';
             }
             ?>
+            <?php
+            echo '<div class="home-block-image-credit-wrapper' . ($imageSrc == '' ? ' hide' : '') . '">';
+            echo $this->Form->control('Blocks.' . $rowKey . '.image_credit', [
+                'label' => __('Image_credit'),
+                'placeholder' => __('Image_credit_placeholder'),
+                'value' => $block['image_credit'] ?? '',
+                'maxlength' => 255,
+            ]);
+            echo '</div>';
+            ?>
             <?php echo $this->Form->hidden('Blocks.' . $rowKey . '.tmp_image'); ?>
             <?php $this->Form->unlockField('Blocks.' . $rowKey . '.tmp_image'); ?>
             <?php if ($imageSrc != '') { ?>

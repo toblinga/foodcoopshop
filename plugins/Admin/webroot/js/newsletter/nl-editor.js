@@ -237,7 +237,8 @@
             colors: { 'Farben der Foodcoop': R.CD_COLORS },
             colorPickerDefaultTab: 'color',
             link: { noFollowCheckbox: false, openInNewTabCheckbox: false, modeClassName: false },
-            buttons: ['bold', 'italic', 'underline', '|', 'ul', 'ol', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
+            // Nummerierte Liste ('ol') bewusst entfernt: Sie hat Begruessungen wie "Hallo" in "1. Hallo ..." verwandelt
+            buttons: ['bold', 'italic', 'underline', '|', 'ul', '|', 'link', 'brush', '|', 'nlPlaceholder', '|', 'eraser'],
             controls: {
                 brush: { tooltip: 'Textfarbe' },
                 nlPlaceholder: {
@@ -753,13 +754,13 @@
         modal({ title: title, body: '<p>' + esc(text) + '</p>', actions: [{ label: 'Abbrechen' }, { label: okLabel, cls: danger === false ? 'primary' : 'primary', fn: fn }] });
     }
 
-    function ask(title, label, def, fn) {
+    function ask(title, label, def, fn, okLabel) {
         var wrapEl = h('div', { class: 'field' }, '<label for="ask-in">' + esc(label) + '</label>');
         var inp = h('input', { id: 'ask-in', type: 'text', value: def || '' });
         wrapEl.appendChild(inp);
         var go = function () { var v = inp.value.trim(); if (!v) { inp.classList.add('invalid'); return false; } fn(v); };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (go() !== false) closeModal(); } });
-        modal({ title: title, body: wrapEl, actions: [{ label: 'Abbrechen' }, { label: 'Speichern', cls: 'primary', fn: go }] });
+        modal({ title: title, body: wrapEl, actions: [{ label: 'Abbrechen' }, { label: okLabel || 'Speichern', cls: 'primary', fn: go }] });
         setTimeout(function () { inp.select(); }, 40);
     }
 
@@ -1029,7 +1030,7 @@
                 try { localStorage.setItem('lsnl.testaddr', email); } catch (e) { /* */ }
                 NLMail.sendTest({ doc: S.doc, meta: S.meta }, currentHtml(false), email).then(function (r) { toast(r.message || ('Testmail an ' + email + ' verschickt.')); })
                     .catch(function (e) { toast('Fehler: ' + e.message); });
-            });
+            }, 'Senden');
         });
     }
 
@@ -1047,6 +1048,7 @@
     function updateScheduleLabel() {
         var when = formatScheduled(S.meta.scheduledAt);
         $('#btn-schedule').innerHTML = '<span>' + (when ? 'Geplant: ' + when : 'Planen') + '</span>';
+        $('#btn-send').querySelector('span').textContent = S.meta.scheduledAt ? 'Sofort senden' : 'Versenden';
     }
 
     function openScheduleDialog() {
@@ -1079,12 +1081,14 @@
         guarded('versenden', function (res) {
             var warnings = ((res && res.messages) || []).filter(function (m) { return m.level === 'warning'; }).length;
             NLMail.recipientCount().then(function (n) {
+                var scheduled = !!S.meta.scheduledAt;
                 modal({
-                    title: 'Newsletter versenden?',
+                    title: scheduled ? 'Wirklich jetzt senden?' : 'Newsletter versenden?',
                     body: '<p>„<strong>' + esc(S.meta.subject) + '</strong>“ geht jetzt an <strong>' + n + ' Empfängerinnen und Empfänger</strong>.</p>' +
+                        (scheduled ? '<p>Der Newsletter ist für <strong>' + esc(formatScheduled(S.meta.scheduledAt)) + '</strong> geplant. Wirklich jetzt senden?</p>' : '') +
                         (warnings ? '<p class="warn-line">Die Prüfung meldet ' + warnings + ' Warnungen.</p>' : '') +
                         '<p>Der Versand läuft gedrosselt im Hintergrund und lässt sich nicht zurückholen.</p>',
-                    actions: [{ label: 'Abbrechen' }, { label: 'Jetzt an ' + n + ' versenden', cls: 'primary', fn: function () {
+                    actions: [{ label: 'Abbrechen' }, { label: scheduled ? 'Ja, jetzt senden' : 'Jetzt an ' + n + ' versenden', cls: 'primary', fn: function () {
                         NLMail.startSend().then(showProgress).catch(function (e) { toast('Versand nicht gestartet: ' + e.message); });
                     } }]
                 });

@@ -480,3 +480,81 @@
         padding-left: 20px;
     }
 }
+
+/* Blog-Teaser: Karten wachsen mit dem Text, keine feste Höhe (sonst wird Text abgeschnitten) */
+@media only screen and (max-device-width: 850px) {
+    .blog-wrapper,
+    body.categories .blog-wrapper,
+    body.manufacturers.detail .blog-wrapper,
+    body.pages.home .blog-wrapper {
+        height: auto !important;
+    }
+    a.blog-post-wrapper {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding-bottom: 36px !important;
+    }
+    a.blog-post-wrapper span.content {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    a.blog-post-wrapper span.img-wrapper {
+        height: 120px !important;
+    }
+    a.blog-post-wrapper span.img-wrapper img {
+        height: 100% !important;
+        width: 100% !important;
+        object-fit: cover;
+    }
+    body.blog_posts.detail .blog-wrapper {
+        width: 100% !important;
+    }
+    body.blog_posts.detail a.blog-post-wrapper {
+        width: 100% !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+    }
+    a.blog-post-wrapper span.blog-card-categories {
+        font-size: 0;
+    }
+    a.blog-post-wrapper span.blog-card-categories i {
+        font-size: 18px;
+    }
+    a.blog-post-wrapper span.desc {
+        height: auto !important;
+    }
+    a.blog-post-wrapper span.blog-card-footer,
+    a.blog-post-wrapper span.blog-card-categories,
+    a.blog-post-wrapper span.blog-card-more {
+        position: static !important;
+        height: auto !important;
+    }
+    a.blog-post-wrapper span.blog-card-categories {
+        width: auto !important;
+        max-width: 60% !important;
+        word-break: normal !important;
+    }
+    a.blog-post-wrapper span.blog-card-footer {
+        display: block !important;
+        float: none !important;
+        width: 100% !important;
+    }
+    a.blog-post-wrapper span.blog-card-categories {
+        display: block !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: none !important;
+    }
+    a.blog-post-wrapper span.blog-card-more {
+        display: block !important;
+        float: none !important;
+        width: auto !important;
+        margin-top: 10px !important;
+    }
+    a.blog-post-wrapper span.date {
+        position: absolute !important;
+        bottom: 8px !important;
+    }
+}

@@ -4422,9 +4422,6 @@ msgstr "Das ungefähre Liefergewicht muss eine Zahl sein."
 msgid "The_approximate_weight_needs_to_be_greater_than_0."
 msgstr "Das ungefähre Liefergewicht muss eine positive Zahl sein."
 
-msgid "Further_news"
-msgstr "Weitere Beiträge"
-
 msgid "Continue_to_finish_cart"
 msgstr "Weiter zu \"Warenkorb abschließen\""
 
@@ -6152,3 +6149,36 @@ msgstr "Listenansicht"
 
 msgid "Tile_view"
 msgstr "Kachelansicht"
+
+msgid "Testmail_heading"
+msgstr "Testmail versenden"
+
+msgid "Testmail_current_transport"
+msgstr "Aktiver Mailweg: {0}"
+
+msgid "Testmail_queue_hint"
+msgstr "Die Testmail wird eingereiht und vom Queue-Worker verschickt, nicht sofort. Ob der Versand geklappt hat, zeigen die Queue-Jobs."
+
+msgid "Testmail_recipient_label"
+msgstr "Empfänger-Adresse"
+
+msgid "Testmail_invalid_recipient"
+msgstr "Bitte eine gültige E-Mail-Adresse eingeben."
+
+msgid "Testmail_queue_failed"
+msgstr "Die Testmail konnte nicht eingereiht werden: {0}"
+
+msgid "Testmail_transport_fallback"
+msgstr "Der Mailweg \"{0}\" ist nicht vollständig konfiguriert. Die Testmail geht deshalb über den Standard-SMTP."
+
+msgid "Testmail_queued"
+msgstr "Testmail an {0} ist eingereiht (Mailweg: {1}). Der Versand passiert im Queue-Worker. Schlägt er dort fehl, steht der Fehler in den Queue-Jobs."
+
+msgid "Image_credit"
+msgstr "Bildnachweis / Credit"
+
+msgid "Image_credit_placeholder"
+msgstr "z. B. Foto: Name"
+
+msgid "Please enter at most {0} characters for the image credit."
+msgstr "Bitte höchstens {0} Zeichen für den Bildnachweis eingeben."

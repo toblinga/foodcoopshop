@@ -19,11 +19,15 @@ $tabs = [
     'subscribers' => ['Abonnent:innen', '/admin/newsletter-subscribers', 'fa-users'],
     'templates' => ['Vorlagen und Bausteine', '/admin/newsletter-templates', 'fa-th-large'],
 ];
+// Hauptfarbe der Foodcoop (app.customThemeMainColor), Fallback Weinrot
+$nlBrand = preg_match('/^#[0-9a-fA-F]{6}$/', (string)\Cake\Core\Configure::read('app.customThemeMainColor'))
+    ? (string)\Cake\Core\Configure::read('app.customThemeMainColor')
+    : '#800000';
 ?>
 <style>
     .nl-admin-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 10px; border-bottom: 2px solid #e6d9cf; }
     .nl-admin-tabs a { padding: 8px 14px; border-radius: 6px 6px 0 0; text-decoration: none; color: inherit; margin-bottom: -2px; border-bottom: 2px solid transparent; }
-    .nl-admin-tabs a.active { border-bottom-color: #800000; font-weight: bold; color: #800000; }
+    .nl-admin-tabs a.active { border-bottom-color: <?php echo h($nlBrand); ?>; font-weight: bold; color: <?php echo h($nlBrand); ?>; }
     .nl-hint { margin-right: 10px; color: #6b6b6b; }
     .nl-status-sending { color: #a86400; font-weight: bold; }
     .nl-status-sent { color: #2f7a3a; }

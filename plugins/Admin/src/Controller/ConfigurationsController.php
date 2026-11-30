@@ -96,6 +96,14 @@ class ConfigurationsController extends AdminAppController
             $validatorExists = true;
         }
 
+        // Passwort-Felder: leer lassen = bisherigen Wert behalten
+        $isSecret = str_ends_with($configuration->name, '_PASSWORD');
+        $requestData = $this->getRequest()->getData();
+        if ($isSecret && ($requestData['Configurations']['value'] ?? '') === '') {
+            unset($requestData['Configurations']['value']);
+            $this->setRequest($this->getRequest()->withParsedBody($requestData));
+        }
+
         $configuration = $configurationsTable->patchEntity(
             $configuration,
             $this->getRequest()->getData(),
@@ -111,10 +119,14 @@ class ConfigurationsController extends AdminAppController
             if ($configuration->type == 'textarea_css') {
                 $configuration->value = (new CssConfigurationService())->format($configuration->value);
             }
+            if ($isSecret && $configuration->value !== '') {
+                $configuration->value = \App\Services\MailTransportService::encryptSecret($configuration->value);
+            }
             $configuration = $configurationsTable->save($configuration);
             $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
             $this->Flash->success(__('The_setting_has_been_changed_successfully.'));
-            $actionLogsTable->customSave('configuration_changed', $this->identity->getId(), 0, 'configurations', __('The_setting_{0}_has_been_changed_to_{1}.', ['"' . $configuration->name . '"', '<i>"' . $configuration->value . '"</i>']));
+            $logValue = str_ends_with($configuration->name, '_PASSWORD') ? '********' : $configuration->value;
+            $actionLogsTable->customSave('configuration_changed', $this->identity->getId(), 0, 'configurations', __('The_setting_{0}_has_been_changed_to_{1}.', ['"' . $configuration->name . '"', '<i>"' . $logValue . '"</i>']));
             if ($configuration->name == PickupDayExceptionService::CONFIGURATION_NAME) {
                 return $this->redirect(Configure::read('app.slugHelper')->getConfigurationEdit($configuration->name));
             }
@@ -199,16 +211,48 @@ class ConfigurationsController extends AdminAppController
         $this->set('title_for_layout', __('Settings'));
     }
 
-    public function sendTestEmail(): void
+    /**
+     * Testmail an eine eingegebene Adresse. Der Versand läuft über die Queue (AppEmailTask),
+     * deshalb meldet die Antwort nur, ob die Mail eingereiht wurde und welcher Mailweg gilt.
+     * Sofort erkennbare Probleme (ungültige Adresse, Mailweg nicht vollständig konfiguriert,
+     * Einreihen fehlgeschlagen) werden direkt angezeigt.
+     */
+    public function sendTestEmail(): ?Response
     {
-        $this->set('title_for_layout', __('Send_test_email'));
-        $email = new AppMailer(false);
-        $email->setTo(Configure::read('app.hostingEmail'))
-        ->setSubject(__('Test_email'))
-        ->viewBuilder()->setTemplate('send_test_email_template');
-        $email->setAttachments([
+        if (!$this->getRequest()->is('post')) {
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        $recipient = trim((string)$this->getRequest()->getData('recipient'));
+        if (!\Cake\Validation\Validation::email($recipient)) {
+            $this->Flash->error(__('Testmail_invalid_recipient'));
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        $mode = \App\Services\MailTransportService::getMode();
+        $transport = \App\Services\MailTransportService::getTransportName();
+        $modeLabel = __('Mail_transport_' . $mode);
+        $fallback = $mode !== \App\Services\MailTransportService::MODE_OWN_SMTP
+            && $transport === \App\Services\MailTransportService::TRANSPORT_DEFAULT;
+
+        try {
+            $email = new AppMailer(false);
+            $email->setTo($recipient)
+                ->setSubject(__('Test_email'));
+            $email->viewBuilder()->setTemplate('send_test_email_template');
+            $email->setAttachments([
                 WWW_ROOT . DS . 'files' . DS . 'images' . DS . Configure::read('app.logoFileName'),
-            ])
-        ->addToQueue();
+            ]);
+            $email->addToQueue();
+        } catch (\Throwable $e) {
+            $this->Flash->error(__('Testmail_queue_failed', [$e->getMessage()]));
+            return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
+        }
+
+        if ($fallback) {
+            $this->Flash->warning(__('Testmail_transport_fallback', [$modeLabel]));
+        }
+        $this->Flash->success(__('Testmail_queued', [$recipient, $modeLabel]));
+        return $this->redirect(['controller' => 'Configurations', 'action' => 'index']);
     }
 }

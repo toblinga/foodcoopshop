@@ -39,6 +39,7 @@ class BlocksTable extends AppTable
         $plainStringFields = [
             'heading',
             'image',
+            'image_credit',
             'tmp_image',
             'primary_label',
             'primary_href',
@@ -76,6 +77,8 @@ class BlocksTable extends AppTable
         $validator->boolean('active');
         $validator->inList('visibility', Block::VISIBILITIES, __('Please_choose_one_of_the_available_options.'));
         $validator->allowEmptyString('image');
+        $validator->maxLength('image_credit', 255, __('Please enter at most {0} characters for the image credit.', [255]));
+        $validator->allowEmptyString('image_credit');
         $validator->notEmptyString('image_position', __('Please_choose_one_of_the_available_options.'));
         $validator->inList('image_position', [Block::IMAGE_POSITION_LEFT, Block::IMAGE_POSITION_RIGHT], __('Please_choose_one_of_the_available_options.'));
         $validator->allowEmptyString('heading');

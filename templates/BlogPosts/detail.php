@@ -60,10 +60,8 @@ if ($blogPost->short_description != '') {
         }
         echo '</p>';
     }
-    echo '<p><i>';
-        echo '<br />'.__('Modified_on'). ' ' . $blogPost->modified->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateNTimeShort'));
 if (!empty($blogPost->manufacturer)) {
-    echo ', ';
+    echo '<p><i>';
     if ($blogPost->manufacturer->active) {
         echo $this->Html->link(
             $blogPost->manufacturer->name,
@@ -72,8 +70,8 @@ if (!empty($blogPost->manufacturer)) {
     } else {
         echo $blogPost->manufacturer->name;
     }
-}
     echo '</i></p>';
+}
     echo '<div class="sc"></div>';
 
 if ($identity !== null) {

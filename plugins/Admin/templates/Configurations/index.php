@@ -104,8 +104,11 @@ $this->element('addScript', [
                 echo '<td>';
 
                 $isFontConfig = in_array($configuration->name, ['FCS_FONT_HEADER_PROMO_TITLE', 'FCS_FONT_BLOCK_HEADING']);
+                $isSecret = str_ends_with($configuration->name, '_PASSWORD');
                 echo match($configuration->type) {
-                    'number', 'text', 'textarea', 'textarea_big' => $configuration->value,
+                    'number', 'text', 'textarea', 'textarea_big' => $isSecret
+                        ? ($configuration->value !== '' ? '••••••••' : '')
+                        : $configuration->value,
                     'textarea_css' => !empty(trim($configuration->value)) ? __('Custom CSS is available.') : __('No custom CSS available.'),
                     'dropdown' => $isFontConfig
                         ? $this->Configuration->getFontPreview($configuration->name, $configuration->value)
@@ -179,6 +182,26 @@ $this->element('addScript', [
         </tr>
         <?php } ?>
     </table>
+
+    <br />
+
+    <h2 class="info"><?php echo __('Testmail_heading'); ?></h2>
+    <p>
+        <?php
+            $currentMailMode = \App\Services\MailTransportService::getMode();
+            echo __('Testmail_current_transport', [__('Mail_transport_' . $currentMailMode)]);
+        ?>
+        <br /><?php echo __('Testmail_queue_hint'); ?>
+    </p>
+    <?php echo $this->Form->create(null, ['url' => ['controller' => 'Configurations', 'action' => 'sendTestEmail']]); ?>
+        <?php echo $this->Form->control('recipient', [
+            'type' => 'email',
+            'label' => __('Testmail_recipient_label'),
+            'required' => true,
+            'value' => Configure::read('app.hostingEmail'),
+        ]); ?>
+        <?php echo $this->Form->button(__('Send_test_email'), ['class' => 'btn btn-outline-light']); ?>
+    <?php echo $this->Form->end(); ?>
 
     <br />
 

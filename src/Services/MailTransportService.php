@@ -69,6 +69,53 @@ class MailTransportService
         return Configure::read('appDb.' . $name);
     }
 
+    /**
+     * Schlüssel für die Verschlüsselung von Geheimnissen (z. B. SES-SMTP-Passwort).
+     * Eigener Schlüssel Security.secretKey in custom_config.php (mind. 32 Zeichen).
+     * Bewusst NICHT der Security.salt: der Salt fließt in Transaktions- und Kundencodes ein,
+     * ein Wechsel würde deren Zuordnung (z. B. Überweisungen) brechen.
+     */
+    private static function getSecretKey(): string
+    {
+        $key = (string)Configure::read('Security.secretKey');
+        if (strlen($key) < 32) {
+            throw new \RuntimeException('Security.secretKey fehlt oder ist zu kurz (mind. 32 Zeichen) in custom_config.php.');
+        }
+        return $key;
+    }
+
+    /**
+     * Verschlüsselt ein Geheimnis (z. B. SMTP-Passwort) vor dem Speichern in der Datenbank.
+     * Ändert man den Schlüssel Security.secretKey, sind gespeicherte Werte nicht mehr lesbar.
+     */
+    public static function encryptSecret(string $plain): string
+    {
+        if ($plain === '') {
+            return '';
+        }
+        return base64_encode(\Cake\Utility\Security::encrypt($plain, self::getSecretKey()));
+    }
+
+    /**
+     * Entschlüsselt ein gespeichertes Geheimnis. Ist der Wert nicht verschlüsselt (Altbestand), wird er unverändert zurückgegeben.
+     */
+    public static function decryptSecret(string $stored): string
+    {
+        if ($stored === '') {
+            return '';
+        }
+        $raw = base64_decode($stored, true);
+        if ($raw === false) {
+            return $stored;
+        }
+        try {
+            $plain = \Cake\Utility\Security::decrypt($raw, self::getSecretKey());
+        } catch (\Throwable $e) {
+            return $stored;
+        }
+        return is_string($plain) ? $plain : $stored;
+    }
+
     public static function getMode(): string
     {
         $mode = (string)self::readSetting('FCS_MAIL_TRANSPORT');
@@ -116,7 +163,7 @@ class MailTransportService
     {
         $region = trim((string)self::readSetting('FCS_SES_REGION'));
         $username = trim((string)self::readSetting('FCS_SES_SMTP_USERNAME'));
-        $password = (string)self::readSetting('FCS_SES_SMTP_PASSWORD');
+        $password = self::decryptSecret((string)self::readSetting('FCS_SES_SMTP_PASSWORD'));
         if ($region === '' || $username === '' || $password === '') {
             return null;
         }
