@@ -20,6 +20,16 @@ use App\Services\OrderCustomerService;
     echo $this->element('localizedJavascript');
     echo $this->element('renderJs', ['configs' => ['frontend']]);
 
+    // Schneeeffekt: nur laden, wenn der Admin-Schalter aktiv ist und heute im Zeitraum liegt (leer = keine Begrenzung)
+    if (Configure::read('appDb.FCS_SNOW_EFFECT_ENABLED')) {
+        $snowToday = date('Y-m-d');
+        $snowFrom = (string) Configure::read('appDb.FCS_SNOW_EFFECT_FROM');
+        $snowTo = (string) Configure::read('appDb.FCS_SNOW_EFFECT_TO');
+        if (($snowFrom === '' || $snowFrom <= $snowToday) && ($snowTo === '' || $snowTo >= $snowToday)) {
+            echo $this->Html->script('snow-effect.js');
+        }
+    }
+
 
     if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
         $this->element('addScript', ['script' =>

@@ -5857,3 +5857,21 @@ msgstr "Please enter at most {0} characters for the image credit."
 
 msgid "order_round_marker_tooltip"
 msgstr "{0}. order of this member"
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_ENABLED"
+msgstr "Snow effect active"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_ENABLED"
+msgstr "Shows a subtle snowfall on all public pages (start page, shop, product pages, blog, recipes, info pages, newsletter sign-up). Only active within the date range below. No cookies, no tracking, no data storage. Users who have \"reduce motion\" enabled in their operating system will not see the effect."
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_FROM"
+msgstr "Snow effect from (date)"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_FROM"
+msgstr "First day on which the snow effect is shown. Leave empty = no limit at the start."
+
+msgid "Configuration_text_FCS_SNOW_EFFECT_TO"
+msgstr "Snow effect until (date)"
+
+msgid "Configuration_subtext_FCS_SNOW_EFFECT_TO"
+msgstr "Last day on which the snow effect is shown. Leave empty = no limit at the end."
