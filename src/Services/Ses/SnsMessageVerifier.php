@@ -18,6 +18,10 @@ class SnsMessageVerifier
     public const TYPE_SUBSCRIPTION_CONFIRMATION = 'SubscriptionConfirmation';
     public const TYPE_UNSUBSCRIPTION_CONFIRMATION = 'UnsubscribeConfirmation';
 
+    // Zeitfenster gegen Wiederholungen: eine signierte Nachricht, die aelter ist oder mehr als so viele
+    // Sekunden in der Zukunft liegt, wird abgelehnt (auch wenn die Signatur stimmt).
+    public const MAX_MESSAGE_AGE_SECONDS = 3600;
+
     /** @var callable(string): ?string */
     private $certFetcher;
 
@@ -40,9 +44,23 @@ class SnsMessageVerifier
     }
 
     /**
-     * @param array<string, mixed> $message dekodierter SNS-Body
+     * Prueft, ob der Zeitstempel einer Nachricht im erlaubten Fenster um $now liegt.
      */
-    public function verify(array $message): bool
+    public static function isWithinWindow(string $timestamp, \DateTimeImmutable $now): bool
+    {
+        try {
+            $sent = new \DateTimeImmutable($timestamp);
+        } catch (\Exception) {
+            return false;
+        }
+        return abs($now->getTimestamp() - $sent->getTimestamp()) <= self::MAX_MESSAGE_AGE_SECONDS;
+    }
+
+    /**
+     * @param array<string, mixed> $message dekodierter SNS-Body
+     * @param \DateTimeImmutable|null $now Bezugszeit (Tests); ohne Angabe die aktuelle Zeit
+     */
+    public function verify(array $message, ?\DateTimeImmutable $now = null): bool
     {
         $this->lastError = '';
 
@@ -58,6 +76,10 @@ class SnsMessageVerifier
         }
         if (!preg_match('/^arn:aws(-[a-z]+)*:sns:[a-z0-9-]+:\d{12}:.+$/', (string)$message['TopicArn'])) {
             return $this->fail('TopicArn hat ein ungueltiges Format');
+        }
+        // vor dem Laden des Zertifikats pruefen, damit alte Wiederholungen keinen Abruf ausloesen
+        if (!self::isWithinWindow((string)$message['Timestamp'], $now ?? new \DateTimeImmutable())) {
+            return $this->fail('Zeitstempel liegt ausserhalb des erlaubten Fensters');
         }
 
         $algorithm = match ((string)$message['SignatureVersion']) {

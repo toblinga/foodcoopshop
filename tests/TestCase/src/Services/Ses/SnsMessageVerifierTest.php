@@ -49,7 +49,7 @@ class SnsMessageVerifierTest extends TestCase
             'MessageId' => 'a1b2c3d4-0000-4000-8000-000000000001',
             'TopicArn' => 'arn:aws:sns:eu-west-1:123456789012:ses-feedback',
             'Message' => '{"notificationType":"Bounce"}',
-            'Timestamp' => '2026-11-30T10:00:00.000Z',
+            'Timestamp' => gmdate('Y-m-d\TH:i:s.000\Z'),
             'SignatureVersion' => $version,
             'SigningCertURL' => $this->certUrl(),
         ];
@@ -151,6 +151,61 @@ class SnsMessageVerifierTest extends TestCase
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('https://sns.eu-west-1.amazonaws.com.evil.example/?x=1'));
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('http://sns.eu-west-1.amazonaws.com/?x=1'));
         $this->assertFalse(SnsMessageVerifier::isAllowedSubscribeUrl('https://example.com/?x=1'));
+    }
+
+    private function timestampAt(\DateTimeImmutable $now, int $offsetSeconds): string
+    {
+        return gmdate('Y-m-d\TH:i:s.000\Z', $now->getTimestamp() + $offsetSeconds);
+    }
+
+    public function testWindowConstantIsOneHour(): void
+    {
+        $this->assertSame(3600, SnsMessageVerifier::MAX_MESSAGE_AGE_SECONDS);
+    }
+
+    public function testCurrentMessageIsWithinWindow(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
+        $this->assertTrue(SnsMessageVerifier::isWithinWindow($this->timestampAt($now, 0), $now));
+    }
+
+    public function testMessageOlderThanWindowIsRejectedBeforeCertificateIsFetched(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
+        $fetched = false;
+        $verifier = new SnsMessageVerifier(function () use (&$fetched): ?string {
+            $fetched = true;
+            return $this->pem;
+        });
+        $message = $this->signedMessage(['Timestamp' => $this->timestampAt($now, -(SnsMessageVerifier::MAX_MESSAGE_AGE_SECONDS + 1))]);
+
+        $this->assertFalse($verifier->verify($message, $now));
+        $this->assertEquals('Zeitstempel liegt ausserhalb des erlaubten Fensters', $verifier->getLastError());
+        $this->assertFalse($fetched);
+    }
+
+    public function testMessageFarInTheFutureIsRejected(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
+        $verifier = $this->verifier();
+        $message = $this->signedMessage(['Timestamp' => $this->timestampAt($now, 2 * 3600)]);
+        $this->assertFalse($verifier->verify($message, $now));
+    }
+
+    public function testWindowBoundaryIsInclusiveAndOneSecondOutsideFails(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
+        $limit = SnsMessageVerifier::MAX_MESSAGE_AGE_SECONDS;
+        $this->assertTrue($this->verifier()->verify($this->signedMessage(['Timestamp' => $this->timestampAt($now, -$limit)]), $now));
+        $this->assertTrue($this->verifier()->verify($this->signedMessage(['Timestamp' => $this->timestampAt($now, $limit)]), $now));
+        $this->assertFalse($this->verifier()->verify($this->signedMessage(['Timestamp' => $this->timestampAt($now, -$limit - 1)]), $now));
+    }
+
+    public function testUnparseableTimestampIsRejected(): void
+    {
+        $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
+        $this->assertFalse(SnsMessageVerifier::isWithinWindow('kein-datum', $now));
+        $this->assertFalse($this->verifier()->verify($this->signedMessage(['Timestamp' => 'kein-datum']), $now));
     }
 
     public function testUnparseableSignatureIsRejected(): void
