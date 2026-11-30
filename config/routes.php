@@ -65,6 +65,8 @@ return function (RouteBuilder $routes) {
             ->setPatterns(['campaignId' => '\d+', 'token' => '[a-f0-9]{32}']);
         // Rueckkanal Amazon SES ueber SNS (nur POST, siehe SesEventsController)
         $routes->connect('/ses/events', ['controller' => 'SesEvents', 'action' => 'receive'])->setMethods(['POST']);
+        // Rueckkanal Scaleway Transactional Email (nur POST, siehe TemEventsController)
+        $routes->connect('/tem/events', ['controller' => 'TemEvents', 'action' => 'receive'])->setMethods(['POST']);
         $routes->connect('/'.__('route_search').'/*', ['controller' => 'Categories', 'action' => 'search']);
         $routes->connect('/'.__('route_category').'/{idAndSlug}', ['controller' => 'Categories', 'action' => 'detail'])
             ->setPatterns(['idAndSlug' => '[a-zA-Z0-9-]+'])
