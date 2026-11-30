@@ -23,6 +23,10 @@ $asset = function (string $type, string $file): string {
 };
 $id = (int)$campaign->id;
 $isDraft = $campaign->status === 'draft';
+// Hauptfarbe der Foodcoop (app.customThemeMainColor) für Editor und Fortschrittsanzeige, Fallback Weinrot
+$nlBrand = preg_match('/^#[0-9a-fA-F]{6}$/', (string)Configure::read('app.customThemeMainColor'))
+    ? (string)Configure::read('app.customThemeMainColor')
+    : '#800000';
 
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . '.Admin.init();']);
 echo $this->element('Newsletter/adminTabs', ['active' => 'campaigns']);
@@ -55,9 +59,9 @@ if (!$isDraft) {
     <style>
         .nl-progress-box { max-width: 640px; }
         .nl-bar { height: 14px; background: #f7efe9; border-radius: 7px; overflow: hidden; }
-        .nl-bar div { height: 100%; background: #800000; transition: width .5s; }
+        .nl-bar div { height: 100%; background: <?php echo h($nlBrand); ?>; transition: width .5s; }
         .nl-preview-switch { margin: 10px 0; }
-        .nl-preview-switch .btn.active { background: #800000 !important; color: #fff !important; border-color: #800000 !important; }
+        .nl-preview-switch .btn.active { background: <?php echo h($nlBrand); ?> !important; color: #fff !important; border-color: <?php echo h($nlBrand); ?> !important; }
         .nl-preview-wrap { background: #ddd3ca; padding: 12px; border-radius: 8px; text-align: center; }
         #nl-preview { width: 100%; max-width: 760px; height: 900px; border: 0; background: #fff; }
     </style>
@@ -89,10 +93,9 @@ if (!$isDraft) {
     return;
 }
 
-$mainColor = (string)Configure::read('app.customThemeMainColor');
 $config = [
     'campaignId' => $id,
-    'brandColor' => preg_match('/^#[0-9a-fA-F]{6}$/', $mainColor) ? $mainColor : '#800000',
+    'brandColor' => $nlBrand,
     'baseUrl' => rtrim((string)Configure::read('App.fullBaseUrl'), '/'),
     'logoUrl' => $logoUrl,
     'initial' => $initial,
@@ -124,7 +127,7 @@ $config = [
     #newsletter-editor-page .brand a { color: inherit; text-decoration: none; }
 </style>
 <div id="newsletter-editor-page">
-<div class="app nl-app">
+<div class="app nl-app" style="--brand: <?php echo h($nlBrand); ?>;">
     <header class="topbar">
         <div class="brand"><span class="logo-dot" aria-hidden="true"></span><div><strong>Newsletter</strong><small><a href="/admin/newsletter-campaigns">&larr; zur Kampagnenliste</a></small></div></div>
         <div class="top-group">
