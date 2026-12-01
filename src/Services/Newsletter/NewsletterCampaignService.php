@@ -209,9 +209,12 @@ class NewsletterCampaignService
         );
 
         // Adressen auf der SES-Sperrliste (Bounce/Complaint) werden nicht verschickt, sondern als "skipped" markiert
+        // COLLATE explizit: die Tabellen koennen je nach DB-Server unterschiedliche Kollationen haben
+        // (z. B. MySQL 8 Standard utf8mb4_0900_ai_ci gegen utf8mb4_unicode_ci), sonst Fehler 1267 "Illegal mix of collations"
         $suppressed = $connection->execute(
             'UPDATE ' . $this->recipientsTable->getTable() . ' r '
-            . 'INNER JOIN ' . TableRegistry::getTableLocator()->get('NewsletterSuppressions')->getTable() . ' x ON x.email = r.email '
+            . 'INNER JOIN ' . TableRegistry::getTableLocator()->get('NewsletterSuppressions')->getTable() . ' x '
+            . 'ON x.email COLLATE utf8mb4_unicode_ci = r.email COLLATE utf8mb4_unicode_ci '
             . 'SET r.status = ?, r.error = ?, r.modified = NOW() '
             . 'WHERE r.campaign_id = ? AND r.status = ?',
             [
