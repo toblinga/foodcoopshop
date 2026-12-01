@@ -79,14 +79,10 @@ trait EditTrait
         $this->setRequest($this->getRequest()->withData('Customers.address_customer.firstname', $this->getRequest()->getData('Customers.firstname')));
         $this->setRequest($this->getRequest()->withData('Customers.address_customer.lastname', $this->getRequest()->getData('Customers.lastname')));
 
-        $this->setRequest($this->getRequest()->withoutData('Customers.active'));
         if (!$isOwnProfile) {
             $this->setRequest($this->getRequest()->withoutData('Customers.share_contact_data'));
             $this->setRequest($this->getRequest()->withoutData('Customers.contacts_opt_out'));
         }
-        $this->setRequest($this->getRequest()->withoutData('Customers.id_default_group'));
-        // technische API-Benutzer werden nur über Admin > API-Zugang angelegt, nie über das Mitgliedsformular
-        $this->setRequest($this->getRequest()->withoutData('Customers.is_api_user'));
 
         $customer = $customersTable->patchEntity(
             $customer,
@@ -95,7 +91,8 @@ trait EditTrait
                 'validate' => 'edit',
                 'associated' => [
                     'AddressCustomers'
-                ]
+                ],
+                'accessibleFields' => ['shopping_price' => $this->identity->isSuperadmin()],
             ]
             );
 
