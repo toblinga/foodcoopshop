@@ -59,6 +59,22 @@ class OrderRoundServiceTest extends AppCakeTestCase
         return $ids;
     }
 
+    /**
+     * Der Service liefert die Abholtage im Ausgabeformat der App (z. B. TT.MM.JJ).
+     * Fuer den Vergleich mit den Testdaten werden die Schluessel auf JJJJ-MM-TT gebracht.
+     *
+     * @param array<string, int> $numbersByDay
+     * @return array<string, int>
+     */
+    private function normalizeKeys(array $numbersByDay): array
+    {
+        $result = [];
+        foreach ($numbersByDay as $day => $number) {
+            $result[date('Y-m-d', OrderRoundService::toTimestamp((string) $day))] = $number;
+        }
+        return $result;
+    }
+
     private function getPickupDays(int $count): array
     {
         // 2025 und 2026 gemischt, damit die Zählung nicht auf das laufende Jahr beschränkt ist
@@ -83,7 +99,7 @@ class OrderRoundServiceTest extends AppCakeTestCase
         }
 
         $service = new OrderRoundService();
-        $numbers = $service->getOrderNumbersByPickupDay(self::CUSTOMER_WITH_25_PICKUP_DAYS);
+        $numbers = $this->normalizeKeys($service->getOrderNumbersByPickupDay(self::CUSTOMER_WITH_25_PICKUP_DAYS));
         $this->assertCount(23, $numbers, 'stornierte Abholtage werden nicht gezählt');
         foreach ($cancelledDays as $cancelledDay) {
             $this->assertArrayNotHasKey($cancelledDay, $numbers);
@@ -92,7 +108,7 @@ class OrderRoundServiceTest extends AppCakeTestCase
         $this->assertSame(1, $numbers[$pickupDays[0]]);
         $this->assertSame(23, max($numbers));
 
-        $marked = $service->getMarkedPickupDays(self::CUSTOMER_WITH_25_PICKUP_DAYS);
+        $marked = $this->normalizeKeys($service->getMarkedPickupDays(self::CUSTOMER_WITH_25_PICKUP_DAYS));
         $this->assertSame([10, 20], array_values($marked));
         $this->assertSame(array_keys($numbers)[9], array_keys($marked)[0]);
     }
