@@ -125,7 +125,17 @@ class HeaderPromosTableTest extends AppCakeTestCase
             'text' => '<p><strong>Bold</strong> <em>Italic</em> <b>Bold2</b> <i>Italic2</i><br>line</p><h2>Nope</h2><script>alert(1)</script>',
         ]);
 
-        $this->assertSame('<p><strong>Bold</strong> <em>Italic</em> <b>Bold2</b> <i>Italic2</i><br>line</p>Nopealert(1)', $entity->text);
+        $this->assertSame('<p><strong>Bold</strong> <em>Italic</em> <b>Bold2</b> <i>Italic2</i><br />line</p>Nope', $entity->text);
+    }
+
+    public function testTextSanitizationRemovesEventHandlersAndJavascriptLinks(): void
+    {
+        $headerPromosTable = $this->getTableLocator()->get('HeaderPromos');
+        $entity = $headerPromosTable->newEntity([
+            'text' => '<p onclick="alert(1)">A <a href="javascript:alert(1)">x</a> <a href="https://example.com" onmouseover="alert(1)">y</a></p>',
+        ]);
+
+        $this->assertSame('<p>A <a>x</a> <a href="https://example.com">y</a></p>', $entity->text);
     }
 
     public function testBeforeMarshalStripsTagsFromPlainStringFields(): void

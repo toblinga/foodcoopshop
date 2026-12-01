@@ -7,6 +7,7 @@ use ArrayObject;
 use Cake\Event\EventInterface;
 use Cake\Validation\Validator;
 use App\Model\Entity\HeaderPromo;
+use App\Services\SanitizeService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -52,10 +53,10 @@ class HeaderPromosTable extends AppTable
         }
 
         if (array_key_exists('text', $rawData)) {
-            $data['text'] = trim(strip_tags(
-                htmlspecialchars_decode((string)$rawData['text']),
-                HeaderPromo::ALLOWED_TAGS_TEXT,
-            ));
+            $data['text'] = (new SanitizeService())->purifyAllowedHtml(
+                htmlspecialchars_decode(trim((string)$rawData['text'])),
+                HeaderPromo::ALLOWED_HTML_TEXT,
+            );
         }
     }
 
