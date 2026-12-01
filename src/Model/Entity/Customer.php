@@ -31,7 +31,36 @@ class Customer extends AppEntity implements IdentityInterface
      */
     public ?array $cart;
     protected array $_virtual = ['name', 'manufacturer'];
-    protected array $_hidden = ['passwd', 'is_api_user', 'share_contact_data', 'share_contact_data_changed', 'contacts_opt_out'];
+    protected array $_hidden = [
+        'passwd',
+        'tmp_new_passwd',
+        'activate_new_password_code',
+        'activate_new_password_code_created',
+        'activate_email_code',
+        'is_api_user',
+        'share_contact_data',
+        'share_contact_data_changed',
+        'contacts_opt_out',
+    ];
+
+    /**
+     * @var array<string, bool>
+     */
+    protected array $_accessible = [
+        '*' => true,
+        'id_customer' => false,
+        'id_default_group' => false,
+        'active' => false,
+        'passwd' => false,
+        'tmp_new_passwd' => false,
+        'activate_new_password_code' => false,
+        'activate_new_password_code_created' => false,
+        'activate_email_code' => false,
+        'shopping_price' => false,
+        'user_id_registrierkasse' => false,
+        // Fork: technische API-Benutzer nur ueber Admin > API-Zugang
+        'is_api_user' => false,
+    ];
 
     const GROUP_SELF_SERVICE_CUSTOMER = 2;
     const GROUP_MEMBER = 3;
@@ -398,7 +427,10 @@ class Customer extends AppEntity implements IdentityInterface
             $cc->get($this->getCartId()), [
                 'status' => APP_OFF,
             ],
-            ['validate' => false],
+            [
+                'validate' => false,
+                'accessibleFields' => ['status' => true],
+            ],
         );
         $savedCart = $cc->save($patchedEntity);
         return $savedCart;

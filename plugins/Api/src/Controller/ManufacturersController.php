@@ -63,7 +63,10 @@ class ManufacturersController extends ApiAppController
             'active' => APP_ON,
             'is_private' => Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS') ? APP_OFF : APP_ON,
             'anonymize_customers' => APP_ON,
-        ], ['validate' => false]);
+        ], [
+            'validate' => false,
+            'accessibleFields' => Manufacturer::getAccessibleFieldsForAdmins(true),
+        ]);
         return $this->save($manufacturer, false);
     }
 
@@ -119,7 +122,11 @@ class ManufacturersController extends ApiAppController
         $before = $isEdit ? $this->toArray($manufacturer) : null;
         $table = $this->getTableLocator()->get('Manufacturers');
         $oldEmail = $manufacturer->address_manufacturer->email ?? null;
-        $manufacturer = $table->patchEntity($manufacturer, $patch, ['associated' => ['AddressManufacturers']]);
+        // API-Schreibrecht entspricht dem Admin-Formular: 'active' darf gesetzt werden (siehe Manufacturer::$_accessible, FCS 4.3.1)
+        $manufacturer = $table->patchEntity($manufacturer, $patch, [
+            'associated' => ['AddressManufacturers'],
+            'accessibleFields' => ['active' => true],
+        ]);
         if ($manufacturer->hasErrors()) {
             return $this->error(422, 'validation failed', ['errors' => $manufacturer->getErrors()]);
         }
@@ -138,7 +145,10 @@ class ManufacturersController extends ApiAppController
                 'lastname' => $manufacturer->address_manufacturer->lastname,
                 'active' => APP_ON,
             ];
-            $customersTable->save($customer ? $customersTable->patchEntity($customer, $customerData) : $customersTable->newEntity($customerData));
+            $customerOptions = ['accessibleFields' => ['active' => true]];
+            $customersTable->save($customer
+                ? $customersTable->patchEntity($customer, $customerData, $customerOptions)
+                : $customersTable->newEntity($customerData, $customerOptions));
         }
 
         $message = __('The_manufacturer_{0}_has_been_{1}.', ['<b>' . $manufacturer->name . '</b>', $isEdit ? __('changed') : __('created')])

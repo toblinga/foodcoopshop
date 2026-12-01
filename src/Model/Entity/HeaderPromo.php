@@ -18,6 +18,7 @@ namespace App\Model\Entity;
  */
 class HeaderPromo extends AppEntity
 {
-	public const string ALLOWED_TAGS_TEXT = '<p><br><b><i><strong><em><a>';
+	// HTMLPurifier-Syntax (wie Product::ALLOWED_HTML_DESCRIPTION seit FCS 4.3.1): keine Event-Handler, keine javascript:-Links
+	public const string ALLOWED_HTML_TEXT = 'p,br,b,i,strong,em,a[href|title]';
 
 }
