@@ -29,7 +29,7 @@ msgid "Accept_cookies"
 msgstr "Принять все"
 
 msgid "Only_necessary_cookies"
-msgstr "Только необходимые cookies"
+msgstr "Только необходимые"
 
 msgid "Accept_terms_of_use"
 msgstr "Принятие условий использования"

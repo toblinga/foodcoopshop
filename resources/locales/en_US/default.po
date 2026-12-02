@@ -29,7 +29,7 @@ msgid "Accept_cookies"
 msgstr "Accept all"
 
 msgid "Only_necessary_cookies"
-msgstr "Only necessary cookies"
+msgstr "Only necessary"
 
 msgid "Accept_terms_of_use"
 msgstr "Accepting terms of use"
@@ -1337,7 +1337,7 @@ msgid "conveyed_for"
 msgstr "conveyed for"
 
 msgid "Cookies_explaination_text"
-msgstr "You can accept all cookies or only the necessary ones. Read more about it in our <a href=\"/privacy-policy\">privacy policy</a>."
+msgstr "We only set non-essential cookies if you agree. More in our <a href=\"/privacy-policy\">privacy policy</a>."
 
 msgid "Copy product?"
 msgstr "Copy product?"

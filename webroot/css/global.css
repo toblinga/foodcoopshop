@@ -659,9 +659,18 @@ tr.selected > td > div > i.far, table:not(.no-hover) tr:hover > td > div > i.far
 #cookies-eu-banner a {
     text-decoration: underline ! important;
 }
+#cookies-eu-banner .cookies-eu-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+#cookies-eu-banner p {
+    margin-bottom: 4px;
+}
 #cookies-eu-banner button {
-    margin-top: 15px;
-    padding: 10px 30px;
+    flex: 1 1 0;
+    margin-top: 0;
+    padding: 9px 6px;
     margin-left: 0;
     margin-bottom: 0;
     font-size: 14px;

@@ -32,7 +32,7 @@ msgid "Accept_cookies"
 msgstr "Alle akzeptieren"
 
 msgid "Only_necessary_cookies"
-msgstr "Nur notwendige Cookies"
+msgstr "Nur notwendige"
 
 msgid "Accept_terms_of_use"
 msgstr "Nutzungsbedingungen akzeptieren"
@@ -1405,7 +1405,7 @@ msgid "conveyed_for"
 msgstr "vermittelt für"
 
 msgid "Cookies_explaination_text"
-msgstr "Notwendige Cookies braucht die Seite, um zu funktionieren. Alle anderen setzen wir nur, wenn du zustimmst. Die genaue Verwendung der Cookies kannst du in unserer <a href=\"/datenschutzerklaerung#cookies\">Datenschutzerklärung</a> nachlesen."
+msgstr "Nicht notwendige Cookies setzen wir nur, wenn du zustimmst. Mehr dazu in der <a href=\"/datenschutzerklaerung#cookies\">Datenschutzerklärung</a>."
 
 msgid "Copy"
 msgstr "Kopieren"
