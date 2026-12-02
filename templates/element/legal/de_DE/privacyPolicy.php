@@ -14,7 +14,6 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
-use Cake\Core\Configure;
 ?>
 
 <h1>Datenschutzerklärung</h1>
@@ -199,9 +198,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Darüber hinaus behalten wir uns vor, Ihren Vor- und Nachnamen sowie Ihre Postanschrift für eigene Werbezwecke zu nutzen, z. B. zur Zusendung von interessanten Angeboten und Informationen zu unseren Produkten per Briefpost. Dies dient der Wahrung unserer im Rahmen einer Interessensabwägung überwiegenden berechtigten Interessen an einer werblichen Ansprache unserer Kunden gemäß Art. 6 Abs. 1 lit. f DSGVO.</p>
 <p>Gegen die Verarbeitung zum Zweck der Direktwerbung können Sie jederzeit und ohne Angabe von Gründen Widerspruch einlegen (Art. 21 DSGVO).</p>
 
-<?php if (Configure::read('appDb.FCS_HELLO_CASH_API_ENABLED')) { ?>
 <h3>3.11 Datenweitergabe an helloCash</h3>
-<p>Zur Erstellung von Rechnungen und Belegen werden Vor- und Nachname, E-Mail-Adresse und Anschrift (Straße, PLZ, Ort) der Kunden, bei Firmen auch der Firmenname, sowie die Rechnungsdaten (Produkte, Menge, Preis, Steuersatz, Pfand, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
-<?php } ?>
+<p>Zur Erstellung von Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
 
 <p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
