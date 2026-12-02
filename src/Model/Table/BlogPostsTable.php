@@ -225,6 +225,55 @@ class BlogPostsTable extends AppTable
     }
 
     /**
+     * Herstellerseite: Beitraege, die dem Hersteller oder einem seiner Produkte zugeordnet sind,
+     * unabhaengig vom Datum "Auf der Startseite anzeigen bis". Zuletzt bearbeitete zuerst.
+     * @return SelectQuery<\App\Model\Entity\BlogPost>|list<\App\Model\Entity\BlogPost>
+     */
+    public function findBlogPostsForManufacturer(int $manufacturerId): SelectQuery|array
+    {
+        if (!Configure::read('app.isBlogFeatureEnabled')) {
+            /** @var list<\App\Model\Entity\BlogPost> $empty */
+            $empty = [];
+            return $empty;
+        }
+
+        $productIds = $this->getConnection()->selectQuery()
+            ->select(['id_product'])
+            ->from('fcs_product')
+            ->where(['id_manufacturer' => $manufacturerId]);
+        $postIdsForProducts = $this->getConnection()->selectQuery()
+            ->select(['id_blog_post'])
+            ->from(self::TABLE_MAP_PRODUCTS)
+            ->where(['id_product IN' => $productIds]);
+
+        $conditions = [
+            $this->aliasField('active') => APP_ON,
+            'OR' => [
+                [$this->aliasField('id_blog_post') . ' IN' => $this->getBlogPostIdsSubquery(self::TABLE_MAP_MANUFACTURERS, 'id_manufacturer', $manufacturerId)],
+                [$this->aliasField('id_blog_post') . ' IN' => $postIdsForProducts],
+            ],
+        ];
+
+        $identity = Router::getRequest()->getAttribute('identity');
+        if ($identity === null) {
+            $conditions[$this->aliasField('is_private')] = APP_OFF;
+            $conditions[] = '(Manufacturers.is_private IS NULL OR Manufacturers.is_private = ' . APP_OFF . ')';
+        }
+
+        /** @var SelectQuery<\App\Model\Entity\BlogPost> $query */
+        $query = $this->find('all',
+            conditions: $conditions,
+            order: [
+                $this->aliasField('modified') => 'DESC',
+            ],
+            contain: [
+                'Manufacturers',
+            ],
+        );
+        return $query;
+    }
+
+    /**
      * Beitraege einer Kategorie, neueste Veroeffentlichung zuerst
      * @return SelectQuery<\App\Model\Entity\BlogPost>|list<\App\Model\Entity\BlogPost>
      */

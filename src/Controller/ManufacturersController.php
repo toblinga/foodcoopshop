@@ -118,8 +118,10 @@ class ManufacturersController extends FrontendController
 
         }
 
+        /** @var \App\Model\Table\BlogPostsTable $blogPostsTable */
         $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts($manufacturerId, true);
+        // Fork: alle Beitraege zum Hersteller oder zu seinen Produkten (nicht nur Startseiten-Beitraege)
+        $blogPosts = $blogPostsTable->findBlogPostsForManufacturer($manufacturerId);
         $this->set('blogPosts', $blogPosts);
 
         $this->set('manufacturer', $manufacturer);
