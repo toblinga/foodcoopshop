@@ -36,6 +36,8 @@
         float: none;
     }
     #cookies-eu-banner {
+        padding: 12px ! important;
+        font-size: 13px ! important;
         left: 2% ! important;
         bottom: 1% ! important;
         width: 96% ! important;

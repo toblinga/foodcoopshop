@@ -26,7 +26,10 @@ msgid "A_product_cannot_be_assigned_to_an_attribute."
 msgstr "A product cannot be assigned to an attribute."
 
 msgid "Accept_cookies"
-msgstr "Accept cookies"
+msgstr "Accept all"
+
+msgid "Only_necessary_cookies"
+msgstr "Only necessary"
 
 msgid "Accept_terms_of_use"
 msgstr "Accepting terms of use"
@@ -1334,7 +1337,7 @@ msgid "conveyed_for"
 msgstr "conveyed for"
 
 msgid "Cookies_explaination_text"
-msgstr "Please accept the cookies. Read more about it in our <a href=\"/privacy-policy\">privacy policy</a>."
+msgstr "We only set non-essential cookies if you agree. More in our <a href=\"/privacy-policy\">privacy policy</a>."
 
 msgid "Copy product?"
 msgstr "Copy product?"
