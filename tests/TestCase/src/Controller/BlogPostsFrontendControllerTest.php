@@ -18,6 +18,7 @@ declare(strict_types=1);
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\LoginTrait;
+use App\Test\Fixture\ProductsFixture;
 
 class BlogPostsFrontendControllerTest extends AppCakeTestCase
 {
@@ -94,6 +95,36 @@ class BlogPostsFrontendControllerTest extends AppCakeTestCase
                 'content' => 'This is a text with an emoji: 😟'
             ])
         );
+    }
+
+    public function testManufacturerPageShowsPostsForManufacturerAndItsProducts(): void
+    {
+        $heading = 'Beiträge zum Produzenten oder zu dessen Produkten';
+        $url = $this->Slug->getManufacturerDetail(4, 'Demo Fleisch-Hersteller');
+        $connection = $this->getTableLocator()->get('BlogPosts')->getConnection();
+
+        // ohne Zuordnung: keine Beitraege, keine Ueberschrift
+        $this->get($url);
+        $this->assertResponseCode(200);
+        $this->assertResponseNotContains($heading);
+
+        // Zuordnung zu einem Produkt des Herstellers (Startseiten-Datum leer) reicht
+        $connection->execute('INSERT INTO fcs_blog_post_products (id_blog_post, id_product) VALUES (2, ' . ProductsFixture::ID_FRANKFURTERS . ')');
+        $this->get($url);
+        $this->assertResponseContains($heading);
+        $this->assertResponseContains('Demo Blog Artikel');
+
+        // Produkt eines anderen Herstellers: nicht anzeigen
+        $connection->execute('DELETE FROM fcs_blog_post_products');
+        $connection->execute('INSERT INTO fcs_blog_post_products (id_blog_post, id_product) VALUES (2, ' . ProductsFixture::ID_MILK . ')');
+        $this->get($url);
+        $this->assertResponseNotContains($heading);
+
+        // direkte Zuordnung zum Hersteller
+        $connection->execute('INSERT INTO fcs_blog_post_manufacturers (id_blog_post, id_manufacturer) VALUES (2, 4)');
+        $this->get($url);
+        $this->assertResponseContains($heading);
+        $this->assertResponseContains('Demo Blog Artikel');
     }
 
     protected function changeBlogPost(int $blogPostId, int $isPrivate = 0, ?int $manufacturerId = 0, int $active = 1): void
