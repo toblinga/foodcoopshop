@@ -231,10 +231,11 @@ foodcoopshop.Helper = {
             // callback when cookies are accepted
         }, true);
         if (!this.hasCookieConsent()) {
-            this.deleteOptionalCookies();
+            this.refreshProductViewCookie();
         }
-        $(document).on('click', '#cookies-eu-reject', function() {
-            foodcoopshop.Helper.deleteOptionalCookies();
+        // laeuft nach dem Klick-Handler der Bibliothek, die Auswahl ist dann schon gespeichert
+        $(document).on('click', '#cookies-eu-accept, #cookies-eu-reject', function() {
+            foodcoopshop.Helper.refreshProductViewCookie();
         });
         // direkt binden: im mobilen Menue wird das Klick-Event nicht bis document weitergereicht
         $('a.cookie-settings').on('click', function(event) {
@@ -259,8 +260,19 @@ foodcoopshop.Helper = {
         return /(^|;\s*)hasConsent=true(;|$)/.test(document.cookie);
     },
 
-    deleteOptionalCookies: function() {
-        document.cookie = 'fcsProductView=; path=/; max-age=0; SameSite=Lax';
+    /**
+     * Kachel-/Listenansicht: ohne Zustimmung nur fuer die Sitzung merken, mit Zustimmung 1 Jahr
+     */
+    setProductViewCookie: function(view) {
+        document.cookie = 'fcsProductView=' + view + '; path=/; SameSite=Lax'
+            + (this.hasCookieConsent() ? '; max-age=31536000' : '');
+    },
+
+    refreshProductViewCookie: function() {
+        var match = document.cookie.match(/(?:^|;\s*)fcsProductView=(liste|kacheln)(?:;|$)/);
+        if (match) {
+            this.setProductViewCookie(match[1]);
+        }
     },
 
     initFixedHeaderOffset: function () {
