@@ -5,8 +5,8 @@ use Migrations\BaseMigration;
 
 /**
  * Schalter FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS: Blog-Beitraege ueber den Produktlisten
- * (Shop, Kategorien, Suche, Neue Produkte, Herstellerseite) anzeigen.
- * Standard: aus. Auf der Produktseite und der Startseite werden Beitraege unabhaengig davon angezeigt.
+ * (Shop, Kategorien, Suche, Neue Produkte) anzeigen.
+ * Standard: aus. Produktseite, Herstellerseite und Startseite zeigen Beitraege unabhaengig davon an.
  *
  * Die Zeile wird nur angelegt, wenn es sie noch nicht gibt (mehrfaches Ausfuehren ist sicher).
  */
