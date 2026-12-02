@@ -99,7 +99,8 @@ if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $identity !== null)
 </div>
 
 <?php
-if (!empty($blogPosts) && $blogPosts->count() > 0) {
+// Fork: Blog-Beitraege ueber den Produkten nur, wenn in den Einstellungen aktiviert (Produktseite unabhaengig davon)
+if (Configure::read('appDb.FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS') && !empty($blogPosts) && $blogPosts->count() > 0) {
     echo '<div class="sc"></div>';
     echo $this->element('blogPosts', [
     'blogPosts' => $blogPosts

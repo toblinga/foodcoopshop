@@ -5866,3 +5866,9 @@ msgstr "Snow effect until (date)"
 
 msgid "Configuration_subtext_FCS_SNOW_EFFECT_TO"
 msgstr "Last day on which the snow effect is shown. Leave empty = no limit at the end."
+
+msgid "Configuration_text_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
+msgstr "Show blog posts above product lists"
+
+msgid "Configuration_subtext_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
+msgstr "Shows current blog posts above the products in the shop, categories, search and manufacturer pages. Matching posts are always shown on the product page, the start page is not affected."
