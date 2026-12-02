@@ -29,7 +29,10 @@ $isTileView = (bool) ($isTileView ?? false);
     switchEl.querySelectorAll('a[data-view]').forEach(function (link) {
         link.addEventListener('click', function () {
             var view = link.getAttribute('data-view') === 'kacheln' ? 'kacheln' : 'liste';
-            document.cookie = 'fcsProductView=' + view + '; path=/; max-age=31536000; SameSite=Lax';
+            // nicht notwendiges Cookie: Auswahl nur nach Zustimmung merken, sonst gilt sie nur fuer diese Seite
+            if (foodcoopshop.Helper.hasCookieConsent()) {
+                document.cookie = 'fcsProductView=' + view + '; path=/; max-age=31536000; SameSite=Lax';
+            }
             document.querySelectorAll('.products-wrapper').forEach(function (wrapper) {
                 wrapper.classList.toggle('kacheln', view === 'kacheln');
             });

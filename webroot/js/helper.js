@@ -224,6 +224,23 @@ foodcoopshop.Helper = {
         new CookiesEuBanner(function () {
             // callback when cookies are accepted
         }, true);
+        if (!this.hasCookieConsent()) {
+            this.deleteOptionalCookies();
+        }
+        $('#cookies-eu-reject').on('click', function() {
+            foodcoopshop.Helper.deleteOptionalCookies();
+        });
+    },
+
+    /**
+     * Fork: nicht notwendige Cookies duerfen nur nach Zustimmung im Cookie-Banner gesetzt werden
+     */
+    hasCookieConsent: function() {
+        return /(^|;\s*)hasConsent=true(;|$)/.test(document.cookie);
+    },
+
+    deleteOptionalCookies: function() {
+        document.cookie = 'fcsProductView=; path=/; max-age=0; SameSite=Lax';
     },
 
     initFixedHeaderOffset: function () {

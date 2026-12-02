@@ -65,6 +65,7 @@ use App\Services\OrderCustomerService;
     <p><b><?php echo __('This_page_uses_cookies'); ?></b></p>
     <p><?php echo __('Cookies_explaination_text'); ?></p>
     <button id="cookies-eu-accept"><?php echo __('Accept_cookies'); ?> </button>
+    <button id="cookies-eu-reject"><?php echo __('Only_necessary_cookies'); ?></button>
 </div>
 
 </body>

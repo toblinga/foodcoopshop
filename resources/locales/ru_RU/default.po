@@ -26,7 +26,10 @@ msgid "A_product_cannot_be_assigned_to_an_attribute."
 msgstr "Товар не может быть назначен к варианту."
 
 msgid "Accept_cookies"
-msgstr "Принять файлы cookies"
+msgstr "Принять все"
+
+msgid "Only_necessary_cookies"
+msgstr "Только необходимые cookies"
 
 msgid "Accept_terms_of_use"
 msgstr "Принятие условий использования"
@@ -1295,7 +1298,7 @@ msgid "conveyed_for"
 msgstr "передан для"
 
 msgid "Cookies_explaination_text"
-msgstr "Примите файлы cookies. Узнать больше можно на странице <a href=\"/politika-konfidencialnosti\">политика конфиденциальности</a>"
+msgstr "Вы можете принять все файлы cookies или только необходимые. Узнать больше можно на странице <a href=\"/politika-konfidencialnosti\">политика конфиденциальности</a>"
 
 msgid "Copy_all_email_addresses"
 msgstr "Копировать все адреса эл.почты"
