@@ -32,6 +32,8 @@ use Cake\Core\Configure;
         }
         $menu[] = ['name' => __('Privacy_policy'), 'slug' => $this->Slug->getPrivacyPolicy()];
         $menu[] = ['name' => __('List_of_allergens'), 'slug' => $this->Slug->getListOfAllergens()];
+        // Fork: oeffnet den Cookie-Banner erneut (Widerruf); mobil wandert der Eintrag mit #footer-menu ins Menue
+        $menu[] = ['name' => __('Cookie_settings'), 'slug' => 'javascript:void(0)', 'options' => ['class' => ['cookie-settings']]];
         echo '<h2>'.__('Information').'</h2>';
         echo $this->Menu->render($menu, ['id' => 'footer-menu', 'class' => 'menu']);
     ?>

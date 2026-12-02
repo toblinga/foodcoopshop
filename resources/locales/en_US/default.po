@@ -2428,6 +2428,9 @@ msgstr "Linked to"
 msgid "List_of_allergens"
 msgstr "List of allergens"
 
+msgid "Cookie_settings"
+msgstr "Cookie settings"
+
 msgid "Load_past_order"
 msgstr "Load past order"
 

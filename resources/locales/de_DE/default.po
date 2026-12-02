@@ -2529,6 +2529,9 @@ msgstr "Verlinkt auf"
 msgid "List_of_allergens"
 msgstr "Allergenliste"
 
+msgid "Cookie_settings"
+msgstr "Cookie-Einstellungen"
+
 msgid "Load_past_order"
 msgstr "Vergangene Bestellungen laden"
 

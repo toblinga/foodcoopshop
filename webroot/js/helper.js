@@ -221,14 +221,34 @@ foodcoopshop.Helper = {
     },
 
     initCookieBanner: function() {
-        new CookiesEuBanner(function () {
+        // die Bibliothek entfernt den Banner nach der Auswahl aus dem DOM => Vorlage fuer erneutes Oeffnen merken
+        var banner = document.getElementById('cookies-eu-banner');
+        if (!banner) {
+            return;
+        }
+        var bannerTemplate = banner.cloneNode(true);
+        var cookieBanner = new CookiesEuBanner(function () {
             // callback when cookies are accepted
         }, true);
         if (!this.hasCookieConsent()) {
             this.deleteOptionalCookies();
         }
-        $('#cookies-eu-reject').on('click', function() {
+        $(document).on('click', '#cookies-eu-reject', function() {
             foodcoopshop.Helper.deleteOptionalCookies();
+        });
+        // direkt binden: im mobilen Menue wird das Klick-Event nicht bis document weitergereicht
+        $('a.cookie-settings').on('click', function(event) {
+            event.preventDefault();
+            $('html').triggerHandler('click.fcsSlidebar'); // mobiles Menue schliessen
+            var currentBanner = document.getElementById('cookies-eu-banner');
+            if (currentBanner && currentBanner.style.display === 'block') {
+                return;
+            }
+            if (currentBanner) {
+                currentBanner.remove();
+            }
+            document.body.appendChild(bannerTemplate.cloneNode(true));
+            cookieBanner.showBanner();
         });
     },
 
