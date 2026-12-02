@@ -199,6 +199,6 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Gegen die Verarbeitung zum Zweck der Direktwerbung können Sie jederzeit und ohne Angabe von Gründen Widerspruch einlegen (Art. 21 DSGVO).</p>
 
 <h3>3.11 Datenweitergabe an helloCash</h3>
-<p>Zur Erstellung von Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
+<p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
 
 <p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
