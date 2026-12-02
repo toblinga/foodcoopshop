@@ -5872,3 +5872,6 @@ msgstr "Show blog posts above product lists"
 
 msgid "Configuration_subtext_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
 msgstr "Shows current blog posts above the products in the shop, categories and search. Product pages, manufacturer pages and the start page show their posts regardless of this setting."
+
+msgid "Posts_about_manufacturer_or_its_products"
+msgstr "Posts about the producer or their products"

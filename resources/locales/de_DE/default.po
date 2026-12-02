@@ -6209,3 +6209,6 @@ msgstr "Blog-Beiträge über den Produktlisten anzeigen"
 
 msgid "Configuration_subtext_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
 msgstr "Zeigt aktuelle Blog-Beiträge über den Produkten im Shop, in den Kategorien und in der Suche. Produktseite, Herstellerseite und Startseite zeigen ihre Beiträge unabhängig davon an."
+
+msgid "Posts_about_manufacturer_or_its_products"
+msgstr "Beiträge zum Produzenten oder zu dessen Produkten"

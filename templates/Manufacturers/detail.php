@@ -101,6 +101,7 @@ if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $identity !== null)
 <?php
 if (!empty($blogPosts) && $blogPosts->count() > 0) {
     echo '<div class="sc"></div>';
+    echo '<h2 class="further-news">' . __('Posts_about_manufacturer_or_its_products') . '</h2>';
     echo $this->element('blogPosts', [
     'blogPosts' => $blogPosts
     ]);
