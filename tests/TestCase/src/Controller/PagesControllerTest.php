@@ -49,6 +49,15 @@ class PagesControllerTest extends AppCakeTestCase
         $this->assertPagesForErrors($testUrls);
     }
 
+    public function testCookieBannerCanBeRejectedAndReopened(): void
+    {
+        $this->get('/');
+        $this->assertResponseCode(200);
+        $this->assertResponseContains('id="cookies-eu-accept"');
+        $this->assertResponseContains('id="cookies-eu-reject"');
+        $this->assertResponseRegExp('/<a href="javascript:void\(0\)" class="cookie-settings"[^>]*>.*Cookie-Einstellungen/');
+    }
+
     public function testSearchInputInUserMenuEscapesKeyword(): void
     {
         $this->loginAsCustomer();

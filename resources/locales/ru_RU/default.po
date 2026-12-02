@@ -2371,6 +2371,9 @@ msgstr "Ссылка на"
 msgid "List_of_allergens"
 msgstr "Список аллергенов"
 
+msgid "Cookie_settings"
+msgstr "Настройки cookies"
+
 msgid "Load_past_order"
 msgstr "Загрузить прошлый заказ"
 
