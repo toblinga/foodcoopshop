@@ -277,15 +277,13 @@ class NewsletterEditorService
     }
 
     /**
-     * Vom Browser geliefertes Mail-HTML entschaerfen. Bedingte Outlook-Kommentare bleiben erhalten.
-     * Bedienende sind Admins; das ist Schutz gegen Fehler und eingefuegte Fremdinhalte, kein Sandbox-Ersatz.
+     * Vom Browser geliefertes Mail-HTML bereinigen (Whitelist, NewsletterHtmlSanitizer): nur erlaubte Tags,
+     * Attribute, CSS-Eigenschaften und URL-Schemata; bedingte Outlook-Kommentare bleiben erhalten.
+     * Wirkt beim Speichern und nochmals beim Ausgeben (NewsletterRenderService::render()).
      */
     public function sanitizeEditorHtml(string $html): string
     {
-        $html = (string)preg_replace('#<(script|iframe|object|embed|form|input|textarea|select|button|link|meta\s+http-equiv="refresh")\b[^>]*>(.*?</\1>)?#is', '', $html);
-        $html = (string)preg_replace('#</?(script|iframe|object|embed|form)\b[^>]*>#i', '', $html);
-        $html = (string)preg_replace('/\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        $html = (string)preg_replace('/(href|src)\s*=\s*(["\'])\s*(javascript|vbscript|data:(?!image\/))[^"\']*\2/i', '$1="#"', $html);
+        $html = (new NewsletterHtmlSanitizer())->sanitizeMail($html);
         // leere Listenpunkte entfernen, Anreden nie als Liste speichern
         $html = NewsletterRenderService::cleanListHtml($html);
         return trim($html);

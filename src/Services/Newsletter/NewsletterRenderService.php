@@ -36,6 +36,7 @@ class NewsletterRenderService
 
     public const BLOCK_TYPES = ['heading', 'text', 'image', 'button', 'divider', 'spacer'];
 
+    // nur noch zur Dokumentation; gefiltert wird mit NewsletterHtmlSanitizer::RICH_TEXT_ALLOWED
     public const ALLOWED_TAGS = '<p><br><strong><b><em><i><u><a><ul><ol><li><h2><h3><span><img><blockquote>';
 
     public const PLACEHOLDER_FIRST_NAME = '{{first_name}}';
@@ -56,9 +57,10 @@ class NewsletterRenderService
      */
     public function render(NewsletterCampaign $campaign): string
     {
-        // Kampagnen aus dem Bausteineditor: der Browser rendert, html_cache ist die Quelle (NewsletterEditorService)
+        // Kampagnen aus dem Bausteineditor: der Browser rendert, html_cache ist die Quelle (NewsletterEditorService).
+        // Auch beim Ausgeben bereinigen, damit vor der Whitelist gespeicherte Kampagnen nichts Gefaehrliches enthalten.
         if (NewsletterEditorService::isEditorFormat($campaign->blocks) && (string)$campaign->html_cache !== '') {
-            return (string)$campaign->html_cache;
+            return (new NewsletterEditorService())->sanitizeEditorHtml((string)$campaign->html_cache);
         }
         $builder = new ViewBuilder();
         $builder->setClassName('View')
@@ -136,12 +138,12 @@ class NewsletterRenderService
         return $prepared;
     }
 
+    /**
+     * Text-Baustein: Whitelist (NewsletterHtmlSanitizer::RICH_TEXT_ALLOWED), URLs nur http(s), mailto, tel, relativ.
+     */
     public function sanitizeHtml(string $html): string
     {
-        $html = strip_tags($html, self::ALLOWED_TAGS);
-        // Event-Handler und javascript:-Links entfernen
-        $html = (string)preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        $html = (string)preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1="#"', $html);
+        $html = (new NewsletterHtmlSanitizer())->sanitizeRichText($html);
         return trim(self::cleanListHtml($html));
     }
 
@@ -152,7 +154,7 @@ class NewsletterRenderService
      */
     public static function cleanListHtml(string $html): string
     {
-        $html = (string)preg_replace('~<li\b[^>]*>(?:\s|&nbsp;|&#160;|<br\s*/?>)*</li>~i', '', $html);
+        $html = (string)preg_replace('~<li\b[^>]*>(?:\s|&nbsp;|&#160;|\xC2\xA0|<br\s*/?>)*</li>~i', '', $html);
         $html = (string)preg_replace('~<(ul|ol)\b[^>]*>\s*</\1>~i', '', $html);
         return (string)preg_replace_callback('~<(ul|ol)\b[^>]*>(.*?)</\1>~is', function (array $m): string {
             preg_match_all('~<li\b[^>]*>(.*?)</li>~is', $m[2], $items);
@@ -176,7 +178,12 @@ class NewsletterRenderService
         if (str_starts_with($url, '/')) {
             $url = Configure::read('App.fullBaseUrl') . $url;
         }
-        if (!preg_match('#^(https?://|mailto:)#i', $url)) {
+        // keine Leer-, Steuer- oder Anfuehrungszeichen (Attribut-Ausbruch), nur erlaubte Schemata
+        $url = str_replace(' ', '%20', $url);
+        if (preg_match('#[\s"\'<>`\x00-\x1f\x7f]#', $url) === 1 || str_contains($url, '\\')) {
+            return '';
+        }
+        if (!preg_match('#^(https?://[^/?\#]|mailto:|tel:)#i', $url)) {
             return '';
         }
         return $url;
