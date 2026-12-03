@@ -73,6 +73,10 @@ class CustomersController extends ApiAppController
         if ($customer->isAdmin() && array_key_exists('email', $data)) {
             return $this->error(403, 'the e-mail address of an admin account cannot be changed via API');
         }
+        // Admins duerfen ueber die API nicht gesperrt/entsperrt werden (Security-Review F1)
+        if ($customer->isAdmin() && array_key_exists('active', $data)) {
+            return $this->error(403, 'the active flag of an admin account cannot be changed via API');
+        }
         $unknown = array_merge(
             array_diff(array_keys($data), self::FIELDS),
             array_map(fn($f) => 'address.' . $f, array_diff(array_keys((array) ($data['address'] ?? [])), self::ADDRESS_FIELDS)),

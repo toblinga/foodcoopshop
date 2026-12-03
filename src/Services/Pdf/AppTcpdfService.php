@@ -46,6 +46,7 @@ abstract class AppTcpdfService extends TCPDF
     {
 
         $html = StringComponent::cleanForPdfGeneration($html);
+        $html = self::removeExternalResources($html);
 
         if (Configure::check('app.outputStringReplacements')) {
             $html = OutputFilterService::replace($html, Configure::read('app.outputStringReplacements'));
@@ -58,6 +59,32 @@ abstract class AppTcpdfService extends TCPDF
         }
         $this->html .= $html;
         parent::writeHTML($html, $ln, $fill, $reseth, $cell, $align);
+    }
+
+    /**
+     * Security-Review F3: TCPDF laedt Bilder und Stylesheets auch von URLs nach (SSRF).
+     * Erlaubt sind nur eingebettete Bilder ("@base64") und Dateien innerhalb des Projektordners.
+     */
+    public static function removeExternalResources(string $html): string
+    {
+        $html = (string)preg_replace('/<link\b[^>]*>/i', '', $html);
+        return (string)preg_replace_callback('/<img\b[^>]*>/i', function (array $m): string {
+            if (!preg_match('/\ssrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $m[0], $src)) {
+                return '';
+            }
+            $value = html_entity_decode(($src[1] ?? '') . ($src[2] ?? '') . ($src[3] ?? ''), ENT_QUOTES);
+            if (str_starts_with($value, '@')) {
+                return $m[0];
+            }
+            if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $value) || str_starts_with($value, '//')) {
+                return '';
+            }
+            // Pfad nicht per realpath aufloesen: webroot/files kann am Server ein Symlink nach ausserhalb sein
+            if (!str_contains($value, '..') && str_starts_with($value, ROOT . DS) && is_file($value)) {
+                return $m[0];
+            }
+            return '';
+        }, $html);
     }
 
     public function getHtml(): string

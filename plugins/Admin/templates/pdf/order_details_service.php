@@ -38,7 +38,7 @@ foreach ($orderDetails as $od) {
     if (Configure::read('appDb.FCS_ORDER_COMMENT_ENABLED') && !empty($od[0]->pickup_day_entity) && $od[0]->pickup_day_entity->comment != '') {
         $pdf->SetRightMargin(16);
         $pdf->Ln(2);
-        $pdf->writeHTML('<p><b>'.__('Comment').': </b>' . $od[0]->pickup_day_entity->comment . '</p>', true, false, true, false, '');
+        $pdf->writeHTML('<p><b>'.__('Comment').': </b>' . nl2br(h($od[0]->pickup_day_entity->comment)) . '</p>', true, false, true, false, '');
     }
 
     $pdf->Ln(5);

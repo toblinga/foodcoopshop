@@ -739,6 +739,9 @@ class NewsletterSpamCheckService
                 }
                 $checked[$link['href']] = true;
                 $status = $this->linkProbe->status($link['href'], (int)$broken['timeout']);
+                if ($status === LinkProbeInterface::NOT_CHECKED) {
+                    continue;
+                }
                 if ($status === 0 || $status >= 400) {
                     $this->add('LINK_BROKEN', ['status' => $status === 0 ? 'keine Antwort' : (string)$status, 'href' => $this->shortUrl($link['href'])], $link['element'], 'body', null, null, 'broken:' . $link['href']);
                 }

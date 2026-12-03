@@ -18,7 +18,12 @@ interface LinkProbeInterface
 {
 
     /**
-     * HTTP-Status des Linkziels (nach Weiterleitungen), 0 = nicht erreichbar.
+     * Ziel wurde bewusst nicht abgerufen (z. B. interne Adresse), kein Fehlerbefund.
+     */
+    public const NOT_CHECKED = -1;
+
+    /**
+     * HTTP-Status des Linkziels (nach Weiterleitungen), 0 = nicht erreichbar, NOT_CHECKED = nicht abgerufen.
      */
     public function status(string $url, int $timeout): int;
 

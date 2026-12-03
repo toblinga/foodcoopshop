@@ -16,12 +16,17 @@ namespace App\Services\Newsletter\SpamCheck;
  *
  * Prueft Linkziele per HEAD (Fallback GET mit Range 0-0, falls HEAD abgelehnt wird).
  * Es wird nur die URL aufgerufen, kein Inhalt der Mail verschickt.
+ * Abgerufen werden nur oeffentliche Adressen (PublicUrlGuard), auch bei Weiterleitungen.
  */
 final class HttpLinkProbe implements LinkProbeInterface
 {
 
-    public function __construct(private readonly string $userAgent = 'FoodCoopShop-Newsletter-Linkcheck/1.0')
-    {
+    private const MAX_REDIRECTS = 5;
+
+    public function __construct(
+        private readonly string $userAgent = 'FoodCoopShop-Newsletter-Linkcheck/1.0',
+        private readonly PublicUrlGuard $guard = new PublicUrlGuard(),
+    ) {
     }
 
     public function status(string $url, int $timeout): int
@@ -30,51 +35,78 @@ final class HttpLinkProbe implements LinkProbeInterface
         if (!in_array($scheme, ['http', 'https'], true)) {
             return 0;
         }
-        $status = $this->request($url, $timeout, true);
+        if (!function_exists('curl_init')) {
+            return self::NOT_CHECKED;
+        }
+        $status = $this->follow($url, $timeout, true);
         if (in_array($status, [0, 403, 405, 501], true)) {
-            $status = $this->request($url, $timeout, false);
+            $status = $this->follow($url, $timeout, false);
         }
         return $status;
     }
 
-    private function request(string $url, int $timeout, bool $head): int
+    /**
+     * Weiterleitungen werden selbst verfolgt, damit jedes Ziel vorher geprueft wird (Security-Review F2).
+     */
+    private function follow(string $url, int $timeout, bool $head): int
     {
-        if (!function_exists('curl_init')) {
-            $context = stream_context_create(['http' => [
-                'method' => $head ? 'HEAD' : 'GET',
-                'timeout' => $timeout,
-                'ignore_errors' => true,
-                'user_agent' => $this->userAgent,
-                'header' => $head ? '' : "Range: bytes=0-0\r\n",
-            ]]);
-            $headers = @get_headers($url, false, $context);
-            if ($headers === false) {
-                return 0;
+        for ($i = 0; $i <= self::MAX_REDIRECTS; $i++) {
+            $target = $this->guard->check($url);
+            if ($target === null) {
+                return self::NOT_CHECKED;
             }
-            $status = 0;
-            foreach ($headers as $line) {
-                if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $m)) {
-                    $status = (int)$m[1];
-                }
+            [$status, $location] = $this->request($url, $target, $timeout, $head);
+            if ($status < 300 || $status >= 400 || $location === '') {
+                return $status;
             }
-            return $status;
+            $url = self::absoluteUrl($url, $location);
         }
+        return 0;
+    }
+
+    /**
+     * @param array{host: string, port: int, ip: string} $target
+     * @return array{0: int, 1: string}
+     */
+    private function request(string $url, array $target, int $timeout, bool $head): array
+    {
+        $ip = str_contains($target['ip'], ':') ? '[' . $target['ip'] . ']' : $target['ip'];
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_NOBODY => $head,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => 5,
+            CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => $timeout,
             CURLOPT_TIMEOUT => $timeout,
             CURLOPT_USERAGENT => $this->userAgent,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            CURLOPT_RESOLVE => [$target['host'] . ':' . $target['port'] . ':' . $ip],
+            CURLOPT_PROXY => '',
+            CURLOPT_NOPROXY => '*',
             CURLOPT_RANGE => $head ? null : '0-0',
         ]);
         curl_exec($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        return $status;
+        $location = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+        return [$status, $location];
+    }
+
+    public static function absoluteUrl(string $base, string $location): string
+    {
+        if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $location)) {
+            return $location;
+        }
+        $parts = parse_url($base);
+        $origin = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? '') . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        if (str_starts_with($location, '//')) {
+            return ($parts['scheme'] ?? 'https') . ':' . $location;
+        }
+        if (str_starts_with($location, '/')) {
+            return $origin . $location;
+        }
+        $path = (string)($parts['path'] ?? '/');
+        $dir = substr($path, 0, (int)strrpos($path, '/') + 1);
+        return $origin . ($dir === '' ? '/' : $dir) . $location;
     }
 
 }
