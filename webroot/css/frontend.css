@@ -1698,7 +1698,11 @@ body.pages.home .home-block-image img {
     max-width: 500px;
     height: auto;
 }
-/* Dunkelmodus: das eigene CSS (Einstellungen) erzwingt weisse Karten ab Block 7 (wegen der PNG-Zeichnungen); hier wieder dunkel, die Vektor-Zeichnungen passen sich an */
+/* Karten mit den Zeichnungen (ab Block 7): hell weiss, dunkel dunkelgrau. Frueher im eigenen CSS der Einstellungen
+   (dort nur weiss, auch im Dunkelmodus); die dunkle Regel ueberstimmt eine dort noch vorhandene alte Regel */
+body:not(.dark).pages.home .home-blocks > article:nth-child(n+7) {
+    background: #fff !important;
+}
 body.dark.pages.home .home-blocks > article:nth-child(n+7) {
     background: rgb(31, 31, 31) !important;
 }
