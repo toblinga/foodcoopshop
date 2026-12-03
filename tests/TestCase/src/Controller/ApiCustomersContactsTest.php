@@ -116,6 +116,18 @@ class ApiCustomersContactsTest extends AppCakeTestCase
         $this->assertSame($before->email, $this->getTableLocator()->get('Customers')->get($id)->email);
     }
 
+    public function testAdminAccountCannotBeDeactivatedByApi(): void
+    {
+        $id = Configure::read('test.adminId');
+        $before = $this->getTableLocator()->get('Customers')->get($id);
+        $this->api('patch', '/api/v1/customers/' . $id, ['active' => 0]);
+        $this->assertResponseCode(403);
+        $this->assertSame((int) $before->active, (int) $this->getTableLocator()->get('Customers')->get($id)->active);
+        // andere Felder eines Admin-Kontos bleiben aenderbar
+        $this->api('patch', '/api/v1/customers/' . $id, ['lastname' => 'Admin-Neu']);
+        $this->assertResponseOk();
+    }
+
     public function testEditNeedsWritePermissionAndDryRun(): void
     {
         $id = Configure::read('test.customerId');
