@@ -67,7 +67,14 @@ if (!empty($homeBlocks)) {
                 echo '<div class="home-block-inner">';
                     if (!empty($block->image)) {
                         echo '<div class="home-block-image">';
-                            echo $this->Html->image($this->Html->getBlockImageSrc($block));
+                            // Vektor-Zeichnung: liegt neben dem Bild eine gleichnamige SVG, wird sie als Maske in Textfarbe gezeigt (passt sich Hell/Dunkel an)
+                            $blockImageSrc = $this->Html->getBlockImageSrc($block);
+                            $blockSvgPath = (string) preg_replace('/\.(png|jpe?g|webp)$/i', '.svg', (string) strtok($blockImageSrc, '?'));
+                            if (str_ends_with($blockSvgPath, '.svg') && is_file(WWW_ROOT . ltrim($blockSvgPath, '/'))) {
+                                echo '<span class="home-block-drawing" aria-hidden="true" style="--drawing:url(' . h($blockSvgPath) . ')"></span>';
+                            } else {
+                                echo $this->Html->image($blockImageSrc);
+                            }
                             $imageCredit = trim((string)($block->image_credit ?? ''));
                             if ($imageCredit !== '') {
                                 echo '<p class="home-block-image-credit">' . h($imageCredit) . '</p>';
