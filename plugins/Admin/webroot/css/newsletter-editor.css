@@ -23,8 +23,10 @@
 .nl-app h2, .nl-app h3, .nl-modal-back h2, .nl-modal-back h3 { font-family: inherit; }
 
 .app {
+    --pal-w: 290px;
+    --props-w: 330px;
     display: grid;
-    grid-template-columns: 290px minmax(0, 1fr) 330px;
+    grid-template-columns: var(--pal-w) minmax(0, 1fr) var(--props-w);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "top top top" "pal stage props";
     height: var(--nl-height);
@@ -63,6 +65,11 @@
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--brand); color: #fff; }
 .save-status { font-size: 13px; color: var(--muted); min-width: 160px; }
+/* Seitenleisten ein-/ausklappen (nl-editor.js: bindPanels) */
+.panel-toggles .tbtn.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.app.pal-collapsed { --pal-w: 0px; }
+.app.props-collapsed { --props-w: 0px; }
+.app.pal-collapsed .palette, .app.props-collapsed .props { display: none; }
 .save-status.ok::before { content: "✓ "; color: var(--ok); }
 .save-status.err { color: var(--err); }
 
@@ -267,9 +274,12 @@ button.check-item:hover { border-color: var(--brand); }
 .nl-toast.out { opacity: 0; }
 
 /* ---------- kleinere Bildschirme */
+/* Bis 1500 px schmalere Seitenleisten, damit die 600 px breite Mail bei 1280 px mit beiden Leisten hineinpasst */
+@media (max-width: 1500px) {
+    .app { --pal-w: 210px; --props-w: 290px; }
+    .stage { padding-left: 100px; padding-right: 56px; }
+}
 @media (max-width: 1250px) {
-    .app { grid-template-columns: 210px minmax(0, 1fr) 290px; }
-    .stage { padding-left: 110px; padding-right: 60px; }
     .tbtn span { display: none; }
     .tbtn.primary span { display: inline; }
 }

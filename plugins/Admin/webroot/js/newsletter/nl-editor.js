@@ -149,7 +149,9 @@
             check: '<path d="M4 12l5 5L20 6"/>',
             mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
             send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
-            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+            panelRight: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
         }[n] || '';
         var fill = n === 'grip' ? 'currentColor' : 'none';
         return '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + fill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -519,6 +521,7 @@
         var panel = $('#props');
         panel.innerHTML = '';
         var b = S.selectedId ? blockById(S.selectedId) : null;
+        syncPanels();
         if (!b) { renderCampaignPanel(panel); return; }
         var def = BL.DEFS[b.type];
         var head = h('div', { class: 'props-head' }, '<span class="props-ico">' + BL.icon(b.type) + '</span><div><small>Baustein</small><h2>' + esc(def.label) + '</h2></div>');
@@ -1113,6 +1116,63 @@
         })();
     }
 
+    // ------------------------------------------------- Seitenleisten ein-/ausklappen
+
+    /*
+     * Bausteine-Palette (links) und Einstellungen (rechts) lassen sich einklappen, damit die Mail
+     * in der Mitte Platz hat. Der Wunsch wird im Browser gemerkt (localStorage).
+     * Ist das Einstellungs-Panel eingeklappt und wird ein Baustein angeklickt, klappt es von selbst auf,
+     * solange der Baustein ausgewaehlt ist; nach dem Abwaehlen (Esc, x) wieder zu.
+     * Klappt man es bei ausgewaehltem Baustein selbst zu, bleibt es fuer diesen Baustein zu.
+     */
+    var PANEL_KEYS = { pal: 'lsnl.ui.palette', props: 'lsnl.ui.props' };
+    var UI = { pal: true, props: true, dismissedFor: null };
+
+    function readPanelPref(key, fallback) {
+        try { var v = localStorage.getItem(key); return v === null ? fallback : v !== 'closed'; } catch (e) { return fallback; }
+    }
+    function writePanelPref(key, open) {
+        try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (e) { /* */ }
+    }
+    function propsVisible() {
+        return UI.props || (!!S.selectedId && S.selectedId !== UI.dismissedFor);
+    }
+    function syncPanels() {
+        var app = $('.nl-app');
+        if (!app) return;
+        if (UI.dismissedFor !== S.selectedId) UI.dismissedFor = null; // anderer Baustein gewaehlt: wieder automatisch aufklappen
+        var props = propsVisible();
+        app.classList.toggle('pal-collapsed', !UI.pal);
+        app.classList.toggle('props-collapsed', !props);
+        var bp = $('#btn-pal'), bs = $('#btn-props');
+        if (bp) { bp.classList.toggle('on', UI.pal); bp.setAttribute('aria-expanded', String(UI.pal)); bp.title = UI.pal ? 'Bausteine ausblenden' : 'Bausteine einblenden'; }
+        if (bs) { bs.classList.toggle('on', props); bs.setAttribute('aria-expanded', String(props)); bs.title = props ? 'Einstellungen ausblenden' : 'Einstellungen einblenden'; }
+    }
+    function bindPanels() {
+        // Zwischen 981 und 1199 px ist das Einstellungs-Panel anfangs zu, solange noch nichts gemerkt ist
+        UI.pal = readPanelPref(PANEL_KEYS.pal, true);
+        UI.props = readPanelPref(PANEL_KEYS.props, !(window.innerWidth < 1200 && window.innerWidth > 980));
+        $('#btn-pal').innerHTML = svg('panelLeft') + '<span>Bausteine</span>';
+        $('#btn-props').innerHTML = svg('panelRight') + '<span>Einstellungen</span>';
+        $('#btn-pal').addEventListener('click', function () {
+            UI.pal = !UI.pal;
+            writePanelPref(PANEL_KEYS.pal, UI.pal);
+            syncPanels();
+        });
+        $('#btn-props').addEventListener('click', function () {
+            if (propsVisible()) {
+                UI.props = false;
+                UI.dismissedFor = S.selectedId;
+            } else {
+                UI.props = true;
+                UI.dismissedFor = null;
+            }
+            writePanelPref(PANEL_KEYS.props, UI.props);
+            syncPanels();
+        });
+        syncPanels();
+    }
+
     // ------------------------------------------------------------------- Start
 
     function setDevice(d) {
@@ -1169,7 +1229,7 @@
     root.NLEditor = {
         init: function (opts) {
             opts = opts || {};
-            bindTop(); bindCanvas(); renderPalette(); renderSaved(); renderTemplates(); showTab('blocks');
+            bindTop(); bindPanels(); bindCanvas(); renderPalette(); renderSaved(); renderTemplates(); showTab('blocks');
             NLStore.loadDraft().then(function (draft) {
                 load(draft && draft.doc ? draft : (opts.initial ? opts.initial() : { doc: { blocks: [] }, meta: {} }));
             });
