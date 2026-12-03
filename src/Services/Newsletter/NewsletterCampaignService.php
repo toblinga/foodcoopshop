@@ -314,6 +314,9 @@ class NewsletterCampaignService
             $html = (string)$campaign->html_cache;
             if ($html === '') {
                 $html = $this->render($campaign);
+            } elseif (NewsletterEditorService::isEditorFormat($campaign->blocks)) {
+                // Editor-HTML kommt vom Browser: beim Versand nochmals bereinigen (Whitelist)
+                $html = $this->renderService->render($campaign);
             }
             $transport = TransportFactory::get(MailTransportService::getTransportName());
             $suppressionsTable = TableRegistry::getTableLocator()->get('NewsletterSuppressions');

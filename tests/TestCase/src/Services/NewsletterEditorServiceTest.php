@@ -39,7 +39,10 @@ class NewsletterEditorServiceTest extends TestCase
             'blocks' => '{"format":"fcs-newsletter-blocks","version":1,"blocks":[]}',
             'html_cache' => '<html><body>vom Editor {{unsubscribe_url}}</body></html>',
         ]);
-        $this->assertSame('<html><body>vom Editor {{unsubscribe_url}}</body></html>', (new NewsletterRenderService())->render($campaign));
+        // html_cache wird beim Ausgeben nochmals bereinigt (Security-Review F5), der Inhalt bleibt
+        $html = (new NewsletterRenderService())->render($campaign);
+        $this->assertStringStartsWith('<!DOCTYPE html>', $html);
+        $this->assertStringContainsString('vom Editor {{unsubscribe_url}}', $html);
     }
 
     public function testPersonalizeWithFallback(): void
@@ -58,7 +61,7 @@ class NewsletterEditorServiceTest extends TestCase
     public function testSanitizeEditorHtmlKeepsOutlookCommentsAndRemovesScripts(): void
     {
         $service = new NewsletterEditorService();
-        $html = '<!--[if mso]><table><tr><td><![endif]--><div onclick="x()">a</div><script>alert(1)</script><a href="javascript:alert(1)">b</a><img src="data:image/png;base64,AA">';
+        $html = '<!--[if mso]><table><tr><td><![endif]--><div onclick="x()">a</div><script>alert(1)</script><a href="javascript:alert(1)">b</a><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==">';
         $clean = $service->sanitizeEditorHtml($html);
         $this->assertStringContainsString('<!--[if mso]>', $clean);
         $this->assertStringNotContainsString('onclick', $clean);
