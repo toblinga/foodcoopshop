@@ -62,10 +62,16 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - API: keine CORS-Header, Rechteprüfung jeder Route per Test abgesichert, ungültige Datumsangaben ergeben Fehler 422 statt 500, Superadmin- und Admin-Konten sind über die API nicht änderbar, `is_api_user` ist über Registrierung und Profil nicht setzbar.
 - CardDAV-Abrufe mit Kontaktdaten werden protokolliert.
 - Header-Promo-Text wird mit HTMLPurifier gefiltert.
+- Fixes aus dem Security-Review vor dem Go-live:
+  - Admin-Konten lassen sich über die API nicht mehr sperren oder entsperren.
+  - Der Linkcheck im Newsletter-Spamcheck ruft nur noch öffentliche Adressen auf und prüft jede Weiterleitung einzeln. Interne Adressen werden nicht abgerufen.
+  - PDFs (z. B. die Bestellübersicht) laden keine Bilder mehr aus dem Internet nach. Der Kommentar zum Abholtag wird als Text ausgegeben, nicht als HTML.
+  - Newsletter-HTML wird mit HTMLPurifier nach einer Liste erlaubter Tags, Attribute und Adressen bereinigt, beim Speichern und bei jeder Anzeige (Vorschau, Webansicht, Testmail, Versand). Skripte, Event-Attribute und `javascript:`-Links werden entfernt, normale Newsletter-Inhalte bleiben unverändert.
 
 ### Technik
 - Die Migrationen wählen die Kollation je nach Datenbank, damit das Update von 3.5 auf 4.3 auch auf MariaDB 10.11 funktioniert.
 - Warteschlange: Spalte `attempts` wird sichergestellt.
+- Abhängigkeiten mit bekannten Sicherheitslücken aktualisiert (u. a. league/csv, twig, phpunit, quagga2, sharp). `composer audit` und `npm audit` melden keine Hinweise mehr. Beim Deploy `composer install` und in `webroot` `npm ci` ausführen.
 - Übersetzbare Texte für Rezepte und Ansichts-Umschalter.
 
 ### Aus dem Original-FoodCoopShop vorgezogen (nach 4.3.1)
