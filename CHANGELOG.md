@@ -6,16 +6,73 @@
 
 Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwendet [Semantic Versioning](http://semver.org/).
 
-## unreleased (Fork)
+## fcs_lieblingsspeis 1.0 (basiert auf FoodCoopShop 4.3.1)
 
+Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](https://github.com/toblinga/foodcoopshop), Branch `lieblingsspeis`. Technische Beschreibung von API, Einstellungen und Cronjobs: [FORK.md](FORK.md).
+
+### Startseite, Seiten und Navigation
+- Startseite überarbeitet (u. a. Blog-Teaser). Pro Startseiten-Block ist jetzt einstellbar, ob er für alle, nur für eingeloggte oder nur für nicht eingeloggte Besucher angezeigt wird. Bild-Blöcke haben ein eigenes Feld für den Bildnachweis, der klein unter dem Foto steht.
+- Der Shop liegt jetzt unter `/shop` und zeigt direkt alle Produkte. Im Menü heißt der Punkt „Shop“ statt „Produkte“, die Seiten erscheinen als Baum aus Oberpunkten und Unterseiten.
+- Sprechende Seitenadressen aus Titel und Elternseite (z. B. `/ueber-uns/team`). Alte Adressen der Form `/content/{id}-{slug}` leiten per 301 weiter. Befehl `pages_rebuild_slugs` zum Neuaufbau.
+- Weiterleitungen für alte Adressen (z. B. von der früheren Homepage): Unbekannte Adressen, die sonst Fehler 404 ergeben, werden über eine Weiterleitungs-Tabelle umgeleitet. Befüllt wird sie mit `bin/cake redirects import --file datei.csv`, die Zuordnung selbst liegt nicht im Repository.
+- Private Infoseiten sind auch über ihre neue Seitenadresse gesperrt.
+- Mobiles Menü: „Shop“ steht direkt unter „Home“. Die volle Shop-Auswahl (Kategorien, Hersteller, Filter) gibt es nur auf Shop-Seiten, sonst steht nur der Punkt „Shop“ da.
+- Schneeeffekt für die Winterzeit: einschaltbar in den Einstellungen mit Zeitraum (von/bis). Während des Zeitraums ist der Hintergrund etwas dunkler.
+
+### Blog und Rezepte
+- Blog-Beiträge können mehreren Herstellern und Produkten zugeordnet werden (Eingabe als Chips mit Live-Suche). Wird ein Produkt gewählt, gilt der Beitrag automatisch auch für dessen Hersteller.
+- Blog-Kategorien wie auf lieblingsspeis.at, mehrere Kategorien pro Beitrag, Anzeige mit Symbolen auf Teaser und Detailseite. Eigene Kategorie-Seiten mit den neuesten Beiträgen zuerst.
+- Stichwörter für Blog-Beiträge mit eigenen Stichwort-Seiten.
+- Rezepte sind Blog-Beiträge der Kategorie „Rezept“: Rezeptliste unter `/rezepte` als Raster mit großen Bildern, alte Rezept-Adressen leiten weiter.
+- Blog-Übersicht (Archiv, Kategorie- und Stichwortseiten) als Raster wie die Rezeptliste: 4 Spalten am Desktop, 1 Spalte am Handy.
+- Produktseite zeigt passende Beiträge zum Produkt und seinem Hersteller. Herstellerseite zeigt Beiträge zum Hersteller und zu seinen Produkten mit eigener Überschrift, unabhängig vom Startseiten-Datum.
+- Neue Einstellung „Blog-Beiträge über den Produktlisten anzeigen?“ (Standard: nein) für Shop, Kategorien, Suche und Neue Produkte.
+- Blog-Detailseite ohne Erscheinungsdatum, Hersteller nur wenn zugeordnet. Am Handy stehen Titel und Teaser oben, das Bild ist in der Höhe begrenzt.
+- Blog-Karussell lässt sich am Handy überscrollen.
+
+### Shop und Produktdarstellung
+- Neue Kachelansicht für alle Produktlisten (Standard), umschaltbar auf die bisherige Listenansicht. Feste Reihenfolge der Infos, kurze Abholzeile mit Chip, Hinweis „nach Gewicht“ unter dem Preis, Varianten als Auswahlfeld, 2 Spalten am Handy.
+- Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
+- Grundpreis (Preis pro Einheit) wird mit bis zu vier Nachkommastellen gespeichert, damit z. B. 90,23 €/kg bei Preisen pro Gramm exakt übernommen werden.
+
+### Bestellungen und Hersteller
 - Neue Einstellung pro Hersteller „Bestellliste ohne Kundeninfo?“ (Standard: aus): Der Hersteller bekommt per E-Mail nur noch die Bestellliste nach Produkt – pro Produktname eine Zeile mit Anzahl, ohne Preise, Bestelltag, Mitglieder und Zwischensummen. Die Liste nach Mitglied wird dann nicht versendet und ist für den Hersteller auch nicht mehr abrufbar. Die Vorschau gibt es unter „Hersteller → Test-Bestellliste“.
-- Neue REST-API unter `/api/v1` (Plugin „Api“): Produkte inkl. Varianten, Hersteller und Mitglieder lesen und ändern, Bestellungen lesen, Sofort-Bestellungen für ein Mitglied direkt für einen Abholtag anlegen und Abholtage verschieben. Anmeldung mit Bearer-Token, jede Änderung steht im Aktionsprotokoll. Beschreibung: [FORK.md](FORK.md).
-- Neue Rechte pro Benutzer (zusätzlich zur Gruppe) und API-Tokens. Verwaltung unter „Homepage-Verwaltung → API und Rechte“: Tokens laufen standardmäßig nach 12 Monaten ab („Kein Ablaufdatum“ ist möglich), pro App ein eigener Token, Anlegen und Widerrufen stehen im Aktionsprotokoll.
-- Adressbuch für das Handy: Kontaktdaten der Mitglieder als JSON, vCard und schreibgeschütztes CardDAV. Neue Einstellungen legen fest, welche Mitglieder enthalten sind (nur mit Einwilligung, alle außer Widerspruch, alle aktiven) und ob nur Mitglieder mit einer Bestellung in den letzten Monaten angezeigt werden.
+- Jede zehnte Bestellung eines Mitglieds wird markiert (Paket-Symbol mit Tooltip „n. Bestellung dieses Mitglieds“): in der Bestellübersicht gruppiert nach Mitglied und im PDF „Bestellungen je Mitglied“ mit Lagerort-Sortierung. Nur für Admins und Superadmins sichtbar.
 - Neue Einstellung „Bestellungen im Cronjob nur abrechnen – ohne Rechnung, PDF und E-Mail?“: Der Cronjob „Rechnungen an Kunden“ markiert dann alle Bestellungen bis zum Vortag nur als abgerechnet (sinnvoll, wenn die Rechnung in einem anderen System erstellt wird).
-- Härtung: keine CORS-Header an der API, Rechteprüfung für jede API-Route per Test abgesichert, ungültige Datumsangaben ergeben Fehler 422 statt 500, Upload-Härtung aus dem Original übernommen.
+- Herstellerabrechnung ermittelt den Monatsletzten ohne PHP-Erweiterung `calendar`.
+
+### Newsletter
+- Eigenes Newsletter-Modul: Anmeldung mit Double-Opt-in (Bestätigung und Abmeldung per Knopf), Abonnent:innen-Verwaltung, Versand über die Warteschlange.
+- Bausteineditor für Kampagnen mit Vorlagen-Bibliothek, Hauptfarbe aus den Shop-Einstellungen, Platzhalter für Shop-Link und Termine, Testmail („Senden“) und geplanter Versand (Cronjob `newsletter send_due`) mit „Sofort senden“ nach Rückfrage.
+- Webansicht jedes Newsletters über einen signierten Link, Archiv-Import bestehender Newsletter (`newsletter import_archive`).
+- Spam- und Qualitätscheck vor dem Versand (u. a. DKIM, Links, Platzhalter) und Größenprüfung mit Warnung und Versandstopp.
+- Zustell-Rückmeldungen von Amazon SES (Bounces, Beschwerden) über den Endpunkt `/ses/events` mit Signaturprüfung: Adressen werden gesperrt, beim Versand übersprungen und können in der Abonnent:innen-Liste wieder entsperrt werden. Neue Admin-Seite „Rückmeldungen“ mit Filtern.
+
+### E-Mail
+- Amazon SES als wählbarer Mailweg (über SMTP, Zugangsdaten in den Einstellungen, Passwort verschlüsselt gespeichert und im Admin verborgen). Fehlen Angaben, wird auf den Standard-Mailweg zurückgefallen.
+- Testmail aus den Einstellungen an eine frei wählbare Adresse, mit Anzeige des aktiven Mailwegs und Warnung, falls auf den Standard zurückgefallen wird.
+
+### REST-API, Rechte und Adressbuch
+- Neue REST-API unter `/api/v1` (Plugin „Api“): Produkte inkl. Varianten (auch Steuersatz und Grundpreis), Hersteller und Mitglieder lesen und ändern, Bestellungen lesen, Sofort-Bestellungen für ein Mitglied direkt für einen Abholtag anlegen, Abholtage verschieben und Abholtag-Kommentare setzen. Lagerstand bei Gewichtsware mit Kommastellen. Anmeldung mit Bearer-Token, jede Änderung steht lesbar im Aktionsprotokoll.
+- Neue Rechte pro Benutzer (zusätzlich zur Gruppe) und API-Tokens. Verwaltung unter „Homepage-Verwaltung → API und Rechte“: Tokens laufen standardmäßig nach 12 Monaten ab („Kein Ablaufdatum“ ist möglich), pro App ein eigener Token, Anlegen und Widerrufen stehen im Aktionsprotokoll.
+- Adressbuch für das Handy: Kontaktdaten der Mitglieder als JSON, vCard und schreibgeschütztes CardDAV. Einstellungen legen fest, welche Mitglieder enthalten sind (nur mit Einwilligung, alle außer Widerspruch, alle aktiven) und ob nur Mitglieder mit einer Bestellung in den letzten Monaten angezeigt werden.
+
+### Datenschutz und Sicherheit
+- Cookie-Banner mit „Nur notwendige Cookies“, kompakter gestaltet. Nicht notwendige Cookies (z. B. die gewählte Produktansicht) erst nach Zustimmung, sonst nur für die Sitzung. Link „Cookie-Einstellungen“ im Footer und im mobilen Menü zum Widerrufen.
+- API: keine CORS-Header, Rechteprüfung jeder Route per Test abgesichert, ungültige Datumsangaben ergeben Fehler 422 statt 500, Superadmin- und Admin-Konten sind über die API nicht änderbar, `is_api_user` ist über Registrierung und Profil nicht setzbar.
+- CardDAV-Abrufe mit Kontaktdaten werden protokolliert.
+- Header-Promo-Text wird mit HTMLPurifier gefiltert.
+
+### Technik
 - Die Migrationen wählen die Kollation je nach Datenbank, damit das Update von 3.5 auf 4.3 auch auf MariaDB 10.11 funktioniert.
+- Warteschlange: Spalte `attempts` wird sichergestellt.
+- Übersetzbare Texte für Rezepte und Ansichts-Umschalter.
+
+### Aus dem Original-FoodCoopShop vorgezogen (nach 4.3.1)
 - Neue Einstellung „Abholtag-Ausnahmen“: Einzelne Abholtage (z.B. Weihnachten oder Neujahr) können auf einen früheren Tag verschoben werden, inklusive eigenem Bestellschluss. Die Bestelllisten werden automatisch am Tag nach dem Bestellschluss versendet, alle anderen Abholtage bleiben unverändert. Im Produktkatalog und im Warenkorb wird der verschobene Abholtag angezeigt. Sammelbestellungen werden nicht verschoben, können aber auf den neuen Abholtag gelegt werden. [I#1289](https://github.com/foodcoopshop/foodcoopshop/issues/1289) / [PR#1290](https://github.com/foodcoopshop/foodcoopshop/pull/1290) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
+- Härtung der Bild- und PDF-Uploads, Korrektur beim Upload der Nutzungsbedingungen, Seitennavigation bei „Neue Produkte“ korrigiert.
+
+Datum: 03.12.2026 / [Alle Änderungen anzeigen](https://github.com/toblinga/foodcoopshop/compare/v4.3.1...lieblingsspeis)
 
 ## v4.3.1
 - Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden.
