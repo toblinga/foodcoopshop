@@ -15,7 +15,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Der Shop liegt jetzt unter `/shop` und zeigt direkt alle Produkte. Im Menü heißt der Punkt „Shop“ statt „Produkte“, die Seiten erscheinen als Baum aus Oberpunkten und Unterseiten.
 - Sprechende Seitenadressen aus Titel und Elternseite (z. B. `/ueber-uns/team`). Alte Adressen der Form `/content/{id}-{slug}` leiten per 301 weiter. Befehl `pages_rebuild_slugs` zum Neuaufbau.
 - Weiterleitungen für alte Adressen (z. B. von der früheren Homepage): Unbekannte Adressen, die sonst Fehler 404 ergeben, werden über eine Weiterleitungs-Tabelle umgeleitet. Befüllt wird sie mit `bin/cake redirects import --file datei.csv`, die Zuordnung selbst liegt nicht im Repository.
-- Alte Seitenadressen der früheren Homepage auf oberster Ebene (z. B. `/virtuellekundenkarte`, `/besser-bio`, `/post`) leiten per 301 auf die passenden neuen Seiten weiter (Migration, läuft mit `bin/cake migrations migrate`).
+- Alte Seitenadressen der früheren Homepage auf oberster Ebene (z. B. `/virtuellekundenkarte`, `/besser-bio`, `/post`) leiten per 301 auf die passenden neuen Seiten weiter. Die Seite „Virtuelle Kundenkarte“ liegt jetzt unter `/ueber-uns/virtuelle-kundenkarte`, die frühere Adresse `/ueber-uns/unsere-virtuelle-kundenkarte` leitet dorthin weiter (Migration, läuft mit `bin/cake migrations migrate`).
 - Private Infoseiten sind auch über ihre neue Seitenadresse gesperrt.
 - Mobiles Menü: „Shop“ steht direkt unter „Home“. Die volle Shop-Auswahl (Kategorien, Hersteller, Filter) gibt es nur auf Shop-Seiten, sonst steht nur der Punkt „Shop“ da.
 - Schneeeffekt für die Winterzeit: einschaltbar in den Einstellungen mit Zeitraum (von/bis). Während des Zeitraums ist der Hintergrund etwas dunkler.
