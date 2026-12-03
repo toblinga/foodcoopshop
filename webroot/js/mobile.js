@@ -222,16 +222,21 @@ foodcoopshop.Mobile = {
 
         var headCount = menuItems.length;
 
-        // if all manufacturers are disabled / set to private - do not include menu item
-        $('.sidebar li.header').each(function () {
-            if ($(this).html() == __('Manufacturers')) {
-                menuItems.push('<li><a href="/' + __('route_manufacturer_list') + '"><i class="fa"></i>' + __('Manufacturers') + '</a></li>');
-            }
-        });
+        // Volle Shop-Auswahl (Kategorien, Hersteller, Filter) nur auf Shop-Seiten, sonst nur der Punkt "Shop"
+        var isShopPage = $('body').is('.categories, .products, .manufacturers, .carts');
 
-        $('.sidebar ul#filters-menu > li').each(function () {
-            menuItems.push($(this).clone());
-        });
+        if (isShopPage) {
+            // if all manufacturers are disabled / set to private - do not include menu item
+            $('.sidebar li.header').each(function () {
+                if ($(this).html() == __('Manufacturers')) {
+                    menuItems.push('<li><a href="/' + __('route_manufacturer_list') + '"><i class="fa"></i>' + __('Manufacturers') + '</a></li>');
+                }
+            });
+
+            $('.sidebar ul#filters-menu > li').each(function () {
+                menuItems.push($(this).clone());
+            });
+        }
 
         // Kategorien kommen bereits als Baum unter "Shop" aus dem Hauptmenü, daher hier nicht noch einmal
 
@@ -240,6 +245,10 @@ foodcoopshop.Mobile = {
         var shopMenuItem = $('#main-menu > li').filter(function () {
             return $(this).find('a').attr('href') == '/shop';
         });
+        if (!isShopPage && shopMenuItem.length > 0) {
+            shopMenuItem.removeClass('has-children');
+            shopMenuItem.children('ul').remove();
+        }
         $('#main-menu > li').each(function () {
             // take categories and manufacturers from sidebar and not from main menu
             var mainMenuHref = $(this).find('a').attr('href');

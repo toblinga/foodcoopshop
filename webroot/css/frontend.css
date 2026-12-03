@@ -2763,3 +2763,51 @@ body.snow-effect-active #content {
     margin: 0;
     color: #555;
 }
+
+/* Blog-Uebersicht (Archiv, Kategorie, Stichwort): Raster wie die Rezeptliste, 4 Spalten mit groesseren Bildern */
+body.blog_posts.index .blog-wrapper,
+body.blog_posts.category .blog-wrapper,
+body.blog_posts.tag .blog-wrapper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    height: auto;
+    margin: 20px 0;
+}
+body.blog_posts.index .blog-wrapper::after,
+body.blog_posts.category .blog-wrapper::after,
+body.blog_posts.tag .blog-wrapper::after {
+    display: none;
+}
+body.blog_posts.index a.blog-post-wrapper,
+body.blog_posts.category a.blog-post-wrapper,
+body.blog_posts.tag a.blog-post-wrapper {
+    float: none;
+    width: auto !important;
+    height: auto;
+    margin: 0;
+    padding: 0 0 18px 0;
+    position: relative;
+}
+body.blog_posts.index a.blog-post-wrapper span.img-wrapper,
+body.blog_posts.category a.blog-post-wrapper span.img-wrapper,
+body.blog_posts.tag a.blog-post-wrapper span.img-wrapper {
+    height: 200px;
+    overflow: hidden;
+}
+body.blog_posts.index a.blog-post-wrapper img,
+body.blog_posts.category a.blog-post-wrapper img,
+body.blog_posts.tag a.blog-post-wrapper img {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    object-fit: cover;
+}
+body.blog_posts.index a.blog-post-wrapper span.content,
+body.blog_posts.category a.blog-post-wrapper span.content,
+body.blog_posts.tag a.blog-post-wrapper span.content {
+    max-height: none;
+    padding: 0 16px;
+}
