@@ -278,6 +278,8 @@ button.check-item:hover { border-color: var(--brand); }
 @media (max-width: 1500px) {
     .app { --pal-w: 210px; --props-w: 290px; }
     .stage { padding-left: 100px; padding-right: 56px; }
+    /* Kopfleiste einzeilig halten: Rueckgaengig/Wiederholen und Leisten-Knoepfe nur mit Symbol (Text als Tooltip) */
+    #btn-undo span, #btn-redo span, .panel-toggles .tbtn span, #device button span { display: none; }
 }
 @media (max-width: 1250px) {
     .tbtn span { display: none; }
@@ -292,6 +294,9 @@ button.check-item:hover { border-color: var(--brand); }
     .blk-tools { left: auto; right: 4px; top: 4px; margin: 0; flex-direction: row; }
     .blk-name { right: auto; left: 4px; top: 4px; margin: 0; }
     .props { border-left: 0; border-top: 1px solid var(--line); }
+    /* untereinander ist Platz genug: Einstellungen immer zeigen, nur die Bausteine-Leiste ist einklappbar */
+    .app.props-collapsed .props { display: block; }
+    #btn-props { display: none; }
     .nl-modal.full { height: auto; }
     .preview-main { flex-direction: column; }
     .check-panel { width: auto; }
@@ -300,12 +305,14 @@ button.check-item:hover { border-color: var(--brand); }
 @media (max-width: 640px) {
     html, body { overflow-x: hidden; }
     .topbar { gap: 8px; padding: 8px 10px; }
-    .brand small, #device { display: none; }
+    #device, .logo-dot { display: none; }
+    .brand { margin-right: 0; }
+    .brand strong { font-size: 15px; }
     .top-group.right { margin-left: 0; width: 100%; }
     .top-group.right .tbtn { flex: 1; justify-content: center; }
     .tbtn span { display: none; }
     .tbtn.primary span { display: inline; }
-    .save-status { flex: 1; text-align: right; font-size: 12px; }
+    .save-status { flex: 1; min-width: 0; text-align: right; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .palette { max-height: none; padding: 0 10px 10px; }
     .pal-h, .pal-tip { display: none; }
     .tab-panel#tab-blocks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }

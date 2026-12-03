@@ -143,8 +143,8 @@ $config = [
             <button type="button" id="btn-redo" class="tbtn" title="Wiederholen (Strg+Y)"></button>
         </div>
         <div class="top-group seg" id="device" role="group" aria-label="Ansicht">
-            <button type="button" class="on" data-device="desktop" aria-pressed="true">Desktop</button>
-            <button type="button" data-device="mobile" aria-pressed="false">Handy</button>
+            <button type="button" class="on" data-device="desktop" aria-pressed="true" title="Desktop-Ansicht">Desktop</button>
+            <button type="button" data-device="mobile" aria-pressed="false" title="Handy-Ansicht">Handy</button>
         </div>
         <div class="top-group panel-toggles" role="group" aria-label="Seitenleisten">
             <button type="button" id="btn-pal" class="tbtn" aria-controls="palette"></button>
