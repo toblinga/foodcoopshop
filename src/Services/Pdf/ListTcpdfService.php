@@ -244,6 +244,31 @@ class ListTcpdfService extends AppTcpdfService
     }
 
     /**
+     * @param list<array<string, mixed>> $results one row per product name
+     * @param array<int, int> $widths
+     * @param array<int, string> $headers
+     */
+    public function renderOrderListWithoutCustomerInfo(array $results, array $widths, array $headers): void
+    {
+        $this->table .= '<table style="font-size:8px;border-collapse:collapse;" cellspacing="0" cellpadding="1"><thead><tr>';
+        foreach ($headers as $i => $header) {
+            $this->table .= '<th' . $this->getTableCellStyleAttribute('font-weight:bold;background-color:#cecece') . ' width="' . $widths[$i] . '">' . $header . '</th>';
+        }
+        $this->table .= '</tr></thead>';
+
+        foreach ($results as $result) {
+            $unitSumString = Configure::read('app.pricePerUnitHelper')->getStringFromUnitSums($result['UnitSums'], ', ');
+            if ($unitSumString != '') {
+                $unitSumString = ', ' . $unitSumString;
+            }
+            $this->table .= '<tr style="font-weight:normal;background-color:#ffffff;">';
+            $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' align="right" width="' . $widths[0] . '">' . $result['OrderDetailAmount'] . 'x</td>';
+            $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' width="' . $widths[1] . '">' . $result['ProductName'] . $unitSumString . '</td>';
+            $this->table .= '</tr>';
+        }
+    }
+
+    /**
      * @param array<int, string> $widths
      * @param array<int, string> $headers
      * @param array<string, float|int> $unitSums

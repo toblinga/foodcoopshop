@@ -64,6 +64,7 @@ class ManufacturersFixture extends AppFixture
             'include_stock_products_in_order_lists' => 1,
             'send_delivery_notes' => 0,
             'anonymize_customers' => 0,
+            'order_list_without_customer_info' => 0,
         ],
         [
             'id_manufacturer' => 5,
@@ -104,6 +105,7 @@ class ManufacturersFixture extends AppFixture
             'include_stock_products_in_order_lists' => 1,
             'send_delivery_notes' => 0,
             'anonymize_customers' => 0,
+            'order_list_without_customer_info' => 0,
         ],
         [
             'id_manufacturer' => 15,
@@ -144,6 +146,7 @@ class ManufacturersFixture extends AppFixture
             'include_stock_products_in_order_lists' => 1,
             'send_delivery_notes' => 1,
             'anonymize_customers' => 0,
+            'order_list_without_customer_info' => 0,
         ],
         [
             'id_manufacturer' => 16,
@@ -184,6 +187,7 @@ class ManufacturersFixture extends AppFixture
             'include_stock_products_in_order_lists' => 1,
             'send_delivery_notes' => 1,
             'anonymize_customers' => 0,
+            'order_list_without_customer_info' => 0,
         ],
     ];
 

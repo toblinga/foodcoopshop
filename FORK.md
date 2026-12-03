@@ -29,6 +29,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Blog categories and tags | Blog overview by category `…/kategorie/{slug}` and by tag `…/stichwort/{slug}` (the route names are translated). |
 | Category view | Products are shown as tiles by default. The cookie `fcsProductView=liste` switches to the list. |
 | MariaDB | Migrations choose the collation per server, so the whole upgrade chain 3.5 → 4.3 also runs on MariaDB 10.11. |
+| Order list without customer info | Setting per manufacturer (`order_list_without_customer_info`, off by default): the manufacturer only receives the order list grouped by product with amount and product name. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
 
 ## REST API

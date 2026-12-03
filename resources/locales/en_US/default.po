@@ -2884,6 +2884,12 @@ msgstr "Order lists is not sent"
 msgid "Order_list_with_clear_names"
 msgstr "Order list with member names"
 
+msgid "Order_list_without_customer_info"
+msgstr "Order list without customer info"
+
+msgid "Order_list_without_customer_info?"
+msgstr "Order list without customer info?"
+
 msgid "Order_lists"
 msgstr "Order lists"
 
@@ -3267,6 +3273,9 @@ msgstr "Please enter your street and nº."
 
 msgid "Please_enter_your_zip."
 msgstr "Please enter your zip."
+
+msgid "please_find_the_order_list_attached_for_the_next_delivery_(grouped_by_product)."
+msgstr "please find the order list (grouped by product) attached for the next delivery."
 
 msgid "please_find_two_order_lists_attached_for_the_next_delivery_(grouped_by_product_and_member)."
 msgstr "please find two order lists attached for the next delivery (grouped by product and member)."
@@ -4389,6 +4398,9 @@ msgstr "The length of the barcode needs to be {0} or {1}."
 
 msgid "The_manufacturer_of_the_product_{0}_has_a_delivery_break_or_product_is_not_activated."
 msgstr "The manufacturer of the product {0} either has a delivery break or the product is not activated any more."
+
+msgid "The_manufacturer_only_receives_the_order_list_grouped_by_product_with_amount_and_product_name."
+msgstr "The manufacturer only receives the order list grouped by product with amount and product name - no prices, order day and members. The list grouped by member is not sent."
 
 msgid "The_manufacturer_wants"
 msgstr "The manufacturer wants"

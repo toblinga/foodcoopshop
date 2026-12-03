@@ -395,6 +395,35 @@ class ManufacturersTable extends AppTable
         }, $results);
     }
 
+    /**
+     * one row per product name, rows do not contain any data of customers
+     * @param list<array<string, mixed>> $results
+     * @return list<array<string, mixed>>
+     */
+    public function groupOrderListByProductName(array $results): array
+    {
+        $groupedResults = [];
+        foreach ($results as $result) {
+            $productName = $result['ProductName'];
+            if (!isset($groupedResults[$productName])) {
+                $groupedResults[$productName] = [
+                    'ManufacturerName' => $result['ManufacturerName'],
+                    'OrderDetailPickupDay' => $result['OrderDetailPickupDay'],
+                    'ProductName' => $productName,
+                    'OrderDetailAmount' => 0,
+                    'UnitSums' => [],
+                ];
+            }
+            $groupedResults[$productName]['OrderDetailAmount'] += $result['OrderDetailAmount'];
+            if ($result['OrderDetailUnitQuantityInUnits'] != '') {
+                $unitName = $result['OrderDetailUnitUnitName'];
+                $groupedResults[$productName]['UnitSums'][$unitName] ??= 0;
+                $groupedResults[$productName]['UnitSums'][$unitName] += $result['OrderDetailUnitProductQuantityInUnits'];
+            }
+        }
+        return array_values($groupedResults);
+    }
+
     public function getDepositBalance(int $manufacturerId): float
     {
         $orderDetailsTable = TableRegistry::getTableLocator()->get('OrderDetails');

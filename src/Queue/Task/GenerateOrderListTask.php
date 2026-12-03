@@ -35,14 +35,14 @@ class GenerateOrderListTask extends Task {
     /**
      * @param list<int> $orderDetailIds
      */
-    private function generateOrderListProduct(bool $isAnonymized, Manufacturer $manufacturer, string $pickupDayDbFormat, string $currentDateForOrderLists, array $orderDetailIds): string
+    private function generateOrderListProduct(bool $isAnonymized, Manufacturer $manufacturer, string $pickupDayDbFormat, string $currentDateForOrderLists, array $orderDetailIds, bool $withoutCustomerInfo = false): string
     {
         $pdfWriter = new OrderListByProductPdfWriterService();
         $productPdfFile = Configure::read('app.htmlHelper')->getOrderListLink(
-            $manufacturer->name, $manufacturer->id_manufacturer, $pickupDayDbFormat, __('product'), $currentDateForOrderLists, $isAnonymized
+            $manufacturer->name, $manufacturer->id_manufacturer, $pickupDayDbFormat, __('product'), $currentDateForOrderLists, $isAnonymized, $withoutCustomerInfo
         );
         $pdfWriter->setFilename($productPdfFile);
-        $pdfWriter->prepareAndSetData($manufacturer->id_manufacturer, $pickupDayDbFormat, [], $orderDetailIds, $isAnonymized);
+        $pdfWriter->prepareAndSetData($manufacturer->id_manufacturer, $pickupDayDbFormat, [], $orderDetailIds, $isAnonymized, $withoutCustomerInfo);
         $pdfWriter->writeFile();
         return $productPdfFile;
     }
@@ -84,7 +84,12 @@ class GenerateOrderListTask extends Task {
             $this->generateOrderListCustomer(false, $manufacturer, $pickupDayDbFormat, $currentDateForOrderLists, $orderDetailIds),
         ];
         
-        if ($manufacturer->anonymize_customers) {
+        if ($manufacturer->order_list_without_customer_info) {
+            // the manufacturer only gets this list, the list grouped by member is not attached
+            $attachments = [
+                $this->generateOrderListProduct(true, $manufacturer, $pickupDayDbFormat, $currentDateForOrderLists, $orderDetailIds, true),
+            ];
+        } elseif ($manufacturer->anonymize_customers) {
             $attachments = [
                 $this->generateOrderListProduct(true, $manufacturer, $pickupDayDbFormat, $currentDateForOrderLists, $orderDetailIds),
                 $this->generateOrderListCustomer(true, $manufacturer, $pickupDayDbFormat, $currentDateForOrderLists, $orderDetailIds),

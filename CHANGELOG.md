@@ -8,6 +8,7 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 
 ## unreleased (Fork)
 
+- Neue Einstellung pro Hersteller „Bestellliste ohne Kundeninfo?“ (Standard: aus): Der Hersteller bekommt per E-Mail nur noch die Bestellliste nach Produkt – pro Produktname eine Zeile mit Anzahl, ohne Preise, Bestelltag, Mitglieder und Zwischensummen. Die Liste nach Mitglied wird dann nicht versendet und ist für den Hersteller auch nicht mehr abrufbar. Die Vorschau gibt es unter „Hersteller → Test-Bestellliste“.
 - Neue REST-API unter `/api/v1` (Plugin „Api“): Produkte inkl. Varianten, Hersteller und Mitglieder lesen und ändern, Bestellungen lesen, Sofort-Bestellungen für ein Mitglied direkt für einen Abholtag anlegen und Abholtage verschieben. Anmeldung mit Bearer-Token, jede Änderung steht im Aktionsprotokoll. Beschreibung: [FORK.md](FORK.md).
 - Neue Rechte pro Benutzer (zusätzlich zur Gruppe) und API-Tokens. Verwaltung unter „Homepage-Verwaltung → API und Rechte“: Tokens laufen standardmäßig nach 12 Monaten ab („Kein Ablaufdatum“ ist möglich), pro App ein eigener Token, Anlegen und Widerrufen stehen im Aktionsprotokoll.
 - Adressbuch für das Handy: Kontaktdaten der Mitglieder als JSON, vCard und schreibgeschütztes CardDAV. Neue Einstellungen legen fest, welche Mitglieder enthalten sind (nur mit Einwilligung, alle außer Widerspruch, alle aktiven) und ob nur Mitglieder mit einer Bestellung in den letzten Monaten angezeigt werden.

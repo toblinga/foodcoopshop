@@ -153,6 +153,46 @@ class ListsControllerTest extends AppCakeTestCase
 
     }
 
+    public function testAccessOrderListWithoutCustomerInfo(): void
+    {
+        $this->changeManufacturer(4, 'order_list_without_customer_info', 1);
+        $this->exec('send_order_lists 2018-01-31');
+        $this->runAndAssertQueue();
+
+        $listPageUrl = $this->Slug->getOrderLists().'?dateFrom=02.02.2018';
+        $folder = Configure::read('app.folder_order_lists');
+        $path = $folder . DS . '2018' . DS . '02' . DS;
+        $getDownloadUrl = fn(string $pattern): string => Configure::read('app.slugHelper')->getOrderListDownloadRoute(
+            str_replace($folder, '', (string) current(glob($path . $pattern) ?: []))
+        );
+        $withoutCustomerInfoUrl = $getDownloadUrl('without_customer_info' . DS . '*_4_Bestellliste_Produkt_*.pdf');
+        $productUrl = $getDownloadUrl('*_4_Bestellliste_Produkt_*.pdf');
+        $customerUrl = $getDownloadUrl('*_4_Bestellliste_Mitglied_*.pdf');
+
+        $this->loginAsMeatManufacturer();
+        $this->get($listPageUrl);
+        $this->assertResponseContains('<b>1</b> Datensatz');
+        $this->assertResponseContains('without_customer_info');
+        $this->assertResponseNotContains('Bestellliste_Mitglied');
+        $this->get($withoutCustomerInfoUrl);
+        $this->assertResponseOk();
+        $this->assertContentType('pdf');
+        $this->get($productUrl);
+        $this->assertResponseCode(401);
+        $this->get($customerUrl);
+        $this->assertResponseCode(401);
+
+        $this->loginAsVegetableManufacturer();
+        $this->get($withoutCustomerInfoUrl);
+        $this->assertResponseCode(401);
+
+        $this->loginAsAdmin();
+        $this->get($listPageUrl);
+        $this->assertResponseContains('Bestellliste ohne Kundeninfo');
+        $this->get($withoutCustomerInfoUrl);
+        $this->assertResponseOk();
+    }
+
     /**
      * this method is not split up into separated test methods because
      * generating the pdfs for the test needs a lot of time

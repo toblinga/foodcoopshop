@@ -37,35 +37,43 @@ $html .= '</p>';
 $pdf->writeHTML($html, true, false, true, false, '');
 $pdf->Ln(5);
 
-$widths = [
-    33,
-    232,
-    45,
-    50,
-    144
-];
-$headers = [
-    __('Amount'),
-    __('Product'),
-    __('Price'),
-    __('Order_day'),
-    __('Member')
-];
+if (!empty($withoutCustomerInfo)) {
 
-if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
-    $widths[1] += $widths[2];
-    array_splice($widths, 2, 1);
-    array_splice($headers, 2, 1);
+    $pdf->renderOrderListWithoutCustomerInfo($results, [33, 471], [__('Amount'), __('Product')]);
+
+} else {
+
+    $widths = [
+        33,
+        232,
+        45,
+        50,
+        144
+    ];
+    $headers = [
+        __('Amount'),
+        __('Product'),
+        __('Price'),
+        __('Order_day'),
+        __('Member')
+    ];
+
+    if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
+        $widths[1] += $widths[2];
+        array_splice($widths, 2, 1);
+        array_splice($headers, 2, 1);
+    }
+    $pdf->renderDetailedOrderList($results, $widths, $headers, $groupType, false);
+
+    $pdf->addLastSumRow(
+        $headers,
+        $this->MyNumber->formatAsDecimal($sumAmount, 0),
+        null,
+        null,
+        (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') ? null : $this->MyNumber->formatAsDecimal($sumPriceIncl)),
+    );
+
 }
-$pdf->renderDetailedOrderList($results, $widths, $headers, $groupType, false);
-
-$pdf->addLastSumRow(
-    $headers,
-    $this->MyNumber->formatAsDecimal($sumAmount, 0),
-    null,
-    null,
-    (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') ? null : $this->MyNumber->formatAsDecimal($sumPriceIncl)),
-);
 
 $pdf->renderTable();
 

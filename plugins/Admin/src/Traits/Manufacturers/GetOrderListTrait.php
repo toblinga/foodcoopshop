@@ -60,6 +60,16 @@ trait GetOrderListTrait
             $isAnonymized = (bool) h($this->getRequest()->getQuery('isAnonymized'));
         }
 
+        $withoutCustomerInfo = false;
+        if ($type == 'product') {
+            $withoutCustomerInfo = match(true) {
+                !is_null($this->getRequest()->getQuery('withoutCustomerInfo')) => (bool) h($this->getRequest()->getQuery('withoutCustomerInfo')),
+                // explicitly requested list with clear names or anonymized names
+                !is_null($this->getRequest()->getQuery('isAnonymized')) => false,
+                default => (bool) $manufacturer->order_list_without_customer_info,
+            };
+        }
+
         $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
         $orderDetails = $orderDetailsTable->getOrderDetailsForOrderListPreview($pickupDayDbFormat);
         $orderDetails->where(['Products.id_manufacturer' => $manufacturerId]);
@@ -79,7 +89,7 @@ trait GetOrderListTrait
         $pdfFile = $this->getOrderListFilenameForWriteInline($manufacturerId, $manufacturer->name, $pickupDay, $typeString);
         $pdfWriter->setFilename($pdfFile);
 
-        $pdfWriter->prepareAndSetData($manufacturerId, $pickupDayDbFormat, [], $orderDetailIds, $isAnonymized);
+        $pdfWriter->prepareAndSetData($manufacturerId, $pickupDayDbFormat, [], $orderDetailIds, $isAnonymized, $withoutCustomerInfo);
         if (!empty($this->request->getQuery('outputType')) && $this->request->getQuery('outputType') == 'html') {
             return $this->response->withStringBody($pdfWriter->writeHtml());
         }

@@ -28,6 +28,7 @@ namespace App\Model\Entity;
         'active',
         'variable_member_fee',
         'anonymize_customers',
+        'order_list_without_customer_info',
         'send_product_sold_out_limit_reached_for_contact_person',
     ];
 
@@ -41,6 +42,7 @@ namespace App\Model\Entity;
         'active' => false,
         'variable_member_fee' => false,
         'anonymize_customers' => false,
+        'order_list_without_customer_info' => false,
         'send_product_sold_out_limit_reached_for_contact_person' => false,
     ];
 

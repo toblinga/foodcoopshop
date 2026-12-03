@@ -19,6 +19,7 @@ echo $this->element('pdf/order_list', [
     'groupType' => 'product',
     'groupTypeLabel' => __('product'),
     'results' => $productResults,
+    'withoutCustomerInfo' => $withoutCustomerInfo ?? false,
     'manufacturer' => isset($manufacturer) ? $manufacturer : [],
     'currentDateForOrderLists' => isset($currentDateForOrderLists) ? $currentDateForOrderLists : null
 ]);

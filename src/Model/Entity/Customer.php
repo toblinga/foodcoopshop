@@ -184,6 +184,14 @@ class Customer extends AppEntity implements IdentityInterface
         return (bool) $this->manufacturer->anonymize_customers;
     }
 
+    public function getManufacturerOrderListWithoutCustomerInfo(): bool
+    {
+        if (!$this->isManufacturer()) {
+            throw new \Exception('user is no manufacturer');
+        }
+        return (bool) $this->manufacturer->order_list_without_customer_info;
+    }
+
     public function getManufacturerVariableMemberFee(): ?int
     {
         if (!$this->isManufacturer()) {

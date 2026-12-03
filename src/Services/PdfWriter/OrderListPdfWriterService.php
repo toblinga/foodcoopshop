@@ -36,7 +36,7 @@ abstract class OrderListPdfWriterService extends PdfWriterService
      * @param list<int> $validOrderStates
      * @param list<int> $orderDetailIds
      */
-    public function prepareAndSetData(int $manufacturerId, string $pickupDay, array $validOrderStates, array $orderDetailIds, bool $isAnonymized): void
+    public function prepareAndSetData(int $manufacturerId, string $pickupDay, array $validOrderStates, array $orderDetailIds, bool $isAnonymized, bool $withoutCustomerInfo = false): void
     {
 
         $reflect = new \ReflectionClass($this);
@@ -47,6 +47,10 @@ abstract class OrderListPdfWriterService extends PdfWriterService
 
         if (!in_array($type, ['customer', 'product'])) {
             throw new \Exception('type not valid: ' . $type);
+        }
+
+        if ($withoutCustomerInfo && $type != 'product') {
+            throw new \Exception('order list without customer info is only available grouped by product');
         }
 
         $manufacturersTable = TableRegistry::getTableLocator()->get('Manufacturers');
@@ -76,7 +80,12 @@ abstract class OrderListPdfWriterService extends PdfWriterService
 
         $this->setSums($results);
 
+        if ($withoutCustomerInfo) {
+            $results = $manufacturersTable->groupOrderListByProductName($results);
+        }
+
         $preparedResults = [
+            'withoutCustomerInfo' => $withoutCustomerInfo,
             'manufacturer' => $manufacturer,
             'currentDateForOrderLists' => Configure::read('app.timeHelper')->getCurrentDateTimeForFilename(),
             'variableMemberFee' => $manufacturersTable->getOptionVariableMemberFee($manufacturer->variable_member_fee),

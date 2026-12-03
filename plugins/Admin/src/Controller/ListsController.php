@@ -165,8 +165,15 @@ class ListsController extends AdminAppController
             }
 
             $isAnonymized = $this->isAnonymized($name);
+            $isWithoutCustomerInfo = $this->isWithoutCustomerInfo($name);
 
             if ($this->identity->isManufacturer()) {
+                if ($this->identity->getManufacturerOrderListWithoutCustomerInfo() !== $isWithoutCustomerInfo) {
+                    continue;
+                }
+            }
+
+            if ($this->identity->isManufacturer() && !$isWithoutCustomerInfo) {
                 if ($this->identity->getManufacturerAnonymizeCustomers() && !$isAnonymized) {
                     continue;
                 }
@@ -194,15 +201,23 @@ class ListsController extends AdminAppController
                 $productListLink,
             1);
             
+            $customerLists = [];
             $listLabel = __('Order_list_with_clear_names');
             $listIcon = 'fa-eye';
             if ($isAnonymized) {
                 $listLabel = __('Anonymized_order_list');
                 $listIcon = 'fa-eye-slash';
             }
+            if ($isWithoutCustomerInfo) {
+                $listLabel = __('Order_list_without_customer_info');
+                $listIcon = 'fa-user-slash';
+            }
             if ($this->identity->isManufacturer()) {
                 $listLabel = __('Show_order_list');
                 $listIcon = 'fa-arrow-right';
+            }
+            if (!$isWithoutCustomerInfo) {
+                $customerLists[] = ['label' => $listLabel, 'link' => $customerListLink, 'icon' => $listIcon];
             }
             $files[] = [
                 'delivery_date' => $deliveryDate,
@@ -210,9 +225,7 @@ class ListsController extends AdminAppController
                 'product_lists' => [
                     ['label' => $listLabel, 'link' => $productListLink, 'icon' => $listIcon],
                 ],
-                'customer_lists' => [
-                    ['label' => $listLabel, 'link' => $customerListLink, 'icon' => $listIcon],
-                ],
+                'customer_lists' => $customerLists,
                 'generation_date' => $generationDate,
                 'manufacturer_id' => $manufacturerId,
                 'is_anonymized' => $isAnonymized,
@@ -255,6 +268,11 @@ class ListsController extends AdminAppController
         return (bool) preg_match('/anonymized/', $path);
     }
 
+    private function isWithoutCustomerInfo(string $path): bool
+    {
+        return basename(dirname($path)) === 'without_customer_info';
+    }
+
     public function getOrderList(): Response
     {
         $filenameWithPath = Configure::read('app.folder_order_lists') . DS . h($this->getRequest()->getQuery('file'));
@@ -266,6 +284,13 @@ class ListsController extends AdminAppController
                 $manufacturerId = $splittedFileName['manufacturerId'];
                 if ($manufacturerId != $this->identity->getManufacturerId()) {
                     throw new UnauthorizedException('manufacturer is not allowed to open order list of other manufacturers');
+                }
+                $isWithoutCustomerInfo = $this->isWithoutCustomerInfo($filenameWithPath);
+                if ($this->identity->getManufacturerOrderListWithoutCustomerInfo() !== $isWithoutCustomerInfo) {
+                    throw new UnauthorizedException('manufacturer is not allowed to open this type of order list');
+                }
+                if ($isWithoutCustomerInfo) {
+                    return $this->getFile($filenameWithPath);
                 }
                 if ($this->identity->getManufacturerAnonymizeCustomers() && !$this->isAnonymized($filenameWithPath)) {
                     throw new UnauthorizedException('manufacturer is not allowed to open order list with clear text data');

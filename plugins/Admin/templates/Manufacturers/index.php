@@ -250,7 +250,8 @@ foreach ($manufacturers as $manufacturer) {
         $orderListProductBaseLink = '/admin/manufacturers/getOrderListByProduct.pdf?manufacturerId=' . $manufacturer->id_manufacturer . '&pickupDay=' . $dateFrom;
         $testOrderListLinks = '<div class="generate-order-lists-tooltip">';
         $testOrderListLinks .= '<p><b>' . h($manufacturer->name) . '</b><br />';
-        $testOrderListLinks .= __('Anonymize_customers?') . ' <b>' . ($manufacturer->anonymize_customers ? __('yes') . ' <i class="fas fa-eye-slash ok"></i>' : __('no') . ' <i class="fas fa-eye ok"></i>') . '</b></p>';
+        $testOrderListLinks .= __('Anonymize_customers?') . ' <b>' . ($manufacturer->anonymize_customers ? __('yes') . ' <i class="fas fa-eye-slash ok"></i>' : __('no') . ' <i class="fas fa-eye ok"></i>') . '</b><br />';
+        $testOrderListLinks .= __('Order_list_without_customer_info?') . ' <b>' . ($manufacturer->order_list_without_customer_info ? __('yes') . ' <i class="fas fa-user-slash ok"></i>' : __('no')) . '</b></p>';
         $testOrderListLinks .= $this->Html->link(
             '<i class="fas fa-eye ok"></i> ' . __('Order_list_with_clear_names') . ' - ' . __('grouped_by_product'),
             $orderListProductBaseLink . '&isAnonymized=0',
@@ -264,6 +265,16 @@ foreach ($manufacturers as $manufacturer) {
         $testOrderListLinks .= $this->Html->link(
             '<i class="fas fa-eye-slash ok"></i> ' . __('Anonymized_list') . ' - ' . __('grouped_by_product'),
             $orderListProductBaseLink . '&isAnonymized=1',
+            [
+                'class' => 'btn btn-outline-light',
+                'style' => 'margin-bottom:5px;',
+                'target' => '_blank',
+                'escape' => false,
+        ]);
+        $testOrderListLinks .= '<br />';
+        $testOrderListLinks .= $this->Html->link(
+            '<i class="fas fa-user-slash ok"></i> ' . __('Order_list_without_customer_info') . ' - ' . __('grouped_by_product'),
+            $orderListProductBaseLink . '&withoutCustomerInfo=1',
             [
                 'class' => 'btn btn-outline-light',
                 'style' => 'margin-bottom:15px;',

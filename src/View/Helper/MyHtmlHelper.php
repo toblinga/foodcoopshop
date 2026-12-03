@@ -985,11 +985,13 @@ class MyHtmlHelper extends HtmlHelper
         return $string;
     }
 
-    public function getOrderListLink(string $manufacturerName, int $manufacturerId, string $deliveryDay, string $groupTypeLabel, string $currentDate, bool $isAnonymized): string
+    public function getOrderListLink(string $manufacturerName, int $manufacturerId, string $deliveryDay, string $groupTypeLabel, string $currentDate, bool $isAnonymized, bool $withoutCustomerInfo = false): string
     {
         $url = Configure::read('app.folder_order_lists');
         $url .= DS . date('Y', strtotime($deliveryDay)) . DS . date('m', strtotime($deliveryDay)) . DS;
-        if ($isAnonymized) {
+        if ($withoutCustomerInfo) {
+            $url .= 'without_customer_info' . DS;
+        } elseif ($isAnonymized) {
             $url .= 'anonymized' . DS;
         }
         $url .= $deliveryDay . '_' . StringComponent::slugify($manufacturerName) . '_' . $manufacturerId . __('_Order_list_filename_') . $groupTypeLabel . '_' . StringComponent::slugify(Configure::read('appDb.FCS_APP_NAME')) . '-' . $currentDate . '.pdf';

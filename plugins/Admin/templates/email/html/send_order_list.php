@@ -29,7 +29,11 @@ use Cake\Core\Configure;
     <tr>
         <td>
 
-            <p><?php echo __('please_find_two_order_lists_attached_for_the_next_delivery_(grouped_by_product_and_member).'); ?></p>
+            <?php if ($manufacturer->order_list_without_customer_info) { ?>
+                <p><?php echo __('please_find_the_order_list_attached_for_the_next_delivery_(grouped_by_product).'); ?></p>
+            <?php } else { ?>
+                <p><?php echo __('please_find_two_order_lists_attached_for_the_next_delivery_(grouped_by_product_and_member).'); ?></p>
+            <?php } ?>
 
             <p>
                 <b><?php echo __('Your_personal_manufacturer_panel'); ?>: </b> <a href="<?php echo Configure::read('App.fullBaseUrl'); ?>/admin"><?php echo Configure::read('App.fullBaseUrl'); ?>/admin</a>

@@ -227,6 +227,7 @@ class ManufacturersControllerTest extends AppCakeTestCase
             'variable_member_fee' => 50,
             'id_customer' => 92,
             'anonymize_customers' => APP_ON,
+            'order_list_without_customer_info' => APP_ON,
         ];
 
         // admin-only fields are sent nested and on top level (merged by the marshaller)
@@ -246,6 +247,7 @@ class ManufacturersControllerTest extends AppCakeTestCase
         $this->assertEquals(0, $manufacturer->variable_member_fee);
         $this->assertEquals(88, $manufacturer->id_customer);
         $this->assertEquals(APP_OFF, $manufacturer->anonymize_customers);
+        $this->assertEquals(APP_OFF, $manufacturer->order_list_without_customer_info);
     }
 
     public function testEditOptionsNoDeliveryDays(): void

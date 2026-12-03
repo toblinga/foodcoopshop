@@ -248,6 +248,11 @@ echo '<h2>'.__('Visibility_of_the_products').'</h2>';
         'type' => 'checkbox',
         'escape' => false
         ]);
+        echo $this->Form->control('Manufacturers.order_list_without_customer_info', [
+        'label' => __('Order_list_without_customer_info?').' <span class="after small">'.__('The_manufacturer_only_receives_the_order_list_grouped_by_product_with_amount_and_product_name.').'</span>',
+        'type' => 'checkbox',
+        'escape' => false
+        ]);
     }
 
     echo $this->Form->control('Manufacturers.min_order_value', [

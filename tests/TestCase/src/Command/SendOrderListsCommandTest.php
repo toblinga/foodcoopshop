@@ -102,6 +102,75 @@ class SendOrderListsCommandTest extends AppCakeTestCase
 
     }
 
+    public function testSendOrderListsWithoutCustomerInfo(): void
+    {
+
+        // option has priority over anonymize_customers
+        $this->changeManufacturer(4, 'anonymize_customers', 1);
+        $this->changeManufacturer(4, 'order_list_without_customer_info', 1);
+
+        $this->exec('send_order_lists 2018-01-31');
+        $this->runAndAssertQueue();
+
+        $meatManufacturerMessage = null;
+        foreach (TestEmailTransport::getMessages() as $message) {
+            if (in_array(Configure::read('test.loginEmailMeatManufacturer'), $message->getTo())) {
+                $meatManufacturerMessage = $message;
+            }
+        }
+        $this->assertNotNull($meatManufacturerMessage);
+
+        $body = $meatManufacturerMessage->getBodyHtml();
+        $this->assertStringContainsString('im Anhang findest du die Bestellliste (gruppiert nach Produkt)', $body);
+        $this->assertStringNotContainsString('zwei Bestelllisten', $body);
+
+        // only one attachment, the list grouped by member is not sent
+        $attachments = $meatManufacturerMessage->getAttachments();
+        $this->assertCount(1, $attachments);
+        $attachment = reset($attachments);
+        $this->assertIsArray($attachment);
+        $this->assertStringContainsString('_Bestellliste_Produkt_', (string) key($attachments));
+
+        $path = Configure::read('app.folder_order_lists') . DS . '2018' . DS . '02';
+        $files = glob($path . DS . 'without_customer_info' . DS . '*.pdf') ?: [];
+        $this->assertCount(1, $files);
+        $this->assertEquals(file_get_contents(current($files)), base64_decode(implode('', (array) $attachment['data'])));
+        $this->assertCount(0, glob($path . DS . 'anonymized' . DS . '*_4_Bestellliste_*.pdf'));
+
+    }
+
+    public function testContentOfOrderListWithoutCustomerInfo(): void
+    {
+        $this->loginAsSuperadmin();
+        $url = '/admin/manufacturers/getOrderListByProduct.pdf?manufacturerId=4&pickupDay=02.02.2018&outputType=html';
+
+        // default: no option set
+        $this->get($url);
+        $this->assertResponseContains('Demo Superadmin');
+        $this->assertResponseContains('Gesamtsumme');
+
+        $assertWithoutCustomerInfo = function(): void {
+            $this->assertResponseContains('Demo Fleisch-Hersteller: Bestellliste gruppiert nach Produkt');
+            $this->assertResponseContains('1x</td>');
+            foreach (['Demo Superadmin', 'D.S. - ID 92', 'Mitglied', 'Bestelltag', 'Preis', 'Gesamtsumme'] as $notExpected) {
+                $this->assertResponseNotContains($notExpected);
+            }
+        };
+
+        // explicitly requested
+        $this->get($url . '&withoutCustomerInfo=1');
+        $assertWithoutCustomerInfo();
+
+        // setting of manufacturer
+        $this->changeManufacturer(4, 'order_list_without_customer_info', 1);
+        $this->get($url);
+        $assertWithoutCustomerInfo();
+
+        // explicitly requested list with clear names
+        $this->get($url . '&isAnonymized=0');
+        $this->assertResponseContains('Demo Superadmin');
+    }
+
     public function testSendOrderListsIfMoreOrdersAvailable(): void
     {
         $cronjobRunDay = '2018-01-31';
@@ -525,6 +594,15 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         $expectedResult = file_get_contents(TESTS . 'config' . DS . 'data' . DS . 'orderListByProductWithPricePerUnit.html');
         $expectedResult = $this->getCorrectedLogoPathInHtmlForPdfs($expectedResult);
         $this->assertResponseContains($expectedResult);
+
+        $this->get('/admin/manufacturers/getOrderListByProduct.pdf?manufacturerId=5&pickupDay=22.02.2019&withoutCustomerInfo=1&outputType=html');
+        $this->assertResponseContains(
+            '<td style="border:0.1mm solid #000;" align="right" width="33">3x</td><td style="border:0.1mm solid #000;" width="471">Artischocke : Stück</td></tr>' .
+            '<tr style="font-weight:normal;background-color:#ffffff;"><td style="border:0.1mm solid #000;" align="right" width="33">3x</td><td style="border:0.1mm solid #000;" width="471">Lagerprodukt 2, 3' . "\u{00A0}" . 'kg</td></tr>' .
+            '<tr style="font-weight:normal;background-color:#ffffff;"><td style="border:0.1mm solid #000;" align="right" width="33">6x</td><td style="border:0.1mm solid #000;" width="471">Lagerprodukt mit Varianten, 3' . "\u{00A0}" . 'kg</td></tr></table>'
+        );
+        $this->assertResponseNotContains('Demo Mitglied');
+        $this->assertResponseNotContains('Demo Superadmin');
 
         $this->get('/admin/manufacturers/getOrderListByCustomer.pdf?manufacturerId=5&pickupDay=22.02.2019&outputType=html');
         $expectedResult = file_get_contents(TESTS . 'config' . DS . 'data' . DS . 'orderListByCustomerWithPricePerUnit.html');
