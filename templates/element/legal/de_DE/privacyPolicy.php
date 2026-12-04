@@ -58,7 +58,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <ul>
   <li>Browsertyp und verwendete Version</li>
   <li>Betriebssystem des aufrufenden Gerätes</li>
-  <li>IP-Adresse des aufrufenden Gerätes</li>
+  <li>IP-Adresse des aufrufenden Gerätes (wird vom Webserver nur anonymisiert gespeichert: bei IPv4 wird der letzte Zahlenblock durch einen Zufallswert ersetzt, bei IPv6 werden die letzten 88 Bit anonymisiert)</li>
   <li>Datum und Uhrzeit des Zugriffs</li>
   <li>Webseiten, von denen das System des Nutzers auf unsere Seite gelangt</li>
   <li>Adresse der abgerufenen Seite/Datei</li>
@@ -71,7 +71,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p><b>3.1.3 Zweck</b></p>
 <p>Die vorübergehende Speicherung der IP-Adresse ist notwendig, um die Auslieferung der Webseite an den Rechner des Nutzers zu ermöglichen. Die Speicherung in Logfiles stellt die Funktionsfähigkeit der Webseite sicher, dient der Optimierung und der Sicherheit unserer Systeme. Eine personenbezogene Auswertung zu Marketingzwecken findet nicht statt. Darin liegt auch unser berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO.</p>
 <p><b>3.1.4 Dauer</b></p>
-<p>Die Daten werden gelöscht, sobald sie für den Zweck ihrer Erhebung nicht mehr erforderlich sind. Die Logfiles werden nach 30 Tagen gelöscht. In begründeten Einzelfällen können Auszüge länger gespeichert werden, soweit das zur Abwehr von Angriffen oder zur Durchsetzung von Rechtsansprüchen nötig ist.</p>
+<p>Die Daten werden gelöscht, sobald sie für den Zweck ihrer Erhebung nicht mehr erforderlich sind. Die Zugriffs- und Fehlerprotokolle des Webservers werden nach 7 Tagen gelöscht. Sicherungskopien, in denen sie enthalten sind, werden verschlüsselt gespeichert und nach 14 Tagen gelöscht. Die Protokolle der Shop-Software werden nach 30 Tagen gelöscht. Aus den anonymisierten Protokollen erstellte Zugriffsstatistiken enthalten keine personenbezogenen Daten und werden ohne zeitliche Begrenzung aufbewahrt. In begründeten Einzelfällen können Auszüge länger gespeichert werden, soweit das zur Abwehr von Angriffen oder zur Durchsetzung von Rechtsansprüchen nötig ist.</p>
 <p><b>3.1.5 Widerspruch</b></p>
 <p>Sie können aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einlegen. Wir prüfen Ihren Widerspruch nach Art. 21 DSGVO.</p>
 
