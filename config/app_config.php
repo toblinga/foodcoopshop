@@ -175,8 +175,13 @@ return [
         'sliderImageSizes' => [
             '908' => ['suffix' => '-slider'], // detail AND lightbox
         ],
+        // Startseiten-Bloecke: 500 px fuer normale Bildschirme, groessere Stufen fuer hochaufloesende
+        // Bildschirme (Retina/Handy, per srcset). '-block' muss zuletzt stehen: saveUploadedImage gibt den
+        // Dateinamen der letzten Groesse zurueck, und die Startseite sucht die SVG-Zeichnung neben '-block'.
         'blockImageSizes' => [
-            '500' => ['suffix' => '-block', 'scaleDown' => true],
+            '1500' => ['suffix' => '-block-1500', 'scaleDown' => true, 'quality' => 85],
+            '1000' => ['suffix' => '-block-1000', 'scaleDown' => true, 'quality' => 85],
+            '500' => ['suffix' => '-block', 'scaleDown' => true, 'quality' => 90],
         ],
         'tmpUploadImagesDir' => DS . 'tmp' . DS . 'images',
         'tmpUploadFilesDir' => DS . 'tmp' . DS . 'files',

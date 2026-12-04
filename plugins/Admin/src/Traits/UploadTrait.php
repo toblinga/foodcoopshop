@@ -41,7 +41,7 @@ trait UploadTrait
     }
 
     /**
-    * @param array<string, array{suffix: string, scaleDown?: bool}> $imageSizes
+    * @param array<string, array{suffix: string, scaleDown?: bool, quality?: int}> $imageSizes
      */
     protected function saveUploadedImage(
         int $imageId,
@@ -83,7 +83,7 @@ trait UploadTrait
             if ($saveAsWebp) {
                 $image->encode(new WebpEncoder(quality: 75))->save($thumbsFileName);
             } else {
-                $image->save($thumbsFileName, quality: 100);
+                $image->save($thumbsFileName, quality: $options['quality'] ?? 100);
             }
         }
 
