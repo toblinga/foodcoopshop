@@ -73,7 +73,14 @@ if (!empty($homeBlocks)) {
                             if (str_ends_with($blockSvgPath, '.svg') && is_file(WWW_ROOT . ltrim($blockSvgPath, '/'))) {
                                 echo '<span class="home-block-drawing" aria-hidden="true" style="--drawing:url(' . h($blockSvgPath) . ')"></span>';
                             } else {
-                                echo $this->Html->image($blockImageSrc);
+                                $blockImageOptions = [];
+                                $blockImageSrcset = $this->Html->getBlockImageSrcset($block);
+                                if ($blockImageSrcset !== '') {
+                                    // Desktop: Bild max. 500 px breit (bzw. 45 % bei schmalem Fenster), Handy: volle Breite
+                                    $blockImageOptions['srcset'] = $blockImageSrcset;
+                                    $blockImageOptions['sizes'] = !empty($isMobile) ? '100vw' : '(max-width: 1110px) 45vw, 500px';
+                                }
+                                echo $this->Html->image($blockImageSrc, $blockImageOptions);
                             }
                             $imageCredit = trim((string)($block->image_credit ?? ''));
                             if ($imageCredit !== '') {

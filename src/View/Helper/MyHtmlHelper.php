@@ -793,6 +793,39 @@ class MyHtmlHelper extends HtmlHelper
         return $this->prepareAsUrl($urlPrefix . $imageFilename);
     }
 
+    /**
+     * srcset fuer ein Startseiten-Blockbild aus allen vorhandenen Groessen (app.blockImageSizes).
+     * Breitenangabe aus der echten Datei, damit kleinere Originale (scaleDown) nicht doppelt erscheinen.
+     * Leerer String, wenn nur eine Groesse vorhanden ist (z. B. Bild vor der Umstellung hochgeladen).
+     */
+    public function getBlockImageSrcset(Block $block): string
+    {
+        $thumbsPath = $this->getBlockThumbsPath();
+        $urlPrefix = Configure::read('app.uploadedImagesDir') . DS . 'blocks' . DS;
+
+        $candidates = [];
+        foreach (Configure::read('app.blockImageSizes') as $options) {
+            $imageFilename = $this->getImageFile($thumbsPath, $block->id . $options['suffix']);
+            if (is_null($imageFilename) || !file_exists($thumbsPath . DS . $imageFilename)) {
+                continue;
+            }
+            $imageInfo = @getimagesize($thumbsPath . DS . $imageFilename);
+            if ($imageInfo === false || $imageInfo[0] <= 0) {
+                continue;
+            }
+            $width = (int) $imageInfo[0];
+            if (!isset($candidates[$width])) {
+                $candidates[$width] = $this->prepareAsUrl($urlPrefix . $imageFilename) . ' ' . $width . 'w';
+            }
+        }
+
+        if (count($candidates) < 2) {
+            return '';
+        }
+        ksort($candidates);
+        return implode(', ', $candidates);
+    }
+
     public function getImageFile(string $thumbsPath, string $filenameWithoutExtension): string|null
     {
         $imageFilename = null;
