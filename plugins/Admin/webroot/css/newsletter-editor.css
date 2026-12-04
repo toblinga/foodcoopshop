@@ -70,7 +70,7 @@
 .app.pal-collapsed { --pal-w: 0px; }
 .app.props-collapsed { --props-w: 0px; }
 .app.pal-collapsed .palette, .app.props-collapsed .props { display: none; }
-.props-close { display: none; }
+.nl-app .props-close { display: none; }
 .save-status.ok::before { content: "✓ "; color: var(--ok); }
 .save-status.err { color: var(--err); }
 
@@ -294,7 +294,7 @@ button.check-item:hover { border-color: var(--brand); }
     }
 }
 @media (max-width: 1279px) {
-    .props-close { display: inline-flex; float: right; position: sticky; top: 0; z-index: 2; margin: -6px -8px 0 6px; background: #fff; font-size: 24px; }
+    .nl-app .props-close { display: inline-flex; float: right; position: sticky; top: 0; z-index: 2; margin: -6px -8px 0 6px; background: #fff; font-size: 24px; }
     .props-head .icon-btn { display: none; }
 }
 @media (max-width: 1250px) {
