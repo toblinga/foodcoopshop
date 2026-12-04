@@ -1129,7 +1129,7 @@ msgid "Configuration_subtext_FCS_NETWORK_PLUGIN_ENABLED"
 msgstr "<a href=\"https://foodcoopshop.github.io/netzwerk-modul\" target=\"_blank\">Infos zum Netzwerk-Modul</a>"
 
 msgid "Configuration_subtext_FCS_NEWSLETTER_ENABLED"
-msgstr "Mitglieder können sich bei der Registrierung für den Newsletter anmelden. <a href=\"https://foodcoopshop.github.io/de/mitglieder.html#newsletter-funktion\" target=\"_blank\">Mehr Infos</a>"
+msgstr "Anmeldung zum Newsletter über die Startseite, die Seite /newsletter und das Kundenkonto (mit Bestätigungsmail). Aus: Die Newsletter-Seiten liefern 404, auf der Startseite erscheint kein Anmeldeblock. <a href=\"https://foodcoopshop.github.io/de/mitglieder.html#newsletter-funktion\" target=\"_blank\">Mehr Infos</a>"
 
 msgid "Configuration_subtext_FCS_NO_DELIVERY_DAYS_GLOBAL"
 msgstr "Hier können lieferfreie Tage (z.B. Feiertage) für die gesamte Foodcoop festgelegt werden."
@@ -6034,7 +6034,7 @@ msgid "Configuration_text_FCS_MAIL_TRANSPORT"
 msgstr "Mailweg für alle E-Mails"
 
 msgid "Configuration_subtext_FCS_MAIL_TRANSPORT"
-msgstr "Eigener SMTP = EmailTransport „default“, Relay = EmailTransport „relay“ (Zugangsdaten in credentials.php), Amazon SES = EmailTransport „ses“ (Einstellungen FCS_SES_*). Gilt für alle Mails (Bestellungen, Erinnerungen, Passwort, Newsletter)."
+msgstr "Empfohlen: Scaleway Transactional Email (Mailweg „tem“, Einstellungen FCS_TEM_*). Weitere Wahl: Eigener SMTP = EmailTransport „default“, Relay = EmailTransport „relay“ (Zugangsdaten in credentials.php), Amazon SES = EmailTransport „ses“ (Einstellungen FCS_SES_*). Gilt für alle Mails (Bestellungen, Erinnerungen, Passwort, Newsletter, Testmails)."
 
 msgid "Mail_transport_own_smtp"
 msgstr "Eigener SMTP"

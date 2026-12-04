@@ -64,6 +64,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - API: keine CORS-Header, Rechteprüfung jeder Route per Test abgesichert, ungültige Datumsangaben ergeben Fehler 422 statt 500, Superadmin- und Admin-Konten sind über die API nicht änderbar, `is_api_user` ist über Registrierung und Profil nicht setzbar.
 - CardDAV-Abrufe mit Kontaktdaten werden protokolliert.
 - Header-Promo-Text wird mit HTMLPurifier gefiltert.
+- Neue Datenschutzerklärung (de_DE) als eine Seite: Hosting bei Hetzner (mit AV-Vertrag), Mailversand über Amazon SES (Region eu-north-1, ohne Klick- und Öffnungs-Tracking), Newsletter, Adressbuch (vCard/CardDAV), helloCash, Matomo, Cookies und Speicherdauer der Logfiles.
 - Fixes aus dem Security-Review vor dem Go-live:
   - Admin-Konten lassen sich über die API nicht mehr sperren oder entsperren.
   - Der Linkcheck im Newsletter-Spamcheck ruft nur noch öffentliche Adressen auf und prüft jede Weiterleitung einzeln. Interne Adressen werden nicht abgerufen.
