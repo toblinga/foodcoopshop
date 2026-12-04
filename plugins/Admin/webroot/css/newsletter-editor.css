@@ -70,6 +70,7 @@
 .app.pal-collapsed { --pal-w: 0px; }
 .app.props-collapsed { --props-w: 0px; }
 .app.pal-collapsed .palette, .app.props-collapsed .props { display: none; }
+.props-close { display: none; }
 .save-status.ok::before { content: "✓ "; color: var(--ok); }
 .save-status.err { color: var(--err); }
 
@@ -281,6 +282,21 @@ button.check-item:hover { border-color: var(--brand); }
     /* Kopfleiste einzeilig halten: Rueckgaengig/Wiederholen und Leisten-Knoepfe nur mit Symbol (Text als Tooltip) */
     #btn-undo span, #btn-redo span, .panel-toggles .tbtn span, #device button span { display: none; }
 }
+/* Unter 1280 px passen Palette (210) + Panel (290) + Abstaende (156) + Mail (600) nicht nebeneinander:
+   das Einstellungs-Panel schwebt rechts ueber der Mail, die Mitte behaelt ihre Breite. Kein Hintergrund-Abdunkeln,
+   Klicks auf die Mail waehlen weiter Bausteine aus. */
+@media (max-width: 1279px) and (min-width: 981px) {
+    .app { position: relative; --props-w: 0px; }
+    .props {
+        position: absolute; grid-row: 2; grid-column: 1 / -1; top: 0; right: 0; bottom: 0;
+        width: 330px; max-width: 85%; z-index: 25;
+        box-shadow: -14px 0 34px rgba(60, 20, 10, .2);
+    }
+}
+@media (max-width: 1279px) {
+    .props-close { display: inline-flex; float: right; position: sticky; top: 0; z-index: 2; margin: -6px -8px 0 6px; background: #fff; font-size: 24px; }
+    .props-head .icon-btn { display: none; }
+}
 @media (max-width: 1250px) {
     .tbtn span { display: none; }
     .tbtn.primary span { display: inline; }
@@ -294,9 +310,12 @@ button.check-item:hover { border-color: var(--brand); }
     .blk-tools { left: auto; right: 4px; top: 4px; margin: 0; flex-direction: row; }
     .blk-name { right: auto; left: 4px; top: 4px; margin: 0; }
     .props { border-left: 0; border-top: 1px solid var(--line); }
-    /* untereinander ist Platz genug: Einstellungen immer zeigen, nur die Bausteine-Leiste ist einklappbar */
-    .app.props-collapsed .props { display: block; }
-    #btn-props { display: none; }
+    /* Handy/Tablet hochkant: Einstellungen als Blatt von unten (statt ganz unten unter der Mail) */
+    .props {
+        position: fixed; left: 0; right: 0; bottom: 0; max-height: 58vh; overflow-y: auto; z-index: 60;
+        border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .2); padding-top: 12px;
+    }
+    .app:not(.props-collapsed) .stage { padding-bottom: 60vh; }
     .nl-modal.full { height: auto; }
     .preview-main { flex-direction: column; }
     .check-panel { width: auto; }

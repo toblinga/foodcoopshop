@@ -48,7 +48,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Webansicht jedes Newsletters über einen signierten Link, Archiv-Import bestehender Newsletter (`newsletter import_archive`).
 - Spam- und Qualitätscheck vor dem Versand (u. a. DKIM, Links, Platzhalter) und Größenprüfung mit Warnung und Versandstopp.
 - Zustell-Rückmeldungen von Amazon SES (Bounces, Beschwerden) über den Endpunkt `/ses/events` mit Signaturprüfung: Adressen werden gesperrt, beim Versand übersprungen und können in der Abonnent:innen-Liste wieder entsperrt werden. Neue Admin-Seite „Rückmeldungen“ mit Filtern.
-- Kampagnen-Editor im Vollbild (ohne Admin-Menü und Newsletter-Reiter). Bausteine-Leiste und Einstellungen lassen sich ein- und ausklappen, damit die Mail ganz zu sehen ist; beim Klick auf einen Baustein gehen die Einstellungen von selbst auf.
+- Kampagnen-Editor im Vollbild (ohne Admin-Menü und Newsletter-Reiter). Bausteine-Leiste und Einstellungen lassen sich ein- und ausklappen, damit die Mail ganz zu sehen ist; beim Klick auf einen Baustein gehen die Einstellungen von selbst auf. Auf kleineren Bildschirmen schweben die Einstellungen über der Mail (am Handy als Blatt von unten), damit die Mail nicht schmäler wird.
 
 ### E-Mail
 - Amazon SES als wählbarer Mailweg (über SMTP, Zugangsdaten in den Einstellungen, Passwort verschlüsselt gespeichert und im Admin verborgen). Fehlen Angaben, wird auf den Standard-Mailweg zurückgefallen.
