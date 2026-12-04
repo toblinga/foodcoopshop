@@ -191,7 +191,6 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <h3>3.9 Web-Analyse mit Matomo</h3>
 <p>Zur statistischen Auswertung der Nutzung der Webseite setzen wir Matomo ein. Matomo wird von uns selbst betrieben. Die Daten werden anonym verarbeitet und nicht an Dritte weitergegeben.</p>
 <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in der Auswertung zur Verbesserung der Webseite.</p>
-<p>[PRÜFEN: Matomo-Bestätigung, falls nötig]</p>
 
 <h3>3.10 Postwerbung und Ihr Widerspruchsrecht</h3>
 <p>Darüber hinaus behalten wir uns vor, Ihren Vor- und Nachnamen sowie Ihre Postanschrift für eigene Werbezwecke zu nutzen, z. B. zur Zusendung von interessanten Angeboten und Informationen zu unseren Produkten per Briefpost. Dies dient der Wahrung unserer im Rahmen einer Interessensabwägung überwiegenden berechtigten Interessen an einer werblichen Ansprache unserer Kunden gemäß Art. 6 Abs. 1 lit. f DSGVO.</p>
