@@ -77,8 +77,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 
 <h3>3.2 Hosting</h3>
 <p>Die Webseite wird ausschließlich bei Hetzner gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
-<p>[PRÜFEN: Umstellungsdatum und Auftragsverarbeitungsvertrag Hetzner]</p>
-<p>[PRÜFEN: bisheriger Hosting-Anbieter velogrid GmbH, gilt bis zum Umstellungsdatum]</p>
+<p>Mit Hetzner besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO.</p>
 
 <h3>3.3 E-Mail-Kontakt</h3>
 <p><b>3.3.1 Beschreibung</b></p>
