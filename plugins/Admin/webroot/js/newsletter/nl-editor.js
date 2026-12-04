@@ -149,7 +149,9 @@
             check: '<path d="M4 12l5 5L20 6"/>',
             mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
             send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
-            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+            panelRight: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'
         }[n] || '';
         var fill = n === 'grip' ? 'currentColor' : 'none';
         return '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + fill + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -519,6 +521,11 @@
         var panel = $('#props');
         panel.innerHTML = '';
         var b = S.selectedId ? blockById(S.selectedId) : null;
+        syncPanels();
+        // Schliessen-Knopf fuer das schwebende Panel (nur auf schmalen Bildschirmen sichtbar, siehe CSS)
+        var closeProp = h('button', { type: 'button', class: 'icon-btn props-close', title: 'Einstellungen schließen', 'aria-label': 'Einstellungen schließen' }, '&times;');
+        closeProp.addEventListener('click', closeProps);
+        panel.appendChild(closeProp);
         if (!b) { renderCampaignPanel(panel); return; }
         var def = BL.DEFS[b.type];
         var head = h('div', { class: 'props-head' }, '<span class="props-ico">' + BL.icon(b.type) + '</span><div><small>Baustein</small><h2>' + esc(def.label) + '</h2></div>');
@@ -1113,6 +1120,92 @@
         })();
     }
 
+    // ------------------------------------------------- Seitenleisten ein-/ausklappen
+
+    /*
+     * Bausteine-Palette (links) und Einstellungen (rechts) lassen sich einklappen, damit die Mail
+     * in der Mitte Platz hat. Der Wunsch wird im Browser gemerkt (localStorage), getrennt fuer breite
+     * und schmale Bildschirme.
+     * Ab 1280 px steht das Einstellungs-Panel neben der Mail. Darunter passen Palette (210 px), Panel (290 px),
+     * Abstaende (156 px) und die 600 px breite Mail nicht mehr nebeneinander: dann schwebt das Panel rechts
+     * ueber der Mail (bis 980 px) bzw. ist am Handy ein Blatt von unten (Bottom-Sheet). Schmal ist es anfangs zu.
+     * Ist das Panel zu und wird ein Baustein angeklickt, geht es von selbst auf, solange der Baustein
+     * ausgewaehlt ist; nach dem Abwaehlen (Esc, x) wieder zu.
+     * Klappt man es bei ausgewaehltem Baustein selbst zu, bleibt es fuer diesen Baustein zu.
+     */
+    var PANEL_KEYS = { pal: 'lsnl.ui.palette', props: 'lsnl.ui.props', propsNarrow: 'lsnl.ui.props.narrow' };
+    var UI = { pal: true, props: true, dismissedFor: null, scrolledFor: null };
+    var narrowMq = window.matchMedia ? window.matchMedia('(max-width: 1279px)') : null;
+    var sheetMq = window.matchMedia ? window.matchMedia('(max-width: 980px)') : null;
+
+    function isNarrow() { return !!(narrowMq && narrowMq.matches); }
+    function propsKey() { return isNarrow() ? PANEL_KEYS.propsNarrow : PANEL_KEYS.props; }
+    function readPanelPref(key, fallback) {
+        try { var v = localStorage.getItem(key); return v === null ? fallback : v !== 'closed'; } catch (e) { return fallback; }
+    }
+    function writePanelPref(key, open) {
+        try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (e) { /* */ }
+    }
+    function propsVisible() {
+        return UI.props || (!!S.selectedId && S.selectedId !== UI.dismissedFor);
+    }
+    /** Panel zu (Knopf x im schwebenden Panel, Esc auf schmalen Bildschirmen). */
+    function closeProps() {
+        UI.props = false;
+        writePanelPref(propsKey(), false);
+        if (S.selectedId) { select(null); } else { syncPanels(); }
+    }
+    /** Am Handy: angeklickten Baustein nach oben holen, damit das Blatt von unten ihn nicht verdeckt. */
+    function keepSelectedVisible() {
+        if (!(sheetMq && sheetMq.matches) || !S.selectedId || UI.scrolledFor === S.selectedId) return;
+        UI.scrolledFor = S.selectedId;
+        var el = $('.blk[data-id="' + S.selectedId + '"]');
+        if (!el) return;
+        var top = el.getBoundingClientRect().top;
+        if (top > window.innerHeight * 0.3 || top < 0) window.scrollBy({ top: top - 70, behavior: 'smooth' });
+    }
+    function syncPanels() {
+        var app = $('.nl-app');
+        if (!app) return;
+        if (UI.dismissedFor !== S.selectedId) UI.dismissedFor = null; // anderer Baustein gewaehlt: wieder automatisch aufklappen
+        if (!S.selectedId) UI.scrolledFor = null;
+        var props = propsVisible();
+        app.classList.toggle('pal-collapsed', !UI.pal);
+        app.classList.toggle('props-collapsed', !props);
+        var bp = $('#btn-pal'), bs = $('#btn-props');
+        if (bp) { bp.classList.toggle('on', UI.pal); bp.setAttribute('aria-expanded', String(UI.pal)); bp.title = UI.pal ? 'Bausteine ausblenden' : 'Bausteine einblenden'; }
+        if (bs) { bs.classList.toggle('on', props); bs.setAttribute('aria-expanded', String(props)); bs.title = props ? 'Einstellungen ausblenden' : 'Einstellungen einblenden'; }
+        if (props) setTimeout(keepSelectedVisible, 30);
+    }
+    function bindPanels() {
+        UI.pal = readPanelPref(PANEL_KEYS.pal, true);
+        UI.props = readPanelPref(propsKey(), !isNarrow());
+        $('#btn-pal').innerHTML = svg('panelLeft') + '<span>Bausteine</span>';
+        $('#btn-props').innerHTML = svg('panelRight') + '<span>Einstellungen</span>';
+        $('#btn-pal').addEventListener('click', function () {
+            UI.pal = !UI.pal;
+            writePanelPref(PANEL_KEYS.pal, UI.pal);
+            syncPanels();
+        });
+        $('#btn-props').addEventListener('click', function () {
+            if (propsVisible()) {
+                UI.props = false;
+                UI.dismissedFor = S.selectedId;
+            } else {
+                UI.props = true;
+                UI.dismissedFor = null;
+            }
+            writePanelPref(propsKey(), UI.props);
+            syncPanels();
+        });
+        // Fenster breiter/schmaler gezogen: gemerkten Zustand fuer die neue Breite nehmen
+        if (narrowMq) {
+            var onMq = function () { UI.props = readPanelPref(propsKey(), !isNarrow()); UI.dismissedFor = null; syncPanels(); };
+            if (narrowMq.addEventListener) narrowMq.addEventListener('change', onMq); else if (narrowMq.addListener) narrowMq.addListener(onMq);
+        }
+        syncPanels();
+    }
+
     // ------------------------------------------------------------------- Start
 
     function setDevice(d) {
@@ -1149,7 +1242,10 @@
                 else if ((k === 'y' || (k === 'z' && e.shiftKey)) && !inField) { e.preventDefault(); redo(); }
                 else if (k === 's') { e.preventDefault(); finishEditing(); commit(); scheduleSave(); }
             }
-            if (e.key === 'Escape' && !$('.nl-modal-back')) { finishEditing(); select(null); }
+            if (e.key === 'Escape' && !$('.nl-modal-back')) {
+                finishEditing();
+                if (isNarrow() && propsVisible()) { closeProps(); } else { select(null); }
+            }
         });
         window.addEventListener('beforeunload', function () { finishEditing(true); });
         // Klick ausserhalb der Mail beendet die Textbearbeitung
@@ -1169,7 +1265,7 @@
     root.NLEditor = {
         init: function (opts) {
             opts = opts || {};
-            bindTop(); bindCanvas(); renderPalette(); renderSaved(); renderTemplates(); showTab('blocks');
+            bindTop(); bindPanels(); bindCanvas(); renderPalette(); renderSaved(); renderTemplates(); showTab('blocks');
             NLStore.loadDraft().then(function (draft) {
                 load(draft && draft.doc ? draft : (opts.initial ? opts.initial() : { doc: { blocks: [] }, meta: {} }));
             });

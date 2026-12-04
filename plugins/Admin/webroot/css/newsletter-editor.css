@@ -23,8 +23,10 @@
 .nl-app h2, .nl-app h3, .nl-modal-back h2, .nl-modal-back h3 { font-family: inherit; }
 
 .app {
+    --pal-w: 290px;
+    --props-w: 330px;
     display: grid;
-    grid-template-columns: 290px minmax(0, 1fr) 330px;
+    grid-template-columns: var(--pal-w) minmax(0, 1fr) var(--props-w);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "top top top" "pal stage props";
     height: var(--nl-height);
@@ -63,6 +65,12 @@
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--brand); color: #fff; }
 .save-status { font-size: 13px; color: var(--muted); min-width: 160px; }
+/* Seitenleisten ein-/ausklappen (nl-editor.js: bindPanels) */
+.panel-toggles .tbtn.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.app.pal-collapsed { --pal-w: 0px; }
+.app.props-collapsed { --props-w: 0px; }
+.app.pal-collapsed .palette, .app.props-collapsed .props { display: none; }
+.nl-app .props-close { display: none; }
 .save-status.ok::before { content: "✓ "; color: var(--ok); }
 .save-status.err { color: var(--err); }
 
@@ -267,9 +275,29 @@ button.check-item:hover { border-color: var(--brand); }
 .nl-toast.out { opacity: 0; }
 
 /* ---------- kleinere Bildschirme */
+/* Bis 1500 px schmalere Seitenleisten, damit die 600 px breite Mail bei 1280 px mit beiden Leisten hineinpasst */
+@media (max-width: 1500px) {
+    .app { --pal-w: 210px; --props-w: 290px; }
+    .stage { padding-left: 100px; padding-right: 56px; }
+    /* Kopfleiste einzeilig halten: Rueckgaengig/Wiederholen und Leisten-Knoepfe nur mit Symbol (Text als Tooltip) */
+    #btn-undo span, #btn-redo span, .panel-toggles .tbtn span, #device button span { display: none; }
+}
+/* Unter 1280 px passen Palette (210) + Panel (290) + Abstaende (156) + Mail (600) nicht nebeneinander:
+   das Einstellungs-Panel schwebt rechts ueber der Mail, die Mitte behaelt ihre Breite. Kein Hintergrund-Abdunkeln,
+   Klicks auf die Mail waehlen weiter Bausteine aus. */
+@media (max-width: 1279px) and (min-width: 981px) {
+    .app { position: relative; --props-w: 0px; }
+    .props {
+        position: absolute; grid-row: 2; grid-column: 1 / -1; top: 0; right: 0; bottom: 0;
+        width: 330px; max-width: 85%; z-index: 25;
+        box-shadow: -14px 0 34px rgba(60, 20, 10, .2);
+    }
+}
+@media (max-width: 1279px) {
+    .nl-app .props-close { display: inline-flex; float: right; position: sticky; top: 0; z-index: 2; margin: -6px -8px 0 6px; background: #fff; font-size: 24px; }
+    .props-head .icon-btn { display: none; }
+}
 @media (max-width: 1250px) {
-    .app { grid-template-columns: 210px minmax(0, 1fr) 290px; }
-    .stage { padding-left: 110px; padding-right: 60px; }
     .tbtn span { display: none; }
     .tbtn.primary span { display: inline; }
 }
@@ -282,6 +310,12 @@ button.check-item:hover { border-color: var(--brand); }
     .blk-tools { left: auto; right: 4px; top: 4px; margin: 0; flex-direction: row; }
     .blk-name { right: auto; left: 4px; top: 4px; margin: 0; }
     .props { border-left: 0; border-top: 1px solid var(--line); }
+    /* Handy/Tablet hochkant: Einstellungen als Blatt von unten (statt ganz unten unter der Mail) */
+    .props {
+        position: fixed; left: 0; right: 0; bottom: 0; max-height: 58vh; overflow-y: auto; z-index: 60;
+        border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .2); padding-top: 12px;
+    }
+    .app:not(.props-collapsed) .stage { padding-bottom: 60vh; }
     .nl-modal.full { height: auto; }
     .preview-main { flex-direction: column; }
     .check-panel { width: auto; }
@@ -290,12 +324,14 @@ button.check-item:hover { border-color: var(--brand); }
 @media (max-width: 640px) {
     html, body { overflow-x: hidden; }
     .topbar { gap: 8px; padding: 8px 10px; }
-    .brand small, #device { display: none; }
+    #device, .logo-dot { display: none; }
+    .brand { margin-right: 0; }
+    .brand strong { font-size: 15px; }
     .top-group.right { margin-left: 0; width: 100%; }
     .top-group.right .tbtn { flex: 1; justify-content: center; }
     .tbtn span { display: none; }
     .tbtn.primary span { display: inline; }
-    .save-status { flex: 1; text-align: right; font-size: 12px; }
+    .save-status { flex: 1; min-width: 0; text-align: right; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .palette { max-height: none; padding: 0 10px 10px; }
     .pal-h, .pal-tip { display: none; }
     .tab-panel#tab-blocks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }

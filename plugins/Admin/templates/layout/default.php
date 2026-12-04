@@ -54,7 +54,7 @@ use Cake\Utility\Inflector;
     ?>
 
 </head>
-<body class="admin <?php echo Inflector::tableize($this->name); ?> <?php echo Inflector::singularize(Inflector::tableize($this->request->getParam('action'))); ?>">
+<body class="admin <?php echo Inflector::tableize($this->name); ?> <?php echo Inflector::singularize(Inflector::tableize($this->request->getParam('action'))); ?><?php echo $this->get('bodyClass') ? ' ' . h($this->get('bodyClass')) : ''; ?>">
 
     <div id="container">
 

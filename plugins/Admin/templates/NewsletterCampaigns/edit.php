@@ -29,9 +29,9 @@ $nlBrand = preg_match('/^#[0-9a-fA-F]{6}$/', (string)Configure::read('app.custom
     : '#800000';
 
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . '.Admin.init();']);
-echo $this->element('Newsletter/adminTabs', ['active' => 'campaigns']);
 
 if (!$isDraft) {
+    echo $this->element('Newsletter/adminTabs', ['active' => 'campaigns']);
     $statusLabels = ['sending' => 'wird gesendet', 'sent' => 'gesendet'];
     ?>
     <div id="newsletterCampaignStatus" class="nl-sent-view">
@@ -93,6 +93,9 @@ if (!$isDraft) {
     return;
 }
 
+// Entwurf: Vollbild-Editor ohne Admin-Menue und Newsletter-Reiter (Body-Klasse im Admin-Layout)
+$this->set('bodyClass', 'nl-editor-fullscreen');
+
 $config = [
     'campaignId' => $id,
     'brandColor' => $nlBrand,
@@ -121,10 +124,15 @@ $config = [
 ?>
 <link rel="stylesheet" href="<?php echo $asset('css', 'newsletter-editor.css'); ?>">
 <style>
-    /* Editor fuellt den Inhaltsbereich des Admins */
-    #newsletter-editor-page { margin: 0 -10px; }
-    #newsletter-editor-page .app { --nl-height: calc(100vh - 110px); min-height: 640px; border: 1px solid #e6d9cf; border-radius: 8px; overflow: hidden; }
-    #newsletter-editor-page .brand a { color: inherit; text-decoration: none; }
+    /* Vollbild: Admin-Menue ausblenden, Editor fuellt das ganze Fenster */
+    body.nl-editor-fullscreen #menu, body.nl-editor-fullscreen .sb-slidebar, body.nl-editor-fullscreen #scroll-to-top { display: none !important; }
+    body.nl-editor-fullscreen #content { margin: 0 !important; width: 100% !important; min-height: 0 !important; border: 0 !important; float: none; }
+    #newsletter-editor-page .app { --nl-height: 100vh; min-height: 520px; overflow: hidden; }
+    #newsletter-editor-page .brand a { color: inherit; text-decoration: none; font-weight: 600; }
+    #newsletter-editor-page .brand a:hover { color: var(--brand); text-decoration: underline; }
+    @media (min-width: 981px) {
+        body.nl-editor-fullscreen { overflow: hidden; }
+    }
 </style>
 <div id="newsletter-editor-page">
 <div class="app nl-app" style="--brand: <?php echo h($nlBrand); ?>;">
@@ -135,8 +143,12 @@ $config = [
             <button type="button" id="btn-redo" class="tbtn" title="Wiederholen (Strg+Y)"></button>
         </div>
         <div class="top-group seg" id="device" role="group" aria-label="Ansicht">
-            <button type="button" class="on" data-device="desktop" aria-pressed="true">Desktop</button>
-            <button type="button" data-device="mobile" aria-pressed="false">Handy</button>
+            <button type="button" class="on" data-device="desktop" aria-pressed="true" title="Desktop-Ansicht">Desktop</button>
+            <button type="button" data-device="mobile" aria-pressed="false" title="Handy-Ansicht">Handy</button>
+        </div>
+        <div class="top-group panel-toggles" role="group" aria-label="Seitenleisten">
+            <button type="button" id="btn-pal" class="tbtn" aria-controls="palette"></button>
+            <button type="button" id="btn-props" class="tbtn" aria-controls="props"></button>
         </div>
         <span id="save-status" class="save-status" aria-live="polite"></span>
         <div class="top-group right">
@@ -146,7 +158,7 @@ $config = [
             <button type="button" id="btn-send" class="tbtn primary"></button>
         </div>
     </header>
-    <aside class="palette" aria-label="Bausteine">
+    <aside class="palette" id="palette" aria-label="Bausteine">
         <div class="tabs" role="tablist">
             <button type="button" role="tab" data-tab="blocks">Bausteine</button>
             <button type="button" role="tab" data-tab="saved">Gespeichert</button>
