@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 <h1>Datenschutzerklärung</h1>
 
-<p>Diese Datenschutzerklärung gilt für die Webseite lieblingsspeis.at und den Shop unter shop.lieblingsspeis.at.</p>
+<p>Diese Datenschutzerklärung gilt für die Webseite lieblingsspeis.at einschließlich des Shops.</p>
 
 <h2>1. Verantwortlicher und Aufsicht</h2>
 
@@ -76,8 +76,8 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Sie können aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einlegen. Wir prüfen Ihren Widerspruch nach Art. 21 DSGVO.</p>
 
 <h3>3.2 Hosting</h3>
-<p>Die Webseite wird ausschließlich bei Hetzner gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
-<p>Mit Hetzner besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO.</p>
+<p>Die Webseite wird ausschließlich bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland, gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
+<p>Mit der Hetzner Online GmbH besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO.</p>
 
 <h3>3.3 E-Mail-Kontakt</h3>
 <p><b>3.3.1 Beschreibung</b></p>
@@ -90,7 +90,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <h3>3.4 Mailversand</h3>
 <p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über <b>Amazon Simple Email Service (Amazon SES)</b> versendet (Amazon Web Services EMEA SARL, Luxemburg; Verarbeitung in der AWS-Region eu-north-1, Stockholm, Schweden). Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Amazon übermittelt. Amazon verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag. Eine Übermittlung in ein Drittland kann dabei nicht ausgeschlossen werden; die Absicherung erfolgt über den Auftragsverarbeitungsvertrag von Amazon einschließlich der EU-Standardvertragsklauseln.</p>
 
-<h3>3.5 Cookies</h3>
+<h3 id="cookies">3.5 Cookies</h3>
 <p><b>3.5.1 Beschreibung</b></p>
 <p>Cookies sind Textdateien, die der Browser auf dem Gerät des Nutzers speichert. Sie ermöglichen beim erneuten Aufruf die Wiedererkennung des Browsers. Wir setzen eigene Cookies ein, um festzustellen, ob Sie eingeloggt sind, und um Ihre Einstellungen zu speichern.</p>
 <p>Das Cookie für „Angemeldet bleiben“ und die Einstellung für den hellen oder dunklen Modus werden nur gespeichert, wenn Sie die jeweilige Funktion selbst auswählen.</p>
@@ -129,7 +129,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
   <li>Kontaktdaten (Telefonnummer, E-Mail-Adresse)</li>
   <li>Kundendaten (Kundennummer)</li>
   <li>Bestelldaten (Zeitpunkt, bestellte Produkte mit Menge und Preis, gewählte Hersteller)</li>
-  <li>Finanzdaten (Rechnungsdaten, Guthaben und Überweisungen zu den Bestellungen)</li>
+  <li>Finanzdaten (Rechnungsdaten zu den Bestellungen)</li>
   <li>optionales Profilfoto</li>
   <li>Benutzerdaten (Benutzername, Hashwert des Passworts, der nicht auslesbar ist, Benutzerrollen und -rechte)</li>
 </ul>
@@ -197,6 +197,6 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Gegen die Verarbeitung zum Zweck der Direktwerbung können Sie jederzeit und ohne Angabe von Gründen Widerspruch einlegen (Art. 21 DSGVO).</p>
 
 <h3>3.11 Datenweitergabe an helloCash</h3>
-<p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
+<p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. helloCash wird betrieben von der mRaP GmbH, Pulvermühlweg 11, 3250 Wieselburg, Österreich. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
 
 <p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
