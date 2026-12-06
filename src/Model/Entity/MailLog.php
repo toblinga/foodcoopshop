@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Model\Entity;
 
+use App\Model\Table\SesEventsTable;
+
 /**
  * FoodCoopShop - The open source software for your foodcoop
  *
@@ -41,7 +43,6 @@ namespace App\Model\Entity;
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified
  * @property \App\Model\Entity\Customer|null $customer
- * @property list<\App\Model\Entity\MailLogEvent> $mail_log_events
  */
 class MailLog extends AppEntity
 {
@@ -121,6 +122,69 @@ class MailLog extends AppEntity
             return __('Mail_type_other');
         }
         return self::getTypeLabels()[$type] ?? $type;
+    }
+
+    /**
+     * Lesbare Namen der SES-Meldungen (fcs_ses_events.type).
+     *
+     * @return array<string, string>
+     */
+    public static function getSesEventLabels(): array
+    {
+        return [
+            SesEventsTable::TYPE_DELIVERY => __('Mail_log_ses_delivery'),
+            SesEventsTable::TYPE_DELIVERY_DELAY => __('Mail_log_ses_delivery_delay'),
+            SesEventsTable::TYPE_BOUNCE_TRANSIENT => __('Mail_log_ses_bounce_transient'),
+            SesEventsTable::TYPE_BOUNCE_PERMANENT => __('Mail_log_ses_bounce_permanent'),
+            SesEventsTable::TYPE_REJECT => __('Mail_log_ses_reject'),
+            SesEventsTable::TYPE_COMPLAINT => __('Mail_log_ses_complaint'),
+        ];
+    }
+
+    public static function getSesEventLabel(string $type): string
+    {
+        return self::getSesEventLabels()[$type] ?? $type;
+    }
+
+    /**
+     * CSS-Klasse für die Markierung einer SES-Meldung: ok (zugestellt), warn (verzögert, vorübergehend), bad.
+     */
+    public static function getSesEventClass(string $type): string
+    {
+        return match ($type) {
+            SesEventsTable::TYPE_DELIVERY => 'ses-ok',
+            SesEventsTable::TYPE_DELIVERY_DELAY, SesEventsTable::TYPE_BOUNCE_TRANSIENT => 'ses-warn',
+            default => 'ses-bad',
+        };
+    }
+
+    /**
+     * Für die Liste: je Meldungsart die Anzahl, wichtigste zuerst (Beschwerde, Bounce, Reject vor Zustellung).
+     *
+     * @param list<\Cake\Datasource\EntityInterface> $sesEvents
+     * @return array<string, int>
+     */
+    public static function summarizeSesEvents(array $sesEvents): array
+    {
+        $order = [
+            SesEventsTable::TYPE_COMPLAINT,
+            SesEventsTable::TYPE_BOUNCE_PERMANENT,
+            SesEventsTable::TYPE_REJECT,
+            SesEventsTable::TYPE_BOUNCE_TRANSIENT,
+            SesEventsTable::TYPE_DELIVERY_DELAY,
+            SesEventsTable::TYPE_DELIVERY,
+        ];
+        $counts = [];
+        foreach ($sesEvents as $event) {
+            $type = (string)$event->get('type');
+            $counts[$type] = ($counts[$type] ?? 0) + 1;
+        }
+        uksort($counts, function (string $a, string $b) use ($order): int {
+            $posA = array_search($a, $order, true);
+            $posB = array_search($b, $order, true);
+            return ($posA === false ? 99 : $posA) <=> ($posB === false ? 99 : $posB);
+        });
+        return $counts;
     }
 
     /**

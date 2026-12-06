@@ -5915,9 +5915,6 @@ msgstr "All mail types"
 msgid "Mail_log_attachments"
 msgstr "Attachments"
 
-msgid "Mail_log_attempt_{0}_job_{1}"
-msgstr "Attempt {0} (queue job {1})"
-
 msgid "Mail_log_back_to_list"
 msgstr "Back to list"
 
@@ -5939,23 +5936,38 @@ msgstr "entries"
 msgid "Mail_log_error"
 msgstr "Error message"
 
-msgid "Mail_log_event_attempt"
-msgstr "Send attempt"
+msgid "Mail_log_last_failed_attempt"
+msgstr "Last failed attempt"
 
-msgid "Mail_log_event_failed"
-msgstr "Failed"
+msgid "Mail_log_ses_feedback"
+msgstr "SES feedback"
 
-msgid "Mail_log_event_queued"
-msgstr "Queued"
+msgid "Mail_log_ses_no_message_id"
+msgstr "No SES message ID (not sent via SES), so no feedback can be assigned."
 
-msgid "Mail_log_event_sent"
-msgstr "Sent"
+msgid "Mail_log_ses_none_yet"
+msgstr "No feedback from SES yet."
+
+msgid "Mail_log_ses_delivery"
+msgstr "Delivered"
+
+msgid "Mail_log_ses_delivery_delay"
+msgstr "Delayed"
+
+msgid "Mail_log_ses_bounce_transient"
+msgstr "Transient bounce"
+
+msgid "Mail_log_ses_bounce_permanent"
+msgstr "Permanent bounce"
+
+msgid "Mail_log_ses_reject"
+msgstr "Rejected"
+
+msgid "Mail_log_ses_complaint"
+msgstr "Complaint"
 
 msgid "Mail_log_failed_at"
 msgstr "Failed at"
-
-msgid "Mail_log_job_{0}"
-msgstr "Queue job {0}"
 
 msgid "Mail_log_next"
 msgstr "next"
@@ -6001,9 +6013,6 @@ msgstr "Text view"
 
 msgid "Mail_log_status_failed"
 msgstr "failed"
-
-msgid "Mail_log_status_history"
-msgstr "Status history"
 
 msgid "Mail_log_status_queued"
 msgstr "queued"

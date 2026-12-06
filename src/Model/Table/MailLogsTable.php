@@ -39,10 +39,6 @@ class MailLogsTable extends AppTable
         $this->belongsTo('Customers', [
             'foreignKey' => 'customer_id',
         ]);
-        $this->hasMany('MailLogEvents', [
-            'foreignKey' => 'mail_log_id',
-            'sort' => ['MailLogEvents.created' => 'ASC', 'MailLogEvents.id' => 'ASC'],
-        ]);
     }
 
     /**
@@ -65,7 +61,7 @@ class MailLogsTable extends AppTable
     }
 
     /**
-     * Löscht alle Einträge (samt Statusverlauf und Inhalt), die älter als die Aufbewahrungsfrist sind.
+     * Löscht alle Einträge (samt Inhalt). Die SES-Rückmeldungen in fcs_ses_events bleiben unberührt, die älter als die Aufbewahrungsfrist sind.
      * Ist das Protokoll ausgeschaltet (0 Stunden), wird alles gelöscht.
      *
      * @return int Anzahl gelöschter Einträge
@@ -88,12 +84,8 @@ class MailLogsTable extends AppTable
             if (empty($ids)) {
                 break;
             }
-            $this->MailLogEvents->deleteAll(['mail_log_id IN' => $ids]);
             $deleted += $this->deleteAll(['id IN' => $ids]);
         } while (count($ids) === 500);
-
-        // verwaiste Statuseinträge (z. B. nach abgebrochener Löschung)
-        $this->MailLogEvents->deleteAll(['created <' => $cutoff]);
 
         return $deleted;
     }
@@ -110,7 +102,7 @@ class MailLogsTable extends AppTable
             ->select([
                 'MailLogs.id', 'MailLogs.status', 'MailLogs.mail_type', 'MailLogs.to_emails', 'MailLogs.cc_emails',
                 'MailLogs.bcc_emails', 'MailLogs.customer_id', 'MailLogs.subject', 'MailLogs.attempts',
-                'MailLogs.created', 'MailLogs.sent_at', 'MailLogs.failed_at',
+                'MailLogs.created', 'MailLogs.sent_at', 'MailLogs.failed_at', 'MailLogs.transport_message_id',
                 'Customers.id_customer', 'Customers.firstname', 'Customers.lastname',
             ])
             ->leftJoinWith('Customers')

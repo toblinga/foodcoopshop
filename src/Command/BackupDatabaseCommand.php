@@ -73,7 +73,6 @@ class BackupDatabaseCommand extends AppCommand
             // Mail-Protokoll nur mit Struktur sichern: Inhalte sollen nicht länger als die eingestellte Frist liegen
             'no-data' => [
                 'fcs_mail_logs',
-                'fcs_mail_log_events',
             ],
         ];
         $dump = new \Druidfi\Mysqldump\Mysqldump($dsnString, $dbConfig['username'], $dbConfig['password'], $settings);

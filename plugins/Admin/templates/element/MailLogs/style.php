@@ -21,6 +21,11 @@ declare(strict_types=1);
     .ml-badge.queued { background: #fff4e0; color: #a86400; }
     .ml-badge.sent { background: #e8f4ea; color: #2f7a3a; }
     .ml-badge.failed { background: #fdecea; color: #b3261e; }
+    .ml-badge.ses-ok { background: #e8f4ea; color: #2f7a3a; }
+    .ml-badge.ses-warn { background: #fff4e0; color: #a86400; }
+    .ml-badge.ses-bad { background: #fdecea; color: #b3261e; }
+    .ml-ses-markers { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; vertical-align: middle; }
+    .ml-ses td .ml-recipients { display: inline-block; margin-left: 4px; }
     .ml-recipients { word-break: break-all; }
     .ml-pages { display: inline-flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 0 12px; padding: 0; }
     .ml-filter form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

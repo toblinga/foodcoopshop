@@ -6252,9 +6252,6 @@ msgstr "Alle Mailtypen"
 msgid "Mail_log_attachments"
 msgstr "Anhänge"
 
-msgid "Mail_log_attempt_{0}_job_{1}"
-msgstr "Versuch {0} (Queue-Job {1})"
-
 msgid "Mail_log_back_to_list"
 msgstr "Zur Liste"
 
@@ -6276,23 +6273,38 @@ msgstr "Einträgen"
 msgid "Mail_log_error"
 msgstr "Fehlermeldung"
 
-msgid "Mail_log_event_attempt"
-msgstr "Versandversuch"
+msgid "Mail_log_last_failed_attempt"
+msgstr "Letzter Fehlversuch"
 
-msgid "Mail_log_event_failed"
-msgstr "Fehlgeschlagen"
+msgid "Mail_log_ses_feedback"
+msgstr "Rückmeldungen von SES"
 
-msgid "Mail_log_event_queued"
-msgstr "Eingereiht"
+msgid "Mail_log_ses_no_message_id"
+msgstr "Keine SES-Message-ID vorhanden (nicht über SES verschickt), daher keine Rückmeldungen zuordenbar."
 
-msgid "Mail_log_event_sent"
-msgstr "Versendet"
+msgid "Mail_log_ses_none_yet"
+msgstr "Noch keine Rückmeldung von SES."
+
+msgid "Mail_log_ses_delivery"
+msgstr "Zugestellt"
+
+msgid "Mail_log_ses_delivery_delay"
+msgstr "Verzögert"
+
+msgid "Mail_log_ses_bounce_transient"
+msgstr "Bounce vorübergehend"
+
+msgid "Mail_log_ses_bounce_permanent"
+msgstr "Bounce dauerhaft"
+
+msgid "Mail_log_ses_reject"
+msgstr "Abgelehnt (Reject)"
+
+msgid "Mail_log_ses_complaint"
+msgstr "Beschwerde"
 
 msgid "Mail_log_failed_at"
 msgstr "Fehlgeschlagen am"
-
-msgid "Mail_log_job_{0}"
-msgstr "Queue-Job {0}"
 
 msgid "Mail_log_next"
 msgstr "weiter"
@@ -6338,9 +6350,6 @@ msgstr "Text-Ansicht"
 
 msgid "Mail_log_status_failed"
 msgstr "fehlgeschlagen"
-
-msgid "Mail_log_status_history"
-msgstr "Statusverlauf"
 
 msgid "Mail_log_status_queued"
 msgstr "in der Queue"

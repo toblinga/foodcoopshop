@@ -5,7 +5,6 @@ namespace App\Services\MailLog;
 
 use App\Mailer\MailLogTransportRegistry;
 use App\Model\Entity\MailLog;
-use App\Model\Entity\MailLogEvent;
 use App\Model\Table\MailLogsTable;
 use Cake\Event\EventInterface;
 use Cake\I18n\DateTime;
@@ -211,7 +210,6 @@ class MailLogService
             }
             $mailLog->attempts = (int)$mailLog->attempts + 1;
             $mailLogsTable->saveOrFail($mailLog);
-            self::addEvent($mailLog->id, MailLogEvent::EVENT_ATTEMPT, __('Mail_log_attempt_{0}_job_{1}', [$mailLog->attempts, $jobId]));
             self::$activeLogId = $mailLog->id;
         });
     }
@@ -233,7 +231,6 @@ class MailLogService
             $mailLog->failed_at = DateTime::now();
             $mailLog->error_message = $error;
             $mailLogsTable->saveOrFail($mailLog);
-            self::addEvent($logId, MailLogEvent::EVENT_FAILED, $error);
         });
     }
 
@@ -265,17 +262,13 @@ class MailLogService
             $response = self::formatResponse($responseLines);
             $mailLog->status = MailLog::STATUS_SENT;
             $mailLog->sent_at = DateTime::now();
-            $mailLog->error_message = null;
+            // error_message bleibt stehen: zeigt bei Erfolg nach Wiederholung den Fehler des letzten Fehlversuchs
             $mailLog->transport = $transportName;
             $messageId = $message->getMessageId();
             $mailLog->message_id = is_string($messageId) ? mb_substr($messageId, 0, 255) : null;
             $mailLog->transport_response = $response !== '' ? $response : null;
             $mailLog->transport_message_id = self::extractTransportMessageId($responseLines);
             $mailLogsTable->saveOrFail($mailLog);
-            if ($logId === null) {
-                self::addEvent($mailLog->id, MailLogEvent::EVENT_ATTEMPT, null);
-            }
-            self::addEvent($mailLog->id, MailLogEvent::EVENT_SENT, $response !== '' ? $response : null);
         });
     }
 
@@ -302,8 +295,6 @@ class MailLogService
             $mailLog->error_message = $error;
             $mailLog->transport = $transportName;
             $mailLogsTable->saveOrFail($mailLog);
-            self::addEvent($mailLog->id, MailLogEvent::EVENT_ATTEMPT, null);
-            self::addEvent($mailLog->id, MailLogEvent::EVENT_FAILED, $error);
         });
     }
 
@@ -451,7 +442,6 @@ class MailLogService
         $mailLog->queued_job_id = $jobId;
         $mailLog->queued_at = $queuedNow ? DateTime::now() : null;
         self::getMailLogsTable()->saveOrFail($mailLog);
-        self::addEvent($mailLog->id, MailLogEvent::EVENT_QUEUED, __('Mail_log_job_{0}', [$jobId]));
         return $mailLog;
     }
 
@@ -551,18 +541,6 @@ class MailLogService
     private static function formatError(Throwable $e): string
     {
         return mb_substr(get_class($e) . ': ' . $e->getMessage(), 0, self::MAX_ERROR_LENGTH);
-    }
-
-    private static function addEvent(int $mailLogId, string $event, ?string $details): void
-    {
-        $eventsTable = TableRegistry::getTableLocator()->get('MailLogEvents');
-        $entity = $eventsTable->newEntity([
-            'mail_log_id' => $mailLogId,
-            'event' => $event,
-            'source' => MailLogEvent::SOURCE_APP,
-            'details' => $details,
-        ], ['accessibleFields' => ['*' => true]]);
-        $eventsTable->saveOrFail($entity);
     }
 
     private static function getMailLogsTable(): MailLogsTable

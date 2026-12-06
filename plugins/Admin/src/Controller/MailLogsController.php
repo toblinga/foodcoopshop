@@ -5,6 +5,7 @@ namespace Admin\Controller;
 
 use App\Model\Entity\MailLog;
 use App\Model\Table\MailLogsTable;
+use App\Model\Table\SesEventsTable;
 use Cake\Http\Exception\NotFoundException;
 
 /**
@@ -57,6 +58,15 @@ class MailLogsController extends AdminAppController
         }
         asort($typeOptions);
 
+        // SES-Rückmeldungen zur aktuellen Seite (Zuordnung über die SES-Message-ID)
+        $sesMessageIds = [];
+        foreach ($mailLogs as $mailLog) {
+            $sesMessageIds[] = $mailLog->transport_message_id;
+        }
+        /** @var SesEventsTable $sesEventsTable */
+        $sesEventsTable = $this->getTableLocator()->get('SesEvents');
+
+        $this->set('sesEvents', $sesEventsTable->findGroupedBySesMessageId($sesMessageIds));
         $this->set('mailLogs', $mailLogs);
         $this->set('q', $search);
         $this->set('status', $status);
@@ -73,7 +83,7 @@ class MailLogsController extends AdminAppController
         $mailLogsTable = $this->getTableLocator()->get('MailLogs');
         /** @var MailLog|null $mailLog */
         $mailLog = $mailLogsTable->find()
-            ->contain(['Customers', 'MailLogEvents'])
+            ->contain(['Customers'])
             ->where([
                 'MailLogs.id' => $id,
                 'MailLogs.created >=' => MailLogsTable::getCutoff(),
@@ -88,7 +98,12 @@ class MailLogsController extends AdminAppController
             $show = (string)$mailLog->body_html !== '' ? 'html' : 'text';
         }
 
+        /** @var SesEventsTable $sesEventsTable */
+        $sesEventsTable = $this->getTableLocator()->get('SesEvents');
+        $sesEvents = $sesEventsTable->findGroupedBySesMessageId([$mailLog->transport_message_id]);
+
         $this->set('mailLog', $mailLog);
+        $this->set('sesEvents', $sesEvents[(string)$mailLog->transport_message_id] ?? []);
         $this->set('show', $show);
         $this->set('statusLabels', MailLog::getStatusLabels());
         $this->set('retentionHours', MailLogsTable::getRetentionHours());

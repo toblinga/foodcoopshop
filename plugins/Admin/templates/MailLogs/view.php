@@ -17,7 +17,6 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 use App\Model\Entity\MailLog;
-use App\Model\Entity\MailLogEvent;
 use Cake\Core\Configure;
 use Cake\I18n\Number;
 
@@ -55,7 +54,7 @@ $rows = [
     'Message-ID' => h((string)$mailLog->message_id),
     __('Mail_log_transport_message_id') => h((string)$mailLog->transport_message_id),
     __('Mail_log_transport_response') => $mailLog->transport_response ? '<pre>' . h($mailLog->transport_response) . '</pre>' : '',
-    __('Mail_log_error') => $mailLog->error_message ? '<pre class="ml-error">' . h($mailLog->error_message) . '</pre>' : '',
+    ($mailLog->status === MailLog::STATUS_SENT ? __('Mail_log_last_failed_attempt') : __('Mail_log_error')) => $mailLog->error_message ? '<pre class="ml-error">' . h($mailLog->error_message) . '</pre>' : '',
 ];
 
 $attachments = $mailLog->getAttachmentList();
@@ -84,19 +83,27 @@ if (!empty($attachments)) {
         <?php } ?>
     </table>
 
-    <h2 style="margin-top:20px;"><?php echo __('Mail_log_status_history'); ?></h2>
-    <table class="ml-meta">
-        <?php foreach ($mailLog->mail_log_events as $event) { ?>
-            <tr>
-                <th><?php echo h($formatDate($event->created)); ?></th>
-                <td>
-                    <b><?php echo h(MailLogEvent::getEventLabel($event->event)); ?></b>
-                    <?php if ($event->source !== MailLogEvent::SOURCE_APP) { ?> <small>(<?php echo h($event->source); ?>)</small><?php } ?>
-                    <?php if ($event->details) { ?><pre class="<?php echo $event->event === MailLogEvent::EVENT_FAILED ? 'ml-error' : ''; ?>"><?php echo h($event->details); ?></pre><?php } ?>
-                </td>
-            </tr>
-        <?php } ?>
-    </table>
+    <h2 style="margin-top:20px;"><?php echo __('Mail_log_ses_feedback'); ?></h2>
+    <?php if (empty($sesEvents)) { ?>
+        <p class="ml-hint"><?php echo (string)$mailLog->transport_message_id === '' ? __('Mail_log_ses_no_message_id') : __('Mail_log_ses_none_yet'); ?></p>
+    <?php } else { ?>
+        <table class="ml-meta ml-ses">
+            <?php foreach ($sesEvents as $sesEvent) {
+                $sesType = (string)$sesEvent->get('type');
+                $sesAt = $sesEvent->get('event_at') ?? $sesEvent->get('created');
+                ?>
+                <tr>
+                    <th><?php echo h($formatDate($sesAt)); ?></th>
+                    <td>
+                        <span class="ml-badge <?php echo h(MailLog::getSesEventClass($sesType)); ?>"><?php echo h(MailLog::getSesEventLabel($sesType)); ?></span>
+                        <?php if ($sesEvent->get('sub_type')) { ?> <small>(<?php echo h((string)$sesEvent->get('sub_type')); ?>)</small><?php } ?>
+                        <span class="ml-recipients"><?php echo h((string)$sesEvent->get('email')); ?></span>
+                        <?php if ($sesEvent->get('diagnostic')) { ?><pre class="<?php echo MailLog::getSesEventClass($sesType) === 'ses-ok' ? '' : 'ml-error'; ?>"><?php echo h((string)$sesEvent->get('diagnostic')); ?></pre><?php } ?>
+                    </td>
+                </tr>
+            <?php } ?>
+        </table>
+    <?php } ?>
 
     <h2 style="margin-top:20px;"><?php echo __('Mail_log_content'); ?></h2>
     <p class="ml-hint"><?php echo __('Mail_log_content_hint'); ?></p>

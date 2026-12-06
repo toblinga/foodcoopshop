@@ -124,16 +124,79 @@ class SesEventsProcessorTest extends AppCakeTestCase
         $this->assertEquals(1, $this->getTableLocator()->get('SesEvents')->find()->count());
     }
 
-    public function testDeliveryAndOtherNotificationsAreIgnored(): void
+    public function testOpenAndClickNotificationsAreIgnored(): void
     {
         $processor = new SesEventProcessor();
-        $delivery = $processor->process($this->snsNotification('msg-delivery-1', [
-            'notificationType' => 'Delivery',
-            'delivery' => ['recipients' => ['zugestellt@example.test']],
-        ]));
-        $this->assertEquals('ignored', $delivery['status']);
+        foreach (['Open', 'Click', 'Send'] as $i => $eventType) {
+            $result = $processor->process($this->snsNotification('msg-other-' . $i, [
+                'eventType' => $eventType,
+                'mail' => ['messageId' => 'ses-other-' . $i, 'destination' => ['jemand@example.test']],
+            ]));
+            $this->assertEquals('ignored', $result['status']);
+        }
         $this->assertEquals(0, $this->getTableLocator()->get('SesEvents')->find()->count());
         $this->assertEmpty($this->suppressionEmails());
+    }
+
+    public function testDeliveryRejectAndDelayAreRecordedWithoutSuppression(): void
+    {
+        $this->createSubscriber('zugestellt@example.test');
+        $processor = new SesEventProcessor();
+
+        $delivery = $processor->process($this->snsNotification('msg-delivery-1', [
+            'eventType' => 'Delivery',
+            'mail' => ['messageId' => 'ses-mail-1', 'timestamp' => '2026-12-06T09:00:00.000Z', 'tags' => ['mail_type' => ['newsletter']]],
+            'delivery' => ['timestamp' => '2026-12-06T09:00:02.000Z', 'recipients' => ['Zugestellt@example.test'], 'smtpResponse' => '250 2.0.0 OK'],
+        ]));
+        $reject = $processor->process($this->snsNotification('msg-reject-1', [
+            'eventType' => 'Reject',
+            'mail' => ['messageId' => 'ses-mail-2', 'timestamp' => '2026-12-06T09:05:00.000Z', 'destination' => ['abgelehnt@example.test']],
+            'reject' => ['reason' => 'Bad content'],
+        ]));
+        $delay = $processor->process($this->snsNotification('msg-delay-1', [
+            'eventType' => 'DeliveryDelay',
+            'mail' => ['messageId' => 'ses-mail-3'],
+            'deliveryDelay' => [
+                'timestamp' => '2026-12-06T09:10:00.000Z',
+                'delayType' => 'MailboxFull',
+                'delayedRecipients' => [['emailAddress' => 'voll@example.test', 'diagnosticCode' => '452 4.2.2 Mailbox full']],
+            ],
+        ]));
+
+        $this->assertEquals(['processed', 'processed', 'processed'], [$delivery['status'], $reject['status'], $delay['status']]);
+        $this->assertEquals(0, $delivery['suppressed'] + $reject['suppressed'] + $delay['suppressed']);
+        $this->assertEmpty($this->suppressionEmails());
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->find()->where(['email' => 'zugestellt@example.test'])->firstOrFail();
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $subscriber->status);
+
+        $events = $this->getTableLocator()->get('SesEvents')->find()->orderBy(['id' => 'ASC'])->all()->toList();
+        $this->assertCount(3, $events);
+        $this->assertEquals([SesEventsTable::TYPE_DELIVERY, 'zugestellt@example.test', 'ses-mail-1', 'newsletter', '250 2.0.0 OK'], [$events[0]->type, $events[0]->email, $events[0]->ses_message_id, $events[0]->mail_type, $events[0]->diagnostic]);
+        $this->assertEquals('2026-12-06 09:00:02', $events[0]->event_at->setTimezone('UTC')->format('Y-m-d H:i:s'));
+        $this->assertEquals([SesEventsTable::TYPE_REJECT, 'abgelehnt@example.test', 'ses-mail-2', 'Bad content'], [$events[1]->type, $events[1]->email, $events[1]->ses_message_id, $events[1]->diagnostic]);
+        $this->assertEquals([SesEventsTable::TYPE_DELIVERY_DELAY, 'voll@example.test', 'ses-mail-3', 'MailboxFull', '452 4.2.2 Mailbox full'], [$events[2]->type, $events[2]->email, $events[2]->ses_message_id, $events[2]->sub_type, $events[2]->diagnostic]);
+    }
+
+    public function testBounceStoresSesMessageIdSubTypeAndDiagnostic(): void
+    {
+        (new SesEventProcessor())->process($this->snsNotification('msg-bounce-details', [
+            'notificationType' => 'Bounce',
+            'mail' => ['messageId' => '0100018c-abc-000000'],
+            'bounce' => [
+                'bounceType' => 'Permanent',
+                'bounceSubType' => 'NoEmail',
+                'timestamp' => '2026-12-06T08:00:00.000Z',
+                'bouncedRecipients' => [['emailAddress' => 'weg@example.test', 'diagnosticCode' => 'smtp; 550 5.1.1 user unknown']],
+            ],
+        ]));
+        $event = $this->getTableLocator()->get('SesEvents')->find()->firstOrFail();
+        $this->assertEquals(SesEventsTable::TYPE_BOUNCE_PERMANENT, $event->type);
+        $this->assertEquals('0100018c-abc-000000', $event->ses_message_id);
+        $this->assertEquals('NoEmail', $event->sub_type);
+        $this->assertEquals('smtp; 550 5.1.1 user unknown', $event->diagnostic);
+        $this->assertNotNull($event->event_at);
+        // Sperrliste wie bisher
+        $this->assertEquals([['email' => 'weg@example.test', 'reason' => NewsletterSuppressionsTable::REASON_BOUNCE]], $this->suppressionEmails());
     }
 
     public function testInvalidAddressesAreSkipped(): void

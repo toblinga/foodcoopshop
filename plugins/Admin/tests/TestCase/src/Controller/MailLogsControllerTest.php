@@ -102,6 +102,71 @@ class MailLogsControllerTest extends AppCakeTestCase
         $this->assertResponseContains('Keine Mails gefunden.');
     }
 
+    public function testSesFeedbackIsLinkedByMessageId(): void
+    {
+        $sesMessageId = '0100018c-linktest-000000';
+        $id = $this->createMailLog([
+            'subject' => 'Mail mit SES-Rückmeldung',
+            'transport' => 'ses',
+            'transport_response' => '250 Ok ' . $sesMessageId,
+            'transport_message_id' => $sesMessageId,
+        ]);
+        $otherId = $this->createMailLog(['subject' => 'Mail ohne Rückmeldung', 'transport_message_id' => '0100018c-other-000000']);
+
+        $this->getTableLocator()->get('SesEvents')->getConnection()->execute('DELETE FROM fcs_ses_events');
+        $processor = new \App\Services\Ses\SesEventProcessor();
+        $processor->process([
+            'Type' => 'Notification',
+            'MessageId' => 'sns-link-1',
+            'Message' => json_encode([
+                'eventType' => 'Delivery',
+                'mail' => ['messageId' => $sesMessageId],
+                'delivery' => ['timestamp' => '2026-12-06T09:00:02.000Z', 'recipients' => ['a@example.test'], 'smtpResponse' => '250 2.0.0 OK'],
+            ]),
+        ]);
+        $processor->process([
+            'Type' => 'Notification',
+            'MessageId' => 'sns-link-2',
+            'Message' => json_encode([
+                'notificationType' => 'Bounce',
+                'mail' => ['messageId' => $sesMessageId, 'tags' => ['mail_type' => ['newsletter']]],
+                'bounce' => [
+                    'bounceType' => 'Permanent',
+                    'bounceSubType' => 'NoEmail',
+                    'timestamp' => '2026-12-06T09:00:05.000Z',
+                    'bouncedRecipients' => [['emailAddress' => 'b@example.test', 'diagnosticCode' => 'smtp; 550 5.1.1 user unknown']],
+                ],
+            ]),
+        ]);
+        $this->loginAsSuperadmin();
+
+        $this->get($this->Slug->getMailLogDetail($id));
+        $this->assertResponseOk();
+        $this->assertResponseContains('Rückmeldungen von SES');
+        $this->assertResponseContains('Zugestellt');
+        $this->assertResponseContains('Bounce dauerhaft');
+        $this->assertResponseContains('NoEmail');
+        $this->assertResponseContains('smtp; 550 5.1.1 user unknown');
+        $this->assertResponseContains('b@example.test');
+
+        $this->get($this->Slug->getMailLogDetail($otherId));
+        $this->assertResponseContains('Noch keine Rückmeldung von SES.');
+        $this->assertResponseNotContains('Bounce dauerhaft');
+
+        // Liste: Markierungen nur bei der zugeordneten Mail
+        $this->get($this->Slug->getMailLogs());
+        $this->assertResponseOk();
+        $this->assertResponseContains('<span class="ml-badge ses-bad" title="Rückmeldungen von SES">Bounce dauerhaft</span>');
+        $this->assertResponseContains('<span class="ml-badge ses-ok" title="Rückmeldungen von SES">Zugestellt</span>');
+        $this->assertEquals(1, substr_count((string)$this->_response->getBody(), 'class="ml-ses-markers"'));
+
+        // Seite "Rückmeldungen" bleibt bei Bounce/Complaint
+        $this->get('/admin/newsletter-ses-events');
+        $this->assertResponseOk();
+        $this->assertResponseContains('b@example.test');
+        $this->assertResponseNotContains('a@example.test');
+    }
+
     public function testDetailRendersContentInSandboxedIframe(): void
     {
         $id = $this->createMailLog([
@@ -110,9 +175,6 @@ class MailLogsControllerTest extends AppCakeTestCase
             'sent_at' => null,
             'failed_at' => DateTime::now(),
         ]);
-        $this->getTableLocator()->get('MailLogEvents')->saveOrFail(
-            $this->getTableLocator()->get('MailLogEvents')->newEntity(['mail_log_id' => $id, 'event' => 'failed', 'source' => 'app', 'details' => 'SMTP Error: 554 rejected'], ['accessibleFields' => ['*' => true]])
-        );
         $this->loginAsSuperadmin();
 
         $this->get($this->Slug->getMailLogDetail($id));

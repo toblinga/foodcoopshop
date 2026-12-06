@@ -129,7 +129,11 @@ class NewsletterSubscribersController extends AdminAppController
         if ($subscriber->status !== NewsletterSubscriber::STATUS_BOUNCED) {
             return false;
         }
-        $hasSesEvent = $this->getTableLocator()->get('SesEvents')->exists(['email' => mb_strtolower((string)$subscriber->email)]);
+        $hasSesEvent = $this->getTableLocator()->get('SesEvents')->exists([
+            'email' => mb_strtolower((string)$subscriber->email),
+            // nur Bounce/Complaint; Zustellmeldungen (Delivery usw.) begruenden keinen Status "unzustellbar"
+            'type IN' => \App\Model\Table\SesEventsTable::FEEDBACK_TYPES,
+        ]);
         if (!$hasSesEvent) {
             return false;
         }

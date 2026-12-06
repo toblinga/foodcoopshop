@@ -7,9 +7,9 @@ use Migrations\BaseMigration;
  * Mail-Protokoll: jede Mail, die die FCS verschickt (Queue, Newsletter, direkte Mails), mit Inhalt und Status.
  *
  * - fcs_mail_logs: eine Zeile je Mail (Empfänger, Betreff, Inhalt, Status, Message-IDs)
- * - fcs_mail_log_events: Statusverlauf je Mail (queued, attempt, sent, failed). Später können hier
- *   auch Zustellmeldungen (z. B. SES bounce, complaint, delivery) angehängt werden (Zuordnung über
- *   fcs_mail_logs.message_id bzw. transport_message_id).
+ * - Zustellmeldungen von SES stehen in fcs_ses_events. Zuordnung: fcs_mail_logs.transport_message_id
+ *   = fcs_ses_events.ses_message_id (siehe 20261214100300_AddSesMessageIdToSesEvents). Sie gehören
+ *   nicht zur Aufbewahrungsfrist des Mail-Protokolls und werden mit ihm nicht gelöscht.
  * Cronjob CleanupMailLogs: siehe 20261214100200_AddCronjobCleanupMailLogs.
  *
  * Einstellung FCS_MAIL_LOG_RETENTION_HOURS: siehe 20261214100100_AddConfigurationMailLogRetention.
@@ -56,23 +56,10 @@ class AddMailLogs extends BaseMigration
             ->addIndex(['transport_message_id'], ['name' => 'idx_mail_logs_transport_message_id'])
             ->addIndex(['status'], ['name' => 'idx_mail_logs_status'])
             ->create();
-
-        $this->table('fcs_mail_log_events', ['id' => false, 'primary_key' => ['id'], 'encoding' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci'])
-            ->addColumn('id', 'integer', ['identity' => true, 'signed' => false, 'null' => false])
-            ->addColumn('mail_log_id', 'integer', ['signed' => false, 'null' => false])
-            // queued | attempt | sent | failed; später z. B. delivery | bounce | complaint
-            ->addColumn('event', 'string', ['limit' => 32, 'null' => false])
-            // app (FCS selbst) oder z. B. ses
-            ->addColumn('source', 'string', ['limit' => 32, 'null' => false, 'default' => 'app'])
-            ->addColumn('details', 'text', ['null' => true, 'default' => null])
-            ->addColumn('created', 'datetime', ['null' => false])
-            ->addIndex(['mail_log_id'], ['name' => 'idx_mail_log_events_mail_log'])
-            ->create();
     }
 
     public function down(): void
     {
-        $this->table('fcs_mail_log_events')->drop()->save();
         $this->table('fcs_mail_logs')->drop()->save();
     }
 }

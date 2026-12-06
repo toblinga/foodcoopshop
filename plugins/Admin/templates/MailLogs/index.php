@@ -77,6 +77,15 @@ foreach ($mailLogs as $mailLog) {
     if ($mailLog->attempts > 1) {
         echo ' <small>(' . __('Mail_log_{0}_attempts', [$mailLog->attempts]) . ')</small>';
     }
+    $mailSesEvents = $sesEvents[(string)$mailLog->transport_message_id] ?? [];
+    if (!empty($mailSesEvents)) {
+        echo '<span class="ml-ses-markers">';
+        foreach (MailLog::summarizeSesEvents($mailSesEvents) as $sesType => $sesCount) {
+            echo '<span class="ml-badge ' . h(MailLog::getSesEventClass($sesType)) . '" title="' . h(__('Mail_log_ses_feedback')) . '">'
+                . h(MailLog::getSesEventLabel($sesType)) . ($sesCount > 1 ? ' ×' . $sesCount : '') . '</span>';
+        }
+        echo '</span>';
+    }
     echo '</td>';
     echo '</tr>';
 }

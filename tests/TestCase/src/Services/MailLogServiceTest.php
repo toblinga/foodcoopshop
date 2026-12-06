@@ -4,7 +4,6 @@ declare(strict_types=1);
 use App\Application;
 use App\Mailer\AppMailer;
 use App\Model\Entity\MailLog;
-use App\Model\Entity\MailLogEvent;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\Newsletter\NewsletterCampaignService;
 use App\Services\MailLog\MailLogService;
@@ -79,7 +78,6 @@ class MailLogServiceTest extends AppCakeTestCase
     private function getMailLogs(): array
     {
         return $this->getTableLocator()->get('MailLogs')->find()
-            ->contain(['MailLogEvents'])
             ->orderBy(['MailLogs.id' => 'ASC'])
             ->all()
             ->toList();
@@ -106,7 +104,7 @@ class MailLogServiceTest extends AppCakeTestCase
         $this->assertNotNull($mailLog->queued_job_id);
         $this->assertNotNull($mailLog->queued_at);
         $this->assertEquals(0, $mailLog->attempts);
-        $this->assertEquals([MailLogEvent::EVENT_QUEUED], array_map(fn($e) => $e->event, $mailLog->mail_log_events));
+        $this->assertNull($mailLog->sent_at);
 
         $this->runAndAssertQueue();
         $this->assertMailCount(1);
@@ -117,10 +115,7 @@ class MailLogServiceTest extends AppCakeTestCase
         $this->assertNotNull($mailLog->sent_at);
         $this->assertEquals('default', $mailLog->transport);
         $this->assertNull($mailLog->error_message);
-        $this->assertEquals(
-            [MailLogEvent::EVENT_QUEUED, MailLogEvent::EVENT_ATTEMPT, MailLogEvent::EVENT_SENT],
-            array_map(fn($e) => $e->event, $mailLog->mail_log_events),
-        );
+        $this->assertNotNull($mailLog->queued_at);
     }
 
     public function testAttachmentsAreLoggedWithoutBinaryData(): void
@@ -151,10 +146,7 @@ class MailLogServiceTest extends AppCakeTestCase
         $this->assertNotNull($mailLog->failed_at);
         $this->assertNull($mailLog->sent_at);
         $this->assertStringContainsString('554 Message rejected', (string)$mailLog->error_message);
-        $events = array_map(fn($e) => $e->event, $mailLog->mail_log_events);
-        $this->assertEquals(MailLogEvent::EVENT_QUEUED, $events[0]);
-        $this->assertContains(MailLogEvent::EVENT_FAILED, $events);
-        $this->assertNotContains(MailLogEvent::EVENT_SENT, $events);
+        $this->assertNotNull($mailLog->queued_at);
     }
 
     public function testDirectSendIsLogged(): void
@@ -327,11 +319,8 @@ class MailLogServiceTest extends AppCakeTestCase
         $mailLog->attempts = 1;
         $mailLog->created = $created;
         $mailLog->modified = $created;
+        $mailLog->transport_message_id = 'ses-alt-' . $created->format('YmdHis');
         $mailLogsTable->saveOrFail($mailLog);
-        $eventsTable = $this->getTableLocator()->get('MailLogEvents');
-        $event = $eventsTable->newEntity(['mail_log_id' => $mailLog->id, 'event' => 'sent', 'source' => 'app'], ['accessibleFields' => ['*' => true]]);
-        $event->created = $created;
-        $eventsTable->saveOrFail($event);
         return $mailLog->id;
     }
 
@@ -340,15 +329,25 @@ class MailLogServiceTest extends AppCakeTestCase
         $oldId = $this->insertMailLog(DateTime::now()->subHours(73));
         $recentId = $this->insertMailLog(DateTime::now()->subHours(71));
 
+        // SES-Rückmeldung zur alten Mail: gehört nicht zur Aufbewahrungsfrist und muss bleiben
+        $mailLogsTable = $this->getTableLocator()->get('MailLogs');
+        $oldSesMessageId = $mailLogsTable->get($oldId)->transport_message_id;
+        $sesEventsTable = $this->getTableLocator()->get('SesEvents');
+        $sesEventsTable->getConnection()->execute('DELETE FROM fcs_ses_events');
+        $sesEventsTable->saveOrFail($sesEventsTable->newEntity([
+            'type' => 'delivery',
+            'email' => 'someone@example.com',
+            'raw_message_id' => 'sns-alt-1',
+            'ses_message_id' => $oldSesMessageId,
+            'created' => DateTime::now()->subHours(73),
+        ]));
+
         $this->exec('cleanup_mail_logs');
         $this->assertExitSuccess();
 
-        $mailLogsTable = $this->getTableLocator()->get('MailLogs');
         $this->assertFalse($mailLogsTable->exists(['id' => $oldId]));
         $this->assertTrue($mailLogsTable->exists(['id' => $recentId]));
-        $eventsTable = $this->getTableLocator()->get('MailLogEvents');
-        $this->assertFalse($eventsTable->exists(['mail_log_id' => $oldId]));
-        $this->assertTrue($eventsTable->exists(['mail_log_id' => $recentId]));
+        $this->assertTrue($sesEventsTable->exists(['ses_message_id' => $oldSesMessageId]));
     }
 
     public function testCleanupRespectsConfiguredRetention(): void

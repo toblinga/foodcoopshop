@@ -49,7 +49,9 @@ class NewsletterSesEventsController extends AdminAppController
     protected function filteredQuery(): SelectQuery
     {
         $request = $this->getRequest();
-        $query = $this->getTableLocator()->get('SesEvents')->find();
+        // nur Bounce und Complaint; Delivery, Reject und DeliveryDelay sind fuer das Mail-Protokoll gespeichert
+        $query = $this->getTableLocator()->get('SesEvents')->find()
+            ->where(['SesEvents.type IN' => SesEventsTable::FEEDBACK_TYPES]);
 
         $q = trim((string)$request->getQuery('q'));
         if ($q !== '') {
