@@ -523,6 +523,13 @@ class ConfigurationsFixture extends AppFixture
             'position' => 3414,
         ],
         [
+            'name' => 'FCS_SES_FEEDBACK_RETENTION_DAYS',
+            'active' => 1,
+            'value' => '30',
+            'type' => 'number',
+            'position' => 3415,
+        ],
+        [
             'name' => 'FCS_NEWSLETTER_SENDS_PER_MINUTE',
             'active' => 1,
             'value' => '20',

@@ -226,6 +226,24 @@ class MailLogsControllerTest extends AppCakeTestCase
         $this->assertResponseContains('24 Stunden');
     }
 
+    public function testSesFeedbackRetentionSettingCanBeChanged(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->post($this->Slug->getConfigurationEdit('FCS_SES_FEEDBACK_RETENTION_DAYS'), [
+            'Configurations' => ['value' => '3'],
+            'referer' => '/',
+        ]);
+        $this->assertResponseContains('Bitte gib eine Zahl zwischen 7 und 3.650 an.');
+
+        $this->post($this->Slug->getConfigurationEdit('FCS_SES_FEEDBACK_RETENTION_DAYS'), [
+            'Configurations' => ['value' => '60'],
+            'referer' => '/',
+        ]);
+        $this->assertEquals('60', $this->getTableLocator()->get('Configurations')->get('FCS_SES_FEEDBACK_RETENTION_DAYS')->value);
+        $this->get('/admin/newsletter-ses-events');
+        $this->assertResponseContains('Angezeigt werden die Rückmeldungen der letzten 60 Tage.');
+    }
+
     public function testMenuEntryOnlyForSuperadmin(): void
     {
         $this->loginAsAdmin();

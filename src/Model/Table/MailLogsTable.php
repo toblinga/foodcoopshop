@@ -61,8 +61,8 @@ class MailLogsTable extends AppTable
     }
 
     /**
-     * Löscht alle Einträge (samt Inhalt). Die SES-Rückmeldungen in fcs_ses_events bleiben unberührt, die älter als die Aufbewahrungsfrist sind.
-     * Ist das Protokoll ausgeschaltet (0 Stunden), wird alles gelöscht.
+     * Löscht alle Einträge (samt Inhalt), die älter als die Aufbewahrungsfrist sind. Ist das Protokoll
+     * ausgeschaltet (0 Stunden), wird alles gelöscht. SES-Meldungen räumt SesEventsTable::purgeExpired auf.
      *
      * @return int Anzahl gelöschter Einträge
      */

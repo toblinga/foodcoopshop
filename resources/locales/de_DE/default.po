@@ -6384,6 +6384,12 @@ msgstr "{0} Versuche"
 msgid "Mail_log_{0}_entries_deleted"
 msgstr "Mail-Protokoll: {0} abgelaufene Einträge gelöscht."
 
+msgid "Mail_log_{0}_ses_events_deleted"
+msgstr "SES-Rückmeldungen: {0} abgelaufene Einträge gelöscht."
+
+msgid "Ses_feedback_retention_hint_{0}"
+msgstr "Angezeigt werden die Rückmeldungen der letzten {0} Tage. Ältere werden gelöscht, solange die Adresse nicht mehr gesperrt ist."
+
 msgid "Mail_type_accounting_information_invoices_sent"
 msgstr "Info Buchhaltung: Rechnungen verschickt"
 
@@ -6500,3 +6506,9 @@ msgstr "Mail-Protokoll: Aufbewahrung in Stunden"
 
 msgid "Configuration_subtext_FCS_MAIL_LOG_RETENTION_HOURS"
 msgstr "So lange bleiben verschickte Mails samt Inhalt im Mail-Protokoll (Homepage-Verwaltung → Mail-Protokoll, nur Superadmins). Danach werden sie gelöscht. Standard 72, höchstens 2160 (90 Tage), 0 = Mail-Protokoll aus."
+
+msgid "Configuration_text_FCS_SES_FEEDBACK_RETENTION_DAYS"
+msgstr "SES-Rückmeldungen: Aufbewahrung in Tagen"
+
+msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
+msgstr "So lange bleiben Bounces, Beschwerden und Ablehnungen (Reject) von Amazon SES gespeichert (Newsletter → Rückmeldungen, Mail-Protokoll). Meldungen zu Adressen, die noch gesperrt oder unzustellbar sind, bleiben bis nach dem Entsperren erhalten. Zustellmeldungen folgen der Frist des Mail-Protokolls. Standard 30, mindestens 7, höchstens 3650."

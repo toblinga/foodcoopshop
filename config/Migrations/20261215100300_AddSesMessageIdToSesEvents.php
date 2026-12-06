@@ -25,12 +25,15 @@ class AddSesMessageIdToSesEvents extends BaseMigration
             ->addColumn('sub_type', 'string', ['limit' => 64, 'null' => true, 'default' => null])
             ->addColumn('diagnostic', 'text', ['null' => true, 'default' => null])
             ->addIndex(['ses_message_id'], ['name' => 'idx_ses_events_ses_message_id'])
+            // Aufräumen nach Typ und Alter (SesEventsTable::purgeExpired)
+            ->addIndex(['type', 'created'], ['name' => 'idx_ses_events_type_created'])
             ->update();
     }
 
     public function down(): void
     {
         $this->table('fcs_ses_events')
+            ->removeIndexByName('idx_ses_events_type_created')
             ->removeIndexByName('idx_ses_events_ses_message_id')
             ->removeColumn('ses_message_id')
             ->removeColumn('event_at')

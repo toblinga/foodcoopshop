@@ -8,11 +8,11 @@ use Migrations\BaseMigration;
  *
  * - fcs_mail_logs: eine Zeile je Mail (Empfänger, Betreff, Inhalt, Status, Message-IDs)
  * - Zustellmeldungen von SES stehen in fcs_ses_events. Zuordnung: fcs_mail_logs.transport_message_id
- *   = fcs_ses_events.ses_message_id (siehe 20261214100300_AddSesMessageIdToSesEvents). Sie gehören
+ *   = fcs_ses_events.ses_message_id (siehe 20261215100300_AddSesMessageIdToSesEvents). Sie gehören
  *   nicht zur Aufbewahrungsfrist des Mail-Protokolls und werden mit ihm nicht gelöscht.
- * Cronjob CleanupMailLogs: siehe 20261214100200_AddCronjobCleanupMailLogs.
+ * Cronjob CleanupMailLogs: siehe 20261215100200_AddCronjobCleanupMailLogs.
  *
- * Einstellung FCS_MAIL_LOG_RETENTION_HOURS: siehe 20261214100100_AddConfigurationMailLogRetention.
+ * Einstellung FCS_MAIL_LOG_RETENTION_HOURS: siehe 20261215100100_AddConfigurationMailLogRetention.
  */
 class AddMailLogs extends BaseMigration
 {

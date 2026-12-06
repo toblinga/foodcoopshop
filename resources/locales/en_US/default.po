@@ -6047,6 +6047,12 @@ msgstr "{0} attempts"
 msgid "Mail_log_{0}_entries_deleted"
 msgstr "Mail log: {0} expired entries deleted."
 
+msgid "Mail_log_{0}_ses_events_deleted"
+msgstr "SES feedback: {0} expired entries deleted."
+
+msgid "Ses_feedback_retention_hint_{0}"
+msgstr "Showing feedback from the last {0} days. Older entries are deleted once the address is no longer suppressed."
+
 msgid "Mail_type_accounting_information_invoices_sent"
 msgstr "Accounting info: invoices sent"
 
@@ -6163,3 +6169,9 @@ msgstr "Mail log: retention in hours"
 
 msgid "Configuration_subtext_FCS_MAIL_LOG_RETENTION_HOURS"
 msgstr "How long sent emails including their content stay in the mail log (homepage administration → mail log, superadmins only). They are deleted afterwards. Default 72, at most 2160 (90 days), 0 = mail log off."
+
+msgid "Configuration_text_FCS_SES_FEEDBACK_RETENTION_DAYS"
+msgstr "SES feedback: retention in days"
+
+msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
+msgstr "How long bounces, complaints and rejects from Amazon SES are kept (newsletter → feedback, mail log). Entries for addresses that are still suppressed or undeliverable are kept until they are unsuppressed. Delivery notifications follow the mail log retention. Default 30, minimum 7, maximum 3650."

@@ -329,25 +329,28 @@ class MailLogServiceTest extends AppCakeTestCase
         $oldId = $this->insertMailLog(DateTime::now()->subHours(73));
         $recentId = $this->insertMailLog(DateTime::now()->subHours(71));
 
-        // SES-Rückmeldung zur alten Mail: gehört nicht zur Aufbewahrungsfrist und muss bleiben
+        // SES-Meldungen zur alten Mail: Zustellmeldung läuft mit dem Protokoll ab, Bounce hat eine eigene Frist
         $mailLogsTable = $this->getTableLocator()->get('MailLogs');
         $oldSesMessageId = $mailLogsTable->get($oldId)->transport_message_id;
         $sesEventsTable = $this->getTableLocator()->get('SesEvents');
         $sesEventsTable->getConnection()->execute('DELETE FROM fcs_ses_events');
-        $sesEventsTable->saveOrFail($sesEventsTable->newEntity([
-            'type' => 'delivery',
-            'email' => 'someone@example.com',
-            'raw_message_id' => 'sns-alt-1',
-            'ses_message_id' => $oldSesMessageId,
-            'created' => DateTime::now()->subHours(73),
-        ]));
+        foreach (['delivery', 'bounce_transient'] as $type) {
+            $sesEventsTable->saveOrFail($sesEventsTable->newEntity([
+                'type' => $type,
+                'email' => 'someone@example.com',
+                'raw_message_id' => 'sns-alt-' . $type,
+                'ses_message_id' => $oldSesMessageId,
+                'created' => DateTime::now()->subHours(73),
+            ]));
+        }
 
         $this->exec('cleanup_mail_logs');
         $this->assertExitSuccess();
 
         $this->assertFalse($mailLogsTable->exists(['id' => $oldId]));
         $this->assertTrue($mailLogsTable->exists(['id' => $recentId]));
-        $this->assertTrue($sesEventsTable->exists(['ses_message_id' => $oldSesMessageId]));
+        $this->assertFalse($sesEventsTable->exists(['ses_message_id' => $oldSesMessageId, 'type' => 'delivery']));
+        $this->assertTrue($sesEventsTable->exists(['ses_message_id' => $oldSesMessageId, 'type' => 'bounce_transient']));
     }
 
     public function testCleanupRespectsConfiguredRetention(): void

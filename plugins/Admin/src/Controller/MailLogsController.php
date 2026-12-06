@@ -30,6 +30,9 @@ class MailLogsController extends AdminAppController
         /** @var MailLogsTable $mailLogsTable */
         $mailLogsTable = $this->getTableLocator()->get('MailLogs');
         $mailLogsTable->purgeExpired();
+        /** @var SesEventsTable $sesEventsTableForPurge */
+        $sesEventsTableForPurge = $this->getTableLocator()->get('SesEvents');
+        $sesEventsTableForPurge->purgeExpired();
 
         $request = $this->getRequest();
         $search = trim((string)$request->getQuery('q'));

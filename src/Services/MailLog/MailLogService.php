@@ -409,6 +409,12 @@ class MailLogService
         self::guard(function (): void {
             self::getMailLogsTable()->purgeExpired();
         });
+        // SES-Meldungen getrennt absichern: ein Fehler dort soll das Aufräumen des Protokolls nicht verhindern
+        self::guard(function (): void {
+            /** @var \App\Model\Table\SesEventsTable $sesEventsTable */
+            $sesEventsTable = TableRegistry::getTableLocator()->get('SesEvents');
+            $sesEventsTable->purgeExpired();
+        });
     }
 
     /**

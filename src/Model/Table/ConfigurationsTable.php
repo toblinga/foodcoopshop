@@ -223,6 +223,12 @@ class ConfigurationsTable extends AppTable
         return $this->getNumberRangeValidator($validator, 'value', 0, \App\Model\Table\MailLogsTable::MAX_RETENTION_HOURS);
     }
 
+    public function validationFcsSesFeedbackRetentionDays(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', \App\Model\Table\SesEventsTable::MIN_FEEDBACK_RETENTION_DAYS, \App\Model\Table\SesEventsTable::MAX_FEEDBACK_RETENTION_DAYS);
+    }
+
     public function validationFcsNewsletterSendsPerMinute(Validator $validator): Validator
     {
         $validator->numeric('value', __('Decimals_are_not_allowed.'));

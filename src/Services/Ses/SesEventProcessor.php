@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services\Ses;
 
 use App\Model\Entity\NewsletterSubscriber;
+use App\Model\Table\MailLogsTable;
 use App\Model\Table\NewsletterSuppressionsTable;
 use App\Model\Table\SesEventsTable;
 use Cake\I18n\DateTime;
@@ -49,6 +50,14 @@ class SesEventProcessor
         }
 
         $entries = $this->extractEvents($payload);
+        if (MailLogsTable::getRetentionHours() === 0) {
+            // Mail-Protokoll aus: Zustellmeldungen haben keinen Zweck (sie sind nur im Protokoll sichtbar) und werden
+            // gar nicht erst gespeichert. Bounce, Complaint und Reject betrifft das nicht.
+            $entries = array_values(array_filter(
+                $entries,
+                fn(array $entry): bool => !in_array($entry['type'], SesEventsTable::DELIVERY_TYPES, true),
+            ));
+        }
         if ($entries === []) {
             return $result;
         }
