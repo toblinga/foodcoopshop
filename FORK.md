@@ -32,6 +32,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Order list without customer info | Setting per manufacturer (`order_list_without_customer_info`, off by default): the manufacturer only receives the order list grouped by product with amount and product name. |
 | Newsletter | Own newsletter module: double opt-in sign-up, subscribers and suppression list (bounces, complaints), campaigns with block editor, templates, spam check, size check, test mail, scheduled sending, web view and unsubscribe link. Manual: [NEWSLETTER.md](NEWSLETTER.md). |
 | Mail route | All mails go through Amazon SES (recommended, `FCS_MAIL_TRANSPORT = ses`, region eu-north-1), own SMTP or a relay, with a per-minute limit. Bounce and complaint notifications are received at `/ses/events` via SNS. |
+| Mail log | Every mail the shop sends is logged with content and status (queued, sent, failed, attempts, SMTP answer, SES message ID) on the super admin page `/admin/mail-logs` (homepage administration → mail log). SES delivery, bounce, complaint, reject and delay events are shown per mail. Passwords and reset/activation links are masked. Entries expire after a configurable time (default 72 hours). |
 | Redirects | Old addresses are redirected (table `fcs_redirects`, data from `config/redirects/*.csv`), only for paths that would otherwise be a 404. |
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
@@ -128,6 +129,8 @@ Admin area → **Settings** (super admin).
 | Address book: ordered within … months (`FCS_CONTACTS_ORDERED_WITHIN_MONTHS`) | 0 = all active members. Otherwise only members with an order in the last X months (future orders count). Combined with the selection above. |
 | Mail route (`FCS_MAIL_TRANSPORT`) | Recommended: `ses` (Amazon SES, `FCS_SES_*` settings, region eu-north-1). Also available: `own_smtp` (default value, EmailTransport `default`) and `relay` (EmailTransport `relay`). Applies to all mails. If the chosen route is not fully configured, `default` is used and a warning is logged. |
 | Mail limit (`FCS_MAIL_MAX_PER_MINUTE`) | Maximum mails per minute for the queue, 0 = unlimited. Newsletter mails have their own limit (`FCS_NEWSLETTER_SENDS_PER_MINUTE`, default 20). |
+| Mail log: retention in hours (`FCS_MAIL_LOG_RETENTION_HOURS`) | How long sent mails with their content stay in the mail log. Default 72, at most 2160 (90 days), 0 = mail log off. SES delivery and delivery-delay events use the same time; with 0 they are not stored at all. |
+| SES feedback: retention in days (`FCS_SES_FEEDBACK_RETENTION_DAYS`) | How long SES bounces, complaints and rejects are kept (page "Newsletter → Rückmeldungen" and the mail log). Default 30, minimum 7 (the window for a series of transient bounces), maximum 3650. Bounces and complaints of an address that is still on the suppression list or has the status "bounced" are kept until it is lifted, because lifting resets the status only if such an event exists. |
 | Newsletter settings (`FCS_NEWSLETTER_*`) | Sender name and address, consent text, size warning and stop limits in KB. Details in [NEWSLETTER.md](NEWSLETTER.md). |
 | Pickup day exceptions (`FCS_PICKUP_DAY_EXCEPTIONS`) | Move single pickup days to an earlier day, with an own order deadline (e.g. Christmas, New Year). The moved pickup day is shown in the catalog and the cart. |
 
@@ -145,6 +148,7 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 * **Newsletter scheduled sending**: `bin/cake newsletter send_due` every 5 minutes (starts campaigns whose planned time has come).
 * **Newsletter housekeeping**: `bin/cake newsletter purge_pending` once a day (deletes unconfirmed sign-ups whose link has expired).
 * **Queue worker**: e-mails (also the confirmation of API orders) are sent by the queue, so the worker must run as in the original.
+* **Clean up mail log** (`CleanupMailLogs`, FCS cronjob, daily from 03:40, created and activated by a migration): deletes expired mail log entries and expired SES events (see the two retention settings). It runs through the FCS cronjob system like the database backup, so no extra server cron entry is needed. Expired entries are also deleted while mails are sent and when the mail log or feedback page is opened.
 
 ## Newsletter and mail route
 
@@ -153,7 +157,8 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 * Sign-up with double opt-in on `/newsletter` and from the start page. Unsubscribe by link or by the One-Click header (RFC 8058).
 * Addresses that bounce permanently, get a complaint or fail three times within seven days are put on a suppression list and receive no further newsletters. The list is shown in the subscriber list and can be lifted per address.
 * Campaigns are sent through the queue in batches (`FCS_NEWSLETTER_SENDS_PER_MINUTE`). Sending can be planned; "send now" asks for confirmation first.
-* Amazon SES as the recommended mail route: identity lieblingsspeis.at in region eu-north-1 with DKIM, MAIL-FROM domain mail.lieblingsspeis.at, DMARC (start with `p=none`), a configuration set with SNS topic, and an HTTPS subscription to `https://<shop>/ses/events`.
+* Amazon SES as the recommended mail route: identity lieblingsspeis.at in region eu-north-1 with DKIM, MAIL-FROM domain mail.lieblingsspeis.at, DMARC (start with `p=none`), a configuration set with SNS topic, and an HTTPS subscription to `https://<shop>/ses/events`. Event types of the event destination: *Hard bounces*, *Complaints*, *Deliveries*, *Rejects* and *Delivery delays* (the last three only for the mail log). *Opens* and *Clicks* stay off.
+* Mail log: SES events are matched to the logged mail by the SES message ID (`fcs_mail_logs.transport_message_id`, taken from the SMTP answer `250 Ok <id>`, equals `mail.messageId` in the SNS message, stored as `fcs_ses_events.ses_message_id`). This works only for mails sent over the `ses` route.
 * Open points: the bounce events need the configuration set as default for the identity (the code sets no header). The Scaleway route (branch `feature/scaleway-tem`) is not part of this fork and is not merged.
 
 ## Installation and update
@@ -166,4 +171,4 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. The suite (818 tests) passes: 818 tests, 8 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1093 tests, 9 skipped, no failures.

@@ -1,6 +1,6 @@
 # Newsletter in FoodCoopShop (LieblingsSpeis)
 
-Stand: 2026-11-30, Branch `lieblingsspeis`. Dieses Dokument beschreibt das gesamte Newsletter-Modul: Anmeldung, Abonnent:innen und Sperrliste, Kampagnen mit Editor und Vorlagen, Spam-Check, Versand (Mailweg, Drosselung, Termin), Befehle, Berechtigungen und die rechtlichen Punkte.
+Stand: 2026-12-07, Branch `lieblingsspeis`. Dieses Dokument beschreibt das gesamte Newsletter-Modul: Anmeldung, Abonnent:innen und Sperrliste, Kampagnen mit Editor und Vorlagen, Spam-Check, Versand (Mailweg, Drosselung, Termin), Befehle, Berechtigungen und die rechtlichen Punkte.
 
 Ziel war, rapidmail abzulösen. Das Modul ist ein Teil des Forks und ist nicht Teil des Originalprojekts.
 
@@ -18,6 +18,7 @@ Ziel war, rapidmail abzulösen. Das Modul ist ein Teil des Forks und ist nicht T
 * [Webansicht und Abmeldelink](#webansicht-und-abmeldelink)
 * [Mailweg und Drosselung](#mailweg-und-drosselung)
 * [Amazon SES einrichten](#amazon-ses-einrichten)
+* [Mail-Protokoll](#mail-protokoll)
 * [Versand, Termin und Fortschritt](#versand-termin-und-fortschritt)
 * [Cron-Befehle](#cron-befehle)
 * [Berechtigungen](#berechtigungen)
@@ -76,6 +77,10 @@ Admin-Seite `/admin/newsletter-subscribers`: Suche, Filter nach Status und Quell
 In der Abonnent:innen-Liste zeigt die Spalte „Gesperrt (SES)“ den Grund. Mit „Entsperren“ wird eine einzelne Adresse wieder freigegeben. Das ist nur sinnvoll, wenn der Fehler behoben ist (z. B. die Adresse wurde korrigiert). Die Sperrliste wird beim Versand geprüft; gesperrte Adressen werden übersprungen.
 
 Die Meldungen kommen über den Rückkanal des Versanddienstes: über SNS an `/ses/events` (siehe [Amazon SES einrichten](#amazon-ses-einrichten)).
+
+**Rückmeldungen und Aufbewahrung.** Die Admin-Seite „Rückmeldungen“ (`/admin/newsletter-ses-events`) listet Bounces und Beschwerden der letzten `FCS_SES_FEEDBACK_RETENTION_DAYS` Tage (Einstellung „SES-Rückmeldungen: Aufbewahrung in Tagen“, Standard 30, mindestens 7) und nennt den Zeitraum oben auf der Seite. Ältere Meldungen löscht der Cronjob „Mail-Protokoll aufräumen“. Die Sperre selbst steht in der Sperrliste und im Status der Abonnent:in und bleibt davon unberührt. Meldungen zu Adressen, die noch gesperrt oder „unzustellbar“ sind, bleiben trotzdem gespeichert, bis die Adresse entsperrt ist: „Entsperren“ setzt den Status nur dann auf aktiv zurück, wenn es eine SES-Meldung zur Adresse gibt.
+
+Zustellmeldungen (Delivery, DeliveryDelay) und Ablehnungen (Reject) werden ebenfalls gespeichert, aber nur im [Mail-Protokoll](#mail-protokoll) angezeigt. Sie wirken nicht auf die Sperrliste.
 
 ## Abgleich mit Kundenkonten
 
@@ -234,12 +239,23 @@ Schritte (einmalig, in der AWS-Konsole und im Shop):
 1. Region **eu-north-1** wählen und die Domain `lieblingsspeis.at` als Identität anlegen.
 2. Die DKIM-Einträge (drei CNAME-Records) und die MAIL-FROM-Domain `mail.lieblingsspeis.at` bei DNS eintragen. Warten, bis die Identität verifiziert ist.
 3. **DMARC** eintragen, zunächst mit `p=none`, z. B. `v=DMARC1; p=none; rua=mailto:post@lieblingsspeis.at`.
-4. Einen **Konfigurationssatz** mit SNS-Thema anlegen und als Standard für die Identität setzen. Das HTTPS-Abonnement zeigt auf `https://<shop>/ses/events`.
+4. Einen **Konfigurationssatz** mit SNS-Thema anlegen und als Standard für die Identität setzen. Das HTTPS-Abonnement zeigt auf `https://<shop>/ses/events`. Ereignistypen der Event destination: *Hard bounces* und *Complaints* (Sperrliste) sowie *Deliveries*, *Rejects* und *Delivery delays* (Anzeige im Mail-Protokoll). *Opens* und *Clicks* bleiben aus (kein Tracking). Prüfen: Testmail senden und im Mail-Protokoll nachsehen, ob bei der Mail „Zugestellt“ erscheint; Bounce und Beschwerde lassen sich mit `bounce@simulator.amazonses.com` und `complaint@simulator.amazonses.com` testen.
 5. Im Shop: Mailweg auf `ses` stellen, Zugangsdaten eintragen und eine Testmail senden.
 6. Solange SES in der Sandbox ist, gehen nur Mails an verifizierte Adressen. Für den Betrieb den Produktionszugang beantragen.
 7. **Auftragsverarbeitung:** Die AWS-DPA ist bei DSGVO-Kunden automatisch Vertragsbestandteil. Eintrag im Verarbeitungsverzeichnis nicht vergessen. [PRÜFEN: Absicherung mit Datenschutzstelle abstimmen]
 
 Die Meldungen (Bounces, Beschwerden) kommen über SNS an `/ses/events`, werden in der Tabelle `ses_events` gespeichert und führen zur Sperrliste. Siehe [Offene Punkte](#offene-punkte) zum Konfigurationssatz.
+
+## Mail-Protokoll
+
+Superadmins sehen unter **Homepage-Verwaltung → Mail-Protokoll** (`/admin/mail-logs`) jede Mail, die der Shop verschickt hat: Bestellungen, Erinnerungen, Passwort-Mails, Newsletter (je Empfänger:in), Testmails, Backup- und Fehler-Mails.
+
+* **Liste:** Datum, Empfänger:in (mit Mitgliedsname, falls zugeordnet), Betreff, Mailtyp und Status (in der Queue, versendet, fehlgeschlagen, mit Anzahl Versuche). Dazu Markierungen der SES-Rückmeldungen (Zugestellt, Verzögert, Bounce, Abgelehnt, Beschwerde). Suche nach Adresse oder Name, Filter nach Status und Mailtyp, 50 Einträge je Seite.
+* **Detail:** Absender, Empfänger, Cc/Bcc, Betreff, Anhänge (nur Name und Größe), Mailweg, Message-ID, ID beim Mailweg (SES-Message-ID aus der SMTP-Antwort), SMTP-Antwort und Fehlermeldung. Darunter „Rückmeldungen von SES“ mit Zeitpunkt, Art, Adresse und Diagnose. Der Inhalt erscheint als HTML in einem abgeschotteten Rahmen (keine Skripte, Bilder nur vom eigenen Shop, also keine Tracking-Pixel) oder als Textfassung.
+* **Maskierung:** Passwörter, Einmal-Codes und die Links zum Passwort-Reset, zur Aktivierung der E-Mail-Adresse und zur Newsletter-Bestätigung bzw. -Abmeldung werden schon beim Speichern durch `[***]` ersetzt. So sieht niemand im Protokoll gültige Zugangsdaten anderer Personen.
+* **Zuordnung der SES-Rückmeldungen:** über die SES-Message-ID (`250 Ok <id>` beim Versand, `mail.messageId` in der Meldung). Das klappt nur bei Mails über den Mailweg `ses` und nur, wenn die Event destination die Ereignistypen aus [Amazon SES einrichten](#amazon-ses-einrichten) sendet.
+* **Fristen:** Einträge bleiben `FCS_MAIL_LOG_RETENTION_HOURS` Stunden (Einstellung „Mail-Protokoll: Aufbewahrung in Stunden“, Standard 72, höchstens 2160, 0 = Protokoll aus). Dieselbe Frist gilt für Zustell- und Verzögerungsmeldungen; ist das Protokoll aus, werden sie gar nicht gespeichert. Bounces, Beschwerden und Ablehnungen folgen `FCS_SES_FEEDBACK_RETENTION_DAYS` (siehe [Abonnent:innen und Sperrliste](#abonnentinnen-und-sperrliste)). Gelöscht wird vom FCS-Cronjob „Mail-Protokoll aufräumen“ (täglich ab 03:40; kein eigener Server-Cron nötig) und zusätzlich beim Versand und beim Öffnen der Seiten.
+* Das Protokoll verhindert nie den Versand: Fehler beim Protokollieren werden nur ins Log geschrieben. Die tägliche Datenbank-Sicherung enthält die Protokoll-Tabelle ohne Inhalt.
 
 ## Versand, Termin und Fortschritt
 
@@ -264,6 +280,7 @@ Abbruch: Stoppt der Worker, stößt `bin/cake newsletter resume <id>` den Versan
 | `bin/cake queue run` | wie im Original (Worker per Cron, Laufzeit 6 Minuten) | Warteschlange: alle Mails, auch der Newsletter |
 | `bin/cake newsletter send_due` | alle 5 Minuten | geplante Kampagnen starten |
 | `bin/cake newsletter purge_pending` | täglich | abgelaufene, unbestätigte Anmeldungen löschen |
+| FCS-Cronjob „Mail-Protokoll aufräumen“ (`bin/cake cleanup_mail_logs`) | täglich ab 03:40, über das FCS-Cronjob-System | abgelaufene Einträge im Mail-Protokoll und abgelaufene SES-Meldungen löschen |
 
 Weitere Befehle (für Betrieb und Fehlersuche):
 
