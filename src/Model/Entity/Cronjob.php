@@ -33,6 +33,7 @@ class Cronjob extends AppEntity
         return match($name) {
             'BackupDatabase' => __('BackupDatabaseCronjob'),
             'CheckCreditBalance' => __('CheckCreditBalanceCronjob'),
+            'CleanupMailLogs' => __('CleanupMailLogsCronjob'),
             'EmailOrderReminder' => __('EmailOrderReminderCronjob'),
             'PickupReminder' => __('PickupReminderCronjob'),
             'SendOrderLists' => __('SendOrderListsCronjob'),

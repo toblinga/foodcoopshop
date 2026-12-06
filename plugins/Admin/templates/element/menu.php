@@ -246,6 +246,13 @@ if ($identity->isSuperadmin() || $identity->isAdmin()) {
                 'fa-icon' => 'fa-fw ok fa-key'
             ]
         ];
+        $homepageAdministrationElement['children'][] = [
+            'slug' => $this->Slug->getMailLogs(),
+            'name' => __('Mail_log'),
+            'options' => [
+                'fa-icon' => 'fa-fw ok fa-envelope'
+            ]
+        ];
 
     }
 

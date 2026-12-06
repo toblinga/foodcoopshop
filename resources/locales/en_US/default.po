@@ -5893,3 +5893,264 @@ msgstr "Shows current blog posts above the products in the shop, categories and 
 
 msgid "Posts_about_manufacturer_or_its_products"
 msgstr "Posts about the producer or their products"
+
+msgid "Mail_log"
+msgstr "Mail log"
+
+msgid "Mail_log_detail"
+msgstr "Details"
+
+msgid "Mail_log_change_setting"
+msgstr "Change setting"
+
+msgid "CleanupMailLogsCronjob"
+msgstr "Clean up mail log"
+
+msgid "Mail_log_all_states"
+msgstr "All states"
+
+msgid "Mail_log_all_types"
+msgstr "All mail types"
+
+msgid "Mail_log_attachments"
+msgstr "Attachments"
+
+msgid "Mail_log_attempt_{0}_job_{1}"
+msgstr "Attempt {0} (queue job {1})"
+
+msgid "Mail_log_back_to_list"
+msgstr "Back to list"
+
+msgid "Mail_log_content"
+msgstr "Content"
+
+msgid "Mail_log_content_hint"
+msgstr "Passwords and one-time codes (e.g. password reset link) are hidden in the log. Images are only loaded from the own shop."
+
+msgid "Mail_log_created"
+msgstr "Created"
+
+msgid "Mail_log_disabled_info"
+msgstr "The mail log is switched off (retention 0 hours)."
+
+msgid "Mail_log_entries"
+msgstr "entries"
+
+msgid "Mail_log_error"
+msgstr "Error message"
+
+msgid "Mail_log_event_attempt"
+msgstr "Send attempt"
+
+msgid "Mail_log_event_failed"
+msgstr "Failed"
+
+msgid "Mail_log_event_queued"
+msgstr "Queued"
+
+msgid "Mail_log_event_sent"
+msgstr "Sent"
+
+msgid "Mail_log_failed_at"
+msgstr "Failed at"
+
+msgid "Mail_log_job_{0}"
+msgstr "Queue job {0}"
+
+msgid "Mail_log_next"
+msgstr "next"
+
+msgid "Mail_log_no_content"
+msgstr "No content saved."
+
+msgid "Mail_log_no_entries_found"
+msgstr "No emails found."
+
+msgid "Mail_log_no_subject"
+msgstr "(no subject)"
+
+msgid "Mail_log_of"
+msgstr "of"
+
+msgid "Mail_log_previous"
+msgstr "back"
+
+msgid "Mail_log_queued_at"
+msgstr "Queued at"
+
+msgid "Mail_log_recipient"
+msgstr "Recipient"
+
+msgid "Mail_log_retention_info_{0}"
+msgstr "All emails sent by the shop in the last {0} hours (incl. newsletters and test emails). Older entries are deleted including their content."
+
+msgid "Mail_log_search_placeholder"
+msgstr "Email address or name"
+
+msgid "Mail_log_sender"
+msgstr "Sender"
+
+msgid "Mail_log_sent_at"
+msgstr "Sent at"
+
+msgid "Mail_log_show_html"
+msgstr "HTML view"
+
+msgid "Mail_log_show_text"
+msgstr "Text view"
+
+msgid "Mail_log_status_failed"
+msgstr "failed"
+
+msgid "Mail_log_status_history"
+msgstr "Status history"
+
+msgid "Mail_log_status_queued"
+msgstr "queued"
+
+msgid "Mail_log_status_sent"
+msgstr "sent"
+
+msgid "Mail_log_subject"
+msgstr "Subject"
+
+msgid "Mail_log_text_derived_from_html"
+msgstr "The email has no text version, the text of the HTML version is shown."
+
+msgid "Mail_log_transport"
+msgstr "Mail route"
+
+msgid "Mail_log_transport_message_id"
+msgstr "ID at mail route (e.g. SES)"
+
+msgid "Mail_log_transport_response"
+msgstr "Mail server response"
+
+msgid "Mail_log_type"
+msgstr "Mail type"
+
+msgid "Mail_log_user"
+msgstr "User"
+
+msgid "Mail_log_{0}_attempts"
+msgstr "{0} attempts"
+
+msgid "Mail_log_{0}_entries_deleted"
+msgstr "Mail log: {0} expired entries deleted."
+
+msgid "Mail_type_accounting_information_invoices_sent"
+msgstr "Accounting info: invoices sent"
+
+msgid "Mail_type_check_credit_balance"
+msgstr "Credit balance reminder"
+
+msgid "Mail_type_credit_csv_upload_successful"
+msgstr "Credit upload (CSV)"
+
+msgid "Mail_type_customer_activated"
+msgstr "Account activated"
+
+msgid "Mail_type_customer_registered_active"
+msgstr "Registration (active)"
+
+msgid "Mail_type_customer_registered_inactive"
+msgstr "Registration (not yet active)"
+
+msgid "Mail_type_customer_registered_notification"
+msgstr "Info: new registration"
+
+msgid "Mail_type_database_backup"
+msgstr "Database backup"
+
+msgid "Mail_type_debug"
+msgstr "Error report"
+
+msgid "Mail_type_email_address_activated"
+msgstr "Email address confirmed"
+
+msgid "Mail_type_email_order_reminder"
+msgstr "Order reminder"
+
+msgid "Mail_type_instant_order_notification"
+msgstr "Instant order"
+
+msgid "Mail_type_new_password_activation_successful"
+msgstr "New password"
+
+msgid "Mail_type_new_password_request_successful"
+msgstr "Forgot password (link)"
+
+msgid "Mail_type_newsletter"
+msgstr "Newsletter"
+
+msgid "Mail_type_newsletter_confirmation"
+msgstr "Newsletter confirmation"
+
+msgid "Mail_type_order_comment_notification"
+msgstr "Order comment"
+
+msgid "Mail_type_order_detail_amount_changed"
+msgstr "Order: amount changed"
+
+msgid "Mail_type_order_detail_customer_changed"
+msgstr "Order: member changed"
+
+msgid "Mail_type_order_detail_deleted"
+msgstr "Order: product cancelled"
+
+msgid "Mail_type_order_detail_feedback_add"
+msgstr "Order: feedback"
+
+msgid "Mail_type_order_detail_pickup_day_changed"
+msgstr "Order: pickup day changed"
+
+msgid "Mail_type_order_detail_price_changed"
+msgstr "Order: price changed"
+
+msgid "Mail_type_order_detail_quantity_changed"
+msgstr "Order: weight changed"
+
+msgid "Mail_type_order_successful"
+msgstr "Order confirmation"
+
+msgid "Mail_type_order_successful_self_service"
+msgstr "Order confirmation self-service"
+
+msgid "Mail_type_other"
+msgstr "Other"
+
+msgid "Mail_type_payment_status_changed"
+msgstr "Payment status changed"
+
+msgid "Mail_type_pickup_reminder"
+msgstr "Pickup reminder"
+
+msgid "Mail_type_self_service_cart_emptied"
+msgstr "Self-service: cart emptied"
+
+msgid "Mail_type_send_cancellation_invoice_to_customer"
+msgstr "Cancellation invoice"
+
+msgid "Mail_type_send_delivery_note"
+msgstr "Delivery note"
+
+msgid "Mail_type_send_invoice_to_customer"
+msgstr "Invoice to member"
+
+msgid "Mail_type_send_invoice_to_manufacturer"
+msgstr "Invoice to manufacturer"
+
+msgid "Mail_type_send_order_list"
+msgstr "Order list to manufacturer"
+
+msgid "Mail_type_send_test_email_template"
+msgstr "Test email"
+
+msgid "Mail_type_stock_available_limit_reached_notification"
+msgstr "Stock limit warning"
+
+msgid "Configuration_text_FCS_MAIL_LOG_RETENTION_HOURS"
+msgstr "Mail log: retention in hours"
+
+msgid "Configuration_subtext_FCS_MAIL_LOG_RETENTION_HOURS"
+msgstr "How long sent emails including their content stay in the mail log (homepage administration → mail log, superadmins only). They are deleted afterwards. Default 72, at most 2160 (90 days), 0 = mail log off."

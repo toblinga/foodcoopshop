@@ -217,6 +217,12 @@ class ConfigurationsTable extends AppTable
         return $this->getNumberRangeValidator($validator, 'value', 0, 10000);
     }
 
+    public function validationFcsMailLogRetentionHours(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 0, \App\Model\Table\MailLogsTable::MAX_RETENTION_HOURS);
+    }
+
     public function validationFcsNewsletterSendsPerMinute(Validator $validator): Validator
     {
         $validator->numeric('value', __('Decimals_are_not_allowed.'));

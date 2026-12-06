@@ -6230,3 +6230,264 @@ msgstr "Zeigt aktuelle Blog-Beiträge über den Produkten im Shop, in den Katego
 
 msgid "Posts_about_manufacturer_or_its_products"
 msgstr "Beiträge zum Produzenten oder zu dessen Produkten"
+
+msgid "Mail_log"
+msgstr "Mail-Protokoll"
+
+msgid "Mail_log_detail"
+msgstr "Details"
+
+msgid "Mail_log_change_setting"
+msgstr "Einstellung ändern"
+
+msgid "CleanupMailLogsCronjob"
+msgstr "Mail-Protokoll aufräumen"
+
+msgid "Mail_log_all_states"
+msgstr "Alle Status"
+
+msgid "Mail_log_all_types"
+msgstr "Alle Mailtypen"
+
+msgid "Mail_log_attachments"
+msgstr "Anhänge"
+
+msgid "Mail_log_attempt_{0}_job_{1}"
+msgstr "Versuch {0} (Queue-Job {1})"
+
+msgid "Mail_log_back_to_list"
+msgstr "Zur Liste"
+
+msgid "Mail_log_content"
+msgstr "Inhalt"
+
+msgid "Mail_log_content_hint"
+msgstr "Passwörter und Einmal-Codes (z. B. Passwort-Reset-Link) werden im Protokoll ausgeblendet. Bilder werden nur vom eigenen Shop geladen."
+
+msgid "Mail_log_created"
+msgstr "Erstellt"
+
+msgid "Mail_log_disabled_info"
+msgstr "Das Mail-Protokoll ist ausgeschaltet (Aufbewahrung 0 Stunden)."
+
+msgid "Mail_log_entries"
+msgstr "Einträgen"
+
+msgid "Mail_log_error"
+msgstr "Fehlermeldung"
+
+msgid "Mail_log_event_attempt"
+msgstr "Versandversuch"
+
+msgid "Mail_log_event_failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Mail_log_event_queued"
+msgstr "Eingereiht"
+
+msgid "Mail_log_event_sent"
+msgstr "Versendet"
+
+msgid "Mail_log_failed_at"
+msgstr "Fehlgeschlagen am"
+
+msgid "Mail_log_job_{0}"
+msgstr "Queue-Job {0}"
+
+msgid "Mail_log_next"
+msgstr "weiter"
+
+msgid "Mail_log_no_content"
+msgstr "Kein Inhalt gespeichert."
+
+msgid "Mail_log_no_entries_found"
+msgstr "Keine Mails gefunden."
+
+msgid "Mail_log_no_subject"
+msgstr "(kein Betreff)"
+
+msgid "Mail_log_of"
+msgstr "von"
+
+msgid "Mail_log_previous"
+msgstr "zurück"
+
+msgid "Mail_log_queued_at"
+msgstr "Eingereiht am"
+
+msgid "Mail_log_recipient"
+msgstr "Empfänger:in"
+
+msgid "Mail_log_retention_info_{0}"
+msgstr "Hier stehen alle Mails, die der Shop in den letzten {0} Stunden verschickt hat (inkl. Newsletter und Testmails). Ältere Einträge werden samt Inhalt gelöscht."
+
+msgid "Mail_log_search_placeholder"
+msgstr "E-Mail-Adresse oder Name"
+
+msgid "Mail_log_sender"
+msgstr "Absender"
+
+msgid "Mail_log_sent_at"
+msgstr "Versendet am"
+
+msgid "Mail_log_show_html"
+msgstr "HTML-Ansicht"
+
+msgid "Mail_log_show_text"
+msgstr "Text-Ansicht"
+
+msgid "Mail_log_status_failed"
+msgstr "fehlgeschlagen"
+
+msgid "Mail_log_status_history"
+msgstr "Statusverlauf"
+
+msgid "Mail_log_status_queued"
+msgstr "in der Queue"
+
+msgid "Mail_log_status_sent"
+msgstr "versendet"
+
+msgid "Mail_log_subject"
+msgstr "Betreff"
+
+msgid "Mail_log_text_derived_from_html"
+msgstr "Die Mail hat keine eigene Textfassung, angezeigt wird der Text aus der HTML-Fassung."
+
+msgid "Mail_log_transport"
+msgstr "Mailweg"
+
+msgid "Mail_log_transport_message_id"
+msgstr "ID beim Mailweg (z. B. SES)"
+
+msgid "Mail_log_transport_response"
+msgstr "Antwort des Mailservers"
+
+msgid "Mail_log_type"
+msgstr "Mailtyp"
+
+msgid "Mail_log_user"
+msgstr "Benutzer:in"
+
+msgid "Mail_log_{0}_attempts"
+msgstr "{0} Versuche"
+
+msgid "Mail_log_{0}_entries_deleted"
+msgstr "Mail-Protokoll: {0} abgelaufene Einträge gelöscht."
+
+msgid "Mail_type_accounting_information_invoices_sent"
+msgstr "Info Buchhaltung: Rechnungen verschickt"
+
+msgid "Mail_type_check_credit_balance"
+msgstr "Guthaben-Erinnerung"
+
+msgid "Mail_type_credit_csv_upload_successful"
+msgstr "Guthaben-Aufladung (CSV-Upload)"
+
+msgid "Mail_type_customer_activated"
+msgstr "Konto aktiviert"
+
+msgid "Mail_type_customer_registered_active"
+msgstr "Registrierung (aktiv)"
+
+msgid "Mail_type_customer_registered_inactive"
+msgstr "Registrierung (noch nicht aktiv)"
+
+msgid "Mail_type_customer_registered_notification"
+msgstr "Info: neue Registrierung"
+
+msgid "Mail_type_database_backup"
+msgstr "Datenbank-Backup"
+
+msgid "Mail_type_debug"
+msgstr "Fehlermeldung an Technik"
+
+msgid "Mail_type_email_address_activated"
+msgstr "E-Mail-Adresse bestätigt"
+
+msgid "Mail_type_email_order_reminder"
+msgstr "Bestellerinnerung"
+
+msgid "Mail_type_instant_order_notification"
+msgstr "Sofort-Bestellung"
+
+msgid "Mail_type_new_password_activation_successful"
+msgstr "Neues Passwort"
+
+msgid "Mail_type_new_password_request_successful"
+msgstr "Passwort vergessen (Link)"
+
+msgid "Mail_type_newsletter"
+msgstr "Newsletter"
+
+msgid "Mail_type_newsletter_confirmation"
+msgstr "Newsletter-Anmeldung bestätigen"
+
+msgid "Mail_type_order_comment_notification"
+msgstr "Bestellkommentar"
+
+msgid "Mail_type_order_detail_amount_changed"
+msgstr "Bestellung: Anzahl geändert"
+
+msgid "Mail_type_order_detail_customer_changed"
+msgstr "Bestellung: Mitglied geändert"
+
+msgid "Mail_type_order_detail_deleted"
+msgstr "Bestellung: Produkt storniert"
+
+msgid "Mail_type_order_detail_feedback_add"
+msgstr "Bestellung: Feedback"
+
+msgid "Mail_type_order_detail_pickup_day_changed"
+msgstr "Bestellung: Abholtag geändert"
+
+msgid "Mail_type_order_detail_price_changed"
+msgstr "Bestellung: Preis geändert"
+
+msgid "Mail_type_order_detail_quantity_changed"
+msgstr "Bestellung: Gewicht geändert"
+
+msgid "Mail_type_order_successful"
+msgstr "Bestellbestätigung"
+
+msgid "Mail_type_order_successful_self_service"
+msgstr "Bestellbestätigung Selbstbedienung"
+
+msgid "Mail_type_other"
+msgstr "Sonstige"
+
+msgid "Mail_type_payment_status_changed"
+msgstr "Zahlungsstatus geändert"
+
+msgid "Mail_type_pickup_reminder"
+msgstr "Abhol-Erinnerung"
+
+msgid "Mail_type_self_service_cart_emptied"
+msgstr "Selbstbedienung: Warenkorb geleert"
+
+msgid "Mail_type_send_cancellation_invoice_to_customer"
+msgstr "Storno-Rechnung"
+
+msgid "Mail_type_send_delivery_note"
+msgstr "Lieferschein"
+
+msgid "Mail_type_send_invoice_to_customer"
+msgstr "Rechnung an Mitglied"
+
+msgid "Mail_type_send_invoice_to_manufacturer"
+msgstr "Rechnung an Produzent"
+
+msgid "Mail_type_send_order_list"
+msgstr "Bestellliste an Produzent"
+
+msgid "Mail_type_send_test_email_template"
+msgstr "Testmail"
+
+msgid "Mail_type_stock_available_limit_reached_notification"
+msgstr "Lagerstand-Warnung"
+
+msgid "Configuration_text_FCS_MAIL_LOG_RETENTION_HOURS"
+msgstr "Mail-Protokoll: Aufbewahrung in Stunden"
+
+msgid "Configuration_subtext_FCS_MAIL_LOG_RETENTION_HOURS"
+msgstr "So lange bleiben verschickte Mails samt Inhalt im Mail-Protokoll (Homepage-Verwaltung → Mail-Protokoll, nur Superadmins). Danach werden sie gelöscht. Standard 72, höchstens 2160 (90 Tage), 0 = Mail-Protokoll aus."

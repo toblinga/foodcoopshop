@@ -516,6 +516,13 @@ class ConfigurationsFixture extends AppFixture
             'position' => 3413,
         ],
         [
+            'name' => 'FCS_MAIL_LOG_RETENTION_HOURS',
+            'active' => 1,
+            'value' => '72',
+            'type' => 'number',
+            'position' => 3414,
+        ],
+        [
             'name' => 'FCS_NEWSLETTER_SENDS_PER_MINUTE',
             'active' => 1,
             'value' => '20',

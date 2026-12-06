@@ -23,6 +23,7 @@ use Cake\I18n\DateTime;
 use App\Model\Entity\OrderDetail;
 use Cake\ORM\TableRegistry;
 use App\Services\MailTransportService;
+use App\Services\MailLog\MailLogService;
 
 class AppEmailTask extends EmailTask
 {
@@ -33,6 +34,9 @@ class AppEmailTask extends EmailTask
 
     public function run(array $data, int $jobId): void {
 
+        // Mail-Protokoll: Versuch zählen; Erfolg meldet der Transport (MailLogTransport), Fehler siehe catch
+        MailLogService::startQueuedAttempt($jobId, $data);
+
         try {
             $afterRunParams = $data['afterRunParams'];
             // central choice of the mail route (FCS_MAIL_TRANSPORT: own_smtp / relay) and throttling (FCS_MAIL_MAX_PER_MINUTE)
@@ -42,6 +46,8 @@ class AppEmailTask extends EmailTask
             MailTransportService::waitForSendSlot();
             parent::run($data, $jobId);
         } catch(Throwable $e) {
+            MailLogService::failQueuedAttempt($e);
+            MailLogService::endQueuedAttempt();
             if (!empty($data['afterRunParams'])) {
                 if (isset($afterRunParams['actionLogId']) && isset($afterRunParams['actionLogIdentifier']) ) {
                     $this->updateActionLogFailure($afterRunParams['actionLogId'], $afterRunParams['actionLogIdentifier'], $jobId, $e->getMessage());
@@ -49,6 +55,7 @@ class AppEmailTask extends EmailTask
             }
             throw $e;
         }
+        MailLogService::endQueuedAttempt();
 
         // if no exception is triggered, this part is reached
         // afterRunParams can be directly set to Mailer instance like
