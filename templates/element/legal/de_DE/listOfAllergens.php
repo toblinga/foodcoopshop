@@ -23,6 +23,10 @@ $this->element('addScript', ['script' =>
 
 <h1>Liste deklarationspflichtiger Allergene</h1>
 
+<p>Die Produkte holst du bei uns im Geschäft ab. Dort beraten wir dich gerne zu Inhaltsstoffen und Allergenen. Die genauen Zutaten und Allergene findest du außerdem direkt auf der Verpackung bzw. dem Etikett des jeweiligen Produkts.</p>
+
+<p>Hier die Liste der deklarationspflichtigen Allergene mit ihren Kennbuchstaben:</p>
+
 
 <h2>A</h2>
 glutenhaltiges Getreide
