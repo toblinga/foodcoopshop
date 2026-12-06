@@ -76,8 +76,8 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Sie können aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einlegen. Wir prüfen Ihren Widerspruch nach Art. 21 DSGVO.</p>
 
 <h3>3.2 Hosting</h3>
-<p>Die Webseite wird ausschließlich bei Hetzner gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
-<p>Mit Hetzner besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO.</p>
+<p>Die Webseite wird ausschließlich bei der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Deutschland, gehostet. Der Hosting-Anbieter verarbeitet dabei die beim Aufruf anfallenden Daten (siehe 3.1) und die in der Software gespeicherten Daten (siehe 3.6) in unserem Auftrag.</p>
+<p>Mit der Hetzner Online GmbH besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO.</p>
 
 <h3>3.3 E-Mail-Kontakt</h3>
 <p><b>3.3.1 Beschreibung</b></p>
@@ -197,6 +197,6 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p>Gegen die Verarbeitung zum Zweck der Direktwerbung können Sie jederzeit und ohne Angabe von Gründen Widerspruch einlegen (Art. 21 DSGVO).</p>
 
 <h3>3.11 Datenweitergabe an helloCash</h3>
-<p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
+<p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. helloCash wird betrieben von der mRaP GmbH, Pulvermühlweg 11, 3250 Wieselburg, Österreich. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
 
 <p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
