@@ -49,7 +49,14 @@ class NewsletterSesEventsController extends AdminAppController
     protected function filteredQuery(): SelectQuery
     {
         $request = $this->getRequest();
-        $query = $this->getTableLocator()->get('SesEvents')->find();
+        // nur Bounce und Complaint; Delivery, Reject und DeliveryDelay sind fuer das Mail-Protokoll gespeichert
+        // Meldungen gesperrter Adressen bleiben ueber die Frist hinaus gespeichert (SesEventsTable::purgeExpired),
+        // angezeigt wird trotzdem nur der Zeitraum der Aufbewahrungsfrist
+        $query = $this->getTableLocator()->get('SesEvents')->find()
+            ->where([
+                'SesEvents.type IN' => SesEventsTable::FEEDBACK_TYPES,
+                'SesEvents.created >=' => SesEventsTable::getFeedbackCutoff(),
+            ]);
 
         $q = trim((string)$request->getQuery('q'));
         if ($q !== '') {
@@ -73,6 +80,11 @@ class NewsletterSesEventsController extends AdminAppController
 
     public function index(): void
     {
+        /** @var SesEventsTable $sesEventsTable */
+        $sesEventsTable = $this->getTableLocator()->get('SesEvents');
+        $sesEventsTable->purgeExpired();
+        $this->set('retentionDays', SesEventsTable::getFeedbackRetentionDays());
+
         $events = $this->paginate($this->filteredQuery(), [
             'limit' => 50,
             'maxLimit' => 200,

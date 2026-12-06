@@ -154,6 +154,8 @@ unset($fullBaseUrl);
 Cache::setConfig(Configure::consume('Cache'));
 ConnectionManager::setConfig(Configure::consume('Datasources'));
 TransportFactory::setConfig(Configure::consume('EmailTransport'));
+// Mail-Protokoll: jeder Transport wird in MailLogTransport gehüllt (siehe App\Services\MailLog\MailLogService)
+\App\Services\MailLog\MailLogService::installTransportRegistry();
 Mailer::setConfig(Configure::consume('Email'));
 Log::setConfig(Configure::consume('Log'));
 

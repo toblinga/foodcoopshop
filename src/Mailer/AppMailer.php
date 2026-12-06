@@ -8,6 +8,7 @@ use Cake\Core\Configure;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Mailer\Message;
 use Cake\ORM\TableRegistry;
+use App\Services\MailLog\MailLogService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -98,6 +99,19 @@ class AppMailer extends Mailer
         return $outputStringReplacements;
     }
 
+    /**
+     * Name der Mailvorlage ohne Plugin-Präfix (z. B. "order_successful", "send_order_list").
+     */
+    public function getMailLogType(): ?string
+    {
+        $template = $this->viewBuilder()->getTemplate();
+        if ($template === null || $template === '') {
+            return null;
+        }
+        $parts = explode('.', $template);
+        return (string)end($parts);
+    }
+
     public function addToQueue(): void
     {
         $this->render();
@@ -118,6 +132,9 @@ class AppMailer extends Mailer
             $this->getMessage()->setBodyHtml($replacedBody);
         }
 
+        // Mail-Protokoll: Passwörter/Codes aus den View-Variablen werden im Protokoll ausgeblendet
+        MailLogService::setPendingMaskValues(MailLogService::collectMaskValues($this->viewBuilder()->getVars()));
+
         // due to queue_jobs.text field datatype "mediumtext" the limit of emails is 16MB (including attachments)
         $queuedJobsTable = TableRegistry::getTableLocator()->get('Queue.QueuedJobs');
         $queuedJobsTable->createJob('AppEmail', [
@@ -125,7 +142,10 @@ class AppMailer extends Mailer
             'settings' => $this->getMessage()->__serialize(),
             'serialized' => true,
             'afterRunParams' => $this->afterRunParams,
+            // nur für das Mail-Protokoll (Mailtyp = Name der Mailvorlage)
+            'mailType' => $this->getMailLogType(),
         ]);
+        MailLogService::setPendingMaskValues([]);
 
     }
 

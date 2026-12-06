@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Model\Entity\MailLog;
+use App\Services\MailLog\MailLogService;
 use App\Controller\Component\StringComponent;
 use Cake\Mailer\Mailer;
 use Cake\Console\Arguments;
@@ -68,6 +70,10 @@ class BackupDatabaseCommand extends AppCommand
             'exclude-tables' => [
                 'queued_jobs',
             ],
+            // Mail-Protokoll nur mit Struktur sichern: Inhalte sollen nicht länger als die eingestellte Frist liegen
+            'no-data' => [
+                'fcs_mail_logs',
+            ],
         ];
         $dump = new \Druidfi\Mysqldump\Mysqldump($dsnString, $dbConfig['username'], $dbConfig['password'], $settings);
         $dump->start($filename);
@@ -77,6 +83,7 @@ class BackupDatabaseCommand extends AppCommand
         // email zipped file via Mailer (to avoid queue's max 16MB mediumtext limit of AppMailer)
         $email = new Mailer(null);
         if ($email->getConfig('debug') !== null) {
+            MailLogService::setNextMailType(MailLog::TYPE_DATABASE_BACKUP);
             $email->setProfile('debug');
             $email->setTo(Configure::read('app.hostingEmail'))
                 ->setSubject($message . ': ' . Configure::read('App.fullBaseUrl'))

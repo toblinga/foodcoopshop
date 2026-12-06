@@ -523,6 +523,16 @@ class SlugHelper extends Helper
         return '/admin/manufacturers/add';
     }
 
+    public function getMailLogs(): string
+    {
+        return '/admin/mail-logs';
+    }
+
+    public function getMailLogDetail(int $mailLogId): string
+    {
+        return '/admin/mail-logs/view/' . $mailLogId;
+    }
+
     public function getApiAccess(): string
     {
         return '/admin/api-access';

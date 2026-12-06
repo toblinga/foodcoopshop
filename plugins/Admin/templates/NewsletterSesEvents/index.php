@@ -30,6 +30,14 @@ $fmt = fn($d) => $d ? $d->format('d.m.Y H:i') : '';
             ?>
         <?php echo $this->Form->end(); ?>
     </div>
+    <p style="color:#6b6b6b;margin:4px 0 10px;">
+        <?php
+        echo __('Ses_feedback_retention_hint_{0}', [$retentionDays]);
+        if ($identity->isSuperadmin()) {
+            echo ' ' . $this->Html->link(__('Mail_log_change_setting'), $this->Slug->getConfigurationEdit('FCS_SES_FEEDBACK_RETENTION_DAYS'));
+        }
+        ?>
+    </p>
 
 <?php
 $this->Paginator->setPaginated($events);

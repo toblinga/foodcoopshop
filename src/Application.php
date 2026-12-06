@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Services\MailLog\MailLogService;
 use Cake\Core\Configure;
 use Cake\Http\BaseApplication;
 use Cake\Http\MiddlewareQueue;
@@ -134,6 +135,8 @@ class Application extends BaseApplication
             return;
         }
         $eventManager->on(new NewsletterCustomerListener());
+        // Mail-Protokoll: neue AppEmail-Jobs als "eingereiht" erfassen
+        $eventManager->on('Queue.Job.created', [MailLogService::class, 'onJobCreated']);
         self::$listenersRegisteredOn = $eventManager;
     }
 

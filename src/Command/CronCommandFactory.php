@@ -22,6 +22,7 @@ class CronCommandFactory {
 	const MAP = [
 		'BackupDatabase'              => BackupDatabaseCommand::class,
 		'CheckCreditBalance'          => CheckCreditBalanceCommand::class,
+		'CleanupMailLogs'             => CleanupMailLogsCommand::class,
 		'EmailOrderReminder'          => EmailOrderReminderCommand::class,
 		'PickupReminder'              => PickupReminderCommand::class,
 		'SendDeliveryNotes'           => SendDeliveryNotesCommand::class,

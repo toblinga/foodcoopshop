@@ -103,15 +103,61 @@ class NewsletterSubscribersControllerTest extends AppCakeTestCase
         $this->assertFalse($this->isSuppressed('nie-gesperrt@example.test'));
     }
 
-    private function addSesEvent(string $email): void
+    private function addSesEvent(string $email, string $type = 'bounce_permanent'): void
     {
         $eventsTable = $this->getTableLocator()->get('SesEvents');
         $eventsTable->saveOrFail($eventsTable->newEntity([
-            'type' => 'bounce_permanent',
+            'type' => $type,
             'email' => $email,
-            'raw_message_id' => 'test-' . $email,
+            'raw_message_id' => 'test-' . $type . '-' . $email,
             'created' => \Cake\I18n\DateTime::now(),
         ]));
+    }
+
+    public function testUnsuppressKeepsBouncedStatusWithOnlyDeliveryEvent(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createSubscriber('nur-zugestellt@example.test', NewsletterSubscriber::STATUS_BOUNCED);
+        $this->addSesEvent('nur-zugestellt@example.test', 'delivery');
+        $this->suppress('nur-zugestellt@example.test', NewsletterSuppressionsTable::REASON_COMPLAINT);
+
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $this->assertRedirect();
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $subscriber->status);
+    }
+
+    public function testUnsuppressStillWorksAfterSesEventCleanup(): void
+    {
+        $id = $this->createSubscriber('alt-bounced@example.test', NewsletterSubscriber::STATUS_BOUNCED);
+        $this->addSesEvent('alt-bounced@example.test');
+        $this->suppress('alt-bounced@example.test', NewsletterSuppressionsTable::REASON_BOUNCE);
+        $eventsTable = $this->getTableLocator()->get('SesEvents');
+        $eventsTable->updateAll(['created' => \Cake\I18n\DateTime::now()->subDays(90)], ['email' => 'alt-bounced@example.test']);
+
+        // Aufräumen läuft über die Frist hinaus: Sperre und Meldung bleiben erhalten
+        $this->exec('cleanup_mail_logs');
+        $this->assertExitSuccess();
+        $this->assertTrue($this->isSuppressed('alt-bounced@example.test'));
+        $this->assertTrue($eventsTable->exists(['email' => 'alt-bounced@example.test']));
+
+        // Seite "Rückmeldungen" zeigt nur die Frist (30 Tage) und weist darauf hin
+        $this->loginAsSuperadmin();
+        $this->get('/admin/newsletter-ses-events');
+        $this->assertResponseOk();
+        $this->assertResponseContains('Angezeigt werden die Rückmeldungen der letzten 30 Tage.');
+        $this->assertResponseNotContains('alt-bounced@example.test');
+
+        // Entsperren setzt den Status weiterhin zurück
+        $this->post('/admin/newsletter-subscribers/unsuppress/' . $id);
+        $this->assertRedirect();
+        $subscriber = $this->getTableLocator()->get('NewsletterSubscribers')->get($id);
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $subscriber->status);
+        $this->assertFalse($this->isSuppressed('alt-bounced@example.test'));
+
+        // danach läuft die Meldung regulär ab
+        $this->exec('cleanup_mail_logs');
+        $this->assertFalse($eventsTable->exists(['email' => 'alt-bounced@example.test']));
     }
 
     public function testUnsuppressResetsBouncedSubscriberWithSesEvent(): void

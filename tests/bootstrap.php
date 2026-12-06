@@ -52,6 +52,10 @@ $markAsMigratedMigrations = [
     '20261120130000_AddConfigurationContacts',
     '20261118120000_AddConfigurationPickupDayExceptions',
     '20261127100100_AddConfigurationNewsletter',
+    // Mail-Protokoll: Einstellung steht im ConfigurationsFixture, Cronjob-Zeile würde mit dem CronjobsFixture kollidieren
+    '20261215100100_AddConfigurationMailLogRetention',
+    '20261215100200_AddCronjobCleanupMailLogs',
+    '20261215100400_AddConfigurationSesFeedbackRetention',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);
