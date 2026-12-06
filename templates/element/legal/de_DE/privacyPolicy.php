@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 <h1>Datenschutzerklärung</h1>
 
-<p>Diese Datenschutzerklärung gilt für die Webseite lieblingsspeis.at und den Shop unter shop.lieblingsspeis.at.</p>
+<p>Diese Datenschutzerklärung gilt für die Webseite lieblingsspeis.at einschließlich des Shops.</p>
 
 <h2>1. Verantwortlicher und Aufsicht</h2>
 
@@ -90,7 +90,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <h3>3.4 Mailversand</h3>
 <p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über <b>Amazon Simple Email Service (Amazon SES)</b> versendet (Amazon Web Services EMEA SARL, Luxemburg; Verarbeitung in der AWS-Region eu-north-1, Stockholm, Schweden). Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Amazon übermittelt. Amazon verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag. Eine Übermittlung in ein Drittland kann dabei nicht ausgeschlossen werden; die Absicherung erfolgt über den Auftragsverarbeitungsvertrag von Amazon einschließlich der EU-Standardvertragsklauseln.</p>
 
-<h3>3.5 Cookies</h3>
+<h3 id="cookies">3.5 Cookies</h3>
 <p><b>3.5.1 Beschreibung</b></p>
 <p>Cookies sind Textdateien, die der Browser auf dem Gerät des Nutzers speichert. Sie ermöglichen beim erneuten Aufruf die Wiedererkennung des Browsers. Wir setzen eigene Cookies ein, um festzustellen, ob Sie eingeloggt sind, und um Ihre Einstellungen zu speichern.</p>
 <p>Das Cookie für „Angemeldet bleiben“ und die Einstellung für den hellen oder dunklen Modus werden nur gespeichert, wenn Sie die jeweilige Funktion selbst auswählen.</p>
@@ -129,7 +129,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
   <li>Kontaktdaten (Telefonnummer, E-Mail-Adresse)</li>
   <li>Kundendaten (Kundennummer)</li>
   <li>Bestelldaten (Zeitpunkt, bestellte Produkte mit Menge und Preis, gewählte Hersteller)</li>
-  <li>Finanzdaten (Rechnungsdaten, Guthaben und Überweisungen zu den Bestellungen)</li>
+  <li>Finanzdaten (Rechnungsdaten zu den Bestellungen)</li>
   <li>optionales Profilfoto</li>
   <li>Benutzerdaten (Benutzername, Hashwert des Passworts, der nicht auslesbar ist, Benutzerrollen und -rechte)</li>
 </ul>
