@@ -89,6 +89,8 @@ class CatalogService
             'page-' . $page,
             'cm-' . $countMode,
             'date-' . date('Y-m-d'),
+            // Online-Zeitraum: neuer Schlüssel, sobald ein "online von" erreicht oder ein "online bis" überschritten ist
+            'op-' . ProductOnlinePeriodService::getCatalogCacheKeyPart(),
         ]);
         $products = Cache::read($cacheKey);
 
@@ -304,6 +306,10 @@ class CatalogService
             'Products.active' => APP_ON,
             'Manufacturers.active' => APP_ON,
         ]);
+
+        // Online-Zeitraum (online von / online bis): gilt für Katalog, Suche, Kategorien, Hersteller, Neue Produkte,
+        // Startseite, Produktseite, Sofortbestellung und Selbstbedienung
+        $query = ProductOnlinePeriodService::addOnlinePeriodConditions($query);
 
         return $query;
     }

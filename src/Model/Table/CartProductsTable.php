@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Services\ProductOnlinePeriodService;
 use Cake\Core\Configure;
 use App\Services\DeliveryRhythmService;
 use App\Model\Traits\CartValidatorTrait;
@@ -243,7 +244,8 @@ class CartProductsTable extends AppTable
             }
         }
 
-        $message = $this->isProductActive($product->active, $product->name);
+        // Online-Zeitraum: außerhalb wie ein deaktiviertes Produkt behandeln
+        $message = $this->isProductActive(ProductOnlinePeriodService::getEffectiveActive($product), $product->name);
         if ($message !== true) {
             return [
                 'status' => 0,

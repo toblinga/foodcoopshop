@@ -277,6 +277,9 @@ trait DuplicateTrait
 
         $product['new'] = DateTime::now();
         $product['active'] = APP_OFF;
+        // Online-Zeitraum wird nicht mitkopiert
+        $product['online_from'] = null;
+        $product['online_to'] = null;
         return $product;
     }
 

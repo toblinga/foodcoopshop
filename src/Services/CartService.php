@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Services\ProductOnlinePeriodService;
 use App\Services\DeliveryRhythmService;
 use App\Services\HelloCash\HelloCashService;
 use App\Services\Invoice\GenerateInvoiceToCustomerService;
@@ -385,7 +386,8 @@ class CartService
                 }
             }
 
-            $message = $this->isProductActive($product->active, $product->name);
+            // Online-Zeitraum: außerhalb wie ein deaktiviertes Produkt behandeln
+            $message = $this->isProductActive(ProductOnlinePeriodService::getEffectiveActive($product), $product->name);
             if ($message !== true) {
                 $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
                 $cartErrors[$cartProduct['productId']][] = $message;

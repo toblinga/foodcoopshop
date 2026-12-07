@@ -56,6 +56,8 @@ $markAsMigratedMigrations = [
     '20261215100100_AddConfigurationMailLogRetention',
     '20261215100200_AddCronjobCleanupMailLogs',
     '20261215100400_AddConfigurationSesFeedbackRetention',
+    // Online-Zeitraum: Cronjob-Zeile würde mit dem CronjobsFixture kollidieren (der Befehl wird direkt getestet)
+    '20261218100100_AddCronjobDeactivateExpiredProducts',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);

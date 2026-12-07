@@ -27,6 +27,8 @@ return function (RouteBuilder $routes) {
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);
         $builder->connect('/products/{id}', ['controller' => 'Products', 'action' => 'edit'])
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['PATCH']);
+        $builder->connect('/products/{id}/next-order-day', ['controller' => 'Products', 'action' => 'nextOrderDay'])
+            ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);
         $builder->connect('/products/{id}/attributes/{attributeId}', ['controller' => 'Products', 'action' => 'editAttribute'])
             ->setPatterns(['id' => '\d+', 'attributeId' => '\d+'])->setPass(['id', 'attributeId'])->setMethods(['PATCH']);
         $builder->connect('/orders', ['controller' => 'Orders', 'action' => 'index'])->setMethods(['GET']);
