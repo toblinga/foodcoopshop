@@ -40,10 +40,15 @@ if ($showProductPrice) {
             $product->unit_product->price_incl_per_unit,
             $product->unit_product->name,
             $product->unit_product->amount,
-            !OrderCustomerService::isSelfServiceModeByUrl()
+            !OrderCustomerService::isSelfServiceModeByUrl(),
+            !empty($product->discount) ? $product->discount['original_price_incl_per_unit'] : null,
         );
     }
     echo $priceHtml;
+    echo $this->element('catalog/priceBeforeDiscount', [
+        'discount' => $product->discount ?? null,
+        'unitObject' => $product->unit_product,
+    ]);
     if ($product->deposit_product->deposit) {
         echo '<div class="deposit">+ <b>' . $this->Number->formatAsCurrency($product->deposit_product->deposit).'</b> '.__('deposit').'</div>';
     }

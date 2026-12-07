@@ -378,3 +378,15 @@ body.dark #main-menu li > a.active {
 body.dark .pickup-day-exception-info {
     color: var(--warning-yellow);
 }
+
+/* Aktion: alter Preis im Dunkelmodus etwas heller, Overlay bleibt rot mit weisser Schrift */
+body.dark .pw .price-before-discount,
+body.dark .pw .price-before-discount del,
+body.dark .pw del.price-before-discount-per-unit,
+body.dark .home-product-price del.price-before-discount {
+    color: #a8a8a8;
+}
+body.dark .pw div.c1 .discount-badge {
+    background: #d9473a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}

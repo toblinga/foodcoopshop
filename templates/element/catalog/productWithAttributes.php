@@ -80,10 +80,15 @@ foreach ($preparedProductAttributes as $attribute) {
                 $attribute->unit_product_attribute->price_incl_per_unit,
                 $attribute->unit_product_attribute->name,
                 $attribute->unit_product_attribute->amount,
-                !OrderCustomerService::isSelfServiceModeByUrl()
+                !OrderCustomerService::isSelfServiceModeByUrl(),
+                !empty($attribute->discount) ? $attribute->discount['original_price_incl_per_unit'] : null,
             );
         }
         echo $priceHtml;
+        echo $this->element('catalog/priceBeforeDiscount', [
+            'discount' => $attribute->discount ?? null,
+            'unitObject' => $attribute->unit_product_attribute,
+        ]);
         if (!empty($attribute->deposit_product_attribute->deposit)) {
             echo '<div class="deposit">+ <b>'. $this->Number->formatAsCurrency($attribute->deposit_product_attribute->deposit) . '</b> '.__('deposit').'</div>';
         }

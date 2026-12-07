@@ -196,6 +196,18 @@ class ActionLogsTable extends AppTable
                     'manufacturer'
                 ]
             ],
+            'product_discount_changed' => [
+                'name' => __('Action_Log_Product_discount_changed'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
+            'product_discount_ended' => [
+                'name' => __('Action_Log_Product_discount_ended'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
             'product_default_attribute_changed' => [
                 'name' => __('Action_Log_Product_default_attribute_changed'),
                 'access' => [

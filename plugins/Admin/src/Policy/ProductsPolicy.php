@@ -51,6 +51,7 @@ class ProductsPolicy implements RequestPolicyInterface
                 return Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin());
             case 'import':
             case 'export':
+            case 'editDiscount':
                 return $identity->isSuperadmin() || $identity->isAdmin();
             case 'editPrice':
             case 'editDeposit':

@@ -2829,3 +2829,81 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     max-height: none;
     padding: 0 16px;
 }
+
+/* ---------- Aktion (Rabatt in Prozent) ----------
+   Overlay auf dem Produktbild (Kachel, Liste, Detail), alter Preis durchgestrichen neben dem Preis.
+   Das Overlay faengt keine Klicks ab, damit das Bild weiter vergroessert werden kann. */
+.pw div.c1 .discount-badge {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    z-index: 2;
+    pointer-events: none;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1;
+    padding: 5px 7px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+}
+.pw .price-before-discount {
+    float: left;
+    margin: 4px 0 0 8px;
+    font-size: 15px;
+    line-height: 20px;
+    color: #8a8a8a;
+}
+.pw .price-before-discount del,
+.pw del.price-before-discount-per-unit,
+.home-product-price del.price-before-discount {
+    text-decoration: line-through;
+    color: #8a8a8a;
+}
+.pw del.price-before-discount-per-unit {
+    margin-left: 4px;
+}
+.home-product-price del.price-before-discount {
+    font-weight: 400;
+    font-size: 0.85em;
+    margin-left: 4px;
+}
+.home-product-price .discount-chip {
+    display: inline-block;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    vertical-align: 2px;
+}
+/* Kachel: alter Preis in der Preiszeile, kleiner */
+div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-discount {
+    margin-top: 3px;
+    font-size: 14px;
+}
+/* Detailseite am Handy: Preis ist dort ein Block, alter Preis darunter */
+@media (max-width: 767px) {
+    .pw div.c1 .discount-badge {
+        font-size: 13px;
+        padding: 4px 5px;
+        left: 2px;
+        top: 2px;
+    }
+    body.products.detail .pw .price-before-discount {
+        float: none;
+        margin: 2px 0 0 0;
+        font-size: 16px;
+    }
+    body.products.detail .pw div.c1 .discount-badge {
+        font-size: 18px;
+        padding: 6px 9px;
+        left: 50%;
+        transform: translateX(-160px);
+        top: 4px;
+    }
+}

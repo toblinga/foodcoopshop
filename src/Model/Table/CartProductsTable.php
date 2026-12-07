@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Services\ProductDiscountService;
 use Cake\Core\Configure;
 use App\Services\DeliveryRhythmService;
 use App\Model\Traits\CartValidatorTrait;
@@ -159,6 +160,16 @@ class CartProductsTable extends AppTable
                     }
                     continue;
                 }
+            }
+        }
+
+        // Aktion: Guthaben-Prüfung mit dem Preis nach Rabatt (wie im Warenkorb)
+        $discountPercent = ProductDiscountService::getPercentForCurrentCustomer($product);
+        if ($discountPercent !== null) {
+            $price = ProductDiscountService::getDiscountedNetPrice($price, $product->tax_rate, $discountPercent);
+            if (!empty($unitObject) && $unitObject->price_per_unit_enabled) {
+                $unitObject = clone $unitObject;
+                $unitObject->price_incl_per_unit = ProductDiscountService::applyToPricePerUnit($unitObject->price_incl_per_unit, $discountPercent);
             }
         }
 

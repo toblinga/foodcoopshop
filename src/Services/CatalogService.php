@@ -71,6 +71,7 @@ class CatalogService
         int $manufacturerId = 0,
         int $page = 1,
         bool $randomize = false,
+        bool $filterByDiscountedProducts = false,
         ): array|int
     {
 
@@ -80,6 +81,7 @@ class CatalogService
             'isLoggedIn-' . ((int) ($this->identity !== null)),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'fbnp-' . $filterByNewProducts,
+            'fbdp-' . $filterByDiscountedProducts,
             'randomize-' . $randomize,
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'keywords-' . substr(md5($keyword), 0, 10),
@@ -93,7 +95,7 @@ class CatalogService
         $products = Cache::read($cacheKey);
 
         if ($products === null) {
-            $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize);
+            $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize, $filterByDiscountedProducts);
             $products = $query->toArray();
             $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
             $products = $this->removeProductIfAllAttributesRemovedDueToNoPurchasePrice($products);
@@ -146,6 +148,7 @@ class CatalogService
         bool $getOnlyStockProducts,
         int $manufacturerId,
         bool $randomize=false,
+        bool $filterByDiscountedProducts = false,
         ): SelectQuery
     {
 
@@ -173,6 +176,9 @@ class CatalogService
         $getOnlyStockProducts = $this->getOnlyStockProductsRespectingConfiguration($getOnlyStockProducts);
         $query = $this->addGetOnlyStockProductsFilter($query, $getOnlyStockProducts);
         $query = $this->addNewProductsFilter($query, $filterByNewProducts);
+        if ($filterByDiscountedProducts) {
+            $query = ProductDiscountService::addActiveDiscountCondition($query);
+        }
         $query = $this->addKeywordFilter($query, $keyword);
 
         /** @var SelectQuery<\App\Model\Entity\Product> $query */
@@ -714,6 +720,22 @@ class CatalogService
             $products[$i]->deposit_product->deposit = $modifiedProductPricesByShoppingPrice['deposit'];
             // END: override shopping with purchase prices / zero prices
 
+            // START: Aktion (Rabatt in Prozent) - Preis und Grundpreis rabattiert, Pfand nie
+            $products[$i]->discount = null;
+            $discountPercent = ProductDiscountService::getPercentForCurrentCustomer($products[$i]);
+            if ($discountPercent !== null) {
+                $products[$i]->discount = [
+                    'percent' => $discountPercent,
+                    'original_gross_price' => $productsTable->getGrossPrice($products[$i]->price, $taxRate),
+                    'original_price_incl_per_unit' => (float) $products[$i]->unit_product->price_incl_per_unit,
+                ];
+                $products[$i]->price = ProductDiscountService::getDiscountedNetPrice($products[$i]->price, $taxRate, $discountPercent);
+                if ($products[$i]->unit_product->price_per_unit_enabled) {
+                    $products[$i]->unit_product->price_incl_per_unit = ProductDiscountService::applyToPricePerUnit($products[$i]->unit_product->price_incl_per_unit, $discountPercent);
+                }
+            }
+            // END: Aktion
+
             $grossPrice = $productsTable->getGrossPrice($products[$i]->price, $taxRate);
 
             $products[$i]->gross_price = $grossPrice;
@@ -755,6 +777,21 @@ class CatalogService
                 $attribute->unit_product_attribute->price_incl_per_unit = $modifiedAttributePricesByShoppingPrice['price_incl_per_unit'];
                 $attribute->deposit_product_attribute->deposit = $modifiedAttributePricesByShoppingPrice['deposit'];
                 // END: override shopping with purchase prices / zero prices
+
+                // START: Aktion (Rabatt in Prozent) gilt für alle Varianten des Produkts
+                $attribute->discount = null;
+                if ($discountPercent !== null) {
+                    $attribute->discount = [
+                        'percent' => $discountPercent,
+                        'original_gross_price' => $productsTable->getGrossPrice($attribute->price, $taxRate),
+                        'original_price_incl_per_unit' => (float) $attribute->unit_product_attribute->price_incl_per_unit,
+                    ];
+                    $attribute->price = ProductDiscountService::getDiscountedNetPrice($attribute->price, $taxRate, $discountPercent);
+                    if ($attribute->unit_product_attribute->price_per_unit_enabled) {
+                        $attribute->unit_product_attribute->price_incl_per_unit = ProductDiscountService::applyToPricePerUnit($attribute->unit_product_attribute->price_incl_per_unit, $discountPercent);
+                    }
+                }
+                // END: Aktion
 
                 $grossPrice = $productsTable->getGrossPrice($attribute->price, $taxRate);
 

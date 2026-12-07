@@ -36,6 +36,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Redirects | Old addresses are redirected (table `fcs_redirects`, data from `config/redirects/*.csv`), only for paths that would otherwise be a 404. |
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
+| Product discounts ("Aktionen") | Per product a discount in percent with optional period (from/to, each optional, day-granular, inclusive). Valid for all variants. No cronjob: the period is checked on every request, the order time counts. The catalog shows a "−x %" badge on the image and the old price struck through; the shop page `/aktionen` lists all products with a discount valid today, its menu item only appears if there is at least one. Deposit is never discounted. Members who buy at purchase price or zero price get no extra discount. Admins set and end discounts per product or for marked products (action log). Each order line with a discount gets a row in `fcs_order_detail_discounts` (percent and price without discount); the paid price stays in `fcs_order_detail` as before, so invoices and billing use it unchanged. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
 
 ## REST API
@@ -74,7 +75,7 @@ Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, li
 | Method and path | Permission | Description |
 |---|---|---|
 | `GET /me` | any token | user, permissions, token expiry |
-| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active` |
+| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today) |
 | `GET /products/{id}` | `api.products.read` | one product |
 | `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available |
 | `PATCH /products/{id}/attributes/{attributeId}` | `api.products.write` | same for a variant |
@@ -95,6 +96,18 @@ Common behavior of all writing calls:
 * `if_unmodified_since` answers with **409** when the record was changed meanwhile (no silent overwriting of an admin's change).
 * Validation uses the same table methods as the admin area. Every change is written to the action log (with the token name).
 * Invalid input gives **422**, a missing permission **403**.
+
+#### Discounts ("Aktionen")
+
+Products (`GET /products`, `GET /products/{id}`) contain:
+
+* `discount`: `percent` (null = no discount), `from`, `to` (`YYYY-MM-DD` or null), `status` (`none`, `active`, `planned`, `expired`), `active` (true if valid today)
+* `discounted_gross_price` and `discounted_price_incl_per_unit`: price with today's discount (null if no discount is valid), also per variant. `gross_price` stays the normal price.
+
+Order items (`GET /orders`) contain `discount_percent` (null = no discount), `original_unit_price_tax_incl`, `original_price_incl_per_unit` (weight products),
+`original_total_price_tax_incl`, `original_total_price_tax_excl` (price of the line without discount) and `discount_amount_tax_incl`
+(difference to the paid `total_price_tax_incl`). The answer of an instant order lists `discount_percent` and `original_price` per item.
+Discounts can not be changed through the API.
 
 #### Instant order
 
@@ -171,4 +184,4 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1093 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.

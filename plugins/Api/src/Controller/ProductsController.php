@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Api\Controller;
 
+use App\Services\ProductDiscountService;
 use App\Model\Entity\Product;
 use App\Services\ProductQuantityService;
 use Cake\Core\Configure;
@@ -47,6 +48,10 @@ class ProductsController extends ApiAppController
             $query->where(['Products.active' => (int) $q['active']]);
         } else {
             $query->where(['Products.active IN' => [APP_OFF, APP_ON]]); // without deleted
+        }
+        if (!empty($q['discount_active'])) {
+            // nur Produkte mit einer Aktion, die heute gilt
+            ProductDiscountService::addActiveDiscountCondition($query);
         }
         if (!empty($q['modified_since'])) {
             $since = $this->parseDateTime($q['modified_since']);
@@ -405,6 +410,12 @@ class ProductsController extends ApiAppController
             $inUnits = !empty($p->manufacturer) && $quantityService->isAmountBasedOnQuantityInUnits($p, $unitEntity);
             return [$inUnits ? $quantity : (int) round($quantity), $inUnits ? (string) $unitEntity->name : null];
         };
+        // Aktion: Prozentsatz und Zeitraum stehen am Produkt, Preise mit Rabatt nur wenn die Aktion heute gilt
+        $discountPercent = ProductDiscountService::getActivePercent($p);
+        $discountedGross = fn($net) => $discountPercent === null || $net === null ? null
+            : ProductDiscountService::applyToGrossPrice(round($productsTable->getGrossPrice($net, $taxRate), 2), $discountPercent);
+        $discountedPerUnit = fn($u) => $discountPercent === null || !$u || !$u->price_per_unit_enabled || $u->price_incl_per_unit === null ? null
+            : ProductDiscountService::applyToPricePerUnit($u->price_incl_per_unit, $discountPercent);
         $attributes = [];
         foreach ($p->product_attributes ?? [] as $a) {
             [$attributeQuantity, $attributeQuantityUnit] = $stock($a->stock_available ?? null, $a->unit_product_attribute ?? null);
@@ -419,6 +430,8 @@ class ProductsController extends ApiAppController
                 'quantity_unit' => $attributeQuantityUnit,
                 'always_available' => (bool) ($a->stock_available->always_available ?? false),
                 'price_per_unit' => $unit($a->unit_product_attribute ?? null),
+                'discounted_gross_price' => $discountedGross((float) $a->price),
+                'discounted_price_incl_per_unit' => $discountedPerUnit($a->unit_product_attribute ?? null),
             ];
         }
         [$productQuantity, $productQuantityUnit] = $stock($p->stock_available ?? null, $p->unit_product ?? null);
@@ -438,6 +451,15 @@ class ProductsController extends ApiAppController
             'quantity_unit' => $productQuantityUnit,
             'always_available' => (bool) ($p->stock_available->always_available ?? false),
             'price_per_unit' => $unit($p->unit_product ?? null),
+            'discount' => [
+                'percent' => $p->discount_percent !== null ? (float) $p->discount_percent : null,
+                'from' => $p->discount_from?->format('Y-m-d'),
+                'to' => $p->discount_to?->format('Y-m-d'),
+                'status' => ProductDiscountService::getStatus($p),
+                'active' => $discountPercent !== null,
+            ],
+            'discounted_gross_price' => $discountedGross((float) $p->price),
+            'discounted_price_incl_per_unit' => $discountedPerUnit($p->unit_product ?? null),
             'modified' => $p->modified?->toIso8601String(),
             'attributes' => $attributes,
         ];

@@ -6,6 +6,7 @@ namespace App\Model\Entity;
 use App\Controller\Component\StringComponent;
 use Cake\Core\Configure;
 use App\Services\CalculationService;
+use App\Services\ProductDiscountService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -61,6 +62,14 @@ use App\Services\CalculationService;
             return false;
         }
         return $this->new->addDays((int) Configure::read('appDb.FCS_DAYS_SHOW_PRODUCT_AS_NEW'))->isFuture();
+    }
+
+    /**
+     * true, wenn die Aktion (Rabatt in Prozent) heute gilt. Nicht in $_virtual, damit sie nicht in jede Ausgabe wandert.
+     */
+    public function _getIsDiscountActive(): bool
+    {
+        return ProductDiscountService::getActivePercent($this) !== null;
     }
 
     public function _getGrossPrice(): float

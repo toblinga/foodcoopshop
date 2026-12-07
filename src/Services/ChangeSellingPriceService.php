@@ -40,6 +40,7 @@ class ChangeSellingPriceService
             ],
             contain: [
                 'OrderDetailUnits',
+                'OrderDetailDiscounts',
             ]);
             /** @var SelectQuery<\App\Model\Entity\OrderDetail> $openOrderDetails */
 
@@ -70,12 +71,6 @@ class ChangeSellingPriceService
                 continue;
             }
 
-            $grossPriceTotal = Configure::read('app.pricePerUnitHelper')->getPrice(
-                $grossPrice,
-                $unitAmount,
-                $openOrderDetail->order_detail_unit->product_quantity_in_units,
-            );
-
             $unitChangeFactor = 1;
             $productQuantityInUnits = $openOrderDetail->order_detail_unit->product_quantity_in_units;
             if ($openOrderDetail->order_detail_unit->unit_name == 'kg' && $unitName == 'g') {
@@ -85,10 +80,29 @@ class ChangeSellingPriceService
                 $unitChangeFactor = 0.001;
             }
 
+            // Aktion: Bestellungen mit Rabatt behalten ihren Rabatt, der neue Preis ist der Preis ohne Rabatt
+            $grossPriceForOrderDetail = $grossPrice;
+            if (!empty($openOrderDetail->order_detail_discount)) {
+                $grossPriceForOrderDetail = TableRegistry::getTableLocator()->get('OrderDetailDiscounts')->changeSellingPricePerUnit(
+                    $openOrderDetail->order_detail_discount,
+                    $grossPrice,
+                    $unitAmount,
+                    (float) $productQuantityInUnits * $unitChangeFactor,
+                    $openOrderDetail->product_amount,
+                    $openOrderDetail->tax_rate,
+                );
+            }
+
+            $grossPriceTotal = Configure::read('app.pricePerUnitHelper')->getPrice(
+                $grossPriceForOrderDetail,
+                $unitAmount,
+                $openOrderDetail->order_detail_unit->product_quantity_in_units,
+            );
+
             $patchedEntity = $orderDetailUnitsTable->patchEntity(
                 $openOrderDetail->order_detail_unit,
                 [
-                    'price_incl_per_unit' => $grossPrice,
+                    'price_incl_per_unit' => $grossPriceForOrderDetail,
                     'unit_name' => $unitName,
                     'unit_amount' => $unitAmount,
                     'quantity_in_units' => $quantityInUnits,
@@ -127,6 +141,15 @@ class ChangeSellingPriceService
             }
 
             $grossPriceTotal = $grossPrice * $openOrderDetail->product_amount;
+            // Aktion: Bestellungen mit Rabatt behalten ihren Rabatt, der neue Preis ist der Preis ohne Rabatt
+            if (!empty($openOrderDetail->order_detail_discount)) {
+                $grossPriceTotal = TableRegistry::getTableLocator()->get('OrderDetailDiscounts')->changeSellingPrice(
+                    $openOrderDetail->order_detail_discount,
+                    $grossPrice,
+                    $openOrderDetail->product_amount,
+                    $openOrderDetail->tax_rate,
+                );
+            }
             $this->changeOrderDetailPriceDepositTax($openOrderDetail, $grossPriceTotal, $openOrderDetail->product_amount);
             $changedOpenOrderDetails[] = $openOrderDetail;
         }

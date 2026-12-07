@@ -277,6 +277,10 @@ trait DuplicateTrait
 
         $product['new'] = DateTime::now();
         $product['active'] = APP_OFF;
+        // Aktion wird nicht mitkopiert
+        $product['discount_percent'] = null;
+        $product['discount_from'] = null;
+        $product['discount_to'] = null;
         return $product;
     }
 

@@ -79,6 +79,7 @@ class FrontendController extends AppController
                 $categoriesTable = $this->getTableLocator()->get('Categories');
                 $allProductsCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, '', 0, true);
                 $newProductsCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), true, '', 0, true);
+                $discountedProductsCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), countMode: true, filterByDiscountedProducts: true);
                 $categoriesForMenu = $categoriesTable->getForMenu();
                 array_unshift($categoriesForMenu, [
                     'slug' => Configure::read('app.slugHelper')->getRandomProducts(),
@@ -87,6 +88,16 @@ class FrontendController extends AppController
                         'fa-icon' => 'fa-dice',
                     ],
                 ]);
+                // Aktionen: Menüpunkt nur, wenn heute mindestens ein Produkt eine gültige Aktion hat
+                if ($discountedProductsCount > 0) {
+                    array_unshift($categoriesForMenu, [
+                        'slug' => Configure::read('app.slugHelper')->getDiscountedProducts(),
+                        'name' => __('Discounted_products') . ' <span class="additional-info"> (' . $discountedProductsCount . ')</span>',
+                        'options' => [
+                            'fa-icon' => 'fa-percent discount-menu-icon',
+                        ],
+                    ]);
+                }
                 array_unshift($categoriesForMenu, [
                     'slug' => Configure::read('app.slugHelper')->getNewProducts(),
                     'name' => __('New_products') . ' <span class="additional-info"> (' . $newProductsCount . ')</span>',

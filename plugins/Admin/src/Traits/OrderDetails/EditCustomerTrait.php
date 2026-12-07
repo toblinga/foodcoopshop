@@ -90,12 +90,20 @@ trait EditCustomerTrait
 
             // order detail needs to be split up
 
+            // Aktion: Rabatt-Eintrag der Position (wird auf beide Teile aufgeteilt)
+            $orderDetailDiscountsTable = $this->getTableLocator()->get('OrderDetailDiscounts');
+            $orderDetailDiscount = $orderDetailDiscountsTable->findByOrderDetailId($orderDetailId);
+            $orderDetailDiscountForNewOrderDetail = $orderDetailDiscount !== null ? clone $orderDetailDiscount : null;
+
             // 1) modify old order detail
             $pricePerUnit = $oldOrderDetail->total_price_tax_incl / $oldOrderDetail->product_amount;
             $productPrice = $pricePerUnit * $newAmountForOldOrderDetail;
 
             $object = clone $oldOrderDetail; // $oldOrderDetail would be changed if passed to function
             (new ChangeSellingPriceService())->changeOrderDetailPriceDepositTax($object, $productPrice, $newAmountForOldOrderDetail);
+            if ($orderDetailDiscount !== null) {
+                $orderDetailDiscountsTable->changeAmount($orderDetailDiscount, $originalProductAmount, $newAmountForOldOrderDetail, $oldOrderDetail->tax_rate);
+            }
 
             if (!empty($object->order_detail_unit)) {
                 $productQuantity = $oldOrderDetail->order_detail_unit->product_quantity_in_units / $originalProductAmount * $newAmountForOldOrderDetail;
@@ -119,6 +127,9 @@ trait EditCustomerTrait
 
             $productPrice = $pricePerUnit * $amount;
             (new ChangeSellingPriceService())->changeOrderDetailPriceDepositTax($savedEntity, $productPrice, $amount);
+            if ($orderDetailDiscountForNewOrderDetail !== null) {
+                $orderDetailDiscountsTable->changeAmount($orderDetailDiscountForNewOrderDetail, $originalProductAmount, $amount, $savedEntity->tax_rate, $savedEntity->id_order_detail);
+            }
 
             if (!empty($newEntity->order_detail_unit)) {
                 $newEntity->order_detail_unit->id_order_detail = $savedEntity->id_order_detail;

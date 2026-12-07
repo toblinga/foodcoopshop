@@ -132,11 +132,16 @@ class PricePerUnitHelper extends Helper
         string|float $priceInclPerUnit,
         string $unitName,
         string|float $unitAmount,
-        bool $showAdaptionMessage=true): string
+        bool $showAdaptionMessage=true,
+        string|float|null $priceInclPerUnitBeforeDiscount=null): string
     {
         $infoText = '<div class="line">';
         $infoText .= '<span class="p-info">';
         $infoText .= ' * ' . __('Base_price') . ': ' . $this->getPricePerUnitBaseInfoForCart($priceInclPerUnit, $unitName, $unitAmount);
+        if ($priceInclPerUnitBeforeDiscount !== null) {
+            // Aktion: Grundpreis ohne Rabatt durchgestrichen (ohne Klasse price-incl-per-unit, die liest cart.js)
+            $infoText .= ' <del class="price-before-discount-per-unit" title="' . h(__('Price_before_discount')) . '">' . $this->getPricePerUnitBaseInfo($priceInclPerUnitBeforeDiscount, $unitName, $unitAmount) . '</del>';
+        }
         if ($showAdaptionMessage) {
             $infoText .= ', ' . __('price_will_be_adapted.');
         }

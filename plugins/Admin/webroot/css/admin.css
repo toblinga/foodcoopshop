@@ -1499,3 +1499,30 @@ form.fcs-form .pickup-day-exceptions-table-wrapper > label .small {
     margin: 4px 0 0 0;
     padding-left: 18px;
 }
+
+/* Aktion (Rabatt in Prozent): Spalte in der Produktliste und Kennzeichen in der Bestellliste */
+#products td.discount .discount-info {
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 16px;
+    margin-left: 4px;
+}
+#products td.discount .discount-percent,
+span.order-detail-discount {
+    display: inline-block;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+#products td.discount .discount-status-planned .discount-percent,
+#products td.discount .discount-status-expired .discount-percent {
+    background: #8a8a8a;
+}
+#products td.discount small {
+    white-space: nowrap;
+}

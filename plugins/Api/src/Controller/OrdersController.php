@@ -224,6 +224,8 @@ class OrdersController extends ApiAppController
                 'unit' => isset($p['unitName']) ? (string) $p['unitName'] : null,
                 'price' => round((float) $p['price'], 2),
                 'deposit' => round((float) $p['deposit'], 2),
+                'discount_percent' => isset($p['discountPercent']) ? (float) $p['discountPercent'] : null,
+                'original_price' => isset($p['originalPrice']) ? round((float) $p['originalPrice'], 2) : null,
             ];
         }
         $sum = round((float) $cart['CartProductSum'], 2);
@@ -475,7 +477,7 @@ class OrdersController extends ApiAppController
         }
 
         $query = $this->getTableLocator()->get('OrderDetails')->find()
-            ->contain(['Customers', 'OrderDetailUnits'])
+            ->contain(['Customers', 'OrderDetailUnits', 'OrderDetailDiscounts'])
             ->orderBy(['OrderDetails.pickup_day' => 'ASC', 'OrderDetails.id_order_detail' => 'ASC'])
             ->limit(self::MAX_ROWS);
 
@@ -531,9 +533,39 @@ class OrdersController extends ApiAppController
                 'tax_rate' => (float) $od->tax_rate,
                 'deposit' => (float) $od->deposit,
                 'created' => $od->created?->toIso8601String(),
-            ];
+            ] + $this->discountFields($od);
         }
         return $this->json(['count' => count($rows), 'truncated' => count($rows) >= self::MAX_ROWS, 'orders' => $rows]);
+    }
+
+    /**
+     * Aktion: Rabatt der Bestellposition. total_price_tax_incl ist immer der bezahlte Preis (mit Rabatt, ohne Pfand),
+     * original_* der Preis ohne Rabatt, discount_amount_tax_incl die Differenz. Ohne Aktion: discount_percent null.
+     *
+     * @return array<string, mixed>
+     */
+    private function discountFields(\App\Model\Entity\OrderDetail $od): array
+    {
+        $discount = $od->order_detail_discount ?? null;
+        if (empty($discount)) {
+            return [
+                'discount_percent' => null,
+                'original_unit_price_tax_incl' => null,
+                'original_price_incl_per_unit' => null,
+                'original_total_price_tax_incl' => null,
+                'original_total_price_tax_excl' => null,
+                'discount_amount_tax_incl' => null,
+            ];
+        }
+        $originalTotal = round((float) $discount->original_total_price_tax_incl, 2);
+        return [
+            'discount_percent' => (float) $discount->discount_percent,
+            'original_unit_price_tax_incl' => round((float) $discount->original_unit_price_tax_incl, 2),
+            'original_price_incl_per_unit' => $discount->original_price_incl_per_unit !== null ? (float) $discount->original_price_incl_per_unit : null,
+            'original_total_price_tax_incl' => $originalTotal,
+            'original_total_price_tax_excl' => round((float) $discount->original_total_price_tax_excl, 6),
+            'discount_amount_tax_incl' => round($originalTotal - (float) $od->total_price_tax_incl, 2),
+        ];
     }
 
     private function parseDay(string $value): ?Date

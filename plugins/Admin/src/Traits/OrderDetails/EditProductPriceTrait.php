@@ -65,6 +65,10 @@ trait EditProductPriceTrait
         $object = clone $oldOrderDetail; // $oldOrderDetail would be changed if passed to function
         $newOrderDetail = (new ChangeSellingPriceService())->changeOrderDetailPriceDepositTax($object, $productPrice, $object->product_amount);
 
+        // Aktion: ein von Hand eingegebener Preis gilt, der Rabatt der Position entfällt
+        $orderDetailDiscountsTable = $this->getTableLocator()->get('OrderDetailDiscounts');
+        $discountRemoved = $orderDetailDiscountsTable->deleteForOrderDetail($orderDetailId) > 0;
+
         $unitsTable = TableRegistry::getTableLocator()->get('Units');
         $unitObject = $unitsTable->getUnitsObject($object->product_id, $object->product_attribute_id);
 
@@ -122,6 +126,10 @@ trait EditProductPriceTrait
 
         if ($editPriceReason != '') {
             $message .= ' ' . __('Reason').': <b>"' . $editPriceReason . '"</b>';
+        }
+
+        if ($discountRemoved) {
+            $message .= ' ' . __('The_discount_of_the_order_detail_was_removed.');
         }
 
         if (!empty($emailRecipients)) {

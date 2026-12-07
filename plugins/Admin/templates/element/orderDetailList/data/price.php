@@ -30,6 +30,14 @@ echo '<td class="right' . ($groupBy == '' && $orderDetail->total_price_tax_incl 
             );
         }
         echo '<span class="product-price-for-dialog">' . $this->Number->formatAsCurrency($orderDetail->total_price_tax_incl) . '</span>';
+        // Aktion: Rabatt der Position mit Preis ohne Rabatt als Tooltip
+        if (!empty($orderDetail->order_detail_discount)) {
+            $discountLabel = \App\Services\ProductDiscountService::formatPercentLabel($orderDetail->order_detail_discount->discount_percent);
+            echo ' <span class="order-detail-discount" title="' . h(__('Discount_badge_order_detail_{0}_original_{1}', [
+                $discountLabel,
+                $this->Number->formatAsCurrency($orderDetail->order_detail_discount->original_total_price_tax_incl),
+            ])) . '">' . $discountLabel . '</span>';
+        }
     } else {
         echo $this->Number->formatAsCurrency($orderDetail['sum_price']);
     }

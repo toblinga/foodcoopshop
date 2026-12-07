@@ -6512,3 +6512,96 @@ msgstr "SES-Rückmeldungen: Aufbewahrung in Tagen"
 
 msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
 msgstr "So lange bleiben Bounces, Beschwerden und Ablehnungen (Reject) von Amazon SES gespeichert (Newsletter → Rückmeldungen, Mail-Protokoll). Meldungen zu Adressen, die noch gesperrt oder unzustellbar sind, bleiben bis nach dem Entsperren erhalten. Zustellmeldungen folgen der Frist des Mail-Protokolls. Standard 30, mindestens 7, höchstens 3650."
+
+msgid "Discounted_products"
+msgstr "Aktionen"
+
+msgid "route_discounted_products"
+msgstr "aktionen"
+
+msgid "Discount_column"
+msgstr "Aktion"
+
+msgid "Edit_discount"
+msgstr "Aktion bearbeiten"
+
+msgid "Edit_discount_for_selected_products"
+msgstr "Aktion für markierte Produkte"
+
+msgid "Discount_in_percent"
+msgstr "Rabatt in Prozent"
+
+msgid "Discount_from"
+msgstr "Gültig von (optional)"
+
+msgid "Discount_to"
+msgstr "Gültig bis (optional)"
+
+msgid "Discount_dialog_info_text"
+msgstr "Ohne Datum gilt die Aktion unbefristet. Von und bis sind jeweils einschließlich. Der Rabatt gilt für alle Varianten, auch für den Grundpreis; Pfand wird immer voll berechnet. Maßgeblich ist der Zeitpunkt der Bestellung."
+
+msgid "End_discount"
+msgstr "Aktion beenden"
+
+msgid "Discount_status_active"
+msgstr "Aktion gilt"
+
+msgid "Discount_status_planned"
+msgstr "Aktion geplant"
+
+msgid "Discount_status_expired"
+msgstr "Aktion abgelaufen"
+
+msgid "Discount_from_short"
+msgstr "ab"
+
+msgid "Discount_until_short"
+msgstr "bis"
+
+msgid "The_discount_needs_to_be_between_{0}_and_{1}_percent."
+msgstr "Der Rabatt muss zwischen {0} und {1} Prozent liegen."
+
+msgid "The_discount_end_date_must_not_be_before_the_start_date."
+msgstr "Das Ende der Aktion darf nicht vor dem Beginn liegen."
+
+msgid "No_products_selected."
+msgstr "Keine Produkte ausgewählt."
+
+msgid "The_date_{0}_is_not_valid."
+msgstr "Das Datum {0} ist ungültig."
+
+msgid "The_discount_of_{0,plural,=1{1_product} other{#_products}}_was_ended:_{1}"
+msgstr "Die Aktion wurde für {0,plural,=1{ein Produkt} other{# Produkte}} beendet: {1}"
+
+msgid "The_discount_{0}_was_set_for_{1,plural,=1{1_product} other{#_products}}:_{2}"
+msgstr "Die Aktion {0} wurde für {1,plural,=1{ein Produkt} other{# Produkte}} gesetzt: {2}"
+
+msgid "Discount_period_unlimited"
+msgstr "Zeitraum: unbefristet."
+
+msgid "Discount_period_from_{0}_to_{1}"
+msgstr "Zeitraum: {0} bis {1}."
+
+msgid "Discount_period_from_{0}"
+msgstr "Zeitraum: ab {0}."
+
+msgid "Discount_period_until_{0}"
+msgstr "Zeitraum: bis {0}."
+
+msgid "Action_Log_Product_discount_changed"
+msgstr "Produkt: Aktion gesetzt"
+
+msgid "Action_Log_Product_discount_ended"
+msgstr "Produkt: Aktion beendet"
+
+msgid "The_discount_of_the_order_detail_was_removed."
+msgstr "Der Aktionsrabatt der Bestellung entfällt, es gilt der eingegebene Preis."
+
+msgid "Price_before_discount"
+msgstr "Preis ohne Aktion"
+
+msgid "Discount_badge_title_{0}"
+msgstr "Aktion: {0}"
+
+msgid "Discount_badge_order_detail_{0}_original_{1}"
+msgstr "Aktion {0}, Preis ohne Aktion: {1}"

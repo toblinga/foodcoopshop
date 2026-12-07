@@ -471,6 +471,17 @@ class CartService
                 }
             }
 
+            // Aktion: Prozentsatz und Preis ohne Rabatt getrennt an der Bestellposition speichern
+            if (isset($cartProduct['discountPercent'])) {
+                $orderDetail2save['order_detail_discount'] = [
+                    'discount_percent' => $cartProduct['discountPercent'],
+                    'original_unit_price_tax_incl' => $cartProduct['originalUnitPrice'],
+                    'original_price_incl_per_unit' => $cartProduct['originalPriceInclPerUnit'],
+                    'original_total_price_tax_incl' => $cartProduct['originalPrice'],
+                    'original_total_price_tax_excl' => $cartProduct['originalPriceExcl'],
+                ];
+            }
+
             if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')
                 && in_array($this->identity->shopping_price, [Customer::PURCHASE_PRICE, Customer::SELLING_PRICE])
                 ) {

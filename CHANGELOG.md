@@ -36,6 +36,14 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
 - Grundpreis (Preis pro Einheit) wird mit bis zu vier Nachkommastellen gespeichert, damit z. B. 90,23 €/kg bei Preisen pro Gramm exakt übernommen werden.
 
+### Aktionen (Rabatt in Prozent)
+- Pro Produkt kann eine Aktion mit Rabatt in Prozent gesetzt werden, optional mit Zeitraum von/bis (jeweils einschließlich, auch nur „ab“ oder nur „bis“, ohne Zeitraum unbefristet). Die Aktion gilt für alle Varianten. Es braucht keinen Cronjob: Maßgeblich ist der Bestellzeitpunkt, außerhalb des Zeitraums greift die Aktion einfach nicht. Läuft sie ab, während ein Produkt im Warenkorb liegt, gilt wie bei jeder Preisänderung der aktuelle Preis.
+- Im Shop (Kachel, Liste, Detailseite, „Produkte der Woche“ auf der Startseite) steht ein Hinweis „−x %“ auf dem Produktbild, daneben der Aktionspreis und der alte Preis durchgestrichen, auch für Varianten, Grundpreis und Gewichtsware. Pfand wird nicht rabattiert. Mitglieder, die zum Einkaufspreis oder Nullpreis einkaufen, bekommen keinen zusätzlichen Rabatt.
+- Neue Shop-Seite „Aktionen“ (`/aktionen`) wie „Neue Produkte“. Der Menüpunkt erscheint nur, wenn mindestens ein Produkt eine gültige Aktion hat.
+- Admin: neue Spalte „Aktion“ in der Produktliste zum Setzen und Beenden, dazu „Aktion für markierte Produkte“ unter „Aktionen…“. Nur für Admins und Superadmins, jede Änderung steht im Aktivitätenprotokoll.
+- Bestellungen: Warenkorb und Bestellposition enthalten den Aktionspreis (Steuer je Position wie bisher). Prozentsatz und Preis ohne Rabatt werden je Bestellposition in der neuen Tabelle `fcs_order_detail_discounts` gespeichert und in der Bestellübersicht als Hinweis gezeigt. Ändert ein Admin Anzahl, Gewicht oder Mitglied, wird der Preis ohne Rabatt mitgeführt; wird der Preis von Hand geändert, entfällt der Rabatt-Eintrag. Rechnungen und Abrechnung verwenden den bezahlten Preis.
+- REST-API: Produkte liefern Aktion (Prozent, Zeitraum, Status) und Aktionspreise, Filter `discount_active=1`; Bestellpositionen liefern Prozentsatz, Preis ohne Rabatt und Rabattbetrag (Details in [FORK.md](FORK.md)).
+
 ### Bestellungen und Hersteller
 - Neue Einstellung pro Hersteller „Bestellliste ohne Kundeninfo?“ (Standard: aus): Der Hersteller bekommt per E-Mail nur noch die Bestellliste nach Produkt – pro Produktname eine Zeile mit Anzahl, ohne Preise, Bestelltag, Mitglieder und Zwischensummen. Die Liste nach Mitglied wird dann nicht versendet und ist für den Hersteller auch nicht mehr abrufbar. Die Vorschau gibt es unter „Hersteller → Test-Bestellliste“.
 - Jede zehnte Bestellung eines Mitglieds wird markiert (Paket-Symbol mit Tooltip „n. Bestellung dieses Mitglieds“): in der Bestellübersicht gruppiert nach Mitglied und im PDF „Bestellungen je Mitglied“ mit Lagerort-Sortierung. Nur für Admins und Superadmins sichtbar.

@@ -34,6 +34,7 @@ class CategoriesController extends FrontendController
         parent::beforeFilter($event);
         $this->Authentication->allowUnauthenticated([
             'newProducts',
+            'discountedProducts',
             'randomProducts',
             'search',
             'detail',
@@ -67,6 +68,39 @@ class CategoriesController extends FrontendController
         $this->set('page', $page);
 
         $this->set('title_for_layout', __('New_products'));
+
+        return $this->render('detail');
+    }
+
+    /**
+     * Seite "Aktionen": alle Produkte mit einer Aktion (Rabatt in Prozent), die heute gilt.
+     */
+    public function discountedProducts(): Response
+    {
+        $result = $this->redirectIfPageIsSetTo1();
+        if ($result !== null) {
+            return $result;
+        }
+        $page = (int) $this->getRequest()->getQuery('page', 1);
+
+        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
+        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
+        $this->set('blogPosts', $blogPosts);
+
+        $catalogService = new CatalogService();
+        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), page: $page, filterByDiscountedProducts: true);
+        $totalProductCount = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), countMode: true, filterByDiscountedProducts: true);
+        $pagesCount = $catalogService->getPagesCount($totalProductCount);
+        $products = $catalogService->prepareProducts($products);
+
+        $this->throw404IfNoProductsOnPaginatedPageFound($products, $page);
+
+        $this->set('totalProductCount', $totalProductCount);
+        $this->set('products', $products);
+        $this->set('pagesCount', $pagesCount);
+        $this->set('page', $page);
+
+        $this->set('title_for_layout', __('Discounted_products'));
 
         return $this->render('detail');
     }
