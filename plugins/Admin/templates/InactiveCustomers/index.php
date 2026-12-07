@@ -134,6 +134,17 @@ $renderTable = function (array $rows, array $columns, ?int $limit) use ($formatD
         <a href="#ic-reacted"><b><?php echo count($plan['reactions']); ?></b> <?php echo __('Inactive_customers_reacted'); ?></a>
     </div>
 
+    <?php if ($plan['excluded'] !== []) { ?>
+        <p class="ic-hint" id="ic-excluded">
+            <?php echo __('Inactive_customers_excluded_{0}_{1}_{2}_{3}', [
+                '<b>' . (int)$plan['excluded']['manufacturerLogin'] . '</b>',
+                '<b>' . (int)$plan['excluded']['contactPerson'] . '</b>',
+                '<b>' . (int)$plan['excluded']['otherGroup'] . '</b>',
+                '<b>' . (int)$plan['excluded']['other'] . '</b>',
+            ]); ?>
+        </p>
+    <?php } ?>
+
     <h2 id="ic-delete"><?php echo __('Inactive_customers_to_delete'); ?></h2>
     <p class="ic-hint"><?php echo __('Inactive_customers_to_delete_info'); ?></p>
     <?php echo $renderTable($plan['toDelete'], [

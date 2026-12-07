@@ -165,7 +165,10 @@ The cronjob `DataRetention` (`bin/cake data_retention`, `--dry-run` only counts 
 **Inactive customers (3.6.4)**, only if `FCS_INACTIVE_CUSTOMER_DELETION_ENABLED` is on:
 
 * Concerned: groups self-service customer (2) and member (3, called "customer" in retail mode) with a customer address. Never admins, superadmins,
-  API users, the hosting user or manufacturer logins (no customer address or e-mail of a manufacturer). FCS has no separate group for "customers"
+  API users, the hosting user, manufacturer logins (e-mail of the account = e-mail of a manufacturer address, as in `Customer::isManufacturer()`,
+  checked trimmed/lower-case and with the FCS query) or contact persons of a manufacturer (`fcs_manufacturer.id_customer`); the preview page
+  counts the excluded accounts. `CustomerDeletionService::delete()` checks manufacturer login and contact person again right before deleting
+  and refuses (also in the admin area). FCS has no separate group for "customers"
   versus "members"; in this shop the member group is the customer group.
 * Inactive since = latest of registration (`date_add`), last order (`fcs_order_detail.created`) and the last reaction to an earlier notice.
   FCS does not store the last sign-in, so a sign-in only counts as a reaction after a notice.

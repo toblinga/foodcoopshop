@@ -6743,3 +6743,12 @@ msgstr "Meldung Löschung inaktiver Kund:innen"
 
 msgid "Inactive_customers_notice_newsletter_unaffected"
 msgstr "Deine Newsletter-Anmeldung ist davon nicht betroffen. Abmelden kannst du dich jederzeit über den Link in jedem Newsletter."
+
+msgid "Customer_deletion_manufacturer_login"
+msgstr "Das Konto ist ein Hersteller-Login (E-Mail-Adresse eines Herstellers) und kann nicht gelöscht werden."
+
+msgid "Inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Ausgenommen (werden nie angekündigt oder gelöscht): {0} Hersteller-Login, {1} Ansprechperson eines Herstellers, {2} andere Gruppe (z. B. Admin, Superadmin), {3} sonstige (API-Benutzer, ohne Kundenadresse)."
+
+msgid "Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Inaktive Kund:innen ausgenommen: {0} Hersteller-Login, {1} Ansprechperson, {2} andere Gruppe, {3} sonstige."

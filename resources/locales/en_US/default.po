@@ -6406,3 +6406,12 @@ msgstr "Report: deletion of inactive customers"
 
 msgid "Inactive_customers_notice_newsletter_unaffected"
 msgstr "Your newsletter subscription is not affected. You can unsubscribe at any time using the link in every newsletter."
+
+msgid "Customer_deletion_manufacturer_login"
+msgstr "The account is a manufacturer login (e-mail address of a manufacturer) and cannot be deleted."
+
+msgid "Inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Excluded (never notified or deleted): {0} manufacturer login, {1} manufacturer contact person, {2} other group (e.g. admin, superadmin), {3} other (API user, no customer address)."
+
+msgid "Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Inactive customers excluded: {0} manufacturer login, {1} contact person, {2} other group, {3} other."

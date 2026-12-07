@@ -71,6 +71,14 @@ class DataRetentionCommand extends AppCommand
                 $inactive['waiting'],
                 $inactive['reacted'],
             ]);
+            if ($inactive['excluded'] !== []) {
+                $lines[] = __('Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}', [
+                    $inactive['excluded'][InactiveCustomerService::EXCLUDED_MANUFACTURER_LOGIN],
+                    $inactive['excluded'][InactiveCustomerService::EXCLUDED_CONTACT_PERSON],
+                    $inactive['excluded'][InactiveCustomerService::EXCLUDED_OTHER_GROUP],
+                    $inactive['excluded'][InactiveCustomerService::EXCLUDED_OTHER],
+                ]);
+            }
             if ($inactive['limited']) {
                 $lines[] = __('Data_retention_inactive_customers_limited_{0}_{1}_{2}', [
                     $inactive['maxPerRun'],

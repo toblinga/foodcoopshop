@@ -72,8 +72,20 @@ class InactiveCustomerService
     public const LOGIN_CHECK_INTERVAL_SECONDS = 900;
     public const SESSION_KEY_LOGIN_CHECKED = 'InactiveCustomerLoginChecked';
 
+    public const EXCLUDED_MANUFACTURER_LOGIN = 'manufacturerLogin';
+    public const EXCLUDED_CONTACT_PERSON = 'contactPerson';
+    public const EXCLUDED_OTHER_GROUP = 'otherGroup';
+    public const EXCLUDED_OTHER = 'other';
+
     protected DateTime $now;
     protected CustomerDeletionService $deletionService;
+
+    /**
+     * Zähler der zuletzt in getEligibleCustomers() ausgenommenen Konten.
+     *
+     * @var array<string, int>
+     */
+    protected array $excluded = [];
 
     public function __construct(?DateTime $now = null, ?CustomerDeletionService $deletionService = null)
     {
@@ -156,7 +168,8 @@ class InactiveCustomerService
      *   afterMonths: int,
      *   noticeDays: int,
      *   maxPerRun: int,
-     *   enabled: bool
+     *   enabled: bool,
+     *   excluded: array<string, int>
      * }
      */
     public function getPlan(): array
@@ -174,9 +187,11 @@ class InactiveCustomerService
             'noticeDays' => $noticeDays,
             'maxPerRun' => self::getMaxPerRun(),
             'enabled' => self::isEnabled(),
+            'excluded' => [],
         ];
 
         $customers = $this->getEligibleCustomers();
+        $plan['excluded'] = $this->excluded;
         if ($customers === []) {
             return $plan;
         }
@@ -250,7 +265,8 @@ class InactiveCustomerService
      * Bei ausgeschalteter Funktion passiert ohne $dryRun nichts.
      *
      * @return array{enabled: bool, dryRun: bool, notified: int, deleted: int, blocked: int, newlyBlocked: int, reacted: int,
-     *   waiting: int, dueNotifications: int, dueDeletions: int, limited: bool, maxPerRun: int}
+     *   waiting: int, dueNotifications: int, dueDeletions: int, limited: bool, maxPerRun: int,
+     *   excluded: array<string, int>}
      */
     public function run(bool $dryRun = false): array
     {
@@ -268,6 +284,7 @@ class InactiveCustomerService
             'dueDeletions' => 0,
             'limited' => false,
             'maxPerRun' => self::getMaxPerRun(),
+            'excluded' => [],
         ];
         if (!$enabled && !$dryRun) {
             return $result;
@@ -277,6 +294,7 @@ class InactiveCustomerService
         $maxPerRun = $plan['maxPerRun'];
         $result['dueNotifications'] = count($plan['toNotify']);
         $result['dueDeletions'] = count($plan['toDelete']);
+        $result['excluded'] = $plan['excluded'];
         $result['blocked'] = count($plan['blocked']);
         $result['reacted'] = count($plan['reactions']);
         $result['waiting'] = count($plan['waiting']);
@@ -348,6 +366,9 @@ class InactiveCustomerService
     protected function deleteCustomer(array $row): bool
     {
         // unmittelbar vor dem Löschen noch einmal prüfen
+        if ($this->deletionService->getProtectionReason($row['id'], (string)$row['email']) !== null) {
+            return false;
+        }
         $blockers = $this->getBlockersSafe($row['id']);
         if ($blockers !== []) {
             $row['blockers'] = $blockers;
@@ -360,7 +381,12 @@ class InactiveCustomerService
         if ($customer === null) {
             return false;
         }
-        $this->deletionService->delete($customer);
+        try {
+            $this->deletionService->delete($customer);
+        } catch (\RuntimeException $e) {
+            Log::error('Inactive customer ' . $row['id'] . ' not deleted: ' . $e->getMessage());
+            return false;
+        }
         TableRegistry::getTableLocator()->get('InactiveCustomerNotices')->deleteAll(['customer_id' => $row['id']]);
 
         /** @var InactiveCustomerNotice $notice */
@@ -534,44 +560,78 @@ class InactiveCustomerService
     }
 
     /**
-     * Konten, die überhaupt in Frage kommen (Gruppe, kein API-Benutzer, keine Hersteller, nicht der Hosting-Benutzer).
+     * Konten, die angekündigt bzw. gelöscht werden können. Nie dabei (in dieser Reihenfolge gezählt):
+     * - Hersteller-Logins (CustomerDeletionService::isManufacturerLogin, FCS-Logik über die E-Mail der Herstelleradresse)
+     * - Ansprechpersonen von Herstellern (fcs_manufacturer.id_customer)
+     * - andere Gruppen als Selbstbedienung (2) und Mitglied/Kunde (3), also auch Admins und Superadmins
+     * - sonstige: API-Benutzer und Konten ohne Kundenadresse (so blendet FCS Hersteller aus, dropManufacturersInNextFind)
+     * Das Hosting-Konto wird gar nicht gelesen.
      *
      * @return array<int, array<string, mixed>>
      */
     protected function getEligibleCustomers(): array
     {
         $customersTable = TableRegistry::getTableLocator()->get('Customers');
-        $conditions = [
-            'Customers.id_default_group IN' => self::ELIGIBLE_GROUPS,
-            'Customers.is_api_user' => 0,
+        $this->excluded = [
+            self::EXCLUDED_MANUFACTURER_LOGIN => 0,
+            self::EXCLUDED_CONTACT_PERSON => 0,
+            self::EXCLUDED_OTHER_GROUP => 0,
+            self::EXCLUDED_OTHER => 0,
         ];
-        $conditions = array_merge($conditions, $customersTable->getConditionToExcludeHostingUser());
 
-        $manufacturerEmails = TableRegistry::getTableLocator()->get('AddressManufacturers')->find()
-            ->select(['email'])
-            ->where(['AddressManufacturers.id_manufacturer >' => 0, 'AddressManufacturers.email <>' => ''])
+        $contactPersons = TableRegistry::getTableLocator()->get('Manufacturers')->find()
+            ->select(['id_customer'])
+            ->where(['Manufacturers.id_customer >' => 0])
             ->disableHydration()
             ->all()
-            ->extract('email')
-            ->map(fn($email) => mb_strtolower(trim((string)$email)))
+            ->extract('id_customer')
+            ->map(fn($id): int => (int)$id)
             ->toList();
-        $manufacturerEmails = array_flip($manufacturerEmails);
+        $contactPersons = array_fill_keys($contactPersons, true);
 
-        // INNER JOIN auf die Kundenadresse: Hersteller-Logins haben keine (wie dropManufacturersInNextFind)
         $rows = $customersTable->find()
-            ->select(['Customers.id_customer', 'Customers.firstname', 'Customers.lastname', 'Customers.email', 'Customers.active', 'Customers.date_add'])
-            ->innerJoinWith('AddressCustomers')
-            ->where($conditions)
+            ->select([
+                'Customers.id_customer', 'Customers.firstname', 'Customers.lastname', 'Customers.email',
+                'Customers.active', 'Customers.date_add', 'Customers.id_default_group', 'Customers.is_api_user',
+                'address_id' => 'AddressCustomers.id_address',
+            ])
+            ->leftJoinWith('AddressCustomers')
+            ->where($customersTable->getConditionToExcludeHostingUser())
             ->disableHydration()
             ->all();
 
         $customers = [];
+        $seen = [];
         foreach ($rows as $row) {
-            if (isset($manufacturerEmails[mb_strtolower(trim((string)$row['email']))])) {
+            $customerId = (int)$row['id_customer'];
+            if (isset($seen[$customerId])) {
+                continue;
+            }
+            $seen[$customerId] = true;
+            $inEligibleGroup = in_array((int)$row['id_default_group'], self::ELIGIBLE_GROUPS, true);
+            $email = (string)$row['email'];
+            // genaue FCS-Abfrage nur für Konten der Kundengruppen, die anderen sind ohnehin ausgenommen
+            $isManufacturerLogin = $inEligibleGroup
+                ? $this->deletionService->isManufacturerLogin($email)
+                : isset($this->deletionService->getNormalizedManufacturerEmails()[CustomerDeletionService::normalizeEmail($email)]);
+            if ($isManufacturerLogin) {
+                $this->excluded[self::EXCLUDED_MANUFACTURER_LOGIN]++;
+                continue;
+            }
+            if (isset($contactPersons[$customerId])) {
+                $this->excluded[self::EXCLUDED_CONTACT_PERSON]++;
+                continue;
+            }
+            if (!$inEligibleGroup) {
+                $this->excluded[self::EXCLUDED_OTHER_GROUP]++;
+                continue;
+            }
+            if ((int)$row['is_api_user'] !== 0 || $row['address_id'] === null) {
+                $this->excluded[self::EXCLUDED_OTHER]++;
                 continue;
             }
             $row['date_add'] = $row['date_add'] instanceof DateTime ? $row['date_add'] : new DateTime((string)$row['date_add']);
-            $customers[(int)$row['id_customer']] = $row;
+            $customers[$customerId] = $row;
         }
         return $customers;
     }

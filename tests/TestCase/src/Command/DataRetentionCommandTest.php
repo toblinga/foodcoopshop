@@ -430,13 +430,148 @@ class DataRetentionCommandTest extends AppCakeTestCase
         $this->assertMailSentToAt(2, Configure::read('appDb.FCS_APP_EMAIL'));
     }
 
-    public function testManufacturerContactPersonIsBlocked(): void
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<int>
+     */
+    private function ids(array $rows): array
+    {
+        return array_map(fn(array $row): int => $row['id'], $rows);
+    }
+
+    /**
+     * @param array<string, mixed> $plan
+     * @return list<int>
+     */
+    private function allPlannedIds(array $plan): array
+    {
+        return array_merge(
+            $this->ids($plan['toNotify']),
+            $this->ids($plan['waiting']),
+            $this->ids($plan['toDelete']),
+            $this->ids($plan['blocked']),
+            $this->ids($plan['reactions']),
+        );
+    }
+
+    private function addManufacturerAddress(string $email): void
+    {
+        $table = $this->getTableLocator()->get('AddressManufacturers');
+        /** @var array<string, mixed> $row */
+        $row = $table->find()->where(['id_manufacturer >' => 0])->disableHydration()->firstOrFail();
+        unset($row['id_address']);
+        $row['id_manufacturer'] = 999;
+        $row['email'] = $email;
+        foreach ($row as $key => $value) {
+            if ($value instanceof \DateTimeInterface) {
+                $row[$key] = $value->format('Y-m-d H:i:s');
+            }
+        }
+        $table->getConnection()->insertQuery($table->getTable(), $row)->execute();
+    }
+
+    public function testManufacturerLoginIsExcluded(): void
+    {
+        $this->resetCustomerCreditBalance();
+        $before = (new InactiveCustomerService())->getPlan();
+        $this->assertContains(self::MEMBER, $this->ids($before['toNotify']));
+        foreach (self::MANUFACTURER_LOGINS as $customerId) {
+            $this->assertNotContains($customerId, $this->allPlannedIds($before));
+        }
+
+        // zusätzliche Herstelleradresse mit der E-Mail des Mitglieds, andere Schreibweise und Leerzeichen
+        $this->addManufacturerAddress(' FCS-Demo-Mitglied@Mailinator.COM ');
+        $after = (new InactiveCustomerService())->getPlan();
+        $this->assertNotContains(self::MEMBER, $this->allPlannedIds($after));
+        $this->assertContains(self::SELF_SERVICE, $this->ids($after['toNotify']));
+        $this->assertSame(
+            $before['excluded']['manufacturerLogin'] + 1,
+            $after['excluded']['manufacturerLogin'],
+        );
+        $this->exec('data_retention --dry-run');
+        $this->assertOutputContains('Inaktive Kund:innen ausgenommen: ' . $after['excluded']['manufacturerLogin'] . ' Hersteller-Login');
+    }
+
+    public function testManufacturerContactPersonIsExcluded(): void
     {
         $this->enable();
         $this->resetCustomerCreditBalance();
+        $before = (new InactiveCustomerService())->getPlan();
         $this->getTableLocator()->get('Manufacturers')->updateAll(['id_customer' => self::MEMBER], ['id_manufacturer' => 4]);
         $plan = (new InactiveCustomerService())->getPlan();
-        $this->assertSame([self::MEMBER], array_column($plan['blocked'], 'id'));
+        $this->assertNotContains(self::MEMBER, $this->allPlannedIds($plan));
+        $this->assertSame([], $plan['blocked']);
+        $this->assertContains(self::SELF_SERVICE, $this->ids($plan['toNotify']));
+        $this->assertSame($before['excluded']['contactPerson'] + 1, $plan['excluded']['contactPerson']);
+
+        $this->exec('data_retention');
+        $this->runAndAssertQueue();
+        $this->assertNull($this->getNotice(self::MEMBER));
+        $this->assertNotNull($this->getNotice(self::SELF_SERVICE));
+    }
+
+    public function testOtherGroupIsExcluded(): void
+    {
+        $this->resetCustomerCreditBalance();
+        $before = (new InactiveCustomerService())->getPlan();
+        foreach ([self::ADMIN, self::SUPERADMIN] as $customerId) {
+            $this->assertNotContains($customerId, $this->allPlannedIds($before));
+        }
+        $this->getTableLocator()->get('Customers')->updateAll(['id_default_group' => 1], ['id_customer' => self::MEMBER]);
+        $plan = (new InactiveCustomerService())->getPlan();
+        $this->assertNotContains(self::MEMBER, $this->allPlannedIds($plan));
+        $this->assertContains(self::SELF_SERVICE, $this->ids($plan['toNotify']));
+        $this->assertSame($before['excluded']['otherGroup'] + 1, $plan['excluded']['otherGroup']);
+
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getInactiveCustomers());
+        $this->assertResponseOk();
+        $this->assertResponseContains('id="ic-excluded"');
+        $this->assertResponseContains('<b>' . $plan['excluded']['otherGroup'] . '</b> andere Gruppe');
+    }
+
+    public function testDeletionServiceRefusesManufacturerLoginAndContactPerson(): void
+    {
+        $this->resetCustomerCreditBalance();
+        $service = new \App\Services\CustomerDeletionService();
+        $customersTable = $this->getTableLocator()->get('Customers');
+
+        // Hersteller-Login aus den Fixtures
+        $manufacturerLogin = $customersTable->get(self::MANUFACTURER_LOGINS[0]);
+        $this->assertTrue($service->isManufacturerLogin(' ' . mb_strtoupper($manufacturerLogin->email) . ' '));
+        try {
+            $service->delete($manufacturerLogin);
+            $this->fail('manufacturer login must not be deleted');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('manufacturer_login', $e->getMessage());
+        }
+        $this->assertTrue($this->customerExists(self::MANUFACTURER_LOGINS[0]));
+
+        // Ansprechperson
+        $originalContact = $this->getTableLocator()->get('Manufacturers')->get(4)->id_customer;
+        $this->getTableLocator()->get('Manufacturers')->updateAll(['id_customer' => self::MEMBER], ['id_manufacturer' => 4]);
+        try {
+            $service->delete($customersTable->get(self::MEMBER));
+            $this->fail('contact person must not be deleted');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('contact_person', $e->getMessage());
+        }
+        $this->assertTrue($this->customerExists(self::MEMBER));
+
+        // auch während eines Laufs: Ankündigung fällig, dann Ansprechperson -> nicht gelöscht
+        $this->getTableLocator()->get('Manufacturers')->updateAll(['id_customer' => $originalContact], ['id_manufacturer' => 4]);
+        $this->enable();
+        $this->exec('data_retention');
+        $this->runAndAssertQueue();
+        $this->setNoticeDates(self::MEMBER, DateTime::now()->subDays(40), DateTime::now()->subDays(40));
+        $this->setNoticeDates(self::SELF_SERVICE, DateTime::now()->subDays(40), DateTime::now()->subDays(40));
+        $this->addManufacturerAddress('FCS-DEMO-MITGLIED@mailinator.com');
+        $this->exec('data_retention');
+        $this->assertTrue($this->customerExists(self::MEMBER));
+
+        // normaler Kunde ohne Verknüpfung wird weiterhin gelöscht
+        $this->assertFalse($this->customerExists(self::SELF_SERVICE));
+        $this->assertSame(1, $this->countActionLogs('inactive_customer_deleted'));
     }
 
     public function testLimitPerRun(): void

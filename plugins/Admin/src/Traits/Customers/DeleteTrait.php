@@ -57,11 +57,11 @@ trait DeleteTrait
                 $errorString = '<ul><li>' . join('</li><li>', $errors) . '</li></ul>';
                 throw new \Exception($errorString);
             }
+
+            $deletionService->delete($customer);
         } catch (\Exception $e) {
             return $this->sendAjaxError($e);
         }
-
-        $deletionService->delete($customer);
 
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
         if ($isOwnProfile) {

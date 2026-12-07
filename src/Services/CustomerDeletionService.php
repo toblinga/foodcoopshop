@@ -18,6 +18,8 @@ declare(strict_types=1);
  * - bleibt: Bestellpositionen (fcs_order_detail mit id_customer), Rechnungen (fcs_invoices und PDFs),
  *   Zahlungen (fcs_payments), Newsletter-Anmeldung (eigene Einwilligung) – wegen Aufbewahrungspflichten bzw.
  *   weil sie nicht am Konto hängen.
+ * - nie gelöscht: Hersteller-Logins (E-Mail des Kontos = E-Mail einer Herstelleradresse, wie Customer::isManufacturer())
+ *   und Ansprechpersonen von Herstellern (fcs_manufacturer.id_customer), delete() prüft das unmittelbar vorher.
  *
  * @since         FoodCoopShop 4.3.0
  * @license       https://opensource.org/licenses/AGPL-3.0
@@ -34,6 +36,84 @@ use Cake\ORM\TableRegistry;
 
 class CustomerDeletionService
 {
+
+    public const PROTECTED_MANUFACTURER_LOGIN = 'manufacturer_login';
+    public const PROTECTED_CONTACT_PERSON = 'contact_person';
+
+    /**
+     * @var array<string, true>|null getrimmte, kleingeschriebene E-Mail-Adressen aller Herstelleradressen
+     */
+    protected ?array $manufacturerEmails = null;
+
+    public static function normalizeEmail(?string $email): string
+    {
+        return mb_strtolower(trim((string)$email));
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    public function getNormalizedManufacturerEmails(): array
+    {
+        if ($this->manufacturerEmails === null) {
+            $emails = TableRegistry::getTableLocator()->get('AddressManufacturers')->find()
+                ->select(['email'])
+                ->where(['AddressManufacturers.id_manufacturer > ' . APP_OFF])
+                ->disableHydration()
+                ->all()
+                ->extract('email')
+                ->map(fn($email): string => self::normalizeEmail((string)$email))
+                ->filter(fn(string $email): bool => $email !== '')
+                ->toList();
+            $this->manufacturerEmails = array_fill_keys($emails, true);
+        }
+        return $this->manufacturerEmails;
+    }
+
+    /**
+     * Hersteller-Login wie in FCS (Customer::isManufacturer(), AppMailer): Es gibt eine Herstelleradresse
+     * (fcs_address mit id_manufacturer > 0) mit derselben E-Mail-Adresse. Geprüft wird zweimal:
+     * getrimmt und kleingeschrieben in PHP (unabhängig von der Kollation) und genau mit der FCS-Abfrage,
+     * also mit dem Vergleich der Datenbank (Kollation der Adress-Tabelle).
+     */
+    public function isManufacturerLogin(?string $email): bool
+    {
+        $normalized = self::normalizeEmail($email);
+        if ($normalized === '') {
+            return false;
+        }
+        if (isset($this->getNormalizedManufacturerEmails()[$normalized])) {
+            return true;
+        }
+        return TableRegistry::getTableLocator()->get('AddressManufacturers')->find('all',
+            conditions: [
+                'AddressManufacturers.email' => (string)$email,
+                'AddressManufacturers.id_manufacturer > ' . APP_OFF,
+            ],
+        )->count() > 0;
+    }
+
+    /**
+     * Ansprechperson eines Herstellers (fcs_manufacturer.id_customer), FCS-eigene Zuordnung.
+     */
+    public function isManufacturerContactPerson(int $customerId): bool
+    {
+        return TableRegistry::getTableLocator()->get('Manufacturers')->exists(['Manufacturers.id_customer' => $customerId]);
+    }
+
+    /**
+     * Grund, warum das Konto nie gelöscht werden darf, oder null.
+     */
+    public function getProtectionReason(int $customerId, ?string $email): ?string
+    {
+        if ($this->isManufacturerLogin($email)) {
+            return self::PROTECTED_MANUFACTURER_LOGIN;
+        }
+        if ($this->isManufacturerContactPerson($customerId)) {
+            return self::PROTECTED_CONTACT_PERSON;
+        }
+        return null;
+    }
 
     /**
      * Gründe, die das Löschen verhindern (leer = darf gelöscht werden). Texte wie im Admin.
@@ -87,6 +167,10 @@ class CustomerDeletionService
             }
         }
 
+        if ($this->isManufacturerLogin($customer->email)) {
+            $errors[] = __('Customer_deletion_manufacturer_login');
+        }
+
         if (!empty($customer->manufacturers)) {
             $manufacturerNames = [];
             foreach($customer->manufacturers as $manufacturer) {
@@ -99,12 +183,20 @@ class CustomerDeletionService
     }
 
     /**
-     * Löscht das Konto ohne weitere Prüfung (vorher getBlockers() aufrufen). Schreibt keinen Eintrag ins
-     * Aktionsprotokoll, das macht der Aufrufer mit dem passenden Typ.
+     * Löscht das Konto (vorher getBlockers() aufrufen). Schreibt keinen Eintrag ins Aktionsprotokoll, das macht
+     * der Aufrufer mit dem passenden Typ. Hersteller-Logins und Ansprechpersonen werden nie gelöscht: Das wird
+     * hier unmittelbar vorher noch einmal frisch geprüft, sonst gibt es eine Exception.
+     *
+     * @throws \RuntimeException
      */
     public function delete(Customer $customer): void
     {
         $customerId = $customer->id_customer;
+        $this->manufacturerEmails = null;
+        $reason = $this->getProtectionReason($customerId, $customer->email);
+        if ($reason !== null) {
+            throw new \RuntimeException('customer ' . $customerId . ' is protected from deletion: ' . $reason);
+        }
         $locator = TableRegistry::getTableLocator();
 
         $locator->get('Customers')->deleteAll(['id_customer' => $customerId]);
