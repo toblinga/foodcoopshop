@@ -19,7 +19,11 @@ $this->element('addScript', ['script' =>
     ?>
     <article class="recipe-card">
         <a href="<?php echo h($recipeUrl); ?>">
-            <img src="<?php echo h($imageSrc); ?>" alt="<?php echo h($recipe->title); ?>" loading="lazy" />
+            <?php echo $this->Html->responsiveImage($imageSrc, $this->Html->getBlogPostResponsiveImageData($recipe), [
+                'lazy' => 'native',
+                'sizes' => '(max-width: 767px) 100vw, 400px',
+                'alt' => (string) $recipe->title,
+            ]); ?>
         </a>
         <div class="recipe-card-body">
             <h3>

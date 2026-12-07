@@ -5,6 +5,7 @@ namespace App\Model\Table;
 
 use Cake\Core\Configure;
 use App\Services\FolderService;
+use App\Services\ResponsiveImageService;
 use Cake\Validation\Validator;
 use App\Services\DeliveryRhythmService;
 use App\Services\PickupDayExceptionService;
@@ -939,10 +940,26 @@ class ProductsTable extends AppTable
                         throw $e;
                     }
                 }
+                // hochaufloesende Bilder: kein Original vorhanden (Bild kommt von einem anderen Server),
+                // Stufen aus der groessten uebernommenen Datei erzeugen (nie hochskaliert)
+                $responsiveImageService = new ResponsiveImageService();
+                $responsiveImageService->deleteOriginal(ResponsiveImageService::TYPE_PRODUCT, (int) $image->id_image);
+                if ($responsiveImageService->isEnabled(ResponsiveImageService::TYPE_PRODUCT)) {
+                    $bestSource = $responsiveImageService->findBestSource(ResponsiveImageService::TYPE_PRODUCT, (int) $image->id_image);
+                    if ($bestSource !== null) {
+                        try {
+                            $responsiveImageService->generateVariants(ResponsiveImageService::TYPE_PRODUCT, (int) $image->id_image, $bestSource['file']);
+                        } catch (\Throwable $e) {
+                            \Cake\Log\Log::error('ResponsiveImageService: product image ' . $image->id_image . ': ' . $e->getMessage());
+                        }
+                    }
+                }
 
             } else {
                 $imagesTable->delete($image);
                 FolderService::nonRecursivelyRemoveAllFiles($thumbsPath);
+                // Stufen liegen im selben Ordner, das Original geschuetzt in files_private
+                (new ResponsiveImageService())->deleteOriginal(ResponsiveImageService::TYPE_PRODUCT, (int) $image->id_image);
             }
         }
 

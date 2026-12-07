@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Controller;
 
 use Cake\Core\Configure;
+use App\Services\ResponsiveImageService;
 use Cake\Http\Exception\NotFoundException;
 use Admin\Traits\UploadTrait;
 use App\Model\Entity\Category;
@@ -111,16 +112,16 @@ class CategoriesController extends AdminAppController
             }
 
             if (!empty($this->getRequest()->getData('Categories.tmp_image'))) {
-                $this->saveUploadedImage($category->id_category, $this->getRequest()->getData('Categories.tmp_image'), Configure::read('app.htmlHelper')->getCategoryThumbsPath(), Configure::read('app.categoryImageSizes'));
+                $this->saveUploadedImage($category->id_category, $this->getRequest()->getData('Categories.tmp_image'), Configure::read('app.htmlHelper')->getCategoryThumbsPath(), Configure::read('app.categoryImageSizes'), responsiveType: ResponsiveImageService::TYPE_CATEGORY);
             }
 
             if (!empty($this->getRequest()->getData('Categories.delete_image'))) {
-                $this->deleteUploadedImage($category->id_category, Configure::read('app.htmlHelper')->getCategoryThumbsPath());
+                $this->deleteUploadedImage($category->id_category, Configure::read('app.htmlHelper')->getCategoryThumbsPath(), ResponsiveImageService::TYPE_CATEGORY);
             }
 
             $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
             if (!empty($this->getRequest()->getData('Categories.delete_category'))) {
-                $this->deleteUploadedImage($category->id_category, Configure::read('app.htmlHelper')->getCategoryThumbsPath());
+                $this->deleteUploadedImage($category->id_category, Configure::read('app.htmlHelper')->getCategoryThumbsPath(), ResponsiveImageService::TYPE_CATEGORY);
                 $categoriesTable->delete($category);
                 $actionLogType = 'category_deleted';
                 $messageSuffix = __('deleted_admin');

@@ -10,6 +10,7 @@ Nothing here has been sent to the original project. Single features can be offer
 * [REST API](#rest-api)
 * [Settings](#settings)
 * [Cronjobs](#cronjobs)
+* [High-resolution images](#high-resolution-images)
 * [Installation and update](#installation-and-update)
 * [Tests](#tests)
 
@@ -35,6 +36,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Mail log | Every mail the shop sends is logged with content and status (queued, sent, failed, attempts, SMTP answer, SES message ID) on the super admin page `/admin/mail-logs` (homepage administration → mail log). SES delivery, bounce, complaint, reject and delay events are shown per mail. Passwords and reset/activation links are masked. Entries expire after a configurable time (default 72 hours). |
 | Redirects | Old addresses are redirected (table `fcs_redirects`, data from `config/redirects/*.csv`), only for paths that would otherwise be a 404. |
 | Start page credit | Each start page block can show a short image credit under the photo. |
+| High-resolution images | Product, blog, manufacturer and category images keep the upload as a protected original and get a width ladder (200 to 2400 px, each also as WebP), delivered with `<picture>`/`srcset`/`sizes`. Details: [High-resolution images](#high-resolution-images). |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
 
@@ -161,14 +163,45 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 * Mail log: SES events are matched to the logged mail by the SES message ID (`fcs_mail_logs.transport_message_id`, taken from the SMTP answer `250 Ok <id>`, equals `mail.messageId` in the SNS message, stored as `fcs_ses_events.ses_message_id`). This works only for mails sent over the `ses` route.
 * Open points: the bounce events need the configuration set as default for the identity (the code sets no header). The Scaleway route (branch `feature/scaleway-tem`) is not part of this fork and is not merged.
 
+## High-resolution images
+
+For **products, blog posts (and recipes), manufacturers and categories** (`app.responsiveImages.types` in `config/app_config.php`):
+
+* **Original**: the upload is kept in `files_private/image-originals/<type>/<id>.<ext>` (outside the web root, not reachable by URL), longest edge at most 4000 px (`originalMaxEdge`), JPEG stored with quality 92. It is the source for later regeneration. Protected because originals can contain metadata (e.g. GPS) and are larger than needed.
+* **Width ladder**: `<id>-w<width>.<ext>` and `<id>-w<width>.webp` next to the existing files (e.g. `files/images/products/1/2/12-w800.jpg`). Widths and quality per width in `app.responsiveImages.widths` (default 200, 400, 800, 1200, 1600, 2400). Never upscaled: widths above the source are skipped, a source between two steps gets one step in its own width. The file name carries the real width, so the `srcset` is built without reading the images. Metadata is stripped from these public files.
+* **Existing sizes stay** unchanged (`-home_default`, `-large_default`, `-thickbox_default`, `-home-default`, `-single-default`, `-medium_default`, `-large_default`, `-category_default`): admin, cart, PDFs, newsletter, the network plugin and the original's paths still use them. They are the `src` fallback in the templates.
+* **Templates**: product list, tiles, product detail and lightbox, start page "products of the week", blog grid/carousel, recipe grid, blog detail, manufacturer list and detail, category image. Lazy images use lazysizes with `data-sizes="auto"` (the browser takes the real width, also after switching list/tiles); other images have a fixed `sizes` per layout. Without ladder (old image not yet regenerated) the plain `<img>` is rendered as before.
+* **Delete**: deleting an image removes the old sizes, the ladder (only `<id>-w<number>.<image extension>`) and the original. `deleteUploadedImage` now only deletes image files, so the drawings of the start page blocks (`<id>-block.svg`) stay.
+* **REST API**: `GET /api/v1/products` and `/products/{id}` return `image` (null without image) with `id`, `home`, `large`, `thickbox`, `srcset`, `webp_srcset` and `variants` (`width`, `src`, `webp`), all absolute URLs.
+* **Network plugin** (`/api/updateProducts`): images from another shop have no original; the ladder is built from the largest copied file.
+* Not converted: member photos (private, already 1200 px), slider, pages, start page blocks (own ladder 500/1000/1500).
+
+### Regenerate existing images
+
+```
+bin/cake images_regenerate                          # dry run: shows what would be generated (-v lists every image)
+bin/cake images_regenerate --execute                # generate where the ladder is missing or incomplete
+bin/cake images_regenerate --execute --force        # generate everything again (e.g. after changing widths or quality)
+bin/cake images_regenerate --type products --id 123 --execute
+bin/cake cache clear_all                            # afterwards, the product lists are cached
+```
+
+Source is the original, for old images without original the widest existing file (for products usually the 800 px
+`-thickbox_default`). Old images therefore get the ladder only up to their current width; sharper images need a new upload.
+The command is idempotent and can be run again at any time. Run it as the web server user so the new files are writable for the shop.
+
+Storage, roughly: for the 1127 product and 76 blog images of the test data (old images up to 800 px) the ladder adds about
+150 MB (WebP about a third of it). A new 4000 px photo needs roughly 1 to 3 MB for the ladder plus 2 to 5 MB for the original.
+
 ## Installation and update
 
 * Requirements as in the [README](README.md). No extra PHP extension is needed (the monthly invoices to manufacturers do not use `calendar`).
 * Update from 3.5 or 4.x: put the code of branch `lieblingsspeis` on the server, back up the database, run `bin/cake migrations migrate` (and the plugin migrations as in the original update guide), clear the cache.
 * After the update run `bin/cake pages_rebuild_slugs` once. It computes the page addresses (slugs) again.
+* For the high-resolution images run `bin/cake images_regenerate` (dry run), then `bin/cake images_regenerate --execute` as the web server user and clear the cache. The folder `files_private/image-originals` must be writable.
 * MariaDB 10.11 and MySQL 8.0 are both tested. Maintainer's own checklist for the production switch is not part of this repository.
 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1093 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1106 tests, 9 skipped, no failures.

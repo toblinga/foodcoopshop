@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Traits;
 
+use App\Services\ResponsiveImageService;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\Drivers\Imagick\Driver;
@@ -24,16 +25,24 @@ use Intervention\Image\Drivers\Imagick\Driver;
 trait UploadTrait
 {
 
-    protected function deleteUploadedImage(int $imageId, string $thumbsPath): void
+    /**
+     * Loescht die Bilddateien "<id>-*" im Ordner (bisherige Groessen und Stufen "-w<breite>"). Nur Bilddateien:
+     * die Vektor-Zeichnungen der Startseiten-Bloecke ("<id>-block.svg") liegen im selben Ordner und bleiben.
+     * Mit $responsiveType wird auch das geschuetzte Original entfernt.
+     */
+    protected function deleteUploadedImage(int $imageId, string $thumbsPath, ?string $responsiveType = null): void
     {
+        if ($responsiveType !== null) {
+            (new ResponsiveImageService())->deleteOriginal($responsiveType, $imageId);
+        }
         if (!is_dir($thumbsPath)) {
             return;
         }
         $dir = new \DirectoryIterator($thumbsPath);
         foreach ($dir as $fileinfo) {
-            if (!$fileinfo->isDot()) {
+            if (!$fileinfo->isDot() && $fileinfo->isFile()) {
                 $filename = $fileinfo->getFilename();
-                if (preg_match('/^' . $imageId . '-/', $filename)) {
+                if (preg_match('/^' . $imageId . '-.*\.(jpe?g|jfif|png|gif|webp)$/i', $filename)) {
                     unlink($thumbsPath . DS . $filename);
                 }
             }
@@ -49,10 +58,11 @@ trait UploadTrait
         string $thumbsPath,
         array $imageSizes,
         bool $saveAsWebp = false,
+        ?string $responsiveType = null,
     ): string|bool
     {
 
-        $this->deleteUploadedImage($imageId, $thumbsPath);
+        $this->deleteUploadedImage($imageId, $thumbsPath, $responsiveType);
         if (!is_dir($thumbsPath)) {
             mkdir($thumbsPath, 0755, true);
         }
@@ -85,6 +95,11 @@ trait UploadTrait
             } else {
                 $image->save($thumbsFileName, quality: $options['quality'] ?? 100);
             }
+        }
+
+        if ($responsiveType !== null) {
+            // Original geschuetzt ablegen und Breitenstaffel inkl. WebP erzeugen
+            (new ResponsiveImageService())->processUpload($responsiveType, $imageId, WWW_ROOT . $filename);
         }
 
         if (isset($options)) {

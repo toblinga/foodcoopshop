@@ -183,6 +183,25 @@ return [
             '1000' => ['suffix' => '-block-1000', 'scaleDown' => true, 'quality' => 85],
             '500' => ['suffix' => '-block', 'scaleDown' => true, 'quality' => 90],
         ],
+        /**
+         * Hochaufloesende Bilder (Fork): Breitenstaffel fuer srcset, jede Stufe im Originalformat und als WebP
+         * ("<id>-w<breite>.<ext>" neben den bisherigen Groessen, die unveraendert bleiben). Es wird nie
+         * hochskaliert. Das Original liegt geschuetzt unter originalsDir (nicht im Webroot), laengste Kante
+         * hoechstens originalMaxEdge. Nach einer Aenderung der Breiten: bin/cake images_regenerate --execute --force
+         */
+        'responsiveImages' => [
+            'types' => ['products', 'blog_posts', 'manufacturers', 'categories'],
+            'widths' => [
+                '200' => ['quality' => 85, 'webpQuality' => 82], // Listen am Desktop (Produktliste 150 px)
+                '400' => ['quality' => 82, 'webpQuality' => 80],
+                '800' => ['quality' => 82, 'webpQuality' => 80],
+                '1200' => ['quality' => 80, 'webpQuality' => 78],
+                '1600' => ['quality' => 80, 'webpQuality' => 78],
+                '2400' => ['quality' => 78, 'webpQuality' => 75],
+            ],
+            'originalMaxEdge' => 4000,
+            'originalsDir' => ROOT . DS . 'files_private' . DS . 'image-originals',
+        ],
         'tmpUploadImagesDir' => DS . 'tmp' . DS . 'images',
         'tmpUploadFilesDir' => DS . 'tmp' . DS . 'files',
 

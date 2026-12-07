@@ -5,6 +5,7 @@ namespace Admin\Traits\Products;
 
 use Cake\Core\Configure;
 use App\Services\FolderService;
+use App\Services\ResponsiveImageService;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Imagick\Driver;
 
@@ -80,6 +81,9 @@ trait SaveUploadedImageTrait
             $physicalImage
                 ->save($thumbsFileName, quality: 100);
         }
+
+        // hochaufloesende Bilder: Original geschuetzt ablegen, Breitenstaffel inkl. WebP erzeugen
+        (new ResponsiveImageService())->processUpload(ResponsiveImageService::TYPE_PRODUCT, (int) $image->id_image, WWW_ROOT . explode('?', (string) $filename)[0]);
 
         $actionLogMessage = __('A_new_image_was_uploaded_to_product_{0}_from_manufacturer_{1}.', [
             '<b>' . $product->name . '</b>',

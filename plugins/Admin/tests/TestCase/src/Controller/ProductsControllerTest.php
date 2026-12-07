@@ -19,6 +19,7 @@ use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
+use App\Services\ResponsiveImageService;
 use Cake\TestSuite\EmailTrait;
 use App\Model\Entity\OrderDetail;
 use App\Model\Entity\Cronjob;
@@ -1384,6 +1385,19 @@ class ProductsControllerTest extends AppCakeTestCase
             $i++;
         }
 
+        // hochaufloesende Stufen (Testbild 800 px breit: 200/400/800, je JPG und WebP) und geschuetztes Original
+        $responsiveImageService = new ResponsiveImageService();
+        $variants = $responsiveImageService->getVariants(ResponsiveImageService::TYPE_PRODUCT, $imageId);
+        $this->assertSame([200, 400, 800], array_keys($variants['fallback']));
+        $this->assertSame([200, 400, 800], array_keys($variants['webp']));
+        $original = $responsiveImageService->findOriginal(ResponsiveImageService::TYPE_PRODUCT, $imageId);
+        $this->assertNotNull($original);
+        $this->assertStringStartsWith(Configure::read('app.responsiveImages.originalsDir'), $original);
+
+        $this->get($this->Slug->getProductDetail(ProductsFixture::ID_LUNG_STEW, 'Beuschl'));
+        $this->assertResponseContains('<picture class="responsive-picture"><source type="image/webp" data-srcset="/files/images/products/');
+        $this->assertResponseContains('data-modal-srcset="');
+
         $image = $imagesTable->find('all',
             conditions: [
                 'Images.id_image' => $imageId,
@@ -1398,6 +1412,8 @@ class ProductsControllerTest extends AppCakeTestCase
             $thumbsFileName = $thumbsPath . DS . $imageId . $options['suffix'] . '.' . 'jpg';
             $this->assertFalse(file_exists($thumbsFileName));
         }
+        $this->assertSame([], $responsiveImageService->getVariantFiles(ResponsiveImageService::TYPE_PRODUCT, $imageId));
+        $this->assertFileDoesNotExist($original);
 
         $image = $imagesTable->find('all',
             conditions: [

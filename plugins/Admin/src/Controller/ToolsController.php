@@ -147,9 +147,16 @@ class ToolsController extends AdminAppController
         $upload->moveTo(WWW_ROOT . $filenameWithPath);
 
         $manager = new ImageManager(new Driver());
-        $manager->decodePath(WWW_ROOT . $filenameWithPath)
-            ->scaleDown($maxWidth ?? $this->getMaxTmpUploadFileSize())
-            ->save(WWW_ROOT . $filenameWithPath, quality: 100);
+        $image = $manager->decodePath(WWW_ROOT . $filenameWithPath);
+        if ($maxWidth !== null) {
+            $image->scaleDown($maxWidth);
+        } else {
+            // hochaufloesende Bilder: das Original wird aus dieser Datei abgelegt, deshalb auf die laengste
+            // Kante begrenzen (app.responsiveImages.originalMaxEdge), mindestens auf die groesste *ImageSizes-Stufe
+            $maxEdge = max($this->getMaxTmpUploadFileSize(), (int) Configure::read('app.responsiveImages.originalMaxEdge'));
+            $image->scaleDown($maxEdge, $maxEdge);
+        }
+        $image->save(WWW_ROOT . $filenameWithPath, quality: 100);
 
         $this->set([
             'status' => 1,

@@ -50,6 +50,19 @@ foodcoopshop.ModalImage = {
 
         var image = $('<img />');
         image.attr('src', button.data('modal-image'));
+        var srcset = button.data('modal-srcset');
+        if (srcset) {
+            // hochaufloesende Stufen: Lightbox bis 766 px breit (Handy: volle Breite)
+            var sizes = '(max-width: 767px) 100vw, 766px';
+            image.attr('srcset', srcset).attr('sizes', sizes);
+            var webpSrcset = button.data('modal-webp-srcset');
+            if (webpSrcset) {
+                var picture = $('<picture class="responsive-picture" />');
+                picture.append($('<source type="image/webp" />').attr('srcset', webpSrcset).attr('sizes', sizes));
+                picture.append(image);
+                image = picture;
+            }
+        }
         $(modalSelector + ' .modal-body').append(image);
         $(modalSelector + ' .modal-title').html(button.data('modal-title'));
         $(modalSelector + ' .modal-dialog').addClass('modal-dialog-centered');

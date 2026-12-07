@@ -79,7 +79,10 @@ if (!empty($category)) {
     $categoryImgSrc = $this->Html->getCategoryImageSrc($category->id_category, 'default');
     if ($categoryImgSrc !== false) {
         echo '<div class="img-wrapper">';
-            echo '<img src="' . $categoryImgSrc. '" />';
+            echo $this->Html->responsiveImage($categoryImgSrc, $this->Html->getResponsiveImageData(\App\Services\ResponsiveImageService::TYPE_CATEGORY, (int) $category->id_category), [
+                'sizes' => '(max-width: 767px) 100vw, 717px',
+                'alt' => strip_tags((string) $category->name),
+            ]);
         echo '</div>';
     }
     if ($category->description != '') {

@@ -29,8 +29,13 @@ $this->element('addScript', ['script' =>
         $srcLargeImage = $this->Html->getBlogPostImageSrc($blogPost, 'single');
         $largeImageExists = preg_match('/(no-single-default|default-large)/', $srcLargeImage);
 if (!$largeImageExists) {
-    echo '<a href="javascript:void(0);" data-modal-title="' . h($blogPost->title) . '" data-modal-image="'.$srcLargeImage.'">';
-    echo '<img class="blog-post-image" src="' . $this->Html->getBlogPostImageSrc($blogPost, 'single'). '" />';
+    $blogPostSrcsetData = $this->Html->getBlogPostResponsiveImageData($blogPost);
+    echo '<a href="javascript:void(0);" data-modal-title="' . h($blogPost->title) . '" data-modal-image="'.$srcLargeImage.'"' . $this->Html->getModalImageSrcsetAttributes($blogPostSrcsetData) . '>';
+    echo $this->Html->responsiveImage($srcLargeImage, $blogPostSrcsetData, [
+        'class' => 'blog-post-image',
+        'sizes' => '(max-width: 767px) 100vw, 300px',
+        'alt' => strip_tags((string) $blogPost->title),
+    ]);
     echo '</a>';
 }
     echo '</div>';

@@ -45,7 +45,12 @@ foreach ($blogPostList as $blogPost) {
     $cardNames = array_map(fn ($category) => $category['name'], $cardCategories);
     echo '<a class="blog-post-wrapper swiper-slide" href="' . $this->Slug->getBlogPostDetail($blogPost->id_blog_post, $blogPost->title) . '">';
     echo '<span class="img-wrapper">';
-    echo '<img class="blog-post-image lazyload" data-src="' . $this->Html->getBlogPostImageSrc($blogPost, 'single') . '" />';
+    echo $this->Html->responsiveImage($this->Html->getBlogPostImageSrc($blogPost, 'single'), $this->Html->getBlogPostResponsiveImageData($blogPost), [
+        'class' => 'blog-post-image',
+        'lazy' => 'lazysizes',
+        'sizes' => 'auto',
+        'alt' => strip_tags((string) $blogPost->title),
+    ]);
     echo '</span>';
     echo '<span class="content">';
         echo '<h3>' . $blogPost->title . '</h3>';

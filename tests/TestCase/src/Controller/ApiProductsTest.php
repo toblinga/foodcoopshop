@@ -227,4 +227,34 @@ class ApiProductsTest extends AppCakeTestCase
         $this->assertSame(7, $result['product']['quantity']);
         $this->assertNull($result['product']['quantity_unit']);
     }
+
+    public function testProductImageWithResponsiveVariants(): void
+    {
+        $this->assertNull($this->api('get', '/api/v1/products/346')['image']); // ohne Bild
+
+        $service = new \App\Services\ResponsiveImageService();
+        $imageId = 154; // Milch (Fixture)
+        $thumbsPath = $service->getThumbsPath(\App\Services\ResponsiveImageService::TYPE_PRODUCT, $imageId);
+        if (!is_dir($thumbsPath)) {
+            mkdir($thumbsPath, 0755, true);
+        }
+        $testImage = WWW_ROOT . 'img' . DS . 'tests' . DS . 'test-image.jpg';
+        foreach (Configure::read('app.productImageSizes') as $options) {
+            copy($testImage, $thumbsPath . DS . $imageId . $options['suffix'] . '.jpg');
+        }
+        $service->generateVariants(\App\Services\ResponsiveImageService::TYPE_PRODUCT, $imageId, $testImage);
+        try {
+            $image = $this->api('get', '/api/v1/products/60')['image'];
+            $this->assertResponseOk();
+            $this->assertSame($imageId, $image['id']);
+            $this->assertStringContainsString('/files/images/products/1/5/4/154-thickbox_default.jpg', $image['thickbox']);
+            $this->assertStringStartsWith('http', $image['thickbox']);
+            $this->assertSame([200, 400, 800], array_column($image['variants'], 'width'));
+            $this->assertStringContainsString('154-w800.webp', $image['variants'][2]['webp']);
+            $this->assertStringEndsWith(' 800w', $image['srcset']);
+            $this->assertStringContainsString('154-w400.webp', $image['webp_srcset']);
+        } finally {
+            \App\Services\FolderService::nonRecursivelyRemoveAllFiles($thumbsPath);
+        }
+    }
 }

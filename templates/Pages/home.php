@@ -172,7 +172,12 @@ if (!empty($newProducts)) {
             $detailUrl = $this->Slug->getProductDetail($product->id_product, $product->name);
             echo '<div class="pw home-product-card">';
                 echo '<a class="home-product-image" href="' . h($detailUrl) . '">';
-                    echo '<img src="' . h($imageData['productImageSrc']) . '" alt="' . h($product->name) . '" loading="lazy" />';
+                    echo $this->Html->responsiveImage($imageData['productImageSrc'], $imageData['srcsetData'], [
+                        // Kartenbreite kommt aus dem Design (Custom-CSS), deshalb misst lazysizes die echte Breite
+                        'lazy' => 'lazysizes',
+                        'sizes' => 'auto',
+                        'alt' => (string) $product->name,
+                    ]);
                 echo '</a>';
                 echo '<div class="home-product-body">';
                     echo '<a class="home-product-name" href="' . h($detailUrl) . '">' . h($product->name) . '</a>';
