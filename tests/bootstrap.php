@@ -59,6 +59,7 @@ $markAsMigratedMigrations = [
     // Löschfristen: Einstellungen im ConfigurationsFixture, Cronjob-Zeile würde mit dem CronjobsFixture kollidieren
     '20261220100100_AddConfigurationDataRetention',
     '20261220100200_AddCronjobDataRetention',
+    '20261220100300_AddConfigurationRetentionBackupsActionLogs',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);

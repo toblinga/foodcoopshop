@@ -16,6 +16,7 @@ use App\Controller\Component\StringComponent;
 use Cake\Routing\Router;
 use App\Services\PickupDayExceptionService;
 use App\Services\MailTransportService;
+use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\DataRetention\LogFileRetentionService;
 use App\Services\Newsletter\NewsletterSubscriberService;
@@ -271,6 +272,18 @@ class ConfigurationsTable extends AppTable
     {
         $validator->integer('value', __('Decimals_are_not_allowed.'));
         return $this->getNumberRangeValidator($validator, 'value', 0, LogFileRetentionService::MAX_RETENTION_DAYS);
+    }
+
+    public function validationFcsDbBackupRetentionDays(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 0, DbBackupRetentionService::MAX_RETENTION_DAYS);
+    }
+
+    public function validationFcsActionLogRetentionMonths(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 0, ActionLogsTable::MAX_RETENTION_MONTHS);
     }
 
     public function validationFcsNewsletterSendsPerMinute(Validator $validator): Validator

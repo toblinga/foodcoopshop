@@ -5,6 +5,7 @@ use App\Model\Entity\InactiveCustomerNotice;
 use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterCampaignRecipient;
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\DataRetention\LogFileRetentionService;
 use App\Services\Newsletter\NewsletterCampaignService;
@@ -741,6 +742,198 @@ class DataRetentionCommandTest extends AppCakeTestCase
         $this->assertSame(2, $progress['sent']);
         // Abonnent:innen selbst bleiben
         $this->assertSame(4, $subscribers->find()->count());
+    }
+
+    public function testDefaultLimitPerRunIsSmall(): void
+    {
+        $this->assertSame(3, InactiveCustomerService::DEFAULT_MAX_PER_RUN);
+        $this->assertSame(3, InactiveCustomerService::getMaxPerRun());
+        $this->changeConfiguration('FCS_INACTIVE_CUSTOMER_MAX_PER_RUN', '');
+        $this->assertSame(3, InactiveCustomerService::getMaxPerRun());
+    }
+
+    public function testDeactivatedAccountIsNotifiedWithReplyInsteadOfLogin(): void
+    {
+        $this->enable();
+        $this->resetCustomerCreditBalance();
+        $this->assertFalse((bool)$this->getTableLocator()->get('Customers')->get(self::SELF_SERVICE)->active);
+
+        $this->exec('data_retention --dry-run');
+        $this->assertOutputContains('Inaktive Kund:innen deaktiviert: 1 von 2 Konten (zu löschen 0, anzukündigen 1, gesperrt 0, Frist läuft 0)');
+
+        $this->exec('data_retention');
+        $this->runAndAssertQueue();
+        $this->assertMailCount(2);
+        $loginUrl = Configure::read('App.fullBaseUrl') . '/anmelden';
+
+        $disabledMail = $this->getMailHtmlTo('fcs-demo-sb-kunde@mailinator.com');
+        $this->assertStringContainsString('derzeit deaktiviert', $disabledMail);
+        $this->assertStringContainsString('Antwort auf diese E-Mail', $disabledMail);
+        $this->assertStringNotContainsString($loginUrl, $disabledMail);
+        $this->assertStringNotContainsString('melde dich bis dahin einfach einmal an', $disabledMail);
+
+        $activeMail = $this->getMailHtmlTo('fcs-demo-mitglied@mailinator.com');
+        $this->assertStringContainsString($loginUrl, $activeMail);
+        $this->assertStringNotContainsString('derzeit deaktiviert', $activeMail);
+
+        // gleiche Frist wie aktive Konten: nach Ablauf gelöscht
+        $this->setNoticeDates(self::SELF_SERVICE, DateTime::now()->subDays(60), DateTime::now()->subDays(60));
+        $this->exec('data_retention --dry-run');
+        $this->assertOutputContains('(zu löschen 1, anzukündigen 0, gesperrt 0, Frist läuft 0)');
+        $this->exec('data_retention');
+        $this->assertFalse($this->customerExists(self::SELF_SERVICE));
+    }
+
+    public function testDeactivatedAccountKeptWhenAdminActivatesIt(): void
+    {
+        $this->enable();
+        $this->resetCustomerCreditBalance();
+        $this->exec('data_retention');
+        $this->runAndAssertQueue();
+        $this->setNoticeDates(self::SELF_SERVICE, DateTime::now()->subDays(60), DateTime::now()->subDays(60));
+
+        $this->loginAsSuperadmin();
+        $this->post('/admin/customers/changeStatus/' . self::SELF_SERVICE . '/1/0');
+        $this->assertTrue((bool)$this->getTableLocator()->get('Customers')->get(self::SELF_SERVICE)->active);
+
+        $notice = $this->getNotice(self::SELF_SERVICE);
+        $this->assertNotNull($notice->reacted);
+        $this->assertSame(InactiveCustomerNotice::REACTION_REACTIVATED, $notice->reaction);
+        $this->assertSame(1, $this->countActionLogs('inactive_customer_reacted'));
+
+        $this->exec('data_retention');
+        $this->assertTrue($this->customerExists(self::SELF_SERVICE));
+
+        // Deaktivieren ist keine Reaktion
+        $this->post('/admin/customers/changeStatus/' . self::SELF_SERVICE . '/0/0');
+        $this->assertSame(1, $this->countActionLogs('inactive_customer_reacted'));
+    }
+
+    public function testPreviewShowsDeactivatedAndOtherRetention(): void
+    {
+        $this->resetCustomerCreditBalance();
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getInactiveCustomers());
+        $this->assertResponseOk();
+        $this->assertResponseContains('Davon deaktiviert: <b>1</b> von <b>2</b> Konten');
+        $this->assertResponseContains('Datenbank-Sicherungen:');
+        $this->assertResponseContains('Aktionsprotokoll:');
+    }
+
+    public function testDbBackupRetention(): void
+    {
+        $dir = TMP . 'db-backup-retention-test';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        $name = fn(DateTime $date): string => $dir . DS . 'example-com-' . $date->format('Y-m-d_H-i-s') . '.bz2';
+        $now = DateTime::now();
+        $old1 = $name($now->subDays(40));
+        $old2 = $name($now->subDays(31));
+        $recent = $name($now->subDays(29));
+        foreach ([$old1, $old2, $recent] as $file) {
+            file_put_contents($file, 'x');
+        }
+        // andere Dateien bleiben, auch wenn sie alt sind
+        file_put_contents($dir . DS . 'handarbeit.sql.bz2', 'x');
+        touch($dir . DS . 'handarbeit.sql.bz2', $now->subDays(400)->getTimestamp());
+
+        $service = new DbBackupRetentionService($dir);
+        $this->assertSame(['files' => 2, 'bytes' => 2, 'total' => 3], $service->purge(30, true));
+        $this->assertFileExists($old1);
+
+        $this->assertSame(['files' => 2, 'bytes' => 2, 'total' => 3], $service->purge(30));
+        $this->assertFileDoesNotExist($old1);
+        $this->assertFileDoesNotExist($old2);
+        $this->assertFileExists($recent);
+        $this->assertFileExists($dir . DS . 'handarbeit.sql.bz2');
+
+        // die jüngste Sicherung bleibt immer, auch wenn sie älter als die Frist ist
+        $this->assertSame(['files' => 0, 'bytes' => 0, 'total' => 1], $service->purge(1, false, $now->addDays(100)));
+        $this->assertFileExists($recent);
+        $older = $name($now->subDays(35));
+        file_put_contents($older, 'x');
+        $this->assertSame(['files' => 1, 'bytes' => 1, 'total' => 2], $service->purge(1, false, $now->addDays(100)));
+        $this->assertFileDoesNotExist($older);
+        $this->assertFileExists($recent);
+
+        // 0 = aus
+        file_put_contents($older, 'x');
+        $this->assertSame(['files' => 0, 'bytes' => 0, 'total' => 2], $service->purge(0));
+        $this->assertFileExists($older);
+
+        foreach (glob($dir . DS . '*') ?: [] as $file) {
+            unlink($file);
+        }
+        rmdir($dir);
+
+        // Einstellung
+        $this->assertSame(30, DbBackupRetentionService::getRetentionDays());
+        $this->changeConfiguration('FCS_DB_BACKUP_RETENTION_DAYS', 0);
+        $this->assertSame(0, DbBackupRetentionService::getRetentionDays());
+        $this->exec('data_retention --dry-run');
+        $this->assertOutputContains('Datenbank-Sicherungen: Löschfrist ist ausgeschaltet.');
+    }
+
+    public function testActionLogRetentionInBatches(): void
+    {
+        /** @var \App\Model\Table\ActionLogsTable $table */
+        $table = $this->getTableLocator()->get('ActionLogs');
+        $table->deleteAll([]);
+        $now = DateTime::now();
+        foreach ([25, 25, 25, 26, 30, 23, 1] as $i => $months) {
+            $table->getConnection()->insertQuery('fcs_action_logs', [
+                'type' => 'test_retention',
+                'customer_id' => 0,
+                'object_id' => $i,
+                'object_type' => '',
+                'text' => 'Eintrag ' . $i,
+                'date' => $now->subMonths($months)->format('Y-m-d H:i:s'),
+            ])->execute();
+        }
+
+        $this->assertSame(24, \App\Model\Table\ActionLogsTable::getRetentionMonths());
+        $this->assertSame(5, $table->purgeExpired(null, true));
+        $this->assertSame(7, $table->find()->count());
+
+        // Stapel von 2: alle 5 alten Einträge in mehreren Durchgängen
+        $this->assertSame(5, $table->purgeExpired(null, false, null, 2));
+        $this->assertSame([5, 6], $table->find()->orderBy(['object_id' => 'ASC'])->all()->extract('object_id')->toList());
+
+        // 0 = aus
+        $this->assertSame(0, $table->purgeExpired(0, false, $now->addYears(10)));
+        $this->assertSame(2, $table->find()->count());
+
+        // Cronjob: löscht und protokolliert
+        $table->getConnection()->insertQuery('fcs_action_logs', [
+            'type' => 'test_retention', 'customer_id' => 0, 'object_id' => 99, 'object_type' => '', 'text' => 'alt',
+            'date' => $now->subMonths(30)->format('Y-m-d H:i:s'),
+        ])->execute();
+        $this->exec('data_retention --dry-run');
+        $this->assertOutputContains('Aktionsprotokoll: 1 Einträge gelöscht (älter als 24 Monate).');
+        $this->assertSame(3, $table->find()->count());
+        $this->exec('data_retention');
+        $this->assertOutputContains('Aktionsprotokoll: 1 Einträge gelöscht (älter als 24 Monate).');
+        $this->assertFalse($table->exists(['object_id' => 99, 'type' => 'test_retention']));
+        $this->assertSame(1, $this->countActionLogs('cronjob_data_retention'));
+    }
+
+    public function testRetentionSettingsValidation(): void
+    {
+        $this->loginAsSuperadmin();
+        foreach ([
+            ['FCS_DB_BACKUP_RETENTION_DAYS', '-1', '30'],
+            ['FCS_DB_BACKUP_RETENTION_DAYS', '14', '14'],
+            ['FCS_ACTION_LOG_RETENTION_MONTHS', '241', '24'],
+            ['FCS_ACTION_LOG_RETENTION_MONTHS', '36', '36'],
+            ['FCS_INACTIVE_CUSTOMER_MAX_PER_RUN', '0', '3'],
+        ] as [$name, $value, $expected]) {
+            $this->post($this->Slug->getConfigurationEdit($name), [
+                'Configurations' => ['value' => $value],
+                'referer' => '/',
+            ]);
+            $this->assertEquals($expected, $this->getTableLocator()->get('Configurations')->get($name)->value, $name . ' ' . $value);
+        }
     }
 
     public function testLogFilesRetention(): void

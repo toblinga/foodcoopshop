@@ -7,6 +7,7 @@ use Cake\I18n\DateTime;
 use Cake\Core\Configure;
 use Cake\Routing\Router;
 use Cake\Datasource\EntityInterface;
+use App\Services\MailTransportService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -553,6 +554,60 @@ class ActionLogsTable extends AppTable
                 'name' => __('Action_Log_Setting_changed')
             ]
         ];
+    }
+
+    public const DEFAULT_RETENTION_MONTHS = 24;
+    public const MAX_RETENTION_MONTHS = 240;
+    public const PURGE_BATCH_SIZE = 5000;
+
+    /**
+     * Aufbewahrung des Aktionsprotokolls in Monaten (FCS_ACTION_LOG_RETENTION_MONTHS), 0 = aus.
+     */
+    public static function getRetentionMonths(): int
+    {
+        $value = MailTransportService::readSetting('FCS_ACTION_LOG_RETENTION_MONTHS');
+        if ($value === null || $value === '' || !is_numeric($value)) {
+            return self::DEFAULT_RETENTION_MONTHS;
+        }
+        return min(self::MAX_RETENTION_MONTHS, max(0, (int)$value));
+    }
+
+    /**
+     * Löscht Einträge, die älter als die Frist sind (Spalte date, Index vorhanden), in Stapeln von $batchSize,
+     * damit große Tabellen nicht lange gesperrt werden. Mit $dryRun wird nur gezählt. Der Original-FoodCoopShop
+     * hat keine eigene Bereinigung des Aktionsprotokolls.
+     */
+    public function purgeExpired(?int $retentionMonths = null, bool $dryRun = false, ?DateTime $now = null, int $batchSize = self::PURGE_BATCH_SIZE): int
+    {
+        $retentionMonths ??= self::getRetentionMonths();
+        if ($retentionMonths <= 0) {
+            return 0;
+        }
+        $cutoff = ($now ?? DateTime::now())->subMonths($retentionMonths);
+        $conditions = ['ActionLogs.date <' => $cutoff];
+
+        if ($dryRun) {
+            return $this->find()->where($conditions)->count();
+        }
+
+        $batchSize = max(1, $batchSize);
+        $deleted = 0;
+        do {
+            $ids = $this->find()
+                ->select(['ActionLogs.id'])
+                ->where($conditions)
+                ->orderBy(['ActionLogs.date' => 'ASC', 'ActionLogs.id' => 'ASC'])
+                ->limit($batchSize)
+                ->disableHydration()
+                ->all()
+                ->extract('id')
+                ->toList();
+            if ($ids !== []) {
+                $deleted += $this->deleteAll(['id IN' => $ids]);
+            }
+        } while (count($ids) === $batchSize);
+
+        return $deleted;
     }
 
     public function removeCustomerNameFromAllActionLogs(string $customerName): void

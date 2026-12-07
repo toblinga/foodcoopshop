@@ -14,6 +14,8 @@ declare(strict_types=1);
  * b) unbestätigte Newsletter-Anmeldungen (FCS_NEWSLETTER_PENDING_RETENTION_DAYS)
  * c) Zustellstatus je Empfänger:in einer Newsletter-Kampagne (FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS)
  * d) Protokolldateien der Shop-Software (FCS_LOG_FILES_RETENTION_DAYS)
+ * e) Datenbank-Sicherungen in files_private/db-backups (FCS_DB_BACKUP_RETENTION_DAYS, die jüngste bleibt immer)
+ * f) Aktionsprotokoll (FCS_ACTION_LOG_RETENTION_MONTHS, in Stapeln)
  *
  * Alle Teile arbeiten mit Stichtagen und holen damit auch nach, wenn der Cronjob länger nicht lief
  * (bei a) begrenzt durch FCS_INACTIVE_CUSTOMER_MAX_PER_RUN je Lauf).
@@ -28,7 +30,9 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Model\Table\ActionLogsTable;
 use App\Model\Table\NewsletterCampaignRecipientsTable;
+use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\DataRetention\LogFileRetentionService;
 use App\Services\Newsletter\NewsletterSubscriberService;
@@ -46,7 +50,7 @@ class DataRetentionCommand extends AppCommand
 
     public function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
-        $parser->setDescription('Löschfristen laut Datenschutzerklärung (inaktive Kund:innen, Newsletter, Protokolldateien).');
+        $parser->setDescription('Löschfristen laut Datenschutzerklärung (inaktive Kund:innen, Newsletter, Protokolldateien, Datenbank-Sicherungen, Aktionsprotokoll).');
         $parser->addOption('dry-run', [
             'boolean' => true,
             'help' => 'Nur zählen, nichts ändern und nichts verschicken.',
@@ -70,6 +74,14 @@ class DataRetentionCommand extends AppCommand
                 $inactive['blocked'],
                 $inactive['waiting'],
                 $inactive['reacted'],
+            ]);
+            $lines[] = __('Data_retention_inactive_customers_deactivated_{0}_{1}_{2}_{3}_{4}_{5}', [
+                $inactive['disabled'],
+                $inactive['candidates'],
+                $inactive['disabledByKey']['toDelete'] ?? 0,
+                $inactive['disabledByKey']['toNotify'] ?? 0,
+                $inactive['disabledByKey']['blocked'] ?? 0,
+                $inactive['disabledByKey']['waiting'] ?? 0,
             ]);
             if ($inactive['excluded'] !== []) {
                 $lines[] = __('Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}', [
@@ -103,6 +115,21 @@ class DataRetentionCommand extends AppCommand
 
         $logs = (new LogFileRetentionService())->purge(null, $dryRun);
         $lines[] = __('Data_retention_log_files_{0}_{1}_{2}', [$logs['entries'], $logs['files'], LogFileRetentionService::getRetentionDays()]);
+
+        $backups = (new DbBackupRetentionService())->purge(null, $dryRun);
+        $backupDays = DbBackupRetentionService::getRetentionDays();
+        $lines[] = $backupDays > 0
+            ? __('Data_retention_db_backups_{0}_{1}_{2}', [$backups['files'], $backups['total'], $backupDays])
+            : __('Data_retention_db_backups_off');
+
+        /** @var ActionLogsTable $actionLogsTable */
+        $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
+        $actionLogMonths = ActionLogsTable::getRetentionMonths();
+        // vor dem Eintrag dieses Laufs löschen, der eigene Eintrag ist ohnehin neu
+        $actionLogs = $actionLogsTable->purgeExpired(null, $dryRun);
+        $lines[] = $actionLogMonths > 0
+            ? __('Data_retention_action_logs_{0}_{1}', [$actionLogs, $actionLogMonths])
+            : __('Data_retention_action_logs_off');
 
         $this->stopTimeLogging();
 

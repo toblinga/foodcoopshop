@@ -14,12 +14,14 @@ declare(strict_types=1);
  * @license       https://opensource.org/licenses/AGPL-3.0
  * @link          https://www.foodcoopshop.com
  */
+use App\Services\DataRetention\InactiveCustomerService;
 use Cake\Core\Configure;
 
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . '.Admin.init();']);
 $dateFormat = $this->Time->getI18Format('DateLong2');
 $formatDate = fn($date): string => $date !== null ? h($date->i18nFormat($dateFormat)) : '–';
 $maxPerRun = $plan['maxPerRun'];
+$disabled = InactiveCustomerService::countDisabled($plan);
 
 /**
  * @param list<array<string, mixed>> $rows
@@ -134,6 +136,18 @@ $renderTable = function (array $rows, array $columns, ?int $limit) use ($formatD
         <a href="#ic-reacted"><b><?php echo count($plan['reactions']); ?></b> <?php echo __('Inactive_customers_reacted'); ?></a>
     </div>
 
+    <p class="ic-hint" id="ic-disabled">
+        <?php echo __('Inactive_customers_deactivated_count_{0}_{1}_{2}_{3}_{4}_{5}', [
+            '<b>' . $disabled['disabled'] . '</b>',
+            '<b>' . $disabled['candidates'] . '</b>',
+            $disabled['byKey']['toDelete'],
+            $disabled['byKey']['toNotify'],
+            $disabled['byKey']['blocked'],
+            $disabled['byKey']['waiting'],
+        ]); ?>
+        <?php echo __('Inactive_customers_deactivated_info'); ?>
+    </p>
+
     <?php if ($plan['excluded'] !== []) { ?>
         <p class="ic-hint" id="ic-excluded">
             <?php echo __('Inactive_customers_excluded_{0}_{1}_{2}_{3}', [
@@ -144,6 +158,28 @@ $renderTable = function (array $rows, array $columns, ?int $limit) use ($formatD
             ]); ?>
         </p>
     <?php } ?>
+
+    <div class="ic-box" id="ic-retention">
+        <?php
+        echo __('Inactive_customers_other_retention_title') . '<ul>';
+        echo '<li>' . ($retention['dbBackupDays'] > 0
+            ? __('Inactive_customers_retention_db_backups_{0}_{1}_{2}', [
+                '<b>' . (int)$retention['dbBackups']['files'] . '</b>',
+                (int)$retention['dbBackups']['total'],
+                (int)$retention['dbBackupDays'],
+            ])
+            : h(__('Data_retention_db_backups_off')))
+            . ' ' . $settingLink('FCS_DB_BACKUP_RETENTION_DAYS') . '</li>';
+        echo '<li>' . ($retention['actionLogMonths'] > 0
+            ? __('Inactive_customers_retention_action_logs_{0}_{1}', [
+                '<b>' . (int)$retention['actionLogs'] . '</b>',
+                (int)$retention['actionLogMonths'],
+            ])
+            : h(__('Data_retention_action_logs_off')))
+            . ' ' . $settingLink('FCS_ACTION_LOG_RETENTION_MONTHS') . '</li>';
+        echo '</ul>';
+        ?>
+    </div>
 
     <h2 id="ic-delete"><?php echo __('Inactive_customers_to_delete'); ?></h2>
     <p class="ic-hint"><?php echo __('Inactive_customers_to_delete_info'); ?></p>

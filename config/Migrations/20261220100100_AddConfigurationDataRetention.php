@@ -9,7 +9,7 @@ use Migrations\BaseMigration;
  * - FCS_INACTIVE_CUSTOMER_DELETION_ENABLED: automatische Löschung inaktiver Kund:innen, Standard AUS
  * - FCS_INACTIVE_CUSTOMER_AFTER_MONTHS: Ankündigung nach so vielen Monaten ohne Bestellung (36)
  * - FCS_INACTIVE_CUSTOMER_NOTICE_DAYS: Löschung so viele Tage nach der Ankündigung (28)
- * - FCS_INACTIVE_CUSTOMER_MAX_PER_RUN: höchstens so viele Ankündigungen bzw. Löschungen je Lauf (20)
+ * - FCS_INACTIVE_CUSTOMER_MAX_PER_RUN: höchstens so viele Ankündigungen bzw. Löschungen je Lauf (3, klein anfangen)
  * - FCS_NEWSLETTER_PENDING_RETENTION_DAYS: unbestätigte Newsletter-Anmeldungen (30)
  * - FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS: Zustellstatus je Empfänger:in einer Kampagne (12)
  * - FCS_LOG_FILES_RETENTION_DAYS: Einträge in den Protokolldateien der Shop-Software (logs/*.log, 30)
@@ -22,7 +22,7 @@ class AddConfigurationDataRetention extends BaseMigration
         ['FCS_INACTIVE_CUSTOMER_DELETION_ENABLED', '0', 'boolean', 3416],
         ['FCS_INACTIVE_CUSTOMER_AFTER_MONTHS', '36', 'number', 3417],
         ['FCS_INACTIVE_CUSTOMER_NOTICE_DAYS', '28', 'number', 3418],
-        ['FCS_INACTIVE_CUSTOMER_MAX_PER_RUN', '20', 'number', 3419],
+        ['FCS_INACTIVE_CUSTOMER_MAX_PER_RUN', '3', 'number', 3419],
         ['FCS_NEWSLETTER_PENDING_RETENTION_DAYS', '30', 'number', 3420],
         ['FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS', '12', 'number', 3421],
         ['FCS_LOG_FILES_RETENTION_DAYS', '30', 'number', 3422],

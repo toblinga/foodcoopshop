@@ -19,7 +19,9 @@ declare(strict_types=1);
  *    sondern im Admin angezeigt und einmal per Mail an die Shop-Adresse gemeldet.
  *
  * Betroffen sind nur Konten der Gruppen "Selbstbedienungs-Kunde" und "Mitglied" (im Einzelhandelsmodus "Kunde"),
- * keine Admins, Superadmins, technischen API-Benutzer, Hersteller-Konten (E-Mail-Adresse eines Herstellers bzw.
+ * aktive und deaktivierte Konten gleichermaßen (gleiche Frist, gleiche Ausnahmen). Deaktivierte Konten können sich
+ * nicht anmelden: Ihre Ankündigung bittet um eine Antwort statt um eine Anmeldung; aktiviert ein Admin das Konto
+ * während der Frist wieder (registerReactivation), zählt das als Reaktion. Keine Admins, Superadmins, technischen API-Benutzer, Hersteller-Konten (E-Mail-Adresse eines Herstellers bzw.
  * keine Kundenadresse) und nicht der Hosting-Benutzer.
  *
  * Schutz gegen Massenfehler: je Lauf höchstens FCS_INACTIVE_CUSTOMER_MAX_PER_RUN Ankündigungen und ebenso viele
@@ -59,7 +61,8 @@ class InactiveCustomerService
     public const MIN_NOTICE_DAYS = 14;
     public const MAX_NOTICE_DAYS = 365;
 
-    public const DEFAULT_MAX_PER_RUN = 20;
+    // klein anfangen: zuerst wenige Konten je Lauf, bei Bedarf in den Einstellungen erhöhen
+    public const DEFAULT_MAX_PER_RUN = 3;
     public const MIN_MAX_PER_RUN = 1;
     public const MAX_MAX_PER_RUN = 500;
 
@@ -76,6 +79,8 @@ class InactiveCustomerService
     public const EXCLUDED_CONTACT_PERSON = 'contactPerson';
     public const EXCLUDED_OTHER_GROUP = 'otherGroup';
     public const EXCLUDED_OTHER = 'other';
+
+    public const PLAN_CANDIDATE_KEYS = ['toNotify', 'waiting', 'toDelete', 'blocked'];
 
     protected DateTime $now;
     protected CustomerDeletionService $deletionService;
@@ -150,6 +155,50 @@ class InactiveCustomerService
             return true;
         }
         return false;
+    }
+
+    /**
+     * Ein Admin hat das Konto (wieder) aktiviert, während eine Ankündigung offen ist: Löschung abbrechen.
+     * Für deaktivierte Konten der Weg, das Konto zu behalten (Anmelden geht ohne Aktivierung nicht).
+     */
+    public static function registerReactivation(int $customerId, int $adminCustomerId): bool
+    {
+        $noticesTable = TableRegistry::getTableLocator()->get('InactiveCustomerNotices');
+        $now = DateTime::now();
+        $affected = $noticesTable->updateAll(
+            ['reacted' => $now, 'reaction' => InactiveCustomerNotice::REACTION_REACTIVATED, 'modified' => $now],
+            ['customer_id' => $customerId, 'notified IS NOT' => null, 'reacted IS' => null],
+        );
+        if ($affected > 0) {
+            TableRegistry::getTableLocator()->get('ActionLogs')->customSave(
+                'inactive_customer_reacted',
+                $adminCustomerId,
+                $customerId,
+                'customers',
+                __('Inactive_customers_action_log_reacted_by_reactivation_{0}', [$customerId]),
+            );
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Zahl der Kandidaten (angekündigt oder anzukündigen: toNotify, waiting, toDelete, blocked) und wie viele
+     * davon deaktiviert sind, gesamt und je Gruppe des Plans.
+     *
+     * @param array<string, mixed> $plan
+     * @return array{candidates: int, disabled: int, byKey: array<string, int>}
+     */
+    public static function countDisabled(array $plan): array
+    {
+        $result = ['candidates' => 0, 'disabled' => 0, 'byKey' => []];
+        foreach (self::PLAN_CANDIDATE_KEYS as $key) {
+            $disabled = count(array_filter($plan[$key], fn(array $row): bool => !$row['active']));
+            $result['byKey'][$key] = $disabled;
+            $result['disabled'] += $disabled;
+            $result['candidates'] += count($plan[$key]);
+        }
+        return $result;
     }
 
     /**
@@ -266,7 +315,7 @@ class InactiveCustomerService
      *
      * @return array{enabled: bool, dryRun: bool, notified: int, deleted: int, blocked: int, newlyBlocked: int, reacted: int,
      *   waiting: int, dueNotifications: int, dueDeletions: int, limited: bool, maxPerRun: int,
-     *   excluded: array<string, int>}
+     *   excluded: array<string, int>, candidates: int, disabled: int, disabledByKey: array<string, int>}
      */
     public function run(bool $dryRun = false): array
     {
@@ -285,6 +334,9 @@ class InactiveCustomerService
             'limited' => false,
             'maxPerRun' => self::getMaxPerRun(),
             'excluded' => [],
+            'candidates' => 0,
+            'disabled' => 0,
+            'disabledByKey' => [],
         ];
         if (!$enabled && !$dryRun) {
             return $result;
@@ -295,6 +347,10 @@ class InactiveCustomerService
         $result['dueNotifications'] = count($plan['toNotify']);
         $result['dueDeletions'] = count($plan['toDelete']);
         $result['excluded'] = $plan['excluded'];
+        $disabled = self::countDisabled($plan);
+        $result['candidates'] = $disabled['candidates'];
+        $result['disabled'] = $disabled['disabled'];
+        $result['disabledByKey'] = $disabled['byKey'];
         $result['blocked'] = count($plan['blocked']);
         $result['reacted'] = count($plan['reactions']);
         $result['waiting'] = count($plan['waiting']);
@@ -440,6 +496,8 @@ class InactiveCustomerService
                 'registered' => $row['registered'],
                 'deleteFrom' => $deleteFrom,
                 'afterMonths' => self::getAfterMonths(),
+                // deaktivierte Konten können sich nicht anmelden: Mail bittet um Antwort statt Anmeldung
+                'accountDisabled' => !(bool)($customer->active ?? $row['active']),
                 'hasNewsletterSubscription' => $this->hasActiveNewsletterSubscription($row['id'], (string)$row['email']),
             ]);
         $email->afterRunParams = [

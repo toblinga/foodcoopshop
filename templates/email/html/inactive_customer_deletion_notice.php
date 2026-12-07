@@ -58,10 +58,17 @@ if ($afterMonths % 12 !== 0) {
                 ]); ?>
             </p>
 
-            <p>
-                <?php echo __('Inactive_customers_notice_keep_account'); ?><br />
-                <a href="<?php echo $loginUrl; ?>"><?php echo $loginUrl; ?></a>
-            </p>
+            <?php if (!empty($accountDisabled)) { ?>
+                <?php // deaktivierte Konten können sich nicht anmelden: um Antwort bitten, Admin aktiviert das Konto wieder ?>
+                <p><?php echo __('Inactive_customers_notice_keep_account_disabled_{0}', [
+                    '<b>' . $deleteFrom->i18nFormat($dateFormat) . '</b>',
+                ]); ?></p>
+            <?php } else { ?>
+                <p>
+                    <?php echo __('Inactive_customers_notice_keep_account'); ?><br />
+                    <a href="<?php echo $loginUrl; ?>"><?php echo $loginUrl; ?></a>
+                </p>
+            <?php } ?>
 
             <p><?php echo __('Inactive_customers_notice_nothing_to_do'); ?></p>
 

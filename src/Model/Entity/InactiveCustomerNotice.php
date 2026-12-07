@@ -31,6 +31,7 @@ class InactiveCustomerNotice extends AppEntity
 
     public const REACTION_LOGIN = 'login';
     public const REACTION_ORDER = 'order';
+    public const REACTION_REACTIVATED = 'reactivated';
 
     /**
      * @var array<string, bool>

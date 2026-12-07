@@ -6517,7 +6517,7 @@ msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
 msgstr "Inaktive Kund:innen: Löschung ankündigen und durchführen?"
 
 msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
-msgstr "Laut Datenschutzerklärung (3.6.4): Wer lange nicht bestellt hat, bekommt eine Ankündigung per E-Mail; ohne Anmeldung oder Bestellung wird das Konto danach gelöscht (Löschlogik wie im Admin, inkl. Sperren wie Guthaben ungleich 0). Nur Kund:innen, nie Admins, Superadmins, Hersteller oder API-Benutzer. Vorher die Vorschau prüfen: Homepage-Verwaltung → Inaktive Kund:innen. Standard: nein."
+msgstr "Laut Datenschutzerklärung (3.6.4): Wer lange nicht bestellt hat, bekommt eine Ankündigung per E-Mail; ohne Anmeldung oder Bestellung wird das Konto danach gelöscht (Löschlogik wie im Admin, inkl. Sperren wie Guthaben ungleich 0). Nur Kund:innen (auch deaktivierte Konten; deren Ankündigung bittet um eine Antwort, weil sie sich nicht anmelden können), nie Admins, Superadmins, Hersteller oder API-Benutzer. Vorher die Vorschau prüfen: Homepage-Verwaltung → Inaktive Kund:innen. Standard: nein."
 
 msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
 msgstr "Inaktive Kund:innen: Ankündigung nach Monaten ohne Bestellung"
@@ -6535,7 +6535,7 @@ msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
 msgstr "Inaktive Kund:innen: höchstens so viele Ankündigungen bzw. Löschungen je Lauf"
 
 msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
-msgstr "Schutz gegen Massenfehler. Was darüber hinaus fällig ist, kommt in den nächsten Nächten dran; die Shop-Adresse bekommt eine Meldung. Standard 20, mindestens 1, höchstens 500."
+msgstr "Schutz gegen Massenfehler, zum Start bewusst klein. Was darüber hinaus fällig ist, kommt in den nächsten Nächten dran; die Shop-Adresse bekommt eine Meldung. Standard 3, mindestens 1, höchstens 500."
 
 msgid "Configuration_text_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
 msgstr "Newsletter: unbestätigte Anmeldungen löschen nach Tagen"
@@ -6670,7 +6670,7 @@ msgid "Inactive_customers_reacted"
 msgstr "Reagiert"
 
 msgid "Inactive_customers_reacted_info"
-msgstr "Nach der Ankündigung bestellt: Die Ankündigung wird beim nächsten Lauf zurückgesetzt. Anmeldungen werden sofort berücksichtigt."
+msgstr "Nach der Ankündigung bestellt: Die Ankündigung wird beim nächsten Lauf zurückgesetzt. Anmeldungen und das Aktivieren eines deaktivierten Kontos im Admin werden sofort berücksichtigt."
 
 msgid "Inactive_customers_last_order"
 msgstr "Letzte Bestellung"
@@ -6752,3 +6752,51 @@ msgstr "Ausgenommen (werden nie angekündigt oder gelöscht): {0} Hersteller-Log
 
 msgid "Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}"
 msgstr "Inaktive Kund:innen ausgenommen: {0} Hersteller-Login, {1} Ansprechperson, {2} andere Gruppe, {3} sonstige."
+
+msgid "Inactive_customers_action_log_reacted_by_reactivation_{0}"
+msgstr "Konto im Admin aktiviert nach der Ankündigung: Die Löschung von Konto {0} wurde abgebrochen."
+
+msgid "Inactive_customers_notice_keep_account_disabled_{0}"
+msgstr "Dein Konto ist derzeit deaktiviert, deshalb kannst du dich nicht anmelden. Möchtest du es trotzdem behalten? Dann melde dich bis {0} bei uns, am einfachsten mit einer Antwort auf diese E-Mail. Wir aktivieren dein Konto dann wieder."
+
+msgid "Inactive_customers_deactivated_count_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Davon deaktiviert: {0} von {1} Konten (zu löschen {2}, anzukündigen {3}, gesperrt {4}, Frist läuft {5})."
+
+msgid "Inactive_customers_deactivated_info"
+msgstr "Deaktivierte Konten werden wie aktive behandelt (gleiche Frist, gleiche Ausnahmen). Weil sie sich nicht anmelden können, bittet ihre Ankündigung um eine Antwort statt um eine Anmeldung. Aktiviert ein Admin das Konto während der Frist, wird die Löschung abgebrochen."
+
+msgid "Data_retention_inactive_customers_deactivated_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Inaktive Kund:innen deaktiviert: {0} von {1} Konten (zu löschen {2}, anzukündigen {3}, gesperrt {4}, Frist läuft {5})."
+
+msgid "Data_retention_db_backups_{0}_{1}_{2}"
+msgstr "Datenbank-Sicherungen: {0} von {1} Dateien gelöscht (älter als {2} Tage, die jüngste bleibt immer)."
+
+msgid "Data_retention_db_backups_off"
+msgstr "Datenbank-Sicherungen: Löschfrist ist ausgeschaltet."
+
+msgid "Data_retention_action_logs_{0}_{1}"
+msgstr "Aktionsprotokoll: {0} Einträge gelöscht (älter als {1} Monate)."
+
+msgid "Data_retention_action_logs_off"
+msgstr "Aktionsprotokoll: Löschfrist ist ausgeschaltet."
+
+msgid "Inactive_customers_other_retention_title"
+msgstr "Weitere Löschfristen, der nächste Lauf würde löschen:"
+
+msgid "Inactive_customers_retention_db_backups_{0}_{1}_{2}"
+msgstr "Datenbank-Sicherungen: {0} von {1} Dateien (älter als {2} Tage, die jüngste bleibt immer)."
+
+msgid "Inactive_customers_retention_action_logs_{0}_{1}"
+msgstr "Aktionsprotokoll: {0} Einträge (älter als {1} Monate)."
+
+msgid "Configuration_text_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Datenbank-Sicherungen: Aufbewahrung in Tagen"
+
+msgid "Configuration_subtext_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Ältere Sicherungen des Cronjobs „Datenbank-Backup“ in files_private/db-backups werden täglich gelöscht (Cronjob „Löschfristen“). Die jüngste Sicherung bleibt immer, auch wenn sie älter ist. Andere Dateien im Ordner bleiben unberührt. Standard 30, 0 = aus, höchstens 3650."
+
+msgid "Configuration_text_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Aktionsprotokoll: Aufbewahrung in Monaten"
+
+msgid "Configuration_subtext_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Ältere Einträge im Aktionsprotokoll werden täglich gelöscht (Cronjob „Löschfristen“, in Stapeln). Standard 24, 0 = aus, höchstens 240."

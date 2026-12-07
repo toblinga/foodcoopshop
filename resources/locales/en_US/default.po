@@ -6180,7 +6180,7 @@ msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
 msgstr "Inactive customers: announce and carry out deletion?"
 
 msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
-msgstr "According to the privacy policy: customers who have not ordered for a long time get a notice by e-mail; without a sign-in or an order the account is deleted afterwards (same deletion logic as in the admin area, including its checks such as a credit balance other than 0). Customers only, never admins, superadmins, manufacturers or API users. Check the preview first: homepage administration → inactive customers. Default: no."
+msgstr "According to the privacy policy: customers who have not ordered for a long time get a notice by e-mail; without a sign-in or an order the account is deleted afterwards (same deletion logic as in the admin area, including its checks such as a credit balance other than 0). Customers only (also deactivated accounts; their notice asks for a reply because they cannot sign in), never admins, superadmins, manufacturers or API users. Check the preview first: homepage administration → inactive customers. Default: no."
 
 msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
 msgstr "Inactive customers: notice after months without an order"
@@ -6198,7 +6198,7 @@ msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
 msgstr "Inactive customers: at most this many notices and deletions per run"
 
 msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
-msgstr "Protection against mass errors. Anything beyond is handled in the following nights; the shop address gets a report. Default 20, at least 1, at most 500."
+msgstr "Protection against mass errors, deliberately small to start with. Anything beyond is handled in the following nights; the shop address gets a report. Default 3, at least 1, at most 500."
 
 msgid "Configuration_text_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
 msgstr "Newsletter: delete unconfirmed sign-ups after days"
@@ -6333,7 +6333,7 @@ msgid "Inactive_customers_reacted"
 msgstr "Reacted"
 
 msgid "Inactive_customers_reacted_info"
-msgstr "Ordered after the notice: the notice is reset in the next run. Sign-ins are taken into account immediately."
+msgstr "Ordered after the notice: the notice is reset in the next run. Sign-ins and activating a deactivated account in the admin area are taken into account immediately."
 
 msgid "Inactive_customers_last_order"
 msgstr "Last order"
@@ -6415,3 +6415,51 @@ msgstr "Excluded (never notified or deleted): {0} manufacturer login, {1} manufa
 
 msgid "Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}"
 msgstr "Inactive customers excluded: {0} manufacturer login, {1} contact person, {2} other group, {3} other."
+
+msgid "Inactive_customers_action_log_reacted_by_reactivation_{0}"
+msgstr "Account activated in the admin area after the notice: the deletion of account {0} was cancelled."
+
+msgid "Inactive_customers_notice_keep_account_disabled_{0}"
+msgstr "Your account is currently deactivated, so you cannot sign in. Do you still want to keep it? Then contact us until {0}, simply by replying to this e-mail. We will activate your account again."
+
+msgid "Inactive_customers_deactivated_count_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Deactivated among them: {0} of {1} accounts (to delete {2}, to notify {3}, blocked {4}, period running {5})."
+
+msgid "Inactive_customers_deactivated_info"
+msgstr "Deactivated accounts are treated like active ones (same period, same exceptions). As they cannot sign in, their notice asks for a reply instead of a sign-in. If an admin activates the account during the period, the deletion is cancelled."
+
+msgid "Data_retention_inactive_customers_deactivated_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Inactive customers deactivated: {0} of {1} accounts (to delete {2}, to notify {3}, blocked {4}, period running {5})."
+
+msgid "Data_retention_db_backups_{0}_{1}_{2}"
+msgstr "Database backups: {0} of {1} files deleted (older than {2} days, the latest one is always kept)."
+
+msgid "Data_retention_db_backups_off"
+msgstr "Database backups: retention is switched off."
+
+msgid "Data_retention_action_logs_{0}_{1}"
+msgstr "Action log: {0} entries deleted (older than {1} months)."
+
+msgid "Data_retention_action_logs_off"
+msgstr "Action log: retention is switched off."
+
+msgid "Inactive_customers_other_retention_title"
+msgstr "Other retention periods, the next run would delete:"
+
+msgid "Inactive_customers_retention_db_backups_{0}_{1}_{2}"
+msgstr "Database backups: {0} of {1} files (older than {2} days, the latest one is always kept)."
+
+msgid "Inactive_customers_retention_action_logs_{0}_{1}"
+msgstr "Action log: {0} entries (older than {1} months)."
+
+msgid "Configuration_text_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Database backups: retention in days"
+
+msgid "Configuration_subtext_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Older backups of the cronjob \"database backup\" in files_private/db-backups are deleted daily (cronjob \"retention periods\"). The latest backup is always kept, even if it is older. Other files in the folder are not touched. Default 30, 0 = off, at most 3650."
+
+msgid "Configuration_text_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Action log: retention in months"
+
+msgid "Configuration_subtext_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Older entries in the action log are deleted daily (cronjob \"retention periods\", in batches). Default 24, 0 = off, at most 240."

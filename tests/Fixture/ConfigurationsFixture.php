@@ -553,7 +553,7 @@ class ConfigurationsFixture extends AppFixture
         [
             'name' => 'FCS_INACTIVE_CUSTOMER_MAX_PER_RUN',
             'active' => 1,
-            'value' => '20',
+            'value' => '3',
             'type' => 'number',
             'position' => 3419,
         ],
@@ -577,6 +577,20 @@ class ConfigurationsFixture extends AppFixture
             'value' => '30',
             'type' => 'number',
             'position' => 3422,
+        ],
+        [
+            'name' => 'FCS_DB_BACKUP_RETENTION_DAYS',
+            'active' => 1,
+            'value' => '30',
+            'type' => 'number',
+            'position' => 3423,
+        ],
+        [
+            'name' => 'FCS_ACTION_LOG_RETENTION_MONTHS',
+            'active' => 1,
+            'value' => '24',
+            'type' => 'number',
+            'position' => 3424,
         ],
         [
             'name' => 'FCS_NEWSLETTER_SENDS_PER_MINUTE',
