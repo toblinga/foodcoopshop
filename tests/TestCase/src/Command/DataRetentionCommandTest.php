@@ -207,6 +207,56 @@ class DataRetentionCommandTest extends AppCakeTestCase
         $this->assertTrue($this->customerExists(self::MEMBER));
     }
 
+    private function getMailHtmlTo(string $email): string
+    {
+        foreach (\Cake\TestSuite\TestEmailTransport::getMessages() as $message) {
+            if (array_key_exists($email, $message->getTo())) {
+                return $message->getBodyHtml();
+            }
+        }
+        $this->fail('no mail to ' . $email);
+    }
+
+    public function testNoticeMentionsNewsletterOnlyWithActiveSubscription(): void
+    {
+        $hint = 'Deine Newsletter-Anmeldung ist davon nicht betroffen.';
+        $table = $this->getTableLocator()->get('NewsletterSubscribers');
+        // Anmeldung nur über die E-Mail-Adresse, absichtlich in anderer Schreibweise und ohne Kunden-ID
+        $table->getConnection()->insertQuery('fcs_newsletter_subscribers', [
+            'email' => 'FCS-Demo-Mitglied@Mailinator.com',
+            'status' => NewsletterSubscriber::STATUS_ACTIVE,
+            'token' => NewsletterSubscriber::generateToken(),
+            'source' => NewsletterSubscriber::SOURCE_IMPORT,
+            'created' => '2026-01-01 00:00:00',
+            'modified' => '2026-01-01 00:00:00',
+        ])->execute();
+        // abgemeldet zählt nicht
+        $table->saveOrFail($table->newEntity([
+            'email' => 'anders@example.test',
+            'id_customer' => self::SELF_SERVICE,
+            'status' => NewsletterSubscriber::STATUS_UNSUBSCRIBED,
+            'token' => NewsletterSubscriber::generateToken(),
+            'source' => NewsletterSubscriber::SOURCE_IMPORT,
+        ]));
+
+        $service = new InactiveCustomerService();
+        $this->assertTrue($service->hasActiveNewsletterSubscription(self::MEMBER, 'fcs-demo-mitglied@mailinator.com'));
+        $this->assertFalse($service->hasActiveNewsletterSubscription(self::SELF_SERVICE, 'fcs-demo-sb-kunde@mailinator.com'));
+
+        $this->enable();
+        $this->resetCustomerCreditBalance();
+        $this->exec('data_retention');
+        $this->assertExitSuccess();
+        $this->runAndAssertQueue();
+        $this->assertMailCount(2);
+        $this->assertStringContainsString($hint, $this->getMailHtmlTo('fcs-demo-mitglied@mailinator.com'));
+        $this->assertStringNotContainsString($hint, $this->getMailHtmlTo('fcs-demo-sb-kunde@mailinator.com'));
+
+        // Anmeldung über die Kunden-ID (andere Adresse) zählt ebenfalls
+        $table->updateAll(['status' => NewsletterSubscriber::STATUS_ACTIVE], ['email' => 'anders@example.test']);
+        $this->assertTrue($service->hasActiveNewsletterSubscription(self::SELF_SERVICE, 'fcs-demo-sb-kunde@mailinator.com'));
+    }
+
     public function testInactivityBoundary(): void
     {
         $this->enable();

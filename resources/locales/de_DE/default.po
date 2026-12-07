@@ -6740,3 +6740,6 @@ msgstr "Ankündigung Löschung (inaktiv)"
 
 msgid "Mail_type_inactive_customer_admin_report"
 msgstr "Meldung Löschung inaktiver Kund:innen"
+
+msgid "Inactive_customers_notice_newsletter_unaffected"
+msgstr "Deine Newsletter-Anmeldung ist davon nicht betroffen. Abmelden kannst du dich jederzeit über den Link in jedem Newsletter."

@@ -178,7 +178,7 @@ The cronjob `DataRetention` (`bin/cake data_retention`, `--dry-run` only counts 
   no unapproved payments of the last two years, no manufacturer assigned. Blocked accounts are neither announced nor deleted, they are
   listed on the preview page and reported once by e-mail to `FCS_APP_EMAIL`.
 * What deletion keeps (unchanged from the original): order items, invoices (rows and PDFs) and payments with the customer ID, for the
-  bookkeeping; the newsletter subscription (own consent). Deleted: customer row, address, feedback, profile image; name and e-mail are
+  bookkeeping; the newsletter subscription (own consent; the notice mail mentions it if there is an active subscription by customer ID or e-mail). Deleted: customer row, address, feedback, profile image; name and e-mail are
   replaced in the action log. Action log types: `inactive_customer_notice_sent`, `inactive_customer_reacted`, `inactive_customer_deleted`
   (ID only), `cronjob_data_retention`.
 * Protection: at most `FCS_INACTIVE_CUSTOMER_MAX_PER_RUN` notices and deletions per run; if more are due, the rest follows in the next runs

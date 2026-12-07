@@ -6403,3 +6403,6 @@ msgstr "Deletion notice (inactive)"
 
 msgid "Mail_type_inactive_customer_admin_report"
 msgstr "Report: deletion of inactive customers"
+
+msgid "Inactive_customers_notice_newsletter_unaffected"
+msgstr "Your newsletter subscription is not affected. You can unsubscribe at any time using the link in every newsletter."

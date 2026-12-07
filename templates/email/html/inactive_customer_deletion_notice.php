@@ -67,6 +67,10 @@ if ($afterMonths % 12 !== 0) {
 
             <p><?php echo __('Inactive_customers_notice_retention'); ?></p>
 
+            <?php if (!empty($hasNewsletterSubscription)) { ?>
+                <p><?php echo __('Inactive_customers_notice_newsletter_unaffected'); ?></p>
+            <?php } ?>
+
             <p><?php echo __('Inactive_customers_notice_questions'); ?></p>
 
         </td>

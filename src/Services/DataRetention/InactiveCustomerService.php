@@ -37,10 +37,13 @@ namespace App\Services\DataRetention;
 use App\Mailer\AppMailer;
 use App\Model\Entity\Customer;
 use App\Model\Entity\InactiveCustomerNotice;
+use App\Model\Entity\NewsletterSubscriber;
 use App\Model\Table\InactiveCustomerNoticesTable;
 use App\Services\CustomerDeletionService;
 use App\Services\MailTransportService;
 use Cake\Core\Configure;
+use Cake\Database\Expression\FunctionExpression;
+use Cake\Database\Expression\QueryExpression;
 use Cake\I18n\DateTime;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
@@ -411,6 +414,7 @@ class InactiveCustomerService
                 'registered' => $row['registered'],
                 'deleteFrom' => $deleteFrom,
                 'afterMonths' => self::getAfterMonths(),
+                'hasNewsletterSubscription' => $this->hasActiveNewsletterSubscription($row['id'], (string)$row['email']),
             ]);
         $email->afterRunParams = [
             'inactiveCustomerNoticeId' => $notice->id,
@@ -427,6 +431,32 @@ class InactiveCustomerService
                 $deleteFrom->i18nFormat((string)Configure::read('DateFormat.DateLong2')),
             ]),
         );
+    }
+
+    /**
+     * Aktive Newsletter-Anmeldung über die Kunden-ID oder die E-Mail-Adresse (Groß-/Kleinschreibung egal).
+     * Bewusst ohne Join zwischen Kunden- und Newsletter-Tabelle, die Spalten haben unterschiedliche Kollationen.
+     */
+    public function hasActiveNewsletterSubscription(int $customerId, string $email): bool
+    {
+        $subscribersTable = TableRegistry::getTableLocator()->get('NewsletterSubscribers');
+        $query = $subscribersTable->find();
+        $normalizedEmail = NewsletterSubscriber::normalizeEmail($email);
+        $query->where(['NewsletterSubscribers.status' => NewsletterSubscriber::STATUS_ACTIVE])
+            ->where(function (QueryExpression $exp) use ($customerId, $normalizedEmail): QueryExpression {
+                return $exp->or(function (QueryExpression $or) use ($customerId, $normalizedEmail): QueryExpression {
+                    $or->eq('NewsletterSubscribers.id_customer', $customerId);
+                    if ($normalizedEmail !== '') {
+                        $or->eq(
+                            new FunctionExpression('LOWER', ['NewsletterSubscribers.email' => 'identifier'], [], 'string'),
+                            $normalizedEmail,
+                            'string',
+                        );
+                    }
+                    return $or;
+                });
+            });
+        return $query->count() > 0;
     }
 
     /**
