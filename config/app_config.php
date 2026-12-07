@@ -202,6 +202,9 @@ return [
             'originalMaxEdge' => 4000,
             'originalsDir' => ROOT . DS . 'files_private' . DS . 'image-originals',
         ],
+        // sRGB-Profil, nach dem eingebettete Farbprofile (z. B. Adobe RGB) beim Upload umgerechnet werden,
+        // bevor die Metadaten entfernt werden (ImageMetadataService). Fehlt die Datei, wird nur bereinigt.
+        'srgbIccProfile' => ROOT . DS . 'vendor' . DS . 'tecnickcom' . DS . 'tcpdf' . DS . 'include' . DS . 'sRGB.icc',
         'tmpUploadImagesDir' => DS . 'tmp' . DS . 'images',
         'tmpUploadFilesDir' => DS . 'tmp' . DS . 'files',
 

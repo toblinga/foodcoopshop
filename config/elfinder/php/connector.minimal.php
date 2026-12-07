@@ -164,9 +164,33 @@ $uploadPath = $_SESSION['ELFINDER']['uploadPath'];
 $uploadUrl = $_SESSION['ELFINDER']['uploadUrl'];
 mkdir($uploadPath, 0777, true);
 
+// Metadaten (EXIF inkl. GPS, IPTC, XMP, Kommentare) aus hochgeladenen Bildern entfernen, vorher Ausrichtung
+// anwenden und eingebettete Farbprofile nach sRGB umrechnen (wie bei allen anderen Bild-Uploads im Shop).
+// Nutzt nur den Imagick-Teil von ImageMetadataService, ohne CakePHP zu laden.
+$fcsRoot = dirname(__DIR__, 4);
+$fcsSanitizeImage = function (&$thash, &$name, $src, $elfinder, $volume) use ($fcsRoot) {
+    $info = @getimagesize($src);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) {
+        return true;
+    }
+    $serviceFile = $fcsRoot . '/src/Services/ImageMetadataService.php';
+    if (!extension_loaded('imagick') || !is_file($serviceFile)) {
+        return true;
+    }
+    require_once $serviceFile;
+    $srgbProfile = $fcsRoot . '/vendor/tecnickcom/tcpdf/include/sRGB.icc';
+    try {
+        \App\Services\ImageMetadataService::sanitizeImagickFile($src, is_file($srgbProfile) ? $srgbProfile : null);
+    } catch (\Throwable $e) {
+        error_log('elFinder: Metadaten nicht entfernt: ' . $e->getMessage());
+    }
+    return true;
+};
+
 $opts = array(
     'bind' => array(
         'upload.presave' => array(
+            $fcsSanitizeImage,
             'Plugin.AutoResize.onUpLoadPreSave'
         )
     ),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services\Newsletter;
 
 use App\Model\Entity\NewsletterCampaign;
+use App\Services\ImageMetadataService;
 use App\Model\Entity\NewsletterTemplate;
 use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
@@ -423,6 +424,15 @@ class NewsletterEditorService
             throw new RuntimeException('Nur JPG, PNG, GIF oder WebP.');
         }
         $ext = $types[$info[2]];
+        // Metadaten (EXIF inkl. GPS usw.) entfernen, vorher Ausrichtung anwenden und nach sRGB umrechnen
+        if (ImageMetadataService::sanitizeFile($tmp, false)) {
+            clearstatcache(true, $tmp);
+            // nach dem Drehen haben sich Breite und Hoehe eventuell vertauscht
+            $newInfo = @getimagesize($tmp);
+            if (is_array($newInfo)) { // @phpstan-ignore function.alreadyNarrowedType (getimagesize kann false liefern)
+                $info = $newInfo;
+            }
+        }
         $dir = $this->getUploadDir();
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             @unlink($tmp);

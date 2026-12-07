@@ -5,6 +5,7 @@ namespace Admin\Controller;
 
 use App\Controller\Component\StringComponent;
 use Cake\Core\Configure;
+use App\Services\ImageMetadataService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -145,6 +146,10 @@ class ToolsController extends AdminAppController
         $filename = StringComponent::createRandomString(10) . '.' . strtolower((string) $extension);
         $filenameWithPath = Configure::read('app.tmpUploadImagesDir') . DS . $filename;
         $upload->moveTo(WWW_ROOT . $filenameWithPath);
+
+        // Metadaten (EXIF inkl. GPS, IPTC, XMP, Kommentare) entfernen, vorher Ausrichtung anwenden und nach sRGB umrechnen.
+        // Alle Bild-Uploads im Admin laufen ueber diese Zwischendatei (auch das geschuetzte Original).
+        ImageMetadataService::sanitizeFile(WWW_ROOT . $filenameWithPath);
 
         $manager = new ImageManager(new Driver());
         $image = $manager->decodePath(WWW_ROOT . $filenameWithPath);

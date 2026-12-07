@@ -134,6 +134,8 @@ class ResponsiveImageService
         } else {
             copy($sourceFile, $target);
         }
+        // Original ebenfalls ohne Metadaten (Upload ist schon bereinigt, das hier greift z. B. bei Altbestand)
+        ImageMetadataService::sanitizeFile($target);
         return $target;
     }
 
@@ -163,7 +165,21 @@ class ResponsiveImageService
             $extension = 'jpg';
         }
 
-        $source = $this->getManager(true)->decodePath($sourceFile);
+        // Quelle mit Metadaten (z. B. alte Datei): erst bereinigen, damit Ausrichtung und Farbprofil stimmen
+        $cleanCopy = null;
+        if (ImageMetadataService::fileHasMetadata($sourceFile)) {
+            $cleanCopy = TMP . 'responsive_' . uniqid() . '.' . $extension;
+            copy($sourceFile, $cleanCopy);
+            ImageMetadataService::sanitizeFile($cleanCopy);
+            $sourceFile = $cleanCopy;
+        }
+        try {
+            $source = $this->getManager(true)->decodePath($sourceFile);
+        } finally {
+            if ($cleanCopy !== null && is_file($cleanCopy)) {
+                unlink($cleanCopy);
+            }
+        }
         $sourceWidth = $source->width();
 
         $this->deleteVariants($type, $id);

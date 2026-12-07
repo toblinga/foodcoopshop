@@ -167,7 +167,7 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 
 For **products, blog posts (and recipes), manufacturers and categories** (`app.responsiveImages.types` in `config/app_config.php`):
 
-* **Original**: the upload is kept in `files_private/image-originals/<type>/<id>.<ext>` (outside the web root, not reachable by URL), longest edge at most 4000 px (`originalMaxEdge`), JPEG stored with quality 92. It is the source for later regeneration. Protected because originals can contain metadata (e.g. GPS) and are larger than needed.
+* **Original**: the upload is kept in `files_private/image-originals/<type>/<id>.<ext>` (outside the web root, not reachable by URL), longest edge at most 4000 px (`originalMaxEdge`), JPEG stored with quality 92, without metadata (see below). It is the source for later regeneration.
 * **Width ladder**: `<id>-w<width>.<ext>` and `<id>-w<width>.webp` next to the existing files (e.g. `files/images/products/1/2/12-w800.jpg`). Widths and quality per width in `app.responsiveImages.widths` (default 200, 400, 800, 1200, 1600, 2400). Never upscaled: widths above the source are skipped, a source between two steps gets one step in its own width. The file name carries the real width, so the `srcset` is built without reading the images. Metadata is stripped from these public files.
 * **Existing sizes stay** unchanged (`-home_default`, `-large_default`, `-thickbox_default`, `-home-default`, `-single-default`, `-medium_default`, `-large_default`, `-category_default`): admin, cart, PDFs, newsletter, the network plugin and the original's paths still use them. They are the `src` fallback in the templates.
 * **Templates**: product list, tiles, product detail and lightbox, start page "products of the week", blog grid/carousel, recipe grid, blog detail, manufacturer list and detail, category image. Lazy images use lazysizes with `data-sizes="auto"` (the browser takes the real width, also after switching list/tiles); other images have a fixed `sizes` per layout. Without ladder (old image not yet regenerated) the plain `<img>` is rendered as before.
@@ -176,6 +176,21 @@ For **products, blog posts (and recipes), manufacturers and categories** (`app.r
 * **Network plugin** (`/api/updateProducts`): images from another shop have no original; the ladder is built from the largest copied file.
 * Not converted: member photos (private, already 1200 px), slider, pages, start page blocks (own ladder 500/1000/1500).
 
+### Metadata is removed on upload
+
+Every image upload loses its metadata (EXIF including GPS, IPTC, XMP, comments, embedded profiles) before anything is stored
+(`App\Services\ImageMetadataService`, Imagick):
+
+1. the EXIF orientation is applied first (the pixels are rotated, so no image appears turned),
+2. an embedded colour profile (e.g. Adobe RGB) is converted to sRGB with lcms, so colours do not get paler; CMYK without profile is converted to sRGB; an image without profile is treated as sRGB,
+3. then all metadata and profiles are stripped. Files without metadata are not re-encoded. Animated GIF/WebP: metadata stripped per frame, no rotation or conversion.
+
+Covered: every admin upload (they all go through `/admin/tools/doTmpImageUpload` or `doTmpPageImageUpload`: products, blog posts, manufacturers, categories, member photos, pages, start page blocks, so also the protected original), images taken over by the network plugin, images in the newsletter editor and the file manager in the editors (elFinder, hook in `config/elfinder/php/connector.minimal.php`). There is no separate slider upload in this fork.
+
+The sRGB profile is `app.srgbIccProfile` (default: `vendor/tecnickcom/tcpdf/include/sRGB.icc`, part of the TCPDF dependency). If it is missing, metadata is still removed but colours are not converted. Without Imagick nothing is changed and a warning is logged.
+
+Existing files: `bin/cake images_regenerate --clean-public` (dry run) / `--clean-public --execute` removes metadata from all images under `webroot/files` and the member photos, `--clean-originals [--execute]` from the protected originals. `--force` also cleans the public images. Only files with metadata or EXIF rotation are rewritten.
+
 ### Regenerate existing images
 
 ```
@@ -183,6 +198,8 @@ bin/cake images_regenerate                          # dry run: shows what would 
 bin/cake images_regenerate --execute                # generate where the ladder is missing or incomplete
 bin/cake images_regenerate --execute --force        # generate everything again (e.g. after changing widths or quality)
 bin/cake images_regenerate --type products --id 123 --execute
+bin/cake images_regenerate --clean-public [--execute]     # remove metadata from existing public images (no new ladder)
+bin/cake images_regenerate --clean-originals [--execute]  # remove metadata from the protected originals
 bin/cake cache clear_all                            # afterwards, the product lists are cached
 ```
 
@@ -198,10 +215,11 @@ Storage, roughly: for the 1127 product and 76 blog images of the test data (old 
 * Requirements as in the [README](README.md). No extra PHP extension is needed (the monthly invoices to manufacturers do not use `calendar`).
 * Update from 3.5 or 4.x: put the code of branch `lieblingsspeis` on the server, back up the database, run `bin/cake migrations migrate` (and the plugin migrations as in the original update guide), clear the cache.
 * After the update run `bin/cake pages_rebuild_slugs` once. It computes the page addresses (slugs) again.
+* Copy `config/elfinder/php/connector.minimal.php` to `webroot/js/elfinder/php/` again (metadata hook for the file manager).
 * For the high-resolution images run `bin/cake images_regenerate` (dry run), then `bin/cake images_regenerate --execute` as the web server user and clear the cache. The folder `files_private/image-originals` must be writable.
 * MariaDB 10.11 and MySQL 8.0 are both tested. Maintainer's own checklist for the production switch is not part of this repository.
 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1106 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1111 tests, 9 skipped, no failures.

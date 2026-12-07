@@ -6,6 +6,7 @@ namespace App\Model\Table;
 use Cake\Core\Configure;
 use App\Services\FolderService;
 use App\Services\ResponsiveImageService;
+use App\Services\ImageMetadataService;
 use Cake\Validation\Validator;
 use App\Services\DeliveryRhythmService;
 use App\Services\PickupDayExceptionService;
@@ -939,6 +940,8 @@ class ProductsTable extends AppTable
                         unlink($thumbsFileName);
                         throw $e;
                     }
+                    // Bild von einem anderen Server: Metadaten entfernen (Ausrichtung und sRGB vorher anwenden)
+                    ImageMetadataService::sanitizeFile($thumbsFileName);
                 }
                 // hochaufloesende Bilder: kein Original vorhanden (Bild kommt von einem anderen Server),
                 // Stufen aus der groessten uebernommenen Datei erzeugen (nie hochskaliert)

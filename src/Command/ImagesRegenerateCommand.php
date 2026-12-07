@@ -13,7 +13,9 @@ declare(strict_types=1);
  */
 namespace App\Command;
 
+use App\Services\ImageMetadataService;
 use App\Services\ResponsiveImageService;
+use Cake\Core\Configure;
 use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
@@ -29,6 +31,11 @@ use Cake\ORM\TableRegistry;
  *   bin/cake images_regenerate --execute            Stufen erzeugen, wo sie fehlen oder unvollstaendig sind
  *   bin/cake images_regenerate --execute --force    alle neu erzeugen (z. B. nach Aenderung der Breiten/Qualitaet)
  *   bin/cake images_regenerate --type products --id 123 --execute
+ *   bin/cake images_regenerate --clean-public --execute     Metadaten aus allen oeffentlichen Bildern entfernen
+ *   bin/cake images_regenerate --clean-originals --execute  Metadaten aus den geschuetzten Originalen entfernen
+ *
+ * --force bereinigt zusaetzlich die oeffentlichen Bilder (wie --clean-public). Die Originale werden nur mit
+ * --clean-originals angefasst. --clean-public/--clean-originals ohne --force erzeugen keine Stufen. Bereinigt wird nur, wo Metadaten oder eine EXIF-Drehung vorhanden sind.
  */
 class ImagesRegenerateCommand extends Command
 {
@@ -47,7 +54,9 @@ class ImagesRegenerateCommand extends Command
             ->addOption('execute', ['boolean' => true, 'help' => 'Stufen wirklich erzeugen (sonst Trockenlauf)'])
             ->addOption('force', ['boolean' => true, 'help' => 'auch vollstaendige Bilder neu erzeugen'])
             ->addOption('type', ['help' => 'nur eine Bildart: ' . join(', ', array_keys(self::ID_SOURCES))])
-            ->addOption('id', ['help' => 'nur diese ID (Bild-ID bei Produkten), nur zusammen mit --type']);
+            ->addOption('id', ['help' => 'nur diese ID (Bild-ID bei Produkten), nur zusammen mit --type'])
+            ->addOption('clean-public', ['boolean' => true, 'help' => 'Metadaten (EXIF/GPS, IPTC, XMP, Kommentare) aus allen oeffentlichen Bildern unter webroot/files und den Mitgliederfotos entfernen'])
+            ->addOption('clean-originals', ['boolean' => true, 'help' => 'Metadaten aus den geschuetzten Originalen (files_private/image-originals) entfernen']);
     }
 
     public function execute(Arguments $args, ConsoleIo $io): int
@@ -71,7 +80,12 @@ class ImagesRegenerateCommand extends Command
         $io->out('Breiten: ' . join(', ', array_keys($service->getWidths())) . ' (je Originalformat + WebP, nie hochskaliert)');
 
         $totals = ['todo' => 0, 'complete' => 0, 'noSource' => 0, 'errors' => 0, 'bytes' => 0];
+        // nur Bereinigen (--clean-public/--clean-originals ohne --force): keine Stufen erzeugen
+        $onlyClean = !$force && ((bool) $args->getOption('clean-public') || (bool) $args->getOption('clean-originals'));
         foreach (self::ID_SOURCES as $type => [$tableName, $idField]) {
+            if ($onlyClean) {
+                break;
+            }
             if ($onlyType !== null && $type != $onlyType) {
                 continue;
             }
@@ -143,6 +157,23 @@ class ImagesRegenerateCommand extends Command
             }
         }
 
+        $cleanPublic = $force || (bool) $args->getOption('clean-public');
+        $cleanOriginals = (bool) $args->getOption('clean-originals');
+        if ($cleanPublic || $cleanOriginals) {
+            if (!ImageMetadataService::isAvailable()) {
+                $io->warning('Imagick nicht verfuegbar: Metadaten koennen nicht entfernt werden.');
+            } else {
+                if ($cleanPublic) {
+                    $dirs = [rtrim(WWW_ROOT, DS) . DS . 'files', (string) Configure::read('app.customerImagesDir')];
+                    $totals['errors'] += $this->cleanMetadata($io, 'oeffentliche Bilder', $dirs, $execute);
+                }
+                if ($cleanOriginals) {
+                    $dirs = [(string) Configure::read('app.responsiveImages.originalsDir')];
+                    $totals['errors'] += $this->cleanMetadata($io, 'Originale', $dirs, $execute);
+                }
+            }
+        }
+
         $io->out('Gesamt: ' . ($execute ? 'erzeugt ' : 'zu erzeugen ') . $totals['todo'] . ', vollstaendig ' . $totals['complete']
             . ($execute ? ', Fehler ' . $totals['errors'] . ', ' . $this->formatBytes($totals['bytes']) : ''));
         if ($execute && $totals['todo'] > 0) {
@@ -150,6 +181,38 @@ class ImagesRegenerateCommand extends Command
         }
 
         return $totals['errors'] > 0 ? static::CODE_ERROR : static::CODE_SUCCESS;
+    }
+
+    /**
+     * @param array<int, string> $dirs
+     * @return int Anzahl Fehler
+     */
+    private function cleanMetadata(ConsoleIo $io, string $label, array $dirs, bool $execute): int
+    {
+        $found = 0;
+        $cleaned = 0;
+        $errors = 0;
+        foreach ($dirs as $dir) {
+            foreach (ImageMetadataService::findImageFiles($dir) as $file) {
+                if (!ImageMetadataService::fileHasMetadata($file)) {
+                    continue;
+                }
+                $found++;
+                if (!$execute) {
+                    $io->verbose('Metadaten: ' . $file);
+                    continue;
+                }
+                if (ImageMetadataService::sanitizeFile($file)) {
+                    $cleaned++;
+                    $io->verbose('bereinigt: ' . $file);
+                } else {
+                    $errors++;
+                    $io->err('nicht bereinigt: ' . $file);
+                }
+            }
+        }
+        $io->out('Metadaten, ' . $label . ': ' . ($execute ? 'bereinigt ' . $cleaned . ', Fehler ' . $errors : 'mit Metadaten ' . $found . ' (mit --execute bereinigen)'));
+        return $errors;
     }
 
     private function formatBytes(int $bytes): string
