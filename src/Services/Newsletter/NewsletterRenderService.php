@@ -54,8 +54,15 @@ class NewsletterRenderService
 
     /**
      * HTML mit Platzhaltern (wird als html_cache gespeichert).
+     * Ohne eingetragenen Vorschautext wird der automatische eingefuegt (NewsletterPreheaderService),
+     * fuer Vorschau, Testmail, Versand, Webansicht und Download gleich.
      */
     public function render(NewsletterCampaign $campaign): string
+    {
+        return NewsletterPreheaderService::ensure($this->renderWithoutAutoPreheader($campaign), (string)$campaign->preheader);
+    }
+
+    protected function renderWithoutAutoPreheader(NewsletterCampaign $campaign): string
     {
         // Kampagnen aus dem Bausteineditor: der Browser rendert, html_cache ist die Quelle (NewsletterEditorService).
         // Auch beim Ausgeben bereinigen, damit vor der Whitelist gespeicherte Kampagnen nichts Gefaehrliches enthalten.
@@ -222,6 +229,8 @@ class NewsletterRenderService
     public function toText(string $html, string $unsubscribeUrl): string
     {
         $text = (string)preg_replace('#<(style|head)[^>]*>.*?</\1>#is', '', $html);
+        // versteckter Vorschautext (mit Fuellzeichen) gehoert nicht in den Textteil
+        $text = (string)preg_replace('#<div\b[^>]*\bdata-preheader\b[^>]*>.*?</div>#is', '', $text);
         $text = (string)preg_replace('#<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>#is', '$2 ($1)', $text);
         $text = (string)preg_replace('#<(br|/p|/h[1-6]|/li|/tr|/div)[^>]*>#i', "\n", $text);
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');

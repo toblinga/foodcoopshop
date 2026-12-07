@@ -39,6 +39,7 @@ if (!$isDraft) {
             <h1><?php echo h($campaign->subject); ?></h1>
             <div class="right">
                 <?php echo $this->Html->link('<i class="fas fa-arrow-left"></i> Zur Liste', '/admin/newsletter-campaigns', ['class' => 'btn btn-outline-light', 'escape' => false]); ?>
+                <?php echo $this->Html->link('<i class="fas fa-download"></i> HTML herunterladen', '/admin/newsletter-campaigns/download/' . $id, ['class' => 'btn btn-outline-light', 'escape' => false]); ?>
                 <?php echo $this->Form->postLink('<i class="far fa-copy"></i> Als neuen Entwurf kopieren', '/admin/newsletter-campaigns/duplicate/' . $id, ['class' => 'btn btn-outline-light', 'escape' => false]); ?>
             </div>
         </div>
@@ -106,6 +107,7 @@ $config = [
         'save' => '/admin/newsletter-campaigns/save/{id}',
         'check' => '/admin/newsletter/campaigns/{id}/check',
         'test' => '/admin/newsletter-campaigns/send-test/{id}',
+        'download' => '/admin/newsletter-campaigns/download/{id}',
         'count' => '/admin/newsletter-campaigns/recipient-count/{id}',
         'start' => '/admin/newsletter-campaigns/start/{id}',
         'schedule' => '/admin/newsletter-campaigns/schedule/{id}',

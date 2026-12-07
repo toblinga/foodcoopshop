@@ -171,4 +171,4 @@ The newsletter is described in detail in [NEWSLETTER.md](NEWSLETTER.md) (German)
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. The suite passes (07.12.2026): 1093 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Newsletter download, automatic preheader and feedback page: `NewsletterCampaignsControllerTest`, `NewsletterPreheaderServiceTest`, `NewsletterSesEventsControllerTest`. The suite passes (07.12.2026): 1109 tests, 9 skipped, no failures.

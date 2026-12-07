@@ -223,6 +223,19 @@ class NewsletterSpamCheckServiceTest extends TestCase
 
         $same = $service->check($this->body($this->longText()), self::GOOD_SUBJECT, self::GOOD_SUBJECT, self::goodOptions());
         $this->assertTrue($same->hasRule('PREHEADER_SAME_AS_SUBJECT'));
+
+        // leerer Vorschautext mit automatischem Text: nur Hinweis, keine Warnung, kein Punktabzug
+        $auto = $service->check($this->body($this->longText()), self::GOOD_SUBJECT, '', self::goodOptions() + ['autoPreheader' => self::GOOD_PREHEADER]);
+        $this->assertFalse($auto->hasRule('PREHEADER_MISSING'));
+        $finding = $auto->byRule('PREHEADER_AUTO')[0];
+        $this->assertSame(SpamCheckFinding::LEVEL_HINT, $finding->level);
+        $this->assertSame('preheader', $finding->field);
+        $this->assertSame('Vorschautext wird automatisch aus dem Text erzeugt: „' . self::GOOD_PREHEADER . '“', $finding->message);
+        $this->assertSame(0.0, $finding->weight);
+
+        // eigener Vorschautext hat Vorrang vor dem automatischen
+        $own = $service->check($this->body($this->longText()), self::GOOD_SUBJECT, self::GOOD_PREHEADER, self::goodOptions() + ['autoPreheader' => 'Anderer Text']);
+        $this->assertFalse($own->hasRule('PREHEADER_AUTO'));
     }
 
     // ------------------------------------------------------------------ Inhalt

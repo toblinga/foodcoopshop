@@ -1,7 +1,7 @@
 /**
  * FCS-Adapter fuer den Newsletter-Editor: gleiche Methoden wie proto-adapters.js,
  * aber per fetch() gegen die Admin-Endpunkte. Konfiguration ueber window.NL_CONFIG:
- *   { campaignId, urls: { save, check, test, count, start, progress, products, posts, recipes, media, upload, templates, templateSave, templateDelete } }
+ *   { campaignId, urls: { save, check, test, download, count, start, progress, products, posts, recipes, media, upload, templates, templateSave, templateDelete } }
  * Alle POSTs senden JSON und den CSRF-Token aus <meta name="csrfToken">.
  * Lizenz: AGPL-3.0
  */
@@ -55,13 +55,28 @@
                 sender_name: state.meta.senderName, sender_email: state.meta.senderEmail
             }).then(function (j) {
                 if (j.campaignId && !C.campaignId) { C.campaignId = j.campaignId; if (history.replaceState && j.editUrl) history.replaceState(null, '', j.editUrl); }
-                return { ok: true, savedAt: j.savedAt || new Date().toISOString() };
+                return { ok: true, savedAt: j.savedAt || new Date().toISOString(), autoPreheader: j.autoPreheader };
             });
         },
         clearDraft: function () { return Promise.resolve(true); },
         list: function (type) { return req('GET', q(U.templates, { type: type })).then(function (j) { return j.items || []; }); },
         save: function (type, name, blocks) { return req('POST', U.templateSave, { type: type, name: name, blocks: blocks }).then(function (j) { return j.item; }); },
         remove: function (id) { return req('POST', String(U.templateDelete).replace('{tid}', id), {}).then(function () { return true; }); }
+    };
+
+    root.NLFile = {
+        // erst speichern, dann die Datei vom Server holen (kein Blob im Browser)
+        download: function (state, html) {
+            return root.NLStore.saveDraft(state, html).then(function () {
+                var a = document.createElement('a');
+                a.href = fill(U.download);
+                a.setAttribute('download', '');
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { a.remove(); }, 1000);
+            });
+        }
     };
 
     root.NLCheck = {

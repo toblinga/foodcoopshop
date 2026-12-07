@@ -6,6 +6,7 @@ namespace App\Services\Newsletter\SpamCheck;
 use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\Newsletter\NewsletterCampaignService;
+use App\Services\Newsletter\NewsletterPreheaderService;
 use Cake\Core\Configure;
 
 /**
@@ -61,6 +62,14 @@ class CampaignSpamCheckService
         // Editor-Kampagnen rendert der Client (html_cache), alte Kampagnen der PHP-Renderer.
         if ($html === null || trim($html) === '') {
             $html = $blocks['editorFormat'] ? (string)$campaign->html_cache : $campaignService->render($campaign, false);
+        }
+        // Ohne eigenen Vorschautext wie beim Versand den automatischen einsetzen (NewsletterRenderService::render())
+        if (trim((string)$campaign->preheader) === '') {
+            $autoPreheader = NewsletterPreheaderService::fromHtml($html);
+            if ($autoPreheader !== '') {
+                $html = NewsletterPreheaderService::ensure($html, $autoPreheader);
+                $options += ['autoPreheader' => $autoPreheader];
+            }
         }
         $unsubscribeUrl = $baseUrl . '/newsletter/spamcheck-abmelden';
         $message = $campaignService->buildMessage(

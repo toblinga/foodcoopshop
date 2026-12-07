@@ -51,10 +51,13 @@ echo '</tr>';
 $i = 0;
 foreach ($events as $e) {
     $i++;
-    $mailTypeLabel = $mailTypeLabels[$e->mail_type] ?? ($e->mail_type ? $e->mail_type : __('nicht markiert'));
+    // mail_type ist bei Meldungen ohne SES-Tag null: nie als Array-Schluessel verwenden (PHP 8.5)
+    $mailType = (string)$e->mail_type;
+    $mailTypeLabel = $mailType === '' ? __('nicht markiert') : ($mailTypeLabels[$mailType] ?? $mailType);
+    $type = (string)$e->type;
     echo '<tr class="data">';
     echo '<td>' . h($fmt($e->created)) . '</td>';
-    echo '<td>' . h($typeLabels[$e->type] ?? $e->type) . '</td>';
+    echo '<td>' . h($typeLabels[$type] ?? $type) . '</td>';
     echo '<td>' . h($e->email) . '</td>';
     echo '<td>' . h($mailTypeLabel) . '</td>';
     echo '</tr>';

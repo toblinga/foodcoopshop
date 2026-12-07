@@ -72,6 +72,8 @@ return [
             'pattern' => '/(€|\$|EUR)\s*\d|\d\s*(€|\$|EUR)|%/u',
         ],
         'PREHEADER_MISSING' => ['level' => 'warning'],
+        // Feld "Vorschautext" leer: der Text wird automatisch aus der Mail erzeugt (NewsletterPreheaderService)
+        'PREHEADER_AUTO' => ['level' => 'hint', 'weight' => 0],
         'PREHEADER_LENGTH' => [
             'level' => 'hint',
             'min' => 30,

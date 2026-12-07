@@ -79,6 +79,7 @@
         setStatus('Speichert …', 'busy');
         var html = R.renderEmail(S.doc, { subject: S.meta.subject, preheader: S.meta.preheader });
         NLStore.saveDraft({ doc: S.doc, meta: S.meta }, html).then(function (r) {
+            if (r && typeof r.autoPreheader === 'string') { S.meta.autoPreheader = r.autoPreheader; updateAutoPreheader(); }
             var t = new Date(r.savedAt || Date.now());
             setStatus('Entwurf gespeichert ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'), 'ok');
         }).catch(function (e) { setStatus('Nicht gespeichert: ' + e.message, 'err'); });
@@ -712,12 +713,15 @@
             row.appendChild(h('label', { for: id }, esc(x[1])));
             var inp = h('input', { id: id, type: x[2], value: S.meta[x[0]] || '' });
             var count = x[0] === 'subject' || x[0] === 'preheader' ? h('small', { class: 'count' }) : null;
-            function upd() { if (count) count.textContent = (inp.value.length) + ' Zeichen'; }
+            function upd() { if (count) count.textContent = (inp.value.length) + ' Zeichen'; if (x[0] === 'preheader') updateAutoPreheader(); }
             inp.addEventListener('input', function () { S.meta[x[0]] = inp.value; upd(); commitSoon(); });
             row.appendChild(inp);
-            if (count) { upd(); row.appendChild(count); }
+            if (count) row.appendChild(count);
             if (x[3]) row.appendChild(h('small', { class: 'help' }, esc(x[3])));
+            // leerer Vorschautext: automatischer Text aus der Mail (Server, NewsletterPreheaderService)
+            if (x[0] === 'preheader') row.appendChild(h('small', { class: 'help auto-preheader', id: 'meta-preheader-auto', 'aria-live': 'polite' }));
             panel.appendChild(row);
+            if (count) upd();
         });
         var ph = h('div', { class: 'note' });
         ph.innerHTML = '<strong>Platzhalter</strong> im Text werden beim Versand ersetzt: ' +
@@ -855,6 +859,24 @@
 
     // --------------------------------------------------- Vorschau, Pruefung, Versand
 
+    /** Platzhalter und Hinweiszeile beim Feld "Vorschautext", solange es leer ist. */
+    function updateAutoPreheader() {
+        var inp = $('#meta-preheader'), note = $('#meta-preheader-auto');
+        if (!inp || !note) return;
+        var auto = S.meta.autoPreheader || '';
+        inp.placeholder = auto ? auto : 'Leer lassen: wird automatisch aus dem Text erzeugt';
+        if (!inp.value.trim() && auto) {
+            note.innerHTML = '<strong>Automatisch:</strong> „' + esc(auto) + '“';
+            note.style.display = '';
+        } else if (!inp.value.trim()) {
+            note.textContent = 'Leer lassen: der Vorschautext wird beim Speichern automatisch aus dem Text erzeugt.';
+            note.style.display = '';
+        } else {
+            note.textContent = '';
+            note.style.display = 'none';
+        }
+    }
+
     function currentHtml(preview) {
         return R.renderEmail(S.doc, { subject: S.meta.subject, preheader: S.meta.preheader, preview: !!preview });
     }
@@ -968,12 +990,22 @@
             dev.appendChild(b);
         });
         bar.appendChild(dev);
-        var inbox = h('div', { class: 'inbox-line' }, '<strong>' + esc(S.meta.senderName || '') + '</strong> <span>' + esc(S.meta.subject || '(kein Betreff)') + '</span> <small>' + esc(S.meta.preheader || '') + '</small>');
+        var inbox = h('div', { class: 'inbox-line' }, '<strong>' + esc(S.meta.senderName || '') + '</strong> <span>' + esc(S.meta.subject || '(kein Betreff)') + '</span> <small>' + esc(S.meta.preheader || S.meta.autoPreheader || '') + '</small>');
         bar.appendChild(inbox);
         var dl = h('button', { type: 'button', class: 'nl-btn small' }, 'HTML herunterladen');
         dl.addEventListener('click', function () {
-            var a = h('a', { href: URL.createObjectURL(new Blob([currentHtml(false)], { type: 'text/html' })), download: 'newsletter.html' });
-            document.body.appendChild(a); a.click(); a.remove();
+            if (root.NLFile) {
+                // FCS: aktuellen Stand speichern, dann liefert der Server die Datei (Content-Disposition)
+                dl.disabled = true;
+                NLFile.download({ doc: S.doc, meta: S.meta }, currentHtml(false))
+                    .catch(function (e) { toast('Download nicht möglich: ' + e.message); })
+                    .then(function () { dl.disabled = false; });
+                return;
+            }
+            var url = URL.createObjectURL(new Blob([currentHtml(false)], { type: 'text/html;charset=utf-8' }));
+            var a = h('a', { href: url, download: 'newsletter.html' });
+            document.body.appendChild(a); a.click();
+            setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 30000);
         });
         bar.appendChild(dl);
         body.appendChild(bar);

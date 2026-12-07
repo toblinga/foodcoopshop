@@ -106,6 +106,35 @@ class NewsletterSpamCheckControllerTest extends AppCakeTestCase
         $this->assertSame('warning', $alt[0]['level']);
     }
 
+    public function testEmptyPreheaderIsGeneratedAutomatically(): void
+    {
+        $this->loginAsSuperadmin();
+        $id = $this->createCampaign();
+        $doc = ['format' => 'fcs-newsletter-blocks', 'version' => 1, 'blocks' => [['id' => 'btext1', 'type' => 'text', 'html' => '<p>Gemüse</p>']]];
+        $html = '<html><body><div><a href="{{webansicht_url}}">Diese Mail im Browser ansehen</a></div>'
+            . '<div data-block-id="btext1"><p>Hallo {{first_name|liebe Mitglieder}}!</p><p>' . str_repeat('Diese Woche gibt es frisches Gemüse vom Biohof. ', 12) . '</p></div>'
+            . '<p>Beispiel-Foodcoop, Musterstraße 1, 12345 Musterstadt · <a href="{{unsubscribe_url}}">Abmelden</a></p></body></html>';
+
+        $this->ajaxPost($this->url($id), ['blocks' => json_encode($doc), 'html' => $html, 'preheader' => '']);
+        $this->assertResponseOk();
+        $json = json_decode((string)$this->_response->getBody(), true);
+        $codes = array_column($json['messages'], 'code');
+        $this->assertNotContains('PREHEADER_MISSING', $codes);
+        $auto = array_values(array_filter($json['messages'], fn($m) => $m['code'] === 'PREHEADER_AUTO'));
+        $this->assertSame('hint', $auto[0]['level']);
+        $this->assertSame('preheader', $auto[0]['field']);
+        $this->assertStringStartsWith('Vorschautext wird automatisch aus dem Text erzeugt: „Diese Woche gibt es frisches Gemüse vom Biohof.', $auto[0]['message']);
+        $autoFinding = array_values(array_filter($json['result']['findings'], fn($f) => $f['ruleId'] === 'PREHEADER_AUTO'))[0];
+        $this->assertEquals(0, $autoFinding['weight'], 'Hinweis ohne Punktabzug');
+
+        // eigener Vorschautext hat Vorrang
+        $this->ajaxPost($this->url($id), ['blocks' => json_encode($doc), 'html' => $html, 'preheader' => 'Frisches Gemüse vom Biohof und die Verkostung am Freitag.']);
+        $json = json_decode((string)$this->_response->getBody(), true);
+        $codes = array_column($json['messages'], 'code');
+        $this->assertNotContains('PREHEADER_AUTO', $codes);
+        $this->assertNotContains('PREHEADER_MISSING', $codes);
+    }
+
     public function testUnknownCampaign(): void
     {
         $this->loginAsSuperadmin();
