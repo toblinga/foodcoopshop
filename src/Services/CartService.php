@@ -427,6 +427,13 @@ class CartService
                 $cartErrors[$cartProduct['productId']][] = $message;
             }
 
+            // früherer Bestellschluss (Einstellung des Herstellers "ausblenden" bzw. "sichtbar, nicht bestellbar")
+            $message = $this->isEarlyOrderDeadlineNotOver($product);
+            if ($message !== true) {
+                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
+                $cartErrors[$cartProduct['productId']][] = $message;
+            }
+
             // prepare data for table order_detail
             $orderDetail2save = [
                 'product_id' => $ids['productId'],

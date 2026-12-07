@@ -12,6 +12,7 @@ use Cake\Event\EventInterface;
 use Cake\Validation\Validator;
 use Cake\ORM\Query\SelectQuery;
 use App\Model\Entity\Manufacturer;
+use App\Services\EarlyOrderDeadlineService;
 use App\Services\FormatterService;
 use App\Controller\Component\StringComponent;
 use App\Model\Traits\MultipleEmailsRuleTrait;
@@ -93,7 +94,17 @@ class ManufacturersTable extends AppTable
         ]);
         $validator->allowEmptyString('homepage');
         $validator->urlWithProtocol('homepage', __('Please_enter_a_valid_internet_address.'));
+        $this->addEarlyOrderDeadlineModeValidation($validator);
         return $validator;
+    }
+
+    /**
+     * früherer Bestellschluss: one of EarlyOrderDeadlineService::MODES
+     */
+    private function addEarlyOrderDeadlineModeValidation(Validator $validator): void
+    {
+        $validator->notEmptyString('early_order_deadline_mode', __('Please_select_a_valid_value.'));
+        $validator->inList('early_order_deadline_mode', EarlyOrderDeadlineService::MODES, __('Please_select_a_valid_value.'));
     }
 
     public function validationEditOptions(Validator $validator): Validator
@@ -112,6 +123,7 @@ class ManufacturersTable extends AppTable
         ]);
         $validator->allowEmptyString('min_order_value');
         $validator->range('min_order_value', [-1, 501], __('Please_enter_a_number_between_{0}_and_{1}.', [0,500]));
+        $this->addEarlyOrderDeadlineModeValidation($validator);
         return $validator;
     }
 

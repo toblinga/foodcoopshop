@@ -292,6 +292,16 @@ class CartProductsTable extends AppTable
             ];
         }
 
+        // früherer Bestellschluss (Einstellung des Herstellers "ausblenden" bzw. "sichtbar, nicht bestellbar")
+        $message = $this->isEarlyOrderDeadlineNotOver($product);
+        if ($message !== true) {
+            return [
+                'status' => 0,
+                'msg' => $message,
+                'productId' => $initialProductId,
+            ];
+        }
+
         if (!$attributeIdFound) {
             $result = $this->validateQuantityInUnitsForSelfServiceMode($product, 'unit_product', $orderedQuantityInUnits);
             if ($result !== true) {

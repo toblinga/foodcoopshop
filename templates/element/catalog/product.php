@@ -26,6 +26,9 @@ $deliveryBreakManufacturerEnabled = $product->delivery_break_enabled ?? false;
 if ($deliveryBreakManufacturerEnabled) {
     $classes[] = 'delivery-break-enabled';
 }
+if (!empty($product->early_order_deadline_over)) {
+    $classes[] = 'early-order-deadline-over';
+}
 echo '<div class="' . join(' ', $classes) . '" id="pw-' . $product->id_product . '">';
 
     echo '<div class="c1">';

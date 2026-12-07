@@ -86,6 +86,8 @@ class CatalogService
             'pId-' . $productId,
             'mId-' . $manufacturerId,
             'gosp-' . $this->getOnlyStockProductsRespectingConfiguration($getOnlyStockProducts),
+            // früherer Bestellschluss: Zustand wechselt mit dem Tag (auch bei Testzeit)
+            'eod-' . EarlyOrderDeadlineService::getCurrentDay(),
             'page-' . $page,
             'cm-' . $countMode,
             'date-' . date('Y-m-d'),
@@ -96,6 +98,9 @@ class CatalogService
             $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize);
             $products = $query->toArray();
             $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
+            // früherer Bestellschluss: nach dem eigenen Bestellschluss bis zum Beginn der nächsten Bestellrunde
+            // ausblenden bzw. als nicht bestellbar markieren (Einstellung des Herstellers)
+            $products = (new EarlyOrderDeadlineService())->applyToProducts($products);
             $products = $this->removeProductIfAllAttributesRemovedDueToNoPurchasePrice($products);
             $products = $this->removeProductIfShowOnlyProductsForNextWeekEnabled($products);
             $products = $this->addOrderedProductsTotalAmount($products);

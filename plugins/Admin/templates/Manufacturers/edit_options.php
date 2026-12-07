@@ -15,6 +15,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 
+use App\Services\EarlyOrderDeadlineService;
 use Cake\Core\Configure;
 
 $this->element('addScript', [
@@ -78,6 +79,15 @@ echo '<h2>'.__('Visibility_of_the_products').'</h2>';
             'options' => $noDeliveryBreakOptions,
             'placeholder' => __('Please_select...'),
             'escape' => false
+        ]);
+        echo '<div class="sc"></div>';
+
+        // früherer Bestellschluss (Bestelllisten-Versandtag im Lieferrhythmus des Produkts)
+        echo $this->Form->control('Manufacturers.early_order_deadline_mode', [
+            'type' => 'select',
+            'label' => __('Early_order_deadline_mode') . ' <span class="after small">' . __('Early_order_deadline_mode_explanation') . '</span>',
+            'options' => EarlyOrderDeadlineService::getModesForDropdown(),
+            'escape' => false,
         ]);
         echo '<div class="sc"></div>';
     }

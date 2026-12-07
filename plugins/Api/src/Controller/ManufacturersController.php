@@ -16,6 +16,7 @@ namespace Api\Controller;
 use App\Controller\Component\StringComponent;
 use App\Model\Entity\Manufacturer;
 use App\Model\Table\CustomerPermissionsTable as P;
+use App\Services\EarlyOrderDeadlineService;
 use App\Services\SanitizeService;
 use Cake\Core\Configure;
 use Cake\Http\Response;
@@ -27,7 +28,7 @@ use Cake\Http\Response;
 class ManufacturersController extends ApiAppController
 {
     private const FIELDS = ['name', 'description', 'short_description', 'active', 'is_private', 'uid_number',
-        'iban', 'bic', 'bank_name', 'bank_account_holder', 'homepage', 'address', 'if_unmodified_since'];
+        'iban', 'bic', 'bank_name', 'bank_account_holder', 'homepage', 'address', 'early_order_deadline_mode', 'if_unmodified_since'];
     private const ADDRESS_FIELDS = ['firstname', 'lastname', 'address1', 'address2', 'postcode', 'city',
         'phone', 'phone_mobile', 'email'];
 
@@ -187,6 +188,7 @@ class ManufacturersController extends ApiAppController
             'bank_name' => (string) $m->bank_name,
             'bank_account_holder' => (string) $m->bank_account_holder,
             'homepage' => (string) $m->homepage,
+            'early_order_deadline_mode' => (string) ($m->early_order_deadline_mode ?? EarlyOrderDeadlineService::MODE_NEXT_PICKUP_DAY),
             'address' => $a ? array_combine(self::ADDRESS_FIELDS, array_map(fn($f) => (string) $a->{$f}, self::ADDRESS_FIELDS)) : null,
             'modified' => $m->modified?->toIso8601String(),
         ];

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Api\Controller;
 
 use App\Model\Entity\Product;
+use App\Services\EarlyOrderDeadlineService;
 use App\Services\ProductQuantityService;
 use Cake\Core\Configure;
 use App\Model\Table\CustomerPermissionsTable as P;
@@ -28,6 +29,8 @@ use Cake\Http\Response;
  */
 class ProductsController extends ApiAppController
 {
+    private ?EarlyOrderDeadlineService $earlyOrderDeadlineService = null;
+
     private const PRODUCT_FIELDS = ['name', 'description_short', 'description', 'unity', 'gross_price', 'deposit',
         'active', 'quantity', 'always_available', 'tax_rate', 'price_per_unit', 'if_unmodified_since'];
     // the tax rate belongs to the product, a variant always has the rate of its product
@@ -386,6 +389,22 @@ class ProductsController extends ApiAppController
         return h(mb_strlen($text) > 60 ? mb_substr($text, 0, 60) . '…' : $text);
     }
 
+    /**
+     * früherer Bestellschluss: mode of the manufacturer, whether the own order deadline of the product is over
+     * (while the regular order round still runs), whether it can be ordered now and from when again
+     *
+     * @return array{mode: string, deadline_over: bool, orderable: bool, orderable_again_from: string|null}
+     */
+    private function earlyOrderDeadline(Product $p): array
+    {
+        if (empty($p->manufacturer) || Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
+            return ['mode' => (string) ($p->manufacturer->early_order_deadline_mode ?? EarlyOrderDeadlineService::MODE_NEXT_PICKUP_DAY),
+                'deadline_over' => false, 'orderable' => true, 'orderable_again_from' => null];
+        }
+        $this->earlyOrderDeadlineService ??= new EarlyOrderDeadlineService();
+        return $this->earlyOrderDeadlineService->getState($p);
+    }
+
     private function toArray(Product $p): array
     {
         $productsTable = $this->getTableLocator()->get('Products');
@@ -439,6 +458,7 @@ class ProductsController extends ApiAppController
             'always_available' => (bool) ($p->stock_available->always_available ?? false),
             'price_per_unit' => $unit($p->unit_product ?? null),
             'modified' => $p->modified?->toIso8601String(),
+            'early_order_deadline' => $this->earlyOrderDeadline($p),
             'attributes' => $attributes,
         ];
     }
