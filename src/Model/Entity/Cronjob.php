@@ -34,6 +34,7 @@ class Cronjob extends AppEntity
             'BackupDatabase' => __('BackupDatabaseCronjob'),
             'CheckCreditBalance' => __('CheckCreditBalanceCronjob'),
             'CleanupMailLogs' => __('CleanupMailLogsCronjob'),
+            'DataRetention' => __('DataRetentionCronjob'),
             'EmailOrderReminder' => __('EmailOrderReminderCronjob'),
             'PickupReminder' => __('PickupReminderCronjob'),
             'SendOrderLists' => __('SendOrderListsCronjob'),

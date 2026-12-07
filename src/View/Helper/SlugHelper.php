@@ -523,6 +523,11 @@ class SlugHelper extends Helper
         return '/admin/manufacturers/add';
     }
 
+    public function getInactiveCustomers(): string
+    {
+        return '/admin/inactive-customers';
+    }
+
     public function getMailLogs(): string
     {
         return '/admin/mail-logs';

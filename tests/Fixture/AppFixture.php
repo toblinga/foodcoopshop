@@ -42,6 +42,7 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.Customers',
         'app.Deposits',
         'app.Images',
+        'app.InactiveCustomerNotices',
         'app.Invoices',
         'app.InvoiceTaxes',
         'app.Feedbacks',

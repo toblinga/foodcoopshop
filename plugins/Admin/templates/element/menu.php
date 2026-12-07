@@ -253,6 +253,13 @@ if ($identity->isSuperadmin() || $identity->isAdmin()) {
                 'fa-icon' => 'fa-fw ok fa-envelope'
             ]
         ];
+        $homepageAdministrationElement['children'][] = [
+            'slug' => $this->Slug->getInactiveCustomers(),
+            'name' => __('Inactive_customers'),
+            'options' => [
+                'fa-icon' => 'fa-fw ok fa-user-clock'
+            ]
+        ];
 
     }
 

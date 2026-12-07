@@ -279,7 +279,7 @@ Abbruch: Stoppt der Worker, stößt `bin/cake newsletter resume <id>` den Versan
 |---|---|---|
 | `bin/cake queue run` | wie im Original (Worker per Cron, Laufzeit 6 Minuten) | Warteschlange: alle Mails, auch der Newsletter |
 | `bin/cake newsletter send_due` | alle 5 Minuten | geplante Kampagnen starten |
-| `bin/cake newsletter purge_pending` | täglich | abgelaufene, unbestätigte Anmeldungen löschen |
+| `bin/cake newsletter purge_pending` | läuft im Cronjob „Löschfristen (Datenschutz)“ mit | unbestätigte Anmeldungen nach `FCS_NEWSLETTER_PENDING_RETENTION_DAYS` (30 Tage) löschen |
 | FCS-Cronjob „Mail-Protokoll aufräumen“ (`bin/cake cleanup_mail_logs`) | täglich ab 03:40, über das FCS-Cronjob-System | abgelaufene Einträge im Mail-Protokoll und abgelaufene SES-Meldungen löschen |
 
 Weitere Befehle (für Betrieb und Fehlersuche):

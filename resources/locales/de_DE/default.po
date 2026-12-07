@@ -6512,3 +6512,231 @@ msgstr "SES-Rückmeldungen: Aufbewahrung in Tagen"
 
 msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
 msgstr "So lange bleiben Bounces, Beschwerden und Ablehnungen (Reject) von Amazon SES gespeichert (Newsletter → Rückmeldungen, Mail-Protokoll). Meldungen zu Adressen, die noch gesperrt oder unzustellbar sind, bleiben bis nach dem Entsperren erhalten. Zustellmeldungen folgen der Frist des Mail-Protokolls. Standard 30, mindestens 7, höchstens 3650."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
+msgstr "Inaktive Kund:innen: Löschung ankündigen und durchführen?"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
+msgstr "Laut Datenschutzerklärung (3.6.4): Wer lange nicht bestellt hat, bekommt eine Ankündigung per E-Mail; ohne Anmeldung oder Bestellung wird das Konto danach gelöscht (Löschlogik wie im Admin, inkl. Sperren wie Guthaben ungleich 0). Nur Kund:innen, nie Admins, Superadmins, Hersteller oder API-Benutzer. Vorher die Vorschau prüfen: Homepage-Verwaltung → Inaktive Kund:innen. Standard: nein."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
+msgstr "Inaktive Kund:innen: Ankündigung nach Monaten ohne Bestellung"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
+msgstr "Gezählt ab der letzten Bestellung, ohne Bestellung ab der Registrierung, nach einer Reaktion auf eine frühere Ankündigung ab der Reaktion. Standard 36 (3 Jahre), mindestens 12, höchstens 120."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_NOTICE_DAYS"
+msgstr "Inaktive Kund:innen: Löschung Tage nach der Ankündigung"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_NOTICE_DAYS"
+msgstr "Gezählt ab dem Versand der Ankündigung. Eine Anmeldung oder Bestellung in dieser Zeit bricht die Löschung ab. Standard 28 (4 Wochen), mindestens 14, höchstens 365."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
+msgstr "Inaktive Kund:innen: höchstens so viele Ankündigungen bzw. Löschungen je Lauf"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
+msgstr "Schutz gegen Massenfehler. Was darüber hinaus fällig ist, kommt in den nächsten Nächten dran; die Shop-Adresse bekommt eine Meldung. Standard 20, mindestens 1, höchstens 500."
+
+msgid "Configuration_text_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
+msgstr "Newsletter: unbestätigte Anmeldungen löschen nach Tagen"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
+msgstr "Anmeldungen ohne Bestätigung (Double-Opt-in) werden so viele Tage nach der Bestätigungsmail gelöscht. Abmeldungen und die Sperrliste bleiben. Standard 30, mindestens 7 (Gültigkeit des Bestätigungslinks), höchstens 365."
+
+msgid "Configuration_text_FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS"
+msgstr "Newsletter: Zustellstatus je Empfänger:in löschen nach Monaten"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS"
+msgstr "Versanddaten je Empfänger:in einer Kampagne (Adresse, Status, Versandzeit, Fehler). Die Kampagne und ihre Summen (gesendet, Fehler) bleiben. Standard 12, mindestens 1, höchstens 120."
+
+msgid "Configuration_text_FCS_LOG_FILES_RETENTION_DAYS"
+msgstr "Protokolldateien der Shop-Software: Aufbewahrung in Tagen"
+
+msgid "Configuration_subtext_FCS_LOG_FILES_RETENTION_DAYS"
+msgstr "Ältere Einträge in logs/*.log (Fehler- und Debug-Protokolle) werden täglich entfernt, rotierte Dateien gelöscht. Die Protokolle des Webservers sind nicht betroffen. Standard 30, 0 = aus."
+
+msgid "DataRetentionCronjob"
+msgstr "Löschfristen (Datenschutz)"
+
+msgid "Action_Log_Inactive_customer_notice_sent"
+msgstr "Inaktive Kund:innen: Löschung angekündigt"
+
+msgid "Action_Log_Inactive_customer_reacted"
+msgstr "Inaktive Kund:innen: Reaktion auf Ankündigung"
+
+msgid "Action_Log_Inactive_customer_deleted"
+msgstr "Inaktive Kund:innen: Konto gelöscht"
+
+msgid "Action_Log_Cronjob_data_retention"
+msgstr "Cronjob: Löschfristen angewendet"
+
+msgid "Inactive_customers_action_log_reacted_by_login_{0}"
+msgstr "Anmeldung nach der Ankündigung: Die Löschung von Konto {0} wurde abgebrochen."
+
+msgid "Inactive_customers_action_log_reacted_by_order_{0}"
+msgstr "Bestellung nach der Ankündigung: Die Löschung von Konto {0} wurde abgebrochen."
+
+msgid "Inactive_customers_action_log_deleted_{0}_{1}_{2}"
+msgstr "Inaktives Konto {0} wurde automatisch gelöscht (letzte Bestellung: {1}, angekündigt am {2})."
+
+msgid "Inactive_customers_action_log_notice_sent_{0}_{1}"
+msgstr "Löschung des inaktiven Kontos von {0} wurde per E-Mail angekündigt (frühestens am {1})."
+
+msgid "Inactive_customers_no_order"
+msgstr "keine"
+
+msgid "Inactive_customers_notice_subject_{0}"
+msgstr "Dein Kundenkonto bei {0} wird gelöscht"
+
+msgid "Inactive_customers_admin_report_subject_{0}"
+msgstr "{0}: Löschung inaktiver Kund:innen – bitte prüfen"
+
+msgid "Data_retention_inactive_customers_{0}_{1}_{2}_{3}_{4}"
+msgstr "Inaktive Kund:innen: {0} Ankündigungen, {1} Löschungen, {2} gesperrt, {3} angekündigt (Frist läuft), {4} Reaktionen."
+
+msgid "Data_retention_inactive_customers_limited_{0}_{1}_{2}"
+msgstr "Begrenzt auf {0} je Lauf (fällig: {1} Ankündigungen, {2} Löschungen)."
+
+msgid "Data_retention_inactive_customers_disabled"
+msgstr "Löschung inaktiver Kund:innen ist ausgeschaltet."
+
+msgid "Data_retention_newsletter_pending_{0}_{1}"
+msgstr "Newsletter: {0} unbestätigte Anmeldungen gelöscht (älter als {1} Tage)."
+
+msgid "Data_retention_newsletter_recipients_{0}_{1}"
+msgstr "Newsletter: Zustellstatus von {0} Empfänger:innen gelöscht (älter als {1} Monate)."
+
+msgid "Data_retention_log_files_{0}_{1}_{2}"
+msgstr "Protokolldateien: {0} Einträge entfernt, {1} Dateien gelöscht (älter als {2} Tage)."
+
+msgid "Data_retention_dry_run"
+msgstr "Trockenlauf: Es wird nichts geändert und nichts verschickt."
+
+msgid "Inactive_customers"
+msgstr "Inaktive Kund:innen"
+
+msgid "Inactive_customers_account_disabled"
+msgstr "Konto deaktiviert"
+
+msgid "Inactive_customers_later_run"
+msgstr "späterer Lauf"
+
+msgid "Inactive_customers_mail_not_sent_yet"
+msgstr "noch nicht verschickt"
+
+msgid "Inactive_customers_none"
+msgstr "Niemand."
+
+msgid "Inactive_customers_enabled_info"
+msgstr "Die automatische Löschung ist <b>eingeschaltet</b>. Der Cronjob „Löschfristen (Datenschutz)“ läuft täglich nachts."
+
+msgid "Inactive_customers_disabled_info"
+msgstr "Die automatische Löschung ist <b>ausgeschaltet</b>. Diese Seite zeigt, was nach dem Einschalten beim ersten Lauf passieren würde."
+
+msgid "Inactive_customers_rules_{0}_{1}_{2}_{3}"
+msgstr "Ankündigung nach {0} Monaten ohne Bestellung (also letzte Bestellung bzw. Registrierung vor dem {1}), Löschung {2} Tage nach dem Versand der Ankündigung, höchstens {3} Ankündigungen und {3} Löschungen je Lauf."
+
+msgid "Inactive_customers_preview_hint"
+msgstr "Diese Vorschau ändert nichts. Trockenlauf auf der Konsole: <code>bin/cake data_retention --dry-run</code>. Betroffen sind nur Kund:innen (Gruppe Mitglied bzw. Kunde und Selbstbedienung), nie Admins, Superadmins, Hersteller oder API-Benutzer. Bestellungen, Rechnungen und Zahlungen bleiben beim Löschen wie im Admin erhalten."
+
+msgid "Inactive_customers_limit_warning_{0}"
+msgstr "Es ist mehr fällig als {0} je Lauf. Beim nächsten Lauf werden nur die ersten {0} bearbeitet (der Rest ist mit „späterer Lauf“ markiert), die Shop-Adresse bekommt eine Meldung."
+
+msgid "Inactive_customers_to_delete"
+msgstr "Löschung fällig"
+
+msgid "Inactive_customers_to_delete_info"
+msgstr "Angekündigt, keine Reaktion, Frist abgelaufen, nichts sperrt die Löschung: wird beim nächsten Lauf gelöscht."
+
+msgid "Inactive_customers_to_notify"
+msgstr "Ankündigung fällig"
+
+msgid "Inactive_customers_to_notify_info"
+msgstr "Länger als die Frist ohne Bestellung, noch nicht angekündigt: bekommt beim nächsten Lauf die Ankündigung per E-Mail."
+
+msgid "Inactive_customers_blocked"
+msgstr "Gesperrt"
+
+msgid "Inactive_customers_blocked_info"
+msgstr "Inaktiv, aber die Löschung ist gesperrt (gleiche Prüfungen wie beim Löschen im Admin). Diese Konten werden weder angekündigt noch gelöscht, bis der Grund behoben ist. Neue Sperren werden einmal an die Shop-Adresse gemeldet."
+
+msgid "Inactive_customers_waiting"
+msgstr "Angekündigt, Frist läuft"
+
+msgid "Inactive_customers_waiting_info"
+msgstr "Ankündigung eingereiht bzw. verschickt. Eine Anmeldung oder Bestellung bricht die Löschung ab. Ohne verschickte Mail wird nicht gelöscht."
+
+msgid "Inactive_customers_reacted"
+msgstr "Reagiert"
+
+msgid "Inactive_customers_reacted_info"
+msgstr "Nach der Ankündigung bestellt: Die Ankündigung wird beim nächsten Lauf zurückgesetzt. Anmeldungen werden sofort berücksichtigt."
+
+msgid "Inactive_customers_last_order"
+msgstr "Letzte Bestellung"
+
+msgid "Inactive_customers_notified"
+msgstr "Angekündigt am"
+
+msgid "Inactive_customers_mail_sent"
+msgstr "Mail verschickt"
+
+msgid "Inactive_customers_delete_from"
+msgstr "Löschung ab"
+
+msgid "Inactive_customers_registered"
+msgstr "Registriert"
+
+msgid "Inactive_customers_inactive_since"
+msgstr "Inaktiv seit"
+
+msgid "Inactive_customers_reasons"
+msgstr "Gründe"
+
+msgid "Inactive_customers_{0}_months"
+msgstr "{0} Monaten"
+
+msgid "Inactive_customers_one_year"
+msgstr "einem Jahr"
+
+msgid "Inactive_customers_{0}_years"
+msgstr "{0} Jahren"
+
+msgid "Inactive_customers_notice_last_order_{0}_{1}"
+msgstr "deine letzte Bestellung bei {0} war am {1}."
+
+msgid "Inactive_customers_notice_no_order_{0}_{1}"
+msgstr "du hast dich am {1} bei {0} registriert, aber seitdem nichts bestellt."
+
+msgid "Inactive_customers_notice_policy_{0}_{1}"
+msgstr "Wie in unserer Datenschutzerklärung beschrieben, löschen wir Kundenkonten, mit denen seit mehr als {0} nicht bestellt wurde. Dein Konto wird deshalb frühestens am {1} gelöscht."
+
+msgid "Inactive_customers_notice_keep_account"
+msgstr "Möchtest du dein Konto behalten? Dann melde dich bis dahin einfach einmal an oder bestelle etwas:"
+
+msgid "Inactive_customers_notice_nothing_to_do"
+msgstr "Wenn du dein Konto nicht mehr brauchst, musst du nichts tun."
+
+msgid "Inactive_customers_notice_retention"
+msgstr "Rechnungen und Bestelldaten bewahren wir nur so lange auf, wie es das Gesetz verlangt."
+
+msgid "Inactive_customers_notice_questions"
+msgstr "Hast du Fragen? Dann antworte einfach auf diese E-Mail."
+
+msgid "Inactive_customers_admin_report_intro_{0}_{1}"
+msgstr "Automatische Löschung inaktiver Kund:innen: {0} Ankündigungen verschickt, {1} Konten gelöscht."
+
+msgid "Inactive_customers_admin_report_limited_{0}_{1}_{2}"
+msgstr "Es war mehr fällig als erlaubt ({0} je Lauf): {1} Ankündigungen und {2} Löschungen fällig. Der Rest folgt in den nächsten Läufen. Bitte die Vorschau prüfen."
+
+msgid "Inactive_customers_admin_report_blocked"
+msgstr "Diese inaktiven Konten können nicht gelöscht werden. Bitte den Grund beheben (z. B. Guthaben ausgleichen) oder das Konto selbst bearbeiten:"
+
+msgid "Inactive_customers_admin_report_preview"
+msgstr "Vorschau im Admin:"
+
+msgid "Mail_type_inactive_customer_deletion_notice"
+msgstr "Ankündigung Löschung (inaktiv)"
+
+msgid "Mail_type_inactive_customer_admin_report"
+msgstr "Meldung Löschung inaktiver Kund:innen"

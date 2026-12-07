@@ -431,6 +431,18 @@ class NewsletterCampaignService
     public function getProgress(NewsletterCampaign $campaign): array
     {
         $counts = $this->getStatusCounts($campaign->id);
+        if ($counts === [] && (int)$campaign->count_total > 0) {
+            // Zustellstatus je Empfänger:in nach Ablauf der Frist gelöscht: gespeicherte Summen der Kampagne
+            return [
+                'status' => $campaign->status,
+                'total' => (int)$campaign->count_total,
+                'queued' => 0,
+                'sending' => 0,
+                'sent' => (int)$campaign->count_sent,
+                'failed' => (int)$campaign->count_failed,
+                'skipped' => max(0, (int)$campaign->count_total - (int)$campaign->count_sent - (int)$campaign->count_failed),
+            ];
+        }
         return [
             'status' => $campaign->status,
             'total' => array_sum($counts),

@@ -108,6 +108,8 @@ class MailLog extends AppEntity
             'accounting_information_invoices_sent' => __('Mail_type_accounting_information_invoices_sent'),
             'credit_csv_upload_successful' => __('Mail_type_credit_csv_upload_successful'),
             'newsletter_confirmation' => __('Mail_type_newsletter_confirmation'),
+            'inactive_customer_deletion_notice' => __('Mail_type_inactive_customer_deletion_notice'),
+            'inactive_customer_admin_report' => __('Mail_type_inactive_customer_admin_report'),
             self::TYPE_NEWSLETTER => __('Mail_type_newsletter'),
             'send_test_email_template' => __('Mail_type_send_test_email_template'),
             self::TYPE_DATABASE_BACKUP => __('Mail_type_database_backup'),

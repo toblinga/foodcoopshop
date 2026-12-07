@@ -74,6 +74,12 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
   - Der Linkcheck im Newsletter-Spamcheck ruft nur noch öffentliche Adressen auf und prüft jede Weiterleitung einzeln. Interne Adressen werden nicht abgerufen.
   - PDFs (z. B. die Bestellübersicht) laden keine Bilder mehr aus dem Internet nach. Der Kommentar zum Abholtag wird als Text ausgegeben, nicht als HTML.
   - Newsletter-HTML wird mit HTMLPurifier nach einer Liste erlaubter Tags, Attribute und Adressen bereinigt, beim Speichern und bei jeder Anzeige (Vorschau, Webansicht, Testmail, Versand). Skripte, Event-Attribute und `javascript:`-Links werden entfernt, normale Newsletter-Inhalte bleiben unverändert.
+- Löschfristen laut Datenschutzerklärung, neuer Cronjob „Löschfristen (Datenschutz)“ (`DataRetention`, täglich ab 03:50, per Migration angelegt und aktiv):
+  - **Inaktive Kund:innen** (standardmäßig **aus**, Einstellung „Inaktive Kund:innen: Löschung ankündigen und durchführen?“): Wer seit 36 Monaten nicht bestellt hat (ohne Bestellung: seit der Registrierung), bekommt eine Ankündigung per E-Mail mit Link zum Anmelden. Ohne Anmeldung oder Bestellung wird das Konto 28 Tage nach dem Versand mit der Löschlogik aus dem Admin gelöscht, samt deren Sperren (Guthaben, nicht verrechnete Bestellungen, nicht bestätigte Zahlungen, Zuordnung zu Herstellern). Gesperrte Konten werden nicht angekündigt und nicht gelöscht, sondern im Admin gezeigt und einmal an die Shop-Adresse gemeldet. Nur Kund:innen, nie Admins, Superadmins, Hersteller oder API-Benutzer. Höchstens 20 Ankündigungen und 20 Löschungen je Lauf, der Rest folgt in den nächsten Nächten (mit Meldung). Fristen und Begrenzung sind einstellbar. Ankündigungen, Reaktionen und Löschungen stehen im Aktionsprotokoll.
+  - Vorschau für Superadmins unter „Homepage-Verwaltung → Inaktive Kund:innen“ (`/admin/inactive-customers`): wer angekündigt, wer gelöscht würde, wer gesperrt ist und warum. Trockenlauf auf der Konsole: `bin/cake data_retention --dry-run`.
+  - Unbestätigte Newsletter-Anmeldungen werden nach 30 Tagen gelöscht (vorher beim manuellen `newsletter purge_pending` nach 7 Tagen), einstellbar. Abmeldungen und die Sperrliste bleiben.
+  - Der Zustellstatus je Empfänger:in einer Newsletter-Kampagne wird nach 12 Monaten gelöscht, einstellbar. Kampagne und Summen bleiben.
+  - Einträge in den Protokolldateien der Shop-Software (`logs/*.log`) werden nach 30 Tagen entfernt, einstellbar (0 = aus).
 
 ### Technik
 - Die Migrationen wählen die Kollation je nach Datenbank, damit das Update von 3.5 auf 4.3 auch auf MariaDB 10.11 funktioniert.
@@ -85,7 +91,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Neue Einstellung „Abholtag-Ausnahmen“: Einzelne Abholtage (z.B. Weihnachten oder Neujahr) können auf einen früheren Tag verschoben werden, inklusive eigenem Bestellschluss. Die Bestelllisten werden automatisch am Tag nach dem Bestellschluss versendet, alle anderen Abholtage bleiben unverändert. Im Produktkatalog und im Warenkorb wird der verschobene Abholtag angezeigt. Sammelbestellungen werden nicht verschoben, können aber auf den neuen Abholtag gelegt werden. [I#1289](https://github.com/foodcoopshop/foodcoopshop/issues/1289) / [PR#1290](https://github.com/foodcoopshop/foodcoopshop/pull/1290) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Härtung der Bild- und PDF-Uploads, Korrektur beim Upload der Nutzungsbedingungen, Seitennavigation bei „Neue Produkte“ korrigiert.
 
-Datum: 07.12.2026 (erste Fassung 03.12.2026, ergänzt um das Mail-Protokoll) / [Alle Änderungen anzeigen](https://github.com/toblinga/foodcoopshop/compare/v4.3.1...lieblingsspeis)
+Datum: 07.12.2026 (erste Fassung 03.12.2026, ergänzt um das Mail-Protokoll und die Löschfristen) / [Alle Änderungen anzeigen](https://github.com/toblinga/foodcoopshop/compare/v4.3.1...lieblingsspeis)
 
 ## v4.3.1
 - Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden.

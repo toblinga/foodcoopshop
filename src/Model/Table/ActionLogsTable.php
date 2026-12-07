@@ -453,6 +453,15 @@ class ActionLogsTable extends AppTable
             'customer_deleted' => [
                 'name' => __('Action_Log_Member_deleted')
             ],
+            'inactive_customer_notice_sent' => [
+                'name' => __('Action_Log_Inactive_customer_notice_sent')
+            ],
+            'inactive_customer_reacted' => [
+                'name' => __('Action_Log_Inactive_customer_reacted')
+            ],
+            'inactive_customer_deleted' => [
+                'name' => __('Action_Log_Inactive_customer_deleted')
+            ],
             'manufacturer_options_changed' => [
                 'name' => __('Action_Log_Manufacturer_settings_changed')
             ],
@@ -520,6 +529,9 @@ class ActionLogsTable extends AppTable
             ],
             'cronjob_check_credit_balance' => [
                 'name' => __('Action_Log_Cronjob_check_credit_balance')
+            ],
+            'cronjob_data_retention' => [
+                'name' => __('Action_Log_Cronjob_data_retention')
             ],
             'superadmin_deploy_successful' => [
                 'name' => __('Action_Log_Superadmin_deploy_successful'),

@@ -34,7 +34,7 @@ class NewsletterCommand extends AppCommand
     public const ACTIONS = [
         'status' => 'Übersicht Abonnent:innen und Kampagnen (mit id: Fortschritt einer Kampagne)',
         'sync_customers' => 'Kund:innen mit newsletter_enabled = 1 als aktive Abonnent:innen übernehmen',
-        'purge_pending' => 'Unbestätigte Anmeldungen mit abgelaufenem Link löschen',
+        'purge_pending' => 'Unbestätigte Anmeldungen nach Ablauf der Frist löschen (FCS_NEWSLETTER_PENDING_RETENTION_DAYS, läuft auch im Cronjob DataRetention)',
         'create_test_campaign' => 'Kampagnen-Entwurf mit Beispiel-Bausteinen anlegen',
         'render' => 'Kampagne <id> rendern (html_cache), Ausgabe mit --out <datei>',
         'send_test' => 'Testmail der Kampagne <id> an <email> (über die Queue)',

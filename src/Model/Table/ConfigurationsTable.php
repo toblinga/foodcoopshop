@@ -16,6 +16,9 @@ use App\Controller\Component\StringComponent;
 use Cake\Routing\Router;
 use App\Services\PickupDayExceptionService;
 use App\Services\MailTransportService;
+use App\Services\DataRetention\InactiveCustomerService;
+use App\Services\DataRetention\LogFileRetentionService;
+use App\Services\Newsletter\NewsletterSubscriberService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -227,6 +230,47 @@ class ConfigurationsTable extends AppTable
     {
         $validator->integer('value', __('Decimals_are_not_allowed.'));
         return $this->getNumberRangeValidator($validator, 'value', \App\Model\Table\SesEventsTable::MIN_FEEDBACK_RETENTION_DAYS, \App\Model\Table\SesEventsTable::MAX_FEEDBACK_RETENTION_DAYS);
+    }
+
+    public function validationFcsInactiveCustomerDeletionEnabled(Validator $validator): Validator
+    {
+        return $this->getNumberRangeValidator($validator, 'value', 0, 1);
+    }
+
+    public function validationFcsInactiveCustomerAfterMonths(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', InactiveCustomerService::MIN_AFTER_MONTHS, InactiveCustomerService::MAX_AFTER_MONTHS);
+    }
+
+    public function validationFcsInactiveCustomerNoticeDays(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', InactiveCustomerService::MIN_NOTICE_DAYS, InactiveCustomerService::MAX_NOTICE_DAYS);
+    }
+
+    public function validationFcsInactiveCustomerMaxPerRun(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', InactiveCustomerService::MIN_MAX_PER_RUN, InactiveCustomerService::MAX_MAX_PER_RUN);
+    }
+
+    public function validationFcsNewsletterPendingRetentionDays(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', NewsletterSubscriberService::CONFIRMATION_VALID_DAYS, NewsletterSubscriberService::MAX_PENDING_RETENTION_DAYS);
+    }
+
+    public function validationFcsNewsletterDeliveryStatusRetentionMonths(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', NewsletterCampaignRecipientsTable::MIN_RETENTION_MONTHS, NewsletterCampaignRecipientsTable::MAX_RETENTION_MONTHS);
+    }
+
+    public function validationFcsLogFilesRetentionDays(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 0, LogFileRetentionService::MAX_RETENTION_DAYS);
     }
 
     public function validationFcsNewsletterSendsPerMinute(Validator $validator): Validator
