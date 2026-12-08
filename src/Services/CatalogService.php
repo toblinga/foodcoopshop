@@ -190,9 +190,10 @@ class CatalogService
 
         $query->orderByDesc(function (QueryExpression $exp, Query $query) use ($keyword) {
             return $exp->case()
-                ->when($query->expr()->like('Products.name', $keyword.'%'))->then('20') //list product "Birnensaft" before "Apfel-Birnesaft" for keyword "Birnensaft"
-                ->when($query->expr()->like('Products.name', '%'.$keyword.'%'))->then('10')
-                ->else('0');
+                ->when($query->expr()->like('Products.name', $keyword.'%'))->then(20) //list product "Birnensaft" before "Apfel-Birnesaft" for keyword "Birnensaft"
+                ->when($query->expr()->like('Products.name', '%'.$keyword.'%'))->then(10)
+                ->when($query->expr()->in('Products.id_product', $this->getProductIdsByAttributeNameQuery($query, $keyword)))->then(5) // found only by variant name; integers (not strings) so that 5 is sorted below 10 and 20
+                ->else(0);
             }
         );
 
@@ -489,6 +490,7 @@ class CatalogService
                 $q->expr()->like('Products.name', $searchValue),
                 $q->expr()->like('Products.description_short', $searchValue),
                 $q->expr()->eq('Products.id_product', (int) $keyword),
+                $q->expr()->in('Products.id_product', $this->getProductIdsByAttributeNameQuery($q, $keyword)),
             ];
             if (Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED')) {
                 $or = array_merge($or, [
@@ -514,6 +516,32 @@ class CatalogService
 
         return $query;
 
+    }
+
+    /**
+     * Subquery: ids of products having at least one variant whose attribute name contains the keyword.
+     * Used as IN condition, therefore products with several matching variants are not duplicated.
+     */
+    protected function getProductIdsByAttributeNameQuery(Query $query, string $keyword): Query
+    {
+        $searchValue = '%' . $keyword . '%';
+        if (I18n::getLocale() == 'de_DE') {
+            $searchValue = new StringExpression('%'.$keyword.'%', 'utf8mb4_german2_ci');
+        }
+        $locator = TableRegistry::getTableLocator();
+        return $query->getConnection()->selectQuery(['KeywordProductAttributes.id_product'])
+            ->from(['KeywordProductAttributes' => $locator->get('ProductAttributes')->getTable()])
+            ->innerJoin(
+                ['KeywordProductAttributeCombinations' => $locator->get('ProductAttributeCombinations')->getTable()],
+                'KeywordProductAttributeCombinations.id_product_attribute = KeywordProductAttributes.id_product_attribute',
+            )
+            ->innerJoin(
+                ['KeywordAttributes' => $locator->get('Attributes')->getTable()],
+                'KeywordAttributes.id_attribute = KeywordProductAttributeCombinations.id_attribute',
+            )
+            ->where(function (QueryExpression $exp) use ($searchValue) {
+                return $exp->like('KeywordAttributes.name', $searchValue);
+            });
     }
 
     /**

@@ -34,6 +34,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 ### Shop und Produktdarstellung
 - Neue Kachelansicht für alle Produktlisten (Standard), umschaltbar auf die bisherige Listenansicht. Feste Reihenfolge der Infos, kurze Abholzeile mit Chip, Hinweis „nach Gewicht“ unter dem Preis, Varianten als Auswahlfeld, 2 Spalten am Handy.
 - Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
+- Die Shop-Suche findet Produkte auch über den Namen ihrer Varianten (z. B. „Vanille“ findet den Joghurt mit der Variante „Vanille“). Jedes Produkt erscheint nur einmal; Treffer nur über die Variante stehen hinter Treffern im Produktnamen.
 - Grundpreis (Preis pro Einheit) wird mit bis zu vier Nachkommastellen gespeichert, damit z. B. 90,23 €/kg bei Preisen pro Gramm exakt übernommen werden.
 
 ### Bestellungen und Hersteller
