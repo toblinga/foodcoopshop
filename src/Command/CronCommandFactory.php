@@ -23,6 +23,7 @@ class CronCommandFactory {
 		'BackupDatabase'              => BackupDatabaseCommand::class,
 		'CheckCreditBalance'          => CheckCreditBalanceCommand::class,
 		'CleanupMailLogs'             => CleanupMailLogsCommand::class,
+		'DeactivateExpiredProducts'   => DeactivateExpiredProductsCommand::class,
 		'EmailOrderReminder'          => EmailOrderReminderCommand::class,
 		'PickupReminder'              => PickupReminderCommand::class,
 		'SendDeliveryNotes'           => SendDeliveryNotesCommand::class,

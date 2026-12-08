@@ -15,6 +15,7 @@ namespace Api\Controller;
 
 use App\Services\ProductDiscountService;
 use App\Model\Entity\Product;
+use App\Services\ProductOnlinePeriodService;
 use App\Services\ProductQuantityService;
 use App\Services\ResponsiveImageService;
 use Cake\Core\Configure;
@@ -31,7 +32,8 @@ use Cake\Http\Response;
 class ProductsController extends ApiAppController
 {
     private const PRODUCT_FIELDS = ['name', 'description_short', 'description', 'unity', 'gross_price', 'deposit',
-        'active', 'quantity', 'always_available', 'tax_rate', 'price_per_unit', 'if_unmodified_since'];
+        'active', 'quantity', 'always_available', 'tax_rate', 'price_per_unit', 'if_unmodified_since',
+        'online_from', 'online_to', 'online_next_order_day'];
     // the tax rate belongs to the product, a variant always has the rate of its product
     private const ATTRIBUTE_FIELDS = ['gross_price', 'deposit', 'quantity', 'always_available', 'price_per_unit'];
 
@@ -97,7 +99,91 @@ class ProductsController extends ApiAppController
             return $this->error(409, 'product was modified in the meantime', ['modified' => $product->modified->toIso8601String()]);
         }
         unset($data['if_unmodified_since']);
+        $data = $this->prepareOnlinePeriod($product, $data);
+        if ($data instanceof Response) {
+            return $data;
+        }
         return $this->apply($product, (string) $id, $data, $this->toArray($product));
+    }
+
+    /**
+     * GET /products/{id}/next-order-day: next pickup day of the product, its order deadline and the "online until"
+     * that PATCH with {"online_next_order_day": true} would set.
+     */
+    public function nextOrderDay(int $id): Response
+    {
+        if ($r = $this->requirePermission(P::API_PRODUCTS_READ)) {
+            return $r;
+        }
+        $product = $this->baseQuery()->where(['Products.id_product' => $id])->first();
+        if ($product === null) {
+            return $this->error(404, 'product not found');
+        }
+        try {
+            $deadline = (new ProductOnlinePeriodService())->getNextOrderDeadline($product);
+        } catch (\InvalidArgumentException $e) {
+            return $this->error(422, strip_tags($e->getMessage()));
+        }
+        return $this->json([
+            'id' => $product->id_product,
+            'pickup_day' => $deadline['pickup_day'],
+            'last_order_day' => $deadline['last_order_day'],
+            'online_to' => $deadline['online_to']->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * Online period: "online_from" / "online_to" (ISO 8601 or "2026-12-11 18:00", null removes) or
+     * "online_next_order_day": true (online until the order deadline of the next pickup day of the product).
+     * Setting a period puts the product online (active = 1) like in the admin area.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>|Response
+     */
+    private function prepareOnlinePeriod(Product $product, array $data): array|Response
+    {
+        $touchesFrom = array_key_exists('online_from', $data);
+        $touchesTo = array_key_exists('online_to', $data);
+        $nextOrderDay = array_key_exists('online_next_order_day', $data);
+        if (!$touchesFrom && !$touchesTo && !$nextOrderDay) {
+            return $data;
+        }
+        try {
+            if ($nextOrderDay) {
+                if ($data['online_next_order_day'] !== true) {
+                    return $this->error(422, 'online_next_order_day needs to be true');
+                }
+                if ($touchesFrom || $touchesTo) {
+                    return $this->error(422, 'online_next_order_day cannot be combined with online_from or online_to');
+                }
+                $from = null;
+                $to = (new ProductOnlinePeriodService())->getNextOrderDeadline($product)['online_to'];
+                unset($data['online_next_order_day']);
+            } else {
+                $from = $touchesFrom
+                    ? ProductOnlinePeriodService::parse($data['online_from'], false)
+                    : ProductOnlinePeriodService::toDateTime($product->online_from);
+                $to = $touchesTo
+                    ? ProductOnlinePeriodService::parse($data['online_to'], true)
+                    : ProductOnlinePeriodService::toDateTime($product->online_to);
+            }
+            if ($from !== null || $to !== null) {
+                ProductOnlinePeriodService::validatePeriod($from, $to);
+            }
+        } catch (\InvalidArgumentException $e) {
+            return $this->error(422, strip_tags($e->getMessage()));
+        }
+        $data['online_from'] = $from?->toIso8601String();
+        $data['online_to'] = $to?->toIso8601String();
+        if ($from !== null || $to !== null) {
+            if (array_key_exists('active', $data) && (int) $data['active'] !== APP_ON) {
+                return $this->error(422, 'a product with an online period needs to be active (active = 1)');
+            }
+            if ((int) $product->active !== APP_ON) {
+                $data['active'] = APP_ON;
+            }
+        }
+        return $data;
     }
 
     public function editAttribute(int $id, int $attributeId): Response
@@ -191,6 +277,13 @@ class ProductsController extends ApiAppController
                 }
                 if (isset($changes['active'])) {
                     $productsTable->changeStatus([[$compositeId => (int) $new('active')]]);
+                }
+                if (array_key_exists('online_from', $changes) || array_key_exists('online_to', $changes)) {
+                    $entity = $productsTable->get($product->id_product);
+                    $productsTable->saveOrFail($productsTable->patchEntity($entity, [
+                        'online_from' => array_key_exists('online_from', $changes) ? ProductOnlinePeriodService::toDateTime($changes['online_from']['new']) : $entity->online_from,
+                        'online_to' => array_key_exists('online_to', $changes) ? ProductOnlinePeriodService::toDateTime($changes['online_to']['new']) : $entity->online_to,
+                    ], ['validate' => false]));
                 }
                 if (isset($changes['quantity']) || isset($changes['always_available'])) {
                     $quantity = (float) ($changes['quantity']['new'] ?? 0);
@@ -366,6 +459,8 @@ class ProductsController extends ApiAppController
             'always_available' => __('API_log_field_always_available'),
             'tax_rate' => __('API_log_field_tax_rate'),
             'price_per_unit' => __('API_log_field_price_per_unit'),
+            'online_from' => __('API_log_field_online_from'),
+            'online_to' => __('API_log_field_online_to'),
             default => $field,
         };
     }
@@ -382,6 +477,7 @@ class ProductsController extends ApiAppController
             'gross_price', 'deposit', 'price_per_unit' => $numberHelper->formatAsCurrency((float) $value),
             'tax_rate' => rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',') . ' %',
             'description_short', 'description' => $this->shorten((string) $value),
+            'online_from', 'online_to' => ProductOnlinePeriodService::format(ProductOnlinePeriodService::toDateTime($value)),
             default => h(is_scalar($value) ? (string) $value : (string) json_encode($value)),
         };
     }
@@ -461,6 +557,9 @@ class ProductsController extends ApiAppController
             ],
             'discounted_gross_price' => $discountedGross((float) $p->price),
             'discounted_price_incl_per_unit' => $discountedPerUnit($p->unit_product ?? null),
+            'online_from' => ProductOnlinePeriodService::toDateTime($p->online_from ?? null)?->toIso8601String(),
+            'online_to' => ProductOnlinePeriodService::toDateTime($p->online_to ?? null)?->toIso8601String(),
+            'online_status' => ProductOnlinePeriodService::getStatus($p),
             'modified' => $p->modified?->toIso8601String(),
             'image' => $this->imageToArray($p),
             'attributes' => $attributes,

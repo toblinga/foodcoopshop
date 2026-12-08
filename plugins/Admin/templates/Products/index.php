@@ -40,6 +40,7 @@ use Cake\Core\Configure;
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEditBulk.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductDiscountEdit.init();" .
+            Configure::read('app.jsNamespace') . ".ModalProductOnlinePeriodEdit.init();" .
             Configure::read('app.jsNamespace') . ".Upload.initImageUpload('#products .add-image-button', foodcoopshop.Upload.saveProductImage);" .
             Configure::read('app.jsNamespace') . ".ModalProductAttributeAdd.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductAttributeEdit.init();" .

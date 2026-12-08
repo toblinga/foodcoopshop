@@ -390,3 +390,17 @@ body.dark .pw div.c1 .discount-badge {
     background: #d9473a;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
+
+body.dark.admin.products.index td.status .online-period-status-planned {
+    color: #90caf9;
+}
+body.dark.admin.products.index td.status .online-period-status-online_until {
+    color: #a5d6a7;
+}
+body.dark.admin.products.index td.status .online-period-status-expired,
+body.dark.admin.products.index td.status .online-period-product-offline {
+    color: #ef9a9a;
+}
+body.dark #modal-product-online-period-edit input[type="datetime-local"] {
+    color-scheme: dark;
+}

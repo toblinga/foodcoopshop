@@ -1526,3 +1526,41 @@ span.order-detail-discount {
 #products td.discount small {
     white-space: nowrap;
 }
+
+/* Online-Zeitraum (online von / online bis) in der Spalte Status */
+body.products.index td.status {
+    min-width: 49px;
+    width: auto;
+}
+body.products.index td.status a.product-online-period-edit-button {
+    margin-top: 3px;
+}
+body.products.index td.status .online-period-info {
+    display: block;
+    margin: 3px auto 0 auto;
+    max-width: 120px;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
+}
+body.products.index td.status .online-period-status-planned {
+    color: #1565c0;
+}
+body.products.index td.status .online-period-status-online_until {
+    color: #2e7d32;
+}
+body.products.index td.status .online-period-status-expired,
+body.products.index td.status .online-period-product-offline {
+    color: #b71c1c;
+}
+#modal-product-online-period-edit .online-period-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+#modal-product-online-period-edit .online-period-fields input {
+    max-width: 100%;
+}
+#modal-product-online-period-edit .online-period-dialog-info {
+    margin-top: 8px;
+}

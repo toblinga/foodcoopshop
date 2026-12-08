@@ -8,6 +8,7 @@ Nothing here has been sent to the original project. Single features can be offer
 
 * [What is different from the original](#what-is-different-from-the-original)
 * [REST API](#rest-api)
+* [Online period of products](#online-period-of-products)
 * [Settings](#settings)
 * [Cronjobs](#cronjobs)
 * [High-resolution images](#high-resolution-images)
@@ -35,6 +36,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Mail route | All mails go through Amazon SES (recommended, `FCS_MAIL_TRANSPORT = ses`, region eu-north-1), own SMTP or a relay, with a per-minute limit. Bounce and complaint notifications are received at `/ses/events` via SNS. |
 | Mail log | Every mail the shop sends is logged with content and status (queued, sent, failed, attempts, SMTP answer, SES message ID) on the super admin page `/admin/mail-logs` (homepage administration → mail log). SES delivery, bounce, complaint, reject and delay events are shown per mail. Passwords and reset/activation links are masked. Entries expire after a configurable time (default 72 hours). |
 | Redirects | Old addresses are redirected (table `fcs_redirects`, data from `config/redirects/*.csv`), only for paths that would otherwise be a 404. |
+| Online period of products | Products can be online for a period only ("online from" / "online until", date and time, both optional). Outside of the period they are hidden and cannot be ordered. "Only next order day" sets "online until" to the order deadline of the next pickup day. A cronjob puts expired products offline. Details: [Online period of products](#online-period-of-products). |
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | High-resolution images | Product, blog, manufacturer and category images keep the upload as a protected original and get a width ladder (200 to 2400 px, each also as WebP), delivered with `<picture>`/`srcset`/`sizes`. Details: [High-resolution images](#high-resolution-images). |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
@@ -79,7 +81,8 @@ Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, li
 | `GET /me` | any token | user, permissions, token expiry |
 | `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today) |
 | `GET /products/{id}` | `api.products.read` | one product |
-| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available |
+| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, online period (see below) |
+| `GET /products/{id}/next-order-day` | `api.products.read` | next pickup day of the product, its last order day and the `online_to` that `online_next_order_day` would set |
 | `PATCH /products/{id}/attributes/{attributeId}` | `api.products.write` | same for a variant |
 | `GET /manufacturers`, `GET /manufacturers/{id}` | `api.manufacturers.read` | read |
 | `POST /manufacturers`, `PATCH /manufacturers/{id}` | `api.manufacturers.write` | create / change, same rules as the admin form |
@@ -124,6 +127,23 @@ but the pickup day is chosen by the caller, so no second step "change pickup day
 `pickup_day` must not be in the past. The call is refused (409) while customers select the pickup day themselves.
 A real call may carry `expected_total` (the total from the preview); if the total changed meanwhile, the call is refused with 409.
 
+#### Online period of a product
+
+```
+PATCH /api/v1/products/1428
+{"online_next_order_day": true}
+
+PATCH /api/v1/products/1428
+{"online_from": "2026-12-08T08:00:00+01:00", "online_to": "2026-12-09T23:59:59+01:00"}
+```
+
+`GET /products` and `GET /products/{id}` return `online_from`, `online_to` (ISO 8601 or `null`) and `online_status`
+(`none`, `planned`, `online_until`, `started`, `expired`). `online_from` / `online_to` accept ISO 8601 (with time zone),
+`2026-12-09 18:00`, `2026-12-09T18:00` or a date (`online_to` then means 23:59:59). `null` removes a value.
+`online_next_order_day: true` sets `online_to` to the order deadline of the next pickup day (see below) and removes `online_from`;
+it cannot be combined with the two fields. A period puts the product online (`active` becomes 1); `active: 0` together with a period is refused (422),
+as are a past `online_to` and `online_to` before `online_from`. `dry_run` and the action log work as for the other fields.
+
 #### Move pickup day
 
 ```
@@ -132,6 +152,30 @@ PATCH /api/v1/orders?dry_run=1
 ```
 
 Same effects as "change pickup day" in the admin order list. The optional `order_detail_ids` pin exactly the previewed rows.
+
+## Online period of products
+
+Admin area → Products: clock button in the column *Status* (one product) or *Actions… → Online period for selected products*.
+Manufacturers can use it for their own products (same rights as switching a product online/offline). The dialog has
+*online from*, *online until*, the button *Only next order day* and *Remove period*.
+
+* **Visibility**: a product is shown and can be ordered when `active = 1` **and** `online_from <= now <= online_to` (empty = open).
+  This is a condition of the catalog query (`CatalogService::addDefaultConditions`), so it applies to the shop, search, categories,
+  manufacturers, new products, start page, product page, instant orders, self-service and API orders. The catalog cache key contains the
+  last passed limit, so the cache is renewed exactly when a period starts or ends.
+* **Cart**: a product in the cart whose period is over is treated like a deactivated product: adding it is refused, finishing the order shows
+  "… ist leider nicht mehr aktiviert …" and the product has to be removed from the cart.
+* **Online from in the future**: saving a period sets `active = 1`. Until *online from* the product is *planned* (hidden, list shows "geplant ab …").
+  This keeps a single switch for the admin and needs no job to put the product online on time.
+* **Cronjob** `DeactivateExpiredProducts` (FCS cronjob, daily from 00:05, created and activated by a migration): products whose *online until* is over
+  get `active = 0`, both fields are cleared and an action log entry is written per product (`product_online_period_expired`).
+  A reached *online from* is cleared. The cronjob only tidies up the admin view; visibility does not depend on it.
+* **Only next order day**: *online until* = last order day 23:59:59 of the next pickup day of the product, as shown in the shop: delivery rhythm,
+  own send day of the order list, pickup day exceptions (e.g. Christmas, earlier deadline wins), and "individual date" (order possible until).
+  Pickup days with a delivery break of the manufacturer or a global delivery break are skipped. Not available when members select the pickup day.
+* **Individual date** (Sammelbestellung): the order deadline "order possible until" stays the deciding date for ordering. The online period is an
+  additional, independent limit (both must allow the order). "Only next order day" gives the same date as "order possible until".
+* Duplicated products do not take over the period.
 
 ## Settings
 
@@ -163,6 +207,7 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 * **Newsletter scheduled sending**: `bin/cake newsletter send_due` every 5 minutes (starts campaigns whose planned time has come).
 * **Newsletter housekeeping**: `bin/cake newsletter purge_pending` once a day (deletes unconfirmed sign-ups whose link has expired).
 * **Queue worker**: e-mails (also the confirmation of API orders) are sent by the queue, so the worker must run as in the original.
+* **Deactivate products with an expired online period** (`DeactivateExpiredProducts`, FCS cronjob, daily from 00:05, created and activated by a migration): see [Online period of products](#online-period-of-products).
 * **Clean up mail log** (`CleanupMailLogs`, FCS cronjob, daily from 03:40, created and activated by a migration): deletes expired mail log entries and expired SES events (see the two retention settings). It runs through the FCS cronjob system like the database backup, so no extra server cron entry is needed. Expired entries are also deleted while mails are sent and when the mail log or feedback page is opened.
 
 ## Newsletter and mail route
@@ -235,4 +280,4 @@ Storage, roughly: for the 1127 product and 76 blog images of the test data (old 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.

@@ -7,6 +7,7 @@ use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use App\Services\CatalogService;
 use App\Services\OrderCustomerService;
+use App\Services\ProductOnlinePeriodService;
 use Cake\Routing\Router;
 use Cake\Cache\Cache;
 use App\Model\Entity\Cart;
@@ -67,6 +68,7 @@ class FrontendController extends AppController
         $cacheKey = join('_', [
             'categoriesForMenu',
             'date-' . date('Y-m-d'),
+            'op-' . ProductOnlinePeriodService::getCatalogCacheKeyPart(),
             'isLoggedIn-' . ((int) ($this->identity !== null)),
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),

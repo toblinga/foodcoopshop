@@ -6268,3 +6268,111 @@ msgstr "Special offer: {0}"
 
 msgid "Discount_badge_order_detail_{0}_original_{1}"
 msgstr "Discount {0}, price without discount: {1}"
+
+msgid "API_log_field_online_from"
+msgstr "online from"
+
+msgid "API_log_field_online_to"
+msgstr "online until"
+
+msgid "Action_Log_Product_online_period_changed"
+msgstr "Product: online period set"
+
+msgid "Action_Log_Product_online_period_removed"
+msgstr "Product: online period removed"
+
+msgid "Action_Log_Product_online_period_expired"
+msgstr "Product: online period ended"
+
+msgid "DeactivateExpiredProductsCronjob"
+msgstr "Deactivate products with an expired online period"
+
+msgid "Edit_online_period"
+msgstr "Online period"
+
+msgid "Edit_online_period_for_selected_products"
+msgstr "Online period for selected products"
+
+msgid "Next_order_day_not_available_when_customers_select_the_pickup_day."
+msgstr "\"Only next order day\" is not possible when members select the pickup day themselves."
+
+msgid "No_next_order_day_found_for_product_{0}."
+msgstr "No next order day was found for the product {0} (delivery break or order deadline passed)."
+
+msgid "Online_from"
+msgstr "Online from"
+
+msgid "Online_until"
+msgstr "Online until"
+
+msgid "Online_from_{0}"
+msgstr "online from {0}"
+
+msgid "Online_until_{0}"
+msgstr "online until {0}"
+
+msgid "Online_from_{0}_until_{1}"
+msgstr "online from {0} until {1}"
+
+msgid "Online_only_for_the_next_order_day"
+msgstr "Only next order day"
+
+msgid "Online_only_for_the_next_order_day_info_text"
+msgstr "Puts the product online and sets \"online until\" to the order deadline of the next pickup day (delivery rhythm, pickup day exceptions and delivery breaks are respected, for several products each one on its own)."
+
+msgid "Online_period_dialog_info_text"
+msgstr "Both fields are optional. Outside of the period the product is neither visible nor orderable in the shop. Saving puts the product online; if \"online from\" is in the future, it is planned until then. After \"online until\" the product is deactivated automatically during the night."
+
+msgid "Online_period_date_{0}_is_not_valid."
+msgstr "The date {0} is not valid."
+
+msgid "Online_period_no_products_selected."
+msgstr "No (valid) products were selected."
+
+msgid "Online_period_product_is_offline"
+msgstr "product is deactivated"
+
+msgid "Online_period_status_planned_from_{0}"
+msgstr "planned from {0}"
+
+msgid "Online_period_status_online_until_{0}"
+msgstr "online until {0}"
+
+msgid "Online_period_status_expired_{0}"
+msgstr "expired {0}"
+
+msgid "Online_period_until_short_{0}"
+msgstr "until {0}"
+
+msgid "Online_period_{0}_products_deactivated_{1}_started"
+msgstr "Online period: {0} product(s) deactivated, {1} product(s) started."
+
+msgid "Online_until_needs_to_be_after_online_from."
+msgstr "\"Online until\" needs to be after \"online from\"."
+
+msgid "Online_until_needs_to_be_in_the_future."
+msgstr "\"Online until\" needs to be in the future."
+
+msgid "Please_enter_online_from_or_online_until."
+msgstr "Please enter \"online from\" or \"online until\"."
+
+msgid "Remove_online_period"
+msgstr "Remove period"
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_ended_at_{2}."
+msgstr "The online period of the product {0} from manufacturer {1} ended on {2}."
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_was_removed."
+msgstr "The online period of the product {0} from manufacturer {1} was removed."
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_was_set:_{2}."
+msgstr "The online period of the product {0} from manufacturer {1} was set: {2}."
+
+msgid "The_product_was_already_deactivated."
+msgstr "The product was already deactivated."
+
+msgid "The_product_was_deactivated."
+msgstr "The product was deactivated."
+
+msgid "The_product_{0}_from_manufacturer_{1}_is_online_only_for_the_next_order_day:_pickup_day_{2},_online_until_{3}."
+msgstr "The product {0} from manufacturer {1} is online only for the next order day: pickup day {2}, online until {3}."

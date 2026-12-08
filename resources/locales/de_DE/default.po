@@ -6605,3 +6605,111 @@ msgstr "Aktion: {0}"
 
 msgid "Discount_badge_order_detail_{0}_original_{1}"
 msgstr "Aktion {0}, Preis ohne Aktion: {1}"
+
+msgid "API_log_field_online_from"
+msgstr "online von"
+
+msgid "API_log_field_online_to"
+msgstr "online bis"
+
+msgid "Action_Log_Product_online_period_changed"
+msgstr "Produkt: Online-Zeitraum gesetzt"
+
+msgid "Action_Log_Product_online_period_removed"
+msgstr "Produkt: Online-Zeitraum entfernt"
+
+msgid "Action_Log_Product_online_period_expired"
+msgstr "Produkt: Online-Zeitraum abgelaufen"
+
+msgid "DeactivateExpiredProductsCronjob"
+msgstr "Produkte mit abgelaufenem Online-Zeitraum deaktivieren"
+
+msgid "Edit_online_period"
+msgstr "Online-Zeitraum"
+
+msgid "Edit_online_period_for_selected_products"
+msgstr "Online-Zeitraum für markierte Produkte"
+
+msgid "Next_order_day_not_available_when_customers_select_the_pickup_day."
+msgstr "„Nur nächster Bestelltag“ ist nicht möglich, wenn Mitglieder den Abholtag selbst wählen."
+
+msgid "No_next_order_day_found_for_product_{0}."
+msgstr "Für das Produkt {0} wurde kein nächster Bestelltag gefunden (Lieferpause oder Bestellschluss vorbei)."
+
+msgid "Online_from"
+msgstr "Online von"
+
+msgid "Online_until"
+msgstr "Online bis"
+
+msgid "Online_from_{0}"
+msgstr "online ab {0}"
+
+msgid "Online_until_{0}"
+msgstr "online bis {0}"
+
+msgid "Online_from_{0}_until_{1}"
+msgstr "online von {0} bis {1}"
+
+msgid "Online_only_for_the_next_order_day"
+msgstr "Nur nächster Bestelltag"
+
+msgid "Online_only_for_the_next_order_day_info_text"
+msgstr "Stellt das Produkt online und setzt „Online bis“ auf den Bestellschluss des nächsten Abholtags (Lieferrhythmus, Abholtag-Ausnahmen und Lieferpausen werden berücksichtigt, bei mehreren Produkten für jedes einzeln)."
+
+msgid "Online_period_dialog_info_text"
+msgstr "Beide Felder sind optional. Außerhalb des Zeitraums ist das Produkt im Shop nicht sichtbar und nicht bestellbar. Speichern stellt das Produkt online; liegt „Online von“ in der Zukunft, ist es bis dahin geplant. Nach „Online bis“ wird das Produkt in der Nacht automatisch deaktiviert."
+
+msgid "Online_period_date_{0}_is_not_valid."
+msgstr "Das Datum {0} ist nicht gültig."
+
+msgid "Online_period_no_products_selected."
+msgstr "Es wurden keine (gültigen) Produkte ausgewählt."
+
+msgid "Online_period_product_is_offline"
+msgstr "Produkt ist deaktiviert"
+
+msgid "Online_period_status_planned_from_{0}"
+msgstr "geplant ab {0}"
+
+msgid "Online_period_status_online_until_{0}"
+msgstr "online bis {0}"
+
+msgid "Online_period_status_expired_{0}"
+msgstr "abgelaufen {0}"
+
+msgid "Online_period_until_short_{0}"
+msgstr "bis {0}"
+
+msgid "Online_period_{0}_products_deactivated_{1}_started"
+msgstr "Online-Zeitraum: {0} Produkt(e) deaktiviert, bei {1} Produkt(en) hat der Zeitraum begonnen."
+
+msgid "Online_until_needs_to_be_after_online_from."
+msgstr "„Online bis“ muss nach „Online von“ liegen."
+
+msgid "Online_until_needs_to_be_in_the_future."
+msgstr "„Online bis“ muss in der Zukunft liegen."
+
+msgid "Please_enter_online_from_or_online_until."
+msgstr "Bitte „Online von“ oder „Online bis“ angeben."
+
+msgid "Remove_online_period"
+msgstr "Zeitraum entfernen"
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_ended_at_{2}."
+msgstr "Der Online-Zeitraum des Produktes {0} vom Hersteller {1} ist am {2} abgelaufen."
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_was_removed."
+msgstr "Der Online-Zeitraum des Produktes {0} vom Hersteller {1} wurde entfernt."
+
+msgid "The_online_period_of_product_{0}_from_manufacturer_{1}_was_set:_{2}."
+msgstr "Der Online-Zeitraum des Produktes {0} vom Hersteller {1} wurde gesetzt: {2}."
+
+msgid "The_product_was_already_deactivated."
+msgstr "Das Produkt war bereits deaktiviert."
+
+msgid "The_product_was_deactivated."
+msgstr "Das Produkt wurde deaktiviert."
+
+msgid "The_product_{0}_from_manufacturer_{1}_is_online_only_for_the_next_order_day:_pickup_day_{2},_online_until_{3}."
+msgstr "Das Produkt {0} vom Hersteller {1} ist nur für den nächsten Bestelltag online: Abholtag {2}, online bis {3}."

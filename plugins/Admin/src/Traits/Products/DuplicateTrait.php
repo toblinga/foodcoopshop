@@ -281,6 +281,9 @@ trait DuplicateTrait
         $product['discount_percent'] = null;
         $product['discount_from'] = null;
         $product['discount_to'] = null;
+        // Online-Zeitraum wird nicht mitkopiert
+        $product['online_from'] = null;
+        $product['online_to'] = null;
         return $product;
     }
 

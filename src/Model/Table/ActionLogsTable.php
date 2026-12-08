@@ -214,6 +214,24 @@ class ActionLogsTable extends AppTable
                     'manufacturer'
                 ]
             ],
+            'product_online_period_changed' => [
+                'name' => __('Action_Log_Product_online_period_changed'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
+            'product_online_period_removed' => [
+                'name' => __('Action_Log_Product_online_period_removed'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
+            'product_online_period_expired' => [
+                'name' => __('Action_Log_Product_online_period_expired'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
             'product_changed_via_api' => [
                 'name' => __('Action_Log_Product_changed_via_api'),
                 'access' => [

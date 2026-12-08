@@ -156,6 +156,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 686,
@@ -281,6 +283,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 674,
@@ -398,6 +402,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 680,
@@ -515,6 +521,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 708,
@@ -657,6 +665,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 713,
@@ -799,6 +809,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 714,
@@ -941,6 +953,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [
                 {
                     "id_product_attribute": 13,
@@ -1326,6 +1340,8 @@
             "discount_percent": null,
             "discount_from": null,
             "discount_to": null,
+            "online_from": null,
+            "online_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 318,

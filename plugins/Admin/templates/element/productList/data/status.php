@@ -54,6 +54,11 @@ echo '<td class="status">';
                 echo '<i class="fas fa-exclamation not-ok purchase-price-not-set-info-text" title="' . __('Purchase_price_not_set_and_therefore_never_active.') . '"></i>';
         }
 
+        // Online-Zeitraum (online von / online bis): Knopf und Anzeige geplant / online bis / abgelaufen
+        echo $this->element('productList/data/onlinePeriod', [
+            'product' => $product,
+        ]);
+
     }
 
 echo '</td>';
