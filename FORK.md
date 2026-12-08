@@ -30,6 +30,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Recipes | Recipe pages under `/rezepte/{slug}`. |
 | Blog categories and tags | Blog overview by category `…/kategorie/{slug}` and by tag `…/stichwort/{slug}` (the route names are translated). |
 | Category view | Products are shown as tiles by default. The cookie `fcsProductView=liste` switches to the list. |
+| Shop search | The search also finds products by the name of their variants (attributes). Each product is listed once; matches only by variant name come after matches in the product name. |
 | MariaDB | Migrations choose the collation per server, so the whole upgrade chain 3.5 → 4.3 also runs on MariaDB 10.11. |
 | Order list without customer info | Setting per manufacturer (`order_list_without_customer_info`, off by default): the manufacturer only receives the order list grouped by product with amount and product name. |
 | Newsletter | Own newsletter module: double opt-in sign-up, subscribers and suppression list (bounces, complaints), campaigns with block editor, templates, spam check, size check, test mail, scheduled sending, web view and unsubscribe link. Manual: [NEWSLETTER.md](NEWSLETTER.md). |
