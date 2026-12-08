@@ -5,6 +5,7 @@ namespace Admin\Controller;
 
 use App\Controller\Component\StringComponent;
 use Cake\Core\Configure;
+use App\Services\ImageMetadataService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -146,10 +147,21 @@ class ToolsController extends AdminAppController
         $filenameWithPath = Configure::read('app.tmpUploadImagesDir') . DS . $filename;
         $upload->moveTo(WWW_ROOT . $filenameWithPath);
 
+        // Metadaten (EXIF inkl. GPS, IPTC, XMP, Kommentare) entfernen, vorher Ausrichtung anwenden und nach sRGB umrechnen.
+        // Alle Bild-Uploads im Admin laufen ueber diese Zwischendatei (auch das geschuetzte Original).
+        ImageMetadataService::sanitizeFile(WWW_ROOT . $filenameWithPath);
+
         $manager = new ImageManager(new Driver());
-        $manager->decodePath(WWW_ROOT . $filenameWithPath)
-            ->scaleDown($maxWidth ?? $this->getMaxTmpUploadFileSize())
-            ->save(WWW_ROOT . $filenameWithPath, quality: 100);
+        $image = $manager->decodePath(WWW_ROOT . $filenameWithPath);
+        if ($maxWidth !== null) {
+            $image->scaleDown($maxWidth);
+        } else {
+            // hochaufloesende Bilder: das Original wird aus dieser Datei abgelegt, deshalb auf die laengste
+            // Kante begrenzen (app.responsiveImages.originalMaxEdge), mindestens auf die groesste *ImageSizes-Stufe
+            $maxEdge = max($this->getMaxTmpUploadFileSize(), (int) Configure::read('app.responsiveImages.originalMaxEdge'));
+            $image->scaleDown($maxEdge, $maxEdge);
+        }
+        $image->save(WWW_ROOT . $filenameWithPath, quality: 100);
 
         $this->set([
             'status' => 1,

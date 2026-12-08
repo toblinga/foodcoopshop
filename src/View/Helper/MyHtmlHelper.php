@@ -9,6 +9,7 @@ use Cake\View\View;
 use Cake\View\Helper\HtmlHelper;
 use App\Controller\Component\StringComponent;
 use App\Services\DeliveryRhythmService;
+use App\Services\ResponsiveImageService;
 use App\Services\OutputFilter\OutputFilterService;
 use App\Services\OrderCustomerService;
 use App\Model\Entity\Customer;
@@ -977,7 +978,7 @@ class MyHtmlHelper extends HtmlHelper
 
 
     /**
-     * @return array{productImageLargeSrc:string,productImageLargeExists:bool,productImageSrc:string}
+     * @return array{productImageLargeSrc:string,productImageLargeExists:bool,productImageSrc:string,srcsetData:array<string, mixed>}
      */
     public function getProductImageSrcWithManufacturerImageFallback(int $productImageId, int $manufacturerId): array
     {
@@ -994,12 +995,119 @@ class MyHtmlHelper extends HtmlHelper
             }
         }
 
+        // hochaufloesende Stufen der Quelle, die tatsaechlich angezeigt wird (Produkt oder Hersteller)
+        $srcsetData = [];
+        if (!str_contains($productImageSrc, 'de-default')) {
+            $srcsetData = str_contains($productImageSrc, '/manufacturers/')
+                ? $this->getResponsiveImageData(ResponsiveImageService::TYPE_MANUFACTURER, $manufacturerId)
+                : $this->getResponsiveImageData(ResponsiveImageService::TYPE_PRODUCT, $productImageId);
+        }
+
         $result = [
             'productImageLargeSrc' => $productImageLargeSrc,
             'productImageLargeExists' => $productImageLargeExists,
             'productImageSrc' => $productImageSrc,
+            'srcsetData' => $srcsetData,
         ];
 
+        return $result;
+    }
+
+    /**
+     * Hochaufloesende Stufen (srcset) eines Bildes, leeres Array wenn keine vorhanden sind.
+     *
+     * @return array<string, mixed>
+     */
+    public function getResponsiveImageData(string $type, int $id): array
+    {
+        if ($id <= 0) {
+            return [];
+        }
+        return (new ResponsiveImageService())->getSrcsetData($type, $id);
+    }
+
+    /**
+     * Stufen fuer ein Blog-Bild; hat der Beitrag kein eigenes Bild, die des Herstellers (wie getBlogPostImageSrc).
+     *
+     * @return array<string, mixed>
+     */
+    public function getBlogPostResponsiveImageData(BlogPost $blogPost): array
+    {
+        $data = $this->getResponsiveImageData(ResponsiveImageService::TYPE_BLOG_POST, (int) $blogPost->id_blog_post);
+        if (empty($data) && !empty($blogPost->id_manufacturer)) {
+            $legacy = $this->getImageFile($this->getBlogPostThumbsPath(), $blogPost->id_blog_post . '-home-default');
+            if (is_null($legacy) || !file_exists($this->getBlogPostThumbsPath() . DS . $legacy)) {
+                $data = $this->getResponsiveImageData(ResponsiveImageService::TYPE_MANUFACTURER, (int) $blogPost->id_manufacturer);
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Bild mit srcset: <picture> mit WebP-Quelle und Fallback-<img>, ohne Stufen ein einfaches <img> wie bisher.
+     *
+     * Optionen:
+     * - class: Klassen des <img>
+     * - alt
+     * - sizes: sizes-Angabe; 'auto' nur mit lazy = 'lazysizes' (Breite wird im Browser aus dem Layout bestimmt,
+     *   passt sich damit Liste/Kacheln/Handy an)
+     * - lazy: 'lazysizes' (data-src, Klasse lazyload), 'native' (loading="lazy") oder false
+     *
+     * @param array<string, mixed> $srcsetData Ergebnis von getResponsiveImageData()
+     * @param array{class?: string, alt?: string, sizes?: string, lazy?: string|false} $options
+     */
+    public function responsiveImage(string $src, array $srcsetData, array $options = []): string
+    {
+        $lazy = $options['lazy'] ?? false;
+        $classes = trim(($options['class'] ?? '') . ($lazy === 'lazysizes' ? ' lazyload' : ''));
+        $sizes = (string) ($options['sizes'] ?? '100vw');
+        if ($sizes == 'auto' && $lazy !== 'lazysizes') {
+            $sizes = '100vw';
+        }
+        $prefix = $lazy === 'lazysizes' ? 'data-' : '';
+
+        $imgAttributes = [];
+        if ($classes !== '') {
+            $imgAttributes[] = 'class="' . h($classes) . '"';
+        }
+        $imgAttributes[] = $prefix . 'src="' . h($src) . '"';
+        if (!empty($srcsetData['srcset'])) {
+            $imgAttributes[] = $prefix . 'srcset="' . h($srcsetData['srcset']) . '"';
+            // lazysizes: sizes="auto" wird beim Laden aus der echten Breite gesetzt
+            $imgAttributes[] = ($sizes == 'auto' ? 'data-' : '') . 'sizes="' . h($sizes) . '"';
+        }
+        $imgAttributes[] = 'alt="' . h((string) ($options['alt'] ?? '')) . '"';
+        if ($lazy === 'native') {
+            $imgAttributes[] = 'loading="lazy"';
+        }
+        $img = '<img ' . join(' ', $imgAttributes) . ' />';
+
+        if (empty($srcsetData['srcset'])) {
+            return $img;
+        }
+
+        $source = '';
+        if (!empty($srcsetData['webpSrcset'])) {
+            $source = '<source type="image/webp" ' . $prefix . 'srcset="' . h($srcsetData['webpSrcset']) . '"'
+                . ($sizes == 'auto' ? '' : ' sizes="' . h($sizes) . '"') . ' />';
+        }
+        return '<picture class="responsive-picture">' . $source . $img . '</picture>';
+    }
+
+    /**
+     * Zusatz-Attribute fuer die Lightbox (data-modal-image bleibt die bisherige grosse Datei).
+     *
+     * @param array<string, mixed> $srcsetData
+     */
+    public function getModalImageSrcsetAttributes(array $srcsetData): string
+    {
+        if (empty($srcsetData['srcset'])) {
+            return '';
+        }
+        $result = ' data-modal-srcset="' . h($srcsetData['srcset']) . '"';
+        if (!empty($srcsetData['webpSrcset'])) {
+            $result .= ' data-modal-webp-srcset="' . h($srcsetData['webpSrcset']) . '"';
+        }
         return $result;
     }
 

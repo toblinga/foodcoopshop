@@ -40,11 +40,16 @@ echo '<div class="manufacturers-wrapper">';
 
             echo '<div class="c1">';
                 $srcLargeImage = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'large');
+                $manufacturerSrcsetData = $this->Html->getResponsiveImageData(\App\Services\ResponsiveImageService::TYPE_MANUFACTURER, (int) $manufacturer->id_manufacturer);
                 $largeImageExists = $this->Html->largeImageExists($srcLargeImage);
                 if ($largeImageExists) {
-                    echo '<a class="open-with-modal" href="javascript:void(0);" data-modal-title="' . h($manufacturer->name) . '" data-modal-image="'.$srcLargeImage.'">';
+                    echo '<a class="open-with-modal" href="javascript:void(0);" data-modal-title="' . h($manufacturer->name) . '" data-modal-image="'.$srcLargeImage.'"' . $this->Html->getModalImageSrcsetAttributes($manufacturerSrcsetData) . '>';
                 }
-                echo '<img class="lazyload" data-src="' . $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium'). '" />';
+                echo $this->Html->responsiveImage($this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium'), $manufacturerSrcsetData, [
+                    'lazy' => 'lazysizes',
+                    'sizes' => 'auto',
+                    'alt' => strip_tags((string) $manufacturer->name),
+                ]);
                 if ($largeImageExists) {
                     echo '</a>';
                 }

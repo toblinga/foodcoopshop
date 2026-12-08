@@ -15,6 +15,7 @@ namespace Api\Controller;
 
 use App\Model\Entity\Product;
 use App\Services\ProductQuantityService;
+use App\Services\ResponsiveImageService;
 use Cake\Core\Configure;
 use App\Model\Table\CustomerPermissionsTable as P;
 use Cake\Http\Response;
@@ -310,7 +311,7 @@ class ProductsController extends ApiAppController
     {
         return $this->getTableLocator()->get('Products')->find()
             ->contain([
-                'Manufacturers', 'Taxes', 'StockAvailables', 'DepositProducts', 'UnitProducts',
+                'Manufacturers', 'Taxes', 'StockAvailables', 'DepositProducts', 'UnitProducts', 'Images',
                 'ProductAttributes' => [
                     'StockAvailables', 'DepositProductAttributes', 'UnitProductAttributes',
                     'ProductAttributeCombinations.Attributes',
@@ -439,7 +440,51 @@ class ProductsController extends ApiAppController
             'always_available' => (bool) ($p->stock_available->always_available ?? false),
             'price_per_unit' => $unit($p->unit_product ?? null),
             'modified' => $p->modified?->toIso8601String(),
+            'image' => $this->imageToArray($p),
             'attributes' => $attributes,
         ];
+    }
+
+    /**
+     * Produktbild: bisherige Groessen (home 150, large 358, thickbox 800) und die hochaufloesenden Stufen
+     * mit srcset. Absolute URLs, null ohne Bild.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function imageToArray(Product $p): ?array
+    {
+        if (empty($p->image) || empty($p->image->id_image)) {
+            return null;
+        }
+        $imageId = (int) $p->image->id_image;
+        $htmlHelper = Configure::read('app.htmlHelper');
+        $baseUrl = rtrim((string) Configure::read('App.fullBaseUrl'), '/');
+        $absolute = fn (string $url): string => $baseUrl . $url;
+
+        $thickbox = $htmlHelper->getProductImageSrc($imageId, 'thickbox');
+        if (!$htmlHelper->largeImageExists($thickbox)) {
+            return null;
+        }
+        $result = [
+            'id' => $imageId,
+            'home' => $absolute($htmlHelper->getProductImageSrc($imageId, 'home')),
+            'large' => $absolute($htmlHelper->getProductImageSrc($imageId, 'large')),
+            'thickbox' => $absolute($thickbox),
+            'srcset' => null,
+            'webp_srcset' => null,
+            'variants' => [],
+        ];
+        $data = $htmlHelper->getResponsiveImageData(ResponsiveImageService::TYPE_PRODUCT, $imageId);
+        if (!empty($data)) {
+            $prefixAll = fn (string $srcset): string => join(', ', array_map(fn ($entry) => $baseUrl . $entry, explode(', ', $srcset)));
+            $result['srcset'] = $prefixAll($data['srcset']);
+            $result['webp_srcset'] = $data['webpSrcset'] !== '' ? $prefixAll($data['webpSrcset']) : null;
+            $result['variants'] = array_map(fn ($variant) => [
+                'width' => $variant['width'],
+                'src' => $absolute($variant['src']),
+                'webp' => $variant['webp'] !== null ? $absolute($variant['webp']) : null,
+            ], $data['variants']);
+        }
+        return $result;
     }
 }

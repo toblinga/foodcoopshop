@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Controller;
 
 use Cake\Core\Configure;
+use App\Services\ResponsiveImageService;
 use Cake\Http\Exception\NotFoundException;
 use Admin\Traits\UploadTrait;
 use App\Services\SanitizeService;
@@ -206,16 +207,16 @@ class BlogPostsController extends AdminAppController
             }
 
             if (!empty($this->getRequest()->getData('BlogPosts.tmp_image'))) {
-                $this->saveUploadedImage($blogPost->id_blog_post, $this->getRequest()->getData('BlogPosts.tmp_image'), Configure::read('app.htmlHelper')->getBlogPostThumbsPath(), Configure::read('app.blogPostImageSizes'));
+                $this->saveUploadedImage($blogPost->id_blog_post, $this->getRequest()->getData('BlogPosts.tmp_image'), Configure::read('app.htmlHelper')->getBlogPostThumbsPath(), Configure::read('app.blogPostImageSizes'), responsiveType: ResponsiveImageService::TYPE_BLOG_POST);
             }
 
             if (!empty($this->getRequest()->getData('BlogPosts.delete_image'))) {
-                $this->deleteUploadedImage($blogPost->id_blog_post, Configure::read('app.htmlHelper')->getBlogPostThumbsPath());
+                $this->deleteUploadedImage($blogPost->id_blog_post, Configure::read('app.htmlHelper')->getBlogPostThumbsPath(), ResponsiveImageService::TYPE_BLOG_POST);
             }
 
             $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
             if (!empty($this->getRequest()->getData('BlogPosts.delete_blog_post'))) {
-                $this->deleteUploadedImage($blogPost->id_blog_post, Configure::read('app.htmlHelper')->getBlogPostThumbsPath());
+                $this->deleteUploadedImage($blogPost->id_blog_post, Configure::read('app.htmlHelper')->getBlogPostThumbsPath(), ResponsiveImageService::TYPE_BLOG_POST);
                 $blogPost = $blogPostsTable->patchEntity($blogPost, ['active' => APP_DEL]);
                 $blogPostsTable->save($blogPost);
                 $messageSuffix = __('deleted_admin');

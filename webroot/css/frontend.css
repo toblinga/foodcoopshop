@@ -619,6 +619,10 @@ a[disabled] {
     max-width: 150px;
     height: auto;
 }
+/* hochaufloesende Bilder: <picture> ohne eigene Box, das <img> bleibt fuer das Layout wie bisher direkt im Elternelement */
+picture.responsive-picture {
+    display: contents;
+}
 .pw .heading {
     width: 100%;
     float: left;

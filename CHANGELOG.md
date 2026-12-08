@@ -20,6 +20,15 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Mobiles Menü: „Shop“ steht direkt unter „Home“. Die volle Shop-Auswahl (Kategorien, Hersteller, Filter) gibt es nur auf Shop-Seiten, sonst steht nur der Punkt „Shop“ da.
 - Schneeeffekt für die Winterzeit: einschaltbar in den Einstellungen mit Zeitraum (von/bis). Während des Zeitraums ist der Hintergrund etwas dunkler.
 
+### Bilder
+- Bilder von Produkten, Blog-Beiträgen und Rezepten, Herstellern und Kategorien werden hochauflösend ausgeliefert: Beim Upload bleibt das Original geschützt erhalten (außerhalb des Webroots in `files_private/image-originals`, längste Kante höchstens 4000 px), daraus entstehen Stufen mit 200, 400, 800, 1200, 1600 und 2400 px Breite, jeweils zusätzlich als WebP. Es wird nie hochskaliert. Breiten und Qualität sind in `app.responsiveImages` einstellbar. Die bisherigen Bildgrößen bleiben unverändert.
+- Produktliste, Kacheln, Produktseite, Lightbox, „Produkte der Woche“, Blog- und Rezeptraster, Blog-Detailseite, Hersteller und Kategorien laden über `<picture>`/`srcset`/`sizes` nur die passende Größe (am Handy kleine, auf Retina-Bildschirmen und in der Lightbox größere Dateien). Lazy Loading bleibt.
+- Neuer Befehl `bin/cake images_regenerate` zum Nachgenerieren für vorhandene Bilder (ohne `--execute` nur Trockenlauf). Alte Bilder ohne Original werden aus der größten vorhandenen Datei erzeugt, bei Produkten also höchstens 800 px; schärfer werden sie erst mit einem neuen Upload.
+- Beim Löschen eines Bildes werden alle Größen und das Original entfernt. Die Zeichnungen der Startseiten-Blöcke (`<id>-block.svg`) werden beim Ändern oder Löschen des Blockbilds nicht mehr mitgelöscht.
+- REST-API: Produkte enthalten jetzt `image` mit den bisherigen Größen, `srcset`, `webp_srcset` und der Liste der Stufen.
+- Beim Hochladen werden aus allen Bildern die Metadaten entfernt (EXIF inkl. GPS-Position, IPTC, XMP, Kommentare): Produkte, Blog, Hersteller, Kategorien, Mitgliederfotos, Seiten, Startseiten-Blöcke, Übernahme über das Network-Plugin, Newsletter-Editor und Dateimanager in den Editoren, ebenso das geschützte Original. Vorher wird die EXIF-Drehung angewendet (kein Bild steht schief) und ein eingebettetes Farbprofil wie Adobe RGB nach sRGB umgerechnet, damit die Farben nicht blasser werden.
+- `bin/cake images_regenerate --clean-public` bzw. `--clean-originals` entfernt die Metadaten aus bereits vorhandenen Bildern bzw. Originalen (ohne `--execute` nur Trockenlauf); `--force` bereinigt die öffentlichen Bilder mit.
+
 ### Blog und Rezepte
 - Blog-Beiträge können mehreren Herstellern und Produkten zugeordnet werden (Eingabe als Chips mit Live-Suche). Wird ein Produkt gewählt, gilt der Beitrag automatisch auch für dessen Hersteller.
 - Blog-Kategorien wie auf lieblingsspeis.at, mehrere Kategorien pro Beitrag, Anzeige mit Symbolen auf Teaser und Detailseite. Eigene Kategorie-Seiten mit den neuesten Beiträgen zuerst.

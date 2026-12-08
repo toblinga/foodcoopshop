@@ -67,8 +67,13 @@ if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $identity !== null)
         $srcLargeImage = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'large');
         $largeImageExists = $this->Html->largeImageExists($srcLargeImage);
         if ($largeImageExists) {
-            echo '<a class="open-with-modal" href="javascript:void(0);" data-modal-title="' . h($manufacturer->name) . '" data-modal-image="'.$srcLargeImage.'">';
-            echo '<img class="manufacturer-logo" src="' . $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium'). '" />';
+            $manufacturerSrcsetData = $this->Html->getResponsiveImageData(\App\Services\ResponsiveImageService::TYPE_MANUFACTURER, (int) $manufacturer->id_manufacturer);
+            echo '<a class="open-with-modal" href="javascript:void(0);" data-modal-title="' . h($manufacturer->name) . '" data-modal-image="'.$srcLargeImage.'"' . $this->Html->getModalImageSrcsetAttributes($manufacturerSrcsetData) . '>';
+            echo $this->Html->responsiveImage($this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium'), $manufacturerSrcsetData, [
+                'class' => 'manufacturer-logo',
+                'sizes' => '200px',
+                'alt' => strip_tags((string) $manufacturer->name),
+            ]);
             echo '</a>';
         }
 

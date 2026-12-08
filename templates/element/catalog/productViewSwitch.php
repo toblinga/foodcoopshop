@@ -36,6 +36,10 @@ $isTileView = (bool) ($isTileView ?? false);
             switchEl.querySelectorAll('a[data-view]').forEach(function (other) {
                 other.classList.toggle('active', other === link);
             });
+            // Bildbreite hat sich geaendert: sizes der schon geladenen Bilder neu berechnen (srcset)
+            if (window.lazySizes && window.lazySizes.autoSizer) {
+                window.lazySizes.autoSizer.checkElems();
+            }
         });
     });
 })();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Traits\Manufacturers;
 
 use App\Services\SanitizeService;
+use App\Services\ResponsiveImageService;
 use App\Controller\Component\StringComponent;
 use App\Model\Entity\Manufacturer;
 use Cake\Http\Exception\BadRequestException;
@@ -153,11 +154,11 @@ trait AddEditTrait
             $customersTable->save($customerEntity);
 
             if (!empty($this->getRequest()->getData('Manufacturers.tmp_image'))) {
-                $this->saveUploadedImage($manufacturer->id_manufacturer, $this->getRequest()->getData('Manufacturers.tmp_image'), Configure::read('app.htmlHelper')->getManufacturerThumbsPath(), Configure::read('app.manufacturerImageSizes'));
+                $this->saveUploadedImage($manufacturer->id_manufacturer, $this->getRequest()->getData('Manufacturers.tmp_image'), Configure::read('app.htmlHelper')->getManufacturerThumbsPath(), Configure::read('app.manufacturerImageSizes'), responsiveType: ResponsiveImageService::TYPE_MANUFACTURER);
             }
 
             if (!empty($this->getRequest()->getData('Manufacturers.delete_image'))) {
-                $this->deleteUploadedImage($manufacturer->id_manufacturer, Configure::read('app.htmlHelper')->getManufacturerThumbsPath());
+                $this->deleteUploadedImage($manufacturer->id_manufacturer, Configure::read('app.htmlHelper')->getManufacturerThumbsPath(), ResponsiveImageService::TYPE_MANUFACTURER);
             }
 
             if (!empty($this->getRequest()->getData('Manufacturers.tmp_general_terms_and_conditions'))) {
