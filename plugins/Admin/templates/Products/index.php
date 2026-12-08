@@ -39,6 +39,7 @@ use Cake\Core\Configure;
             Configure::read('app.jsNamespace') . ".ModalProductTaxEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEditBulk.init();" .
+            Configure::read('app.jsNamespace') . ".ModalProductDiscountEdit.init();" .
             Configure::read('app.jsNamespace') . ".Upload.initImageUpload('#products .add-image-button', foodcoopshop.Upload.saveProductImage);" .
             Configure::read('app.jsNamespace') . ".ModalProductAttributeAdd.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductAttributeEdit.init();" .
@@ -234,6 +235,11 @@ use Cake\Core\Configure;
             echo '<th>' . $sortOrLabel('Taxes.rate', __('Tax_rate_admin')) . '</th>';
         }
         echo '<th class="center">' . $sortOrLabel('Products.created', __('New?')) . '</th>';
+        // Aktion (Rabatt in Prozent): nur Admins und Superadmins
+        $showDiscount = $identity->isSuperadmin() || $identity->isAdmin();
+        if ($showDiscount) {
+            echo '<th>' . __('Discount_column') . '</th>';
+        }
         if (Configure::read('app.isDepositEnabled') && $showSellingPriceAndDeposit) {
             echo '<th>'.__('Deposit').'</th>';
         }
@@ -308,6 +314,11 @@ use Cake\Core\Configure;
             'product' => $product
         ]);
 
+        echo $this->element('productList/data/discount', [
+            'product' => $product,
+            'showDiscount' => $showDiscount,
+        ]);
+
         if ($showSellingPriceAndDeposit) {
             echo $this->element('productList/data/deposit', [
                 'product' => $product
@@ -352,6 +363,10 @@ use Cake\Core\Configure;
 
     if (!$showSellingPriceTax) {
         $colspan--;
+    }
+
+    if ($showDiscount) {
+        $colspan++;
     }
 
     echo '<td colspan="'.$colspan.'"><b>' . $i . '</b> '.__('{0,plural,=1{record} other{records}}', $i).'</td>';

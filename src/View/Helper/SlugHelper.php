@@ -257,6 +257,11 @@ class SlugHelper extends Helper
         return '/' . __('route_new_products');
     }
 
+    public function getDiscountedProducts(): string
+    {
+        return '/' . __('route_discounted_products');
+    }
+
     public function getRandomProducts(): string
     {
         return '/' . __('route_random_products');

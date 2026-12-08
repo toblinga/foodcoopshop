@@ -49,6 +49,7 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.MailLogs',
         'app.Manufacturers',
         'app.OrderDetails',
+        'app.OrderDetailDiscounts',
         'app.OrderDetailFeedbacks',
         'app.OrderDetailPurchasePrices',
         'app.OrderDetailUnits',

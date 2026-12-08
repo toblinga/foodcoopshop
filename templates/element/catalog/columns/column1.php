@@ -44,3 +44,10 @@ if ($product->is_new) {
         echo '<i class="fas fa-star gold"></i> '.__('New');
     echo '</a>';
 }
+
+// Aktion: Rabatt als Overlay auf dem Produktbild (Kachel, Liste, Detail)
+if (!empty($product->discount)) {
+    echo '<span class="discount-badge" title="' . h(__('Discount_badge_title_{0}', [\App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent'])])) . '">';
+        echo \App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent']);
+    echo '</span>';
+}

@@ -5337,3 +5337,9 @@ msgstr "Списком"
 
 msgid "Tile_view"
 msgstr "Плитками"
+
+msgid "route_discounted_products"
+msgstr "aktsii"
+
+msgid "Discounted_products"
+msgstr "Акции"

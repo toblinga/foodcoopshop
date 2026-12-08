@@ -6175,3 +6175,96 @@ msgstr "SES feedback: retention in days"
 
 msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
 msgstr "How long bounces, complaints and rejects from Amazon SES are kept (newsletter → feedback, mail log). Entries for addresses that are still suppressed or undeliverable are kept until they are unsuppressed. Delivery notifications follow the mail log retention. Default 30, minimum 7, maximum 3650."
+
+msgid "Discounted_products"
+msgstr "Special offers"
+
+msgid "route_discounted_products"
+msgstr "special-offers"
+
+msgid "Discount_column"
+msgstr "Discount"
+
+msgid "Edit_discount"
+msgstr "Edit discount"
+
+msgid "Edit_discount_for_selected_products"
+msgstr "Discount for selected products"
+
+msgid "Discount_in_percent"
+msgstr "Discount in percent"
+
+msgid "Discount_from"
+msgstr "Valid from (optional)"
+
+msgid "Discount_to"
+msgstr "Valid until (optional)"
+
+msgid "Discount_dialog_info_text"
+msgstr "Without dates the discount is valid without time limit. From and until are inclusive. The discount applies to all variants and to the base price; the deposit is always charged in full. What counts is the time of the order."
+
+msgid "End_discount"
+msgstr "End discount"
+
+msgid "Discount_status_active"
+msgstr "Discount is active"
+
+msgid "Discount_status_planned"
+msgstr "Discount is planned"
+
+msgid "Discount_status_expired"
+msgstr "Discount has expired"
+
+msgid "Discount_from_short"
+msgstr "from"
+
+msgid "Discount_until_short"
+msgstr "until"
+
+msgid "The_discount_needs_to_be_between_{0}_and_{1}_percent."
+msgstr "The discount needs to be between {0} and {1} percent."
+
+msgid "The_discount_end_date_must_not_be_before_the_start_date."
+msgstr "The end of the discount must not be before its start."
+
+msgid "No_products_selected."
+msgstr "No products selected."
+
+msgid "The_date_{0}_is_not_valid."
+msgstr "The date {0} is not valid."
+
+msgid "The_discount_of_{0,plural,=1{1_product} other{#_products}}_was_ended:_{1}"
+msgstr "The discount of {0,plural,=1{one product} other{# products}} was ended: {1}"
+
+msgid "The_discount_{0}_was_set_for_{1,plural,=1{1_product} other{#_products}}:_{2}"
+msgstr "The discount {0} was set for {1,plural,=1{one product} other{# products}}: {2}"
+
+msgid "Discount_period_unlimited"
+msgstr "Period: no time limit."
+
+msgid "Discount_period_from_{0}_to_{1}"
+msgstr "Period: {0} to {1}."
+
+msgid "Discount_period_from_{0}"
+msgstr "Period: from {0}."
+
+msgid "Discount_period_until_{0}"
+msgstr "Period: until {0}."
+
+msgid "Action_Log_Product_discount_changed"
+msgstr "Product: discount set"
+
+msgid "Action_Log_Product_discount_ended"
+msgstr "Product: discount ended"
+
+msgid "The_discount_of_the_order_detail_was_removed."
+msgstr "The discount of the ordered product was removed, the entered price applies."
+
+msgid "Price_before_discount"
+msgstr "Price without discount"
+
+msgid "Discount_badge_title_{0}"
+msgstr "Special offer: {0}"
+
+msgid "Discount_badge_order_detail_{0}_original_{1}"
+msgstr "Discount {0}, price without discount: {1}"

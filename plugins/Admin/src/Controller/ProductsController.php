@@ -16,6 +16,7 @@ use Admin\Traits\Products\EditDepositTrait;
 use Admin\Traits\Products\EditIsStockProductTrait;
 use Admin\Traits\Products\EditNameTrait;
 use Admin\Traits\Products\EditNewStatusTrait;
+use Admin\Traits\Products\EditDiscountTrait;
 use Admin\Traits\Products\EditPriceTrait;
 use Admin\Traits\Products\EditProductAttributeTrait;
 use Admin\Traits\Products\EditPurchasePriceTrait;
@@ -58,6 +59,7 @@ class ProductsController extends AdminAppController
     use EditDepositTrait;
     use EditNameTrait;
     use EditNewStatusTrait;
+    use EditDiscountTrait;
     use EditIsStockProductTrait;
     use EditPriceTrait;
     use EditProductAttributeTrait;

@@ -10,6 +10,7 @@ use Cake\Core\Configure;
 use Cake\Validation\Validator;
 use App\Services\DeliveryRhythmService;
 use App\Services\OrderCustomerService;
+use App\Services\ProductDiscountService;
 use Authentication\IdentityInterface;
 use Cake\Routing\Router;
 use Cake\ORM\TableRegistry;
@@ -341,6 +342,53 @@ class CartsTable extends AppTable
     }
 
     /**
+     * Rabatt der Aktion auf Preis (netto, je Stück) und Grundpreis anwenden und die Werte ohne Rabatt zurückgeben.
+     * Pfand bleibt unverändert. Gibt null zurück, wenn keine Aktion gilt.
+     *
+     * @return array{discountPercent: float, originalPrice: float, originalPriceExcl: float, originalUnitPrice: float, originalPriceInclPerUnit: float|null}|null
+     */
+    private function applyDiscountToCartProduct(
+        CartProduct $cartProduct,
+        \Cake\Datasource\EntityInterface $priceEntity,
+        string $priceField,
+        UnitProduct|UnitProductAttribute|null $unitObject,
+        string|float|null $orderedQuantityInUnits,
+        ): ?array
+    {
+        $percent = ProductDiscountService::getPercentForCurrentCustomer($cartProduct->product);
+        if ($percent === null) {
+            return null;
+        }
+
+        $taxRate = $cartProduct->product->tax_rate;
+        $originalNetPrice = $priceEntity->get($priceField);
+        $originalPrices = $this->getPricesRespectingPricePerUnit(
+            $originalNetPrice,
+            $unitObject,
+            $cartProduct->amount,
+            $orderedQuantityInUnits,
+            0,
+            $taxRate,
+        );
+
+        $usesPricePerUnit = !empty($unitObject) && $unitObject->price_per_unit_enabled;
+        $originalPriceInclPerUnit = $usesPricePerUnit ? (float) $unitObject->price_incl_per_unit : null;
+
+        $priceEntity->set($priceField, ProductDiscountService::getDiscountedNetPrice($originalNetPrice, $taxRate, $percent));
+        if ($usesPricePerUnit) {
+            $unitObject->price_incl_per_unit = ProductDiscountService::applyToPricePerUnit($unitObject->price_incl_per_unit, $percent);
+        }
+
+        return [
+            'discountPercent' => $percent,
+            'originalPrice' => (float) $originalPrices['gross'],
+            'originalPriceExcl' => (float) $originalPrices['net'],
+            'originalUnitPrice' => (float) $originalPrices['gross_per_piece'],
+            'originalPriceInclPerUnit' => $originalPriceInclPerUnit,
+        ];
+    }
+
+    /**
      * @return array{
      *   net_per_piece: float|int|string|null,
      *   gross_per_piece: float,
@@ -466,6 +514,16 @@ class CartsTable extends AppTable
         }
         // END override shopping with purchase prices / zero prices
 
+        // START: Aktion (Rabatt in Prozent), maßgeblich ist der Zeitpunkt jetzt (= Bestellzeitpunkt)
+        $discountData = $this->applyDiscountToCartProduct(
+            $cartProduct,
+            $cartProduct->product,
+            'price',
+            $unitProduct,
+            $orderedQuantityInUnits,
+        );
+        // END: Aktion
+
         $prices = $this->getPricesRespectingPricePerUnit(
             $cartProduct->product->price,
             $unitProduct,
@@ -489,6 +547,9 @@ class CartsTable extends AppTable
             'pickupDay' => $cartProduct->pickup_day,
             'isStockProduct' => $cartProduct->product->is_stock_product
         ];
+        if ($discountData !== null) {
+            $productData += $discountData;
+        }
 
         $deposit = 0;
         if (Configure::read('app.isDepositEnabled') && !empty($cartProduct->product->deposit_product->deposit)) {
@@ -595,6 +656,17 @@ class CartsTable extends AppTable
         // END: override shopping with purchase prices / zero prices
 
         $orderedQuantityInUnits = isset($cartProduct->cart_product_unit) ? $cartProduct->cart_product_unit->ordered_quantity_in_units : null;
+
+        // START: Aktion (Rabatt in Prozent) des Produkts gilt auch für die Variante
+        $discountData = $this->applyDiscountToCartProduct(
+            $cartProduct,
+            $cartProduct->product_attribute,
+            'price',
+            $unitProductAttribute,
+            $orderedQuantityInUnits,
+        );
+        // END: Aktion
+
         $prices = $this->getPricesRespectingPricePerUnit(
             $cartProduct->product_attribute->price,
             $unitProductAttribute,
@@ -618,6 +690,9 @@ class CartsTable extends AppTable
             'pickupDay' => $cartProduct->pickup_day,
             'isStockProduct' => $cartProduct->product->is_stock_product
         ];
+        if ($discountData !== null) {
+            $productData += $discountData;
+        }
 
         $deposit = 0;
         if (Configure::read('app.isDepositEnabled')) {

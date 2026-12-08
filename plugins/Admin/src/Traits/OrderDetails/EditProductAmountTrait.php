@@ -68,6 +68,14 @@ trait EditProductAmountTrait
 
         $object = clone $oldOrderDetail; // $oldOrderDetail would be changed if passed to function
         $newOrderDetail = (new ChangeSellingPriceService())->changeOrderDetailPriceDepositTax($object, $productPrice, $productAmount);
+
+        // Aktion: Preis ohne Rabatt anteilig nachführen
+        $orderDetailDiscountsTable = $this->getTableLocator()->get('OrderDetailDiscounts');
+        $orderDetailDiscount = $orderDetailDiscountsTable->findByOrderDetailId($orderDetailId);
+        if ($orderDetailDiscount !== null) {
+            $orderDetailDiscountsTable->changeAmount($orderDetailDiscount, $oldOrderDetail->product_amount, $productAmount, $oldOrderDetail->tax_rate);
+        }
+
         $newQuantity = $this->increaseQuantityForProduct($newOrderDetail, $oldOrderDetail->product_amount);
 
         if (!empty($object->order_detail_unit)) {

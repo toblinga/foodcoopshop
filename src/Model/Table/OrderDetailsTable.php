@@ -69,6 +69,9 @@ class OrderDetailsTable extends AppTable
         $this->hasOne('OrderDetailPurchasePrices', [
             'foreignKey' => 'id_order_detail'
         ]);
+        $this->hasOne('OrderDetailDiscounts', [
+            'foreignKey' => 'id_order_detail'
+        ]);
         $this->belongsTo('CartProducts', [
             'foreignKey' => 'id_cart_product'
         ]);
@@ -536,6 +539,9 @@ class OrderDetailsTable extends AppTable
             $orderDetailPurchasePricesTable->delete($orderDetail->order_detail_purchase_price);
         }
 
+        $orderDetailDiscountsTable = TableRegistry::getTableLocator()->get('OrderDetailDiscounts');
+        $orderDetailDiscountsTable->deleteAll(['id_order_detail' => $orderDetail->id_order_detail]);
+
     }
 
     /**
@@ -984,6 +990,7 @@ class OrderDetailsTable extends AppTable
             'Products.Manufacturers.AddressManufacturers',
             'OrderDetailUnits',
             'OrderDetailFeedbacks',
+            'OrderDetailDiscounts',
         ];
 
         if (Configure::read('appDb.FCS_SAVE_STORAGE_LOCATION_FOR_PRODUCTS')) {

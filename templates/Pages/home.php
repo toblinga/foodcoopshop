@@ -205,7 +205,18 @@ if (!empty($newProducts)) {
                 }
                 $pricePrefix = '';
             }
-            echo '<div class="home-product-price">' . h($pricePrefix . $this->Number->formatAsCurrency($priceValue) . $priceSuffix) . '</div>';
+            // Aktion: Preis mit Rabatt, alter Preis durchgestrichen
+            $homeDiscount = $product->discount ?? null;
+            if (!empty($homeDiscount)) {
+                $discountedPriceValue = $priceSuffix != ''
+                    ? \App\Services\ProductDiscountService::applyToPricePerUnit($priceValue, (float) $homeDiscount['percent'])
+                    : \App\Services\ProductDiscountService::applyToGrossPrice($priceValue, (float) $homeDiscount['percent']);
+                echo '<div class="home-product-price">' . h($pricePrefix . $this->Number->formatAsCurrency($discountedPriceValue) . $priceSuffix)
+                    . ' <del class="price-before-discount">' . h($this->Number->formatAsCurrency($priceValue)) . '</del>'
+                    . ' <span class="discount-chip">' . h(\App\Services\ProductDiscountService::formatPercentLabel($homeDiscount['percent'])) . '</span></div>';
+            } else {
+                echo '<div class="home-product-price">' . h($pricePrefix . $this->Number->formatAsCurrency($priceValue) . $priceSuffix) . '</div>';
+            }
                 echo '</div>';
             echo '</div>';
         }

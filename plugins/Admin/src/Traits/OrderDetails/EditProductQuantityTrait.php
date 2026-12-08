@@ -91,6 +91,12 @@ trait EditProductQuantityTrait
         $newOrderDetail = $oldOrderDetail;
         if ($quantityWasChanged) {
             $newOrderDetail = (new ChangeSellingPriceService())->changeOrderDetailPriceDepositTax($object, $newProductPrice, $object->product_amount);
+            // Aktion: Preis ohne Rabatt aus dem Grundpreis ohne Rabatt nachführen
+            $orderDetailDiscountsTable = $this->getTableLocator()->get('OrderDetailDiscounts');
+            $orderDetailDiscount = $orderDetailDiscountsTable->findByOrderDetailId($orderDetailId);
+            if ($orderDetailDiscount !== null) {
+                $orderDetailDiscountsTable->changeQuantity($orderDetailDiscount, $oldOrderDetail->order_detail_unit->unit_amount, $productQuantity, $object->product_amount, $oldOrderDetail->tax_rate);
+            }
         }
         $this->changeOrderDetailQuantity($objectOrderDetailUnit, $productQuantity);
 

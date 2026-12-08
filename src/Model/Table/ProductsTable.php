@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Services\ProductDiscountService;
+
 use Cake\Core\Configure;
 use App\Services\FolderService;
 use App\Services\ResponsiveImageService;
@@ -305,6 +307,50 @@ class ProductsTable extends AppTable
         }
 
         return $success;
+    }
+
+    /**
+     * Aktion (Rabatt in Prozent) für mehrere Produkte setzen oder beenden ($percent = null).
+     * Zeitraum optional, jeweils einschließlich. Wirft eine \InvalidArgumentException mit übersetzter Meldung.
+     *
+     * @param list<int> $productIds
+     */
+    public function changeDiscount(array $productIds, ?float $percent, ?Date $from = null, ?Date $to = null): bool
+    {
+        if (empty($productIds)) {
+            throw new \InvalidArgumentException(__('No_products_selected.'));
+        }
+        foreach ($productIds as $productId) {
+            $ids = $this->getProductIdAndAttributeId($productId);
+            if ($ids['attributeId'] > 0) {
+                throw new \InvalidArgumentException('change discount is not allowed for product attributes');
+            }
+        }
+
+        if ($percent !== null) {
+            if ($percent < ProductDiscountService::MIN_PERCENT || $percent > ProductDiscountService::MAX_PERCENT) {
+                throw new \InvalidArgumentException(__('The_discount_needs_to_be_between_{0}_and_{1}_percent.', [
+                    Configure::read('app.numberHelper')->formatAsDecimal(ProductDiscountService::MIN_PERCENT),
+                    Configure::read('app.numberHelper')->formatAsDecimal(ProductDiscountService::MAX_PERCENT),
+                ]));
+            }
+            if ($from !== null && $to !== null && $from->greaterThan($to)) {
+                throw new \InvalidArgumentException(__('The_discount_end_date_must_not_be_before_the_start_date.'));
+            }
+        }
+
+        $products2save = [];
+        foreach ($productIds as $productId) {
+            $products2save[] = [
+                'id_product' => (int) $productId,
+                'discount_percent' => $percent === null ? null : round($percent, 2),
+                'discount_from' => $percent === null ? null : $from,
+                'discount_to' => $percent === null ? null : $to,
+            ];
+        }
+        $entities = $this->newEntities($products2save);
+        $result = $this->saveMany($entities);
+        return !empty($result);
     }
 
     /**
