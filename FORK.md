@@ -39,9 +39,42 @@ Nothing here has been sent to the original project. Single features can be offer
 | Online period of products | Products can be online for a period only ("online from" / "online until", date and time, both optional). Outside of the period they are hidden and cannot be ordered. "Only next order day" sets "online until" to the order deadline of the next pickup day. A cronjob puts expired products offline. Details: [Online period of products](#online-period-of-products). |
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | High-resolution images | Product, blog, manufacturer and category images keep the upload as a protected original and get a width ladder (200 to 2400 px, each also as WebP), delivered with `<picture>`/`srcset`/`sizes`. Details: [High-resolution images](#high-resolution-images). |
+| Earlier order deadline | Setting per manufacturer (`early_order_deadline_mode`) for products whose order list is sent earlier than usual (delivery rhythm → send order list weekday): between their own order deadline and the start of the next order round they are offered *as before* for the pickup day after next (default), are *hidden* or are *visible but not orderable* with the hint "Bestellschluss vorbei – wieder bestellbar ab Donnerstag, 10.12.". Details below. |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
 | Product discounts ("Aktionen") | Per product a discount in percent with optional period (from/to, each optional, day-granular, inclusive). Valid for all variants. No cronjob: the period is checked on every request, the order time counts. The catalog shows a "−x %" badge on the image and the old price struck through; the shop page `/aktionen` lists all products with a discount valid today, its menu item only appears if there is at least one. Deposit is never discounted. Members who buy at purchase price or zero price get no extra discount. Admins set and end discounts per product or for marked products (action log). Each order line with a discount gets a row in `fcs_order_detail_discounts` (percent and price without discount); the paid price stays in `fcs_order_detail` as before, so invoices and billing use it unchanged. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
+
+## Earlier order deadline
+
+FoodCoopShop has no deadline field of its own. A product gets an earlier deadline through its delivery rhythm: the
+weekday on which its order list is sent (`products.delivery_rhythm_send_order_list_weekday`). The last order day is the
+day before. Example (pickup Friday, order lists normally on Thursday): meat with order lists on Wednesday can be ordered
+until Tuesday 23:59, the other products until Wednesday 23:59; the next order round starts on Thursday 00:00. In that
+window FoodCoopShop offers the meat for the pickup day after next.
+
+The manufacturer setting **Products with an earlier order deadline** (admin: manufacturer → settings; manufacturers can
+change it for themselves like the delivery break) decides what happens in that window:
+
+| Value | Behavior |
+|---|---|
+| `next_pickup_day` (default) | as before: orderable for the pickup day after next |
+| `hide` | not shown in the shop (all product lists, search, categories, manufacturer page, new products, start page, product page gives 404), not addable to the cart, also not in instant orders and API orders |
+| `not_orderable` | shown like a product during a delivery break, button "Bestellschluss vorbei", hint "Bestellschluss vorbei – wieder bestellbar ab Donnerstag, 10.12." instead of the pickup day |
+
+* Nothing is switched offline in the database. The catalog query and the cart check the state per day (same rule as all
+  pickup days: deadline = end of the last order day), the catalog cache key contains the day, so the state changes
+  exactly at 00:00.
+* A product is "late" when its next pickup day (own order list weekday) is later than the pickup day it would get with
+  the default order list weekday. Pickup day exceptions (e.g. Christmas) are respected: if the exception closes the
+  round for all products, nothing is hidden. "Orderable again from" is the first day of the next round whose pickup
+  day is not a delivery break (manufacturer or global).
+* Not affected: products with "individual date" (they have their own fixed deadline and are already hidden afterwards),
+  stock products of manufacturers with stock management, shops where customers select the pickup day, self-service mode.
+* Cart: if the deadline is reached while the product is in the cart, ordering stops with "Der Bestellschluss für das
+  Produkt … ist vorbei. Es ist ab … wieder bestellbar. Bitte lösche das Produkt …" (same as other products that can no
+  longer be ordered).
+* There is no setting per product and no global switch: the earlier deadline itself is already set per product, and
+  products with the regular deadline are never affected.
 
 ## REST API
 
@@ -79,13 +112,13 @@ Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, li
 | Method and path | Permission | Description |
 |---|---|---|
 | `GET /me` | any token | user, permissions, token expiry |
-| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today) |
+| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today). Each product has `early_order_deadline`: `{mode, deadline_over, orderable, orderable_again_from}` |
 | `GET /products/{id}` | `api.products.read` | one product |
 | `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, online period (see below) |
 | `GET /products/{id}/next-order-day` | `api.products.read` | next pickup day of the product, its last order day and the `online_to` that `online_next_order_day` would set |
 | `PATCH /products/{id}/attributes/{attributeId}` | `api.products.write` | same for a variant |
 | `GET /manufacturers`, `GET /manufacturers/{id}` | `api.manufacturers.read` | read |
-| `POST /manufacturers`, `PATCH /manufacturers/{id}` | `api.manufacturers.write` | create / change, same rules as the admin form |
+| `POST /manufacturers`, `PATCH /manufacturers/{id}` | `api.manufacturers.write` | create / change, same rules as the admin form (incl. `early_order_deadline_mode`) |
 | `GET /customers`, `GET /customers/{id}` | `api.customers.read` | read; filters `active`, `modified_since` |
 | `PATCH /customers/{id}` | `api.customers.write` | change |
 | `GET /orders` | `api.orders.read` | order items; at least one filter is required: `pickup_day_from`, `pickup_day_to`, `product_id`, `customer_id`, `modified_since` |
@@ -280,4 +313,4 @@ Storage, roughly: for the 1127 product and 76 blog images of the test data (old 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. Earlier order deadline: `EarlyOrderDeadlineTest` (uses `DateTime::setTestNow()`, which `MyTimeHelper::getCurrentDay()` now follows). The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.

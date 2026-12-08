@@ -42,6 +42,12 @@ if ($hideButton) {
             $cartButtonLabel = __('Delivery_break') . '!';
         }
 
+        // früherer Bestellschluss, Modus "sichtbar, nicht bestellbar"
+        if (!empty($product->early_order_deadline_over)) {
+            $cartButtonIcon = 'fa-clock';
+            $cartButtonLabel = __('Early_order_deadline_over_button');
+        }
+
     }
     ?>
 

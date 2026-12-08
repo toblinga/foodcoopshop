@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 use App\Services\DeliveryRhythmService;
+use App\Services\EarlyOrderDeadlineService;
 use App\Services\PickupDayExceptionService;
 use Cake\Core\Configure;
 use App\Services\OrderCustomerService;
@@ -68,7 +69,16 @@ if ($isTile) {
     echo '<div class="t-pickup">';
 }
 
-if ($isTile && !Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY') && !OrderCustomerService::isOrderForDifferentCustomerMode() && !OrderCustomerService::isSelfServiceModeByUrl()) {
+// früherer Bestellschluss, Modus "sichtbar, nicht bestellbar": Hinweis statt Abholtag
+$earlyOrderDeadlineOver = !empty($product->early_order_deadline_over);
+if ($earlyOrderDeadlineOver) {
+    $earlyOrderDeadlineInfo = EarlyOrderDeadlineService::getInfoText($product->orderable_again_from ?? null);
+    if ($isTile) {
+        echo '<div class="t-pickup-line early-order-deadline-info">' . h($earlyOrderDeadlineInfo) . '</div>';
+    } else {
+        echo '<br /><span class="early-order-deadline-info">' . h($earlyOrderDeadlineInfo) . '</span>';
+    }
+} elseif ($isTile && !Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY') && !OrderCustomerService::isOrderForDifferentCustomerMode() && !OrderCustomerService::isSelfServiceModeByUrl()) {
     // Kachel: kurze Zeile "Abholung Fr 27.11." (ohne Jahr, ohne Rhythmus-Text), Chip bei spaeterer Periode
     $tileMovedPickupDayInfo = '';
     if ($product->delivery_rhythm_type != 'individual') {

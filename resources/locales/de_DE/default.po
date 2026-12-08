@@ -3015,6 +3015,39 @@ msgstr "Bestellliste ohne Kundeninfo"
 msgid "Order_list_without_customer_info?"
 msgstr "Bestellliste ohne Kundeninfo?"
 
+msgid "Early_order_deadline_mode"
+msgstr "Produkte mit früherem Bestellschluss"
+
+msgid "Early_order_deadline_mode_explanation"
+msgstr "Gilt für Produkte, deren Bestellliste früher verschickt wird als üblich (Lieferrhythmus des Produkts → Bestelllisten-Versand). Zwischen ihrem Bestellschluss und dem Beginn der nächsten Bestellrunde sind sie <b>wie bisher</b> für den übernächsten Abholtag bestellbar, werden <b>ausgeblendet</b> oder sind <b>sichtbar, aber nicht bestellbar</b> (mit Hinweis, ab wann sie wieder bestellbar sind). Lagerprodukte und Produkte mit individuellem Datum sind nicht betroffen."
+
+msgid "Early_order_deadline_mode_next_pickup_day"
+msgstr "wie bisher (übernächster Abholtag)"
+
+msgid "Early_order_deadline_mode_hide"
+msgstr "ausblenden"
+
+msgid "Early_order_deadline_mode_not_orderable"
+msgstr "sichtbar, nicht bestellbar"
+
+msgid "Early_order_deadline_over"
+msgstr "Bestellschluss vorbei"
+
+msgid "Early_order_deadline_over_orderable_again_from_{0}"
+msgstr "Bestellschluss vorbei – wieder bestellbar ab {0}"
+
+msgid "Early_order_deadline_over_button"
+msgstr "Bestellschluss vorbei"
+
+msgid "The_order_deadline_for_product_{0}_is_over."
+msgstr "Der Bestellschluss für das Produkt {0} ist vorbei."
+
+msgid "The_order_deadline_for_product_{0}_is_over._It_can_be_ordered_again_from_{1}."
+msgstr "Der Bestellschluss für das Produkt {0} ist vorbei. Es ist ab {1} wieder bestellbar."
+
+msgid "Please_select_a_valid_value."
+msgstr "Bitte wähle einen gültigen Wert aus."
+
 msgid "Order_lists"
 msgstr "Bestelllisten"
 

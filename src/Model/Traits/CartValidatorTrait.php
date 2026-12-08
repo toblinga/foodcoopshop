@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Model\Traits;
 
 use App\Model\Entity\Customer;
+use App\Services\EarlyOrderDeadlineService;
 use App\Services\OrderCustomerService;
 use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
@@ -136,6 +137,28 @@ trait CartValidatorTrait
             }
         }
         return $result;
+    }
+
+    /**
+     * früherer Bestellschluss: after the own order deadline of the product (until the next order round starts)
+     * products of manufacturers with mode "hide" or "not orderable" cannot be ordered
+     */
+    public function isEarlyOrderDeadlineNotOver(Product $product): bool|string
+    {
+        if (!EarlyOrderDeadlineService::isActiveInCurrentContext()) {
+            return true;
+        }
+        $state = (new EarlyOrderDeadlineService())->getState($product);
+        if ($state['orderable']) {
+            return true;
+        }
+        if ($state['orderable_again_from'] === null) {
+            return __('The_order_deadline_for_product_{0}_is_over.', ['<b>' . $product->name . '</b>']);
+        }
+        return __('The_order_deadline_for_product_{0}_is_over._It_can_be_ordered_again_from_{1}.', [
+            '<b>' . $product->name . '</b>',
+            EarlyOrderDeadlineService::formatDay($state['orderable_again_from']),
+        ]);
     }
 
     public function hasProductDeliveryRhythmTriggeredDeliveryBreak(string $nextDeliveryDay, string $productName): bool|string

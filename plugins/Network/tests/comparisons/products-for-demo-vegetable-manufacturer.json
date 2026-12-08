@@ -69,6 +69,7 @@
             "anonymize_customers": 0,
             "min_order_value": "0.00",
             "order_list_without_customer_info": 0,
+            "early_order_deadline_mode": "next_pickup_day",
             "customer": {
                 "id_customer": 88,
                 "id_default_group": 4,
@@ -209,7 +210,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": null,
             "tax": {
@@ -336,7 +338,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": null,
             "tax": {
@@ -455,7 +458,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": null,
             "tax": {
@@ -574,7 +578,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": {
                 "id": 4,
@@ -718,7 +723,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": {
                 "id": 8,
@@ -862,7 +868,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": {
                 "id": 9,
@@ -1133,7 +1140,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": null,
             "tax": {
@@ -1393,7 +1401,8 @@
                 "send_delivery_notes": 0,
                 "anonymize_customers": 0,
                 "min_order_value": "0.00",
-                "order_list_without_customer_info": 0
+                "order_list_without_customer_info": 0,
+                "early_order_deadline_mode": "next_pickup_day"
             },
             "unit_product": null,
             "tax": {

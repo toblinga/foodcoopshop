@@ -140,7 +140,7 @@ class MyTimeHelper extends TimeHelper
 
     public function getCurrentDateForDatabase(): string
     {
-        return date($this->getI18Format('DatabaseAlt'));
+        return date($this->getI18Format('DatabaseAlt'), $this->getCurrentDay());
     }
 
     public function getNthWeekdayBeforeWeekday(int $n, int $weekday): int
@@ -258,9 +258,12 @@ class MyTimeHelper extends TimeHelper
         return (int) date('N', $day);
     }
 
+    /**
+     * same as time(), but follows DateTime::setTestNow() (tests of pickup days and order deadlines)
+     */
     public function getCurrentDay(): int
     {
-        return time();
+        return DateTime::now()->getTimestamp();
     }
 
     /**

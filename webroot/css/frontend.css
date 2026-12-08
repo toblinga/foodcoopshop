@@ -2169,6 +2169,11 @@ body.has-page-banner #content {
     display: block;
     color: var(--warning-red);
 }
+/* früherer Bestellschluss, Modus "sichtbar, nicht bestellbar" */
+.early-order-deadline-info {
+    color: var(--warning-red);
+    font-weight: bold;
+}
 
 /* ---------- Kachelansicht fuer Produktlisten (Kategorie- und Suchseite) ----------
    Gleiches Markup wie die Listenansicht; die Kachel ordnet die Teile per CSS-Order neu.

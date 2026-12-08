@@ -2890,6 +2890,39 @@ msgstr "Order list without customer info"
 msgid "Order_list_without_customer_info?"
 msgstr "Order list without customer info?"
 
+msgid "Early_order_deadline_mode"
+msgstr "Products with an earlier order deadline"
+
+msgid "Early_order_deadline_mode_explanation"
+msgstr "Applies to products whose order list is sent earlier than usual (delivery rhythm of the product → sending of the order list). Between their order deadline and the start of the next order round they can be ordered <b>as before</b> for the pickup day after next, are <b>hidden</b> or are <b>visible but cannot be ordered</b> (with a hint from when they can be ordered again). Stock products and products with an individual date are not affected."
+
+msgid "Early_order_deadline_mode_next_pickup_day"
+msgstr "as before (pickup day after next)"
+
+msgid "Early_order_deadline_mode_hide"
+msgstr "hide"
+
+msgid "Early_order_deadline_mode_not_orderable"
+msgstr "visible, cannot be ordered"
+
+msgid "Early_order_deadline_over"
+msgstr "Order deadline over"
+
+msgid "Early_order_deadline_over_orderable_again_from_{0}"
+msgstr "Order deadline over – can be ordered again from {0}"
+
+msgid "Early_order_deadline_over_button"
+msgstr "Order deadline over"
+
+msgid "The_order_deadline_for_product_{0}_is_over."
+msgstr "The order deadline for the product {0} is over."
+
+msgid "The_order_deadline_for_product_{0}_is_over._It_can_be_ordered_again_from_{1}."
+msgstr "The order deadline for the product {0} is over. From {1} it can be ordered again."
+
+msgid "Please_select_a_valid_value."
+msgstr "Please select a valid value."
+
 msgid "Order_lists"
 msgstr "Order lists"
 

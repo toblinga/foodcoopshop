@@ -404,3 +404,7 @@ body.dark.admin.products.index td.status .online-period-product-offline {
 body.dark #modal-product-online-period-edit input[type="datetime-local"] {
     color-scheme: dark;
 }
+
+body.dark .early-order-deadline-info {
+    color: var(--warning-yellow);
+}
