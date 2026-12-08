@@ -102,8 +102,13 @@ $renderTable = function (array $rows, array $columns, ?int $limit) use ($formatD
 
     <?php
     $settingLink = fn(string $name): string => $view->Html->link(__('Mail_log_change_setting'), $view->Slug->getConfigurationEdit($name));
+    if (!$retentionEnabled) {
+        echo '<div class="ic-box warn ic-retention-off">' . __('Inactive_customers_retention_switched_off_info') . ' ' . $settingLink('FCS_DATA_RETENTION_ENABLED') . '</div>';
+    }
     if ($plan['enabled']) {
         echo '<div class="ic-box">' . __('Inactive_customers_enabled_info') . ' ' . $settingLink('FCS_INACTIVE_CUSTOMER_DELETION_ENABLED') . '</div>';
+    } elseif ($accountDeletionSwitchedOn) {
+        echo '<div class="ic-box off">' . __('Inactive_customers_switched_on_but_retention_off_info') . ' ' . $settingLink('FCS_DATA_RETENTION_ENABLED') . '</div>';
     } else {
         echo '<div class="ic-box off">' . __('Inactive_customers_disabled_info') . ' ' . $settingLink('FCS_INACTIVE_CUSTOMER_DELETION_ENABLED') . '</div>';
     }

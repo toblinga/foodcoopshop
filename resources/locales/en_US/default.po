@@ -6530,6 +6530,21 @@ msgstr "The automatic deletion is <b>switched on</b>. The cronjob \"Retention pe
 msgid "Inactive_customers_disabled_info"
 msgstr "The automatic deletion is <b>switched off</b>. This page shows what the first run would do after switching it on."
 
+msgid "Configuration_text_FCS_DATA_RETENTION_ENABLED"
+msgstr "Retention periods active?"
+
+msgid "Configuration_subtext_FCS_DATA_RETENTION_ENABLED"
+msgstr "Retention periods active: as long as this is off, the cronjob \"Retention periods\" deletes nothing (neither action log, database backups, log files, unconfirmed newsletter sign-ups, newsletter delivery status nor inactive accounts) and sends no notices. The preview (homepage administration → inactive customers) and the dry run (<code>bin/cake data_retention --dry-run</code>) still show what would be deleted. Check the dry run before switching it on: the first run can delete a lot (e.g. all action log entries older than the period). Deleting inactive accounts also needs its own switch. The mail log does not depend on this setting. Default: no."
+
+msgid "Data_retention_switched_off"
+msgstr "Retention periods are switched off (setting \"Retention periods active?\"): nothing was deleted and nothing was sent. The numbers show what would be deleted after switching them on."
+
+msgid "Inactive_customers_retention_switched_off_info"
+msgstr "<b>Retention periods switched off.</b> The cronjob \"Retention periods (privacy)\" runs but deletes nothing and sends nothing. The numbers on this page show what the first run would do after switching them on."
+
+msgid "Inactive_customers_switched_on_but_retention_off_info"
+msgstr "Deleting inactive customers is switched on, but only takes effect once the retention periods are switched on as well."
+
 msgid "Inactive_customers_rules_{0}_{1}_{2}_{3}"
 msgstr "Notice after {0} months without an order (last order or registration before {1}), deletion {2} days after the notice was sent, at most {3} notices and {3} deletions per run."
 

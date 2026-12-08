@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Controller;
 
 use App\Model\Table\ActionLogsTable;
+use App\Services\DataRetention\DataRetentionSettings;
 use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 
@@ -30,6 +31,8 @@ class InactiveCustomersController extends AdminAppController
     {
         $service = new InactiveCustomerService();
         $this->set('plan', $service->getPlan());
+        $this->set('retentionEnabled', DataRetentionSettings::isEnabled());
+        $this->set('accountDeletionSwitchedOn', InactiveCustomerService::isAccountDeletionSwitchedOn());
 
         /** @var ActionLogsTable $actionLogsTable */
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');

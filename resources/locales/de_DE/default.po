@@ -6867,6 +6867,21 @@ msgstr "Die automatische Löschung ist <b>eingeschaltet</b>. Der Cronjob „Lös
 msgid "Inactive_customers_disabled_info"
 msgstr "Die automatische Löschung ist <b>ausgeschaltet</b>. Diese Seite zeigt, was nach dem Einschalten beim ersten Lauf passieren würde."
 
+msgid "Configuration_text_FCS_DATA_RETENTION_ENABLED"
+msgstr "Löschfristen aktiv?"
+
+msgid "Configuration_subtext_FCS_DATA_RETENTION_ENABLED"
+msgstr "Löschfristen aktiv: Solange aus, löscht der Cronjob „Löschfristen“ nichts (weder Aktionsprotokoll, Datenbank-Sicherungen, Protokolldateien, unbestätigte Newsletter-Anmeldungen, Newsletter-Zustellstatus noch inaktive Konten) und verschickt keine Ankündigungen. Vorschau (Homepage-Verwaltung → Inaktive Kund:innen) und Trockenlauf (<code>bin/cake data_retention --dry-run</code>) zeigen trotzdem, was gelöscht würde. Vor dem Einschalten den Trockenlauf ansehen: Der erste Lauf kann viel löschen (z. B. alle Einträge im Aktionsprotokoll, die älter als die Frist sind). Die Löschung inaktiver Konten braucht zusätzlich ihren eigenen Schalter. Das Mail-Protokoll hängt nicht an dieser Einstellung. Standard: nein."
+
+msgid "Data_retention_switched_off"
+msgstr "Löschfristen sind ausgeschaltet (Einstellung „Löschfristen aktiv?“): Es wurde nichts gelöscht und nichts verschickt. Die Zahlen zeigen, was nach dem Einschalten gelöscht würde."
+
+msgid "Inactive_customers_retention_switched_off_info"
+msgstr "<b>Löschfristen ausgeschaltet.</b> Der Cronjob „Löschfristen (Datenschutz)“ läuft, löscht aber nichts und verschickt nichts. Die Zahlen auf dieser Seite zeigen, was nach dem Einschalten beim ersten Lauf passieren würde."
+
+msgid "Inactive_customers_switched_on_but_retention_off_info"
+msgstr "Die Löschung inaktiver Kund:innen ist eingeschaltet, wirkt aber erst, wenn auch die Löschfristen eingeschaltet sind."
+
 msgid "Inactive_customers_rules_{0}_{1}_{2}_{3}"
 msgstr "Ankündigung nach {0} Monaten ohne Bestellung (also letzte Bestellung bzw. Registrierung vor dem {1}), Löschung {2} Tage nach dem Versand der Ankündigung, höchstens {3} Ankündigungen und {3} Löschungen je Lauf."
 

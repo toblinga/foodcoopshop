@@ -593,6 +593,13 @@ class ConfigurationsFixture extends AppFixture
             'position' => 3424,
         ],
         [
+            'name' => 'FCS_DATA_RETENTION_ENABLED',
+            'active' => 1,
+            'value' => '0',
+            'type' => 'boolean',
+            'position' => 3425,
+        ],
+        [
             'name' => 'FCS_NEWSLETTER_SENDS_PER_MINUTE',
             'active' => 1,
             'value' => '20',

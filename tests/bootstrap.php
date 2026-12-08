@@ -62,6 +62,7 @@ $markAsMigratedMigrations = [
     '20261220100100_AddConfigurationDataRetention',
     '20261220100200_AddCronjobDataRetention',
     '20261220100300_AddConfigurationRetentionBackupsActionLogs',
+    '20261220100400_AddConfigurationDataRetentionEnabled',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);

@@ -5,6 +5,7 @@ use App\Model\Entity\InactiveCustomerNotice;
 use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterCampaignRecipient;
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\DataRetention\DataRetentionSettings;
 use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\DataRetention\LogFileRetentionService;
@@ -51,6 +52,9 @@ class DataRetentionCommandTest extends AppCakeTestCase
         parent::setUp();
         $connection = $this->getTableLocator()->get('Customers')->getConnection();
         $connection->execute('DELETE FROM fcs_newsletter_suppressions');
+        // Hauptschalter der Löschfristen (Standard aus); die Tests unten prüfen das Verhalten mit eingeschalteten Fristen,
+        // testRetentionSwitchedOff* das Verhalten mit ausgeschaltetem Hauptschalter
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 1);
     }
 
     private function enable(): void
@@ -599,6 +603,107 @@ class DataRetentionCommandTest extends AppCakeTestCase
         $this->exec('data_retention');
         $this->assertOutputContains('1 Löschungen');
         $this->assertSame(1, (int)$this->customerExists(self::MEMBER) + (int)$this->customerExists(self::SELF_SERVICE));
+    }
+
+    public function testRetentionSwitchIsOffByDefault(): void
+    {
+        $fixture = new \App\Test\Fixture\ConfigurationsFixture();
+        $row = array_values(array_filter($fixture->records, fn(array $r): bool => $r['name'] === 'FCS_DATA_RETENTION_ENABLED'));
+        $this->assertSame('0', $row[0]['value']);
+        $this->assertStringContainsString("'FCS_DATA_RETENTION_ENABLED', '0', 'boolean'", (string)file_get_contents(
+            ROOT . DS . 'config' . DS . 'Migrations' . DS . '20261220100400_AddConfigurationDataRetentionEnabled.php',
+        ));
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 0);
+        $this->assertFalse(DataRetentionSettings::isEnabled());
+        // die Kontolöschung braucht beide Schalter
+        $this->enable();
+        $this->assertFalse(InactiveCustomerService::isEnabled());
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 1);
+        $this->assertTrue(InactiveCustomerService::isEnabled());
+    }
+
+    public function testRetentionSwitchedOffDeletesNothing(): void
+    {
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 0);
+        $this->enable();
+        $this->resetCustomerCreditBalance();
+
+        /** @var \App\Model\Table\ActionLogsTable $actionLogs */
+        $actionLogs = $this->getTableLocator()->get('ActionLogs');
+        $actionLogs->deleteAll([]);
+        $actionLogs->getConnection()->insertQuery('fcs_action_logs', [
+            'type' => 'test_retention', 'customer_id' => 0, 'object_id' => 77, 'object_type' => '', 'text' => 'alt',
+            'date' => DateTime::now()->subMonths(30)->format('Y-m-d H:i:s'),
+        ])->execute();
+
+        $subscribers = $this->getTableLocator()->get('NewsletterSubscribers');
+        $subscribers->saveOrFail($subscribers->newEntity([
+            'email' => 'alt-pending@example.test',
+            'status' => NewsletterSubscriber::STATUS_PENDING,
+            'token' => NewsletterSubscriber::generateToken(),
+            'source' => NewsletterSubscriber::SOURCE_IMPORT,
+            'confirmation_sent_at' => DateTime::now()->subDays(60),
+        ]));
+
+        $this->exec('data_retention');
+        $this->assertExitSuccess();
+        $this->assertOutputContains('Löschfristen sind ausgeschaltet');
+        $this->assertOutputContains('Aktionsprotokoll: 1 Einträge gelöscht');
+        $this->assertOutputContains('Newsletter: 1 unbestätigte Anmeldungen');
+        $this->assertOutputContains('Inaktive Kund:innen: 2 Ankündigungen');
+        $this->runAndAssertQueue();
+
+        // nichts gelöscht, nichts angekündigt, keine Mail
+        $this->assertTrue($actionLogs->exists(['object_id' => 77, 'type' => 'test_retention']));
+        $this->assertTrue($subscribers->exists(['email' => 'alt-pending@example.test']));
+        $this->assertSame(0, $this->getTableLocator()->get('InactiveCustomerNotices')->find()->count());
+        $this->assertMailCount(0);
+        $this->assertTrue($this->customerExists(self::MEMBER));
+        // der Lauf wird protokolliert
+        $this->assertSame(1, $this->countActionLogs('cronjob_data_retention'));
+        $log = $actionLogs->find()->where(['type' => 'cronjob_data_retention'])->firstOrFail();
+        $this->assertStringContainsString('Löschfristen sind ausgeschaltet', $log->text);
+
+        // auch eine fällige Kontolöschung bleibt aus
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 1);
+        $this->exec('data_retention');
+        $this->runAndAssertQueue();
+        $this->setNoticeDates(self::MEMBER, DateTime::now()->subDays(60), DateTime::now()->subDays(60));
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 0);
+        $this->exec('data_retention');
+        $this->assertOutputContains('1 Löschungen');
+        $this->assertTrue($this->customerExists(self::MEMBER));
+
+        // eingeschaltet: wie bisher
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 1);
+        $this->exec('data_retention');
+        $this->assertOutputNotContains('Löschfristen sind ausgeschaltet');
+        $this->assertFalse($actionLogs->exists(['object_id' => 77, 'type' => 'test_retention']));
+        $this->assertFalse($subscribers->exists(['email' => 'alt-pending@example.test']));
+        $this->assertFalse($this->customerExists(self::MEMBER));
+    }
+
+    public function testRetentionSwitchedOffDryRunAndPreview(): void
+    {
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 0);
+        $this->resetCustomerCreditBalance();
+        $this->exec('data_retention --dry-run');
+        $this->assertExitSuccess();
+        $this->assertOutputContains('Trockenlauf');
+        $this->assertOutputContains('Löschfristen sind ausgeschaltet');
+        $this->assertOutputContains('Inaktive Kund:innen: 2 Ankündigungen');
+        $this->assertSame(0, $this->countActionLogs('cronjob_data_retention'));
+
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getInactiveCustomers());
+        $this->assertResponseOk();
+        $this->assertResponseContains('Löschfristen ausgeschaltet.');
+        $this->assertResponseContains($this->Slug->getConfigurationEdit('FCS_DATA_RETENTION_ENABLED'));
+        $this->assertResponseContains('Ankündigung fällig');
+
+        $this->changeConfiguration('FCS_DATA_RETENTION_ENABLED', 1);
+        $this->get($this->Slug->getInactiveCustomers());
+        $this->assertResponseNotContains('Löschfristen ausgeschaltet.');
     }
 
     public function testCronjobIsRegistered(): void

@@ -53,6 +53,7 @@ class ConfigurationHelper extends Helper
             case 'FCS_SHOW_ONLY_PRODUCTS_FOR_NEXT_WEEK_FILTER_ENABLED':
             case 'FCS_BILL_ORDERS_WITHOUT_INVOICES':
             case 'FCS_INACTIVE_CUSTOMER_DELETION_ENABLED':
+            case 'FCS_DATA_RETENTION_ENABLED':
                 return Configure::read('app.htmlHelper')->getYesNoArray();
             case 'FCS_LOCALE':
                 return Configure::read('app.implementedLocales');

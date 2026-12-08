@@ -98,7 +98,16 @@ class InactiveCustomerService
         $this->deletionService = $deletionService ?? new CustomerDeletionService();
     }
 
+    /**
+     * Ankündigen und Löschen nur, wenn beide Schalter an sind: Hauptschalter der Löschfristen
+     * (FCS_DATA_RETENTION_ENABLED) und eigener Schalter der Kontolöschung (FCS_INACTIVE_CUSTOMER_DELETION_ENABLED).
+     */
     public static function isEnabled(): bool
+    {
+        return self::isAccountDeletionSwitchedOn() && DataRetentionSettings::isEnabled();
+    }
+
+    public static function isAccountDeletionSwitchedOn(): bool
     {
         return (bool)(int)MailTransportService::readSetting('FCS_INACTIVE_CUSTOMER_DELETION_ENABLED');
     }

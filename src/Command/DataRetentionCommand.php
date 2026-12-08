@@ -17,6 +17,10 @@ declare(strict_types=1);
  * e) Datenbank-Sicherungen in files_private/db-backups (FCS_DB_BACKUP_RETENTION_DAYS, die jüngste bleibt immer)
  * f) Aktionsprotokoll (FCS_ACTION_LOG_RETENTION_MONTHS, in Stapeln)
  *
+ * Hauptschalter FCS_DATA_RETENTION_ENABLED (Standard aus): Solange er aus ist, löscht der Cronjob nichts und verschickt
+ * nichts; er läuft wie ein Trockenlauf durch und protokolliert, was beim Einschalten gelöscht würde.
+ * Das Mail-Protokoll (Cronjob CleanupMailLogs) hängt nicht an diesem Schalter.
+ *
  * Alle Teile arbeiten mit Stichtagen und holen damit auch nach, wenn der Cronjob länger nicht lief
  * (bei a) begrenzt durch FCS_INACTIVE_CUSTOMER_MAX_PER_RUN je Lauf).
  *
@@ -32,6 +36,7 @@ namespace App\Command;
 
 use App\Model\Table\ActionLogsTable;
 use App\Model\Table\NewsletterCampaignRecipientsTable;
+use App\Services\DataRetention\DataRetentionSettings;
 use App\Services\DataRetention\DbBackupRetentionService;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\DataRetention\LogFileRetentionService;
@@ -62,12 +67,18 @@ class DataRetentionCommand extends AppCommand
     {
         // der FCS-Cronjob übergibt leere Arguments ohne Optionen
         $dryRun = $args->hasOption('dry-run') && (bool)$args->getOption('dry-run');
+        // Hauptschalter aus: nichts löschen, nichts verschicken, nur zählen (wie im Trockenlauf)
+        $retentionEnabled = DataRetentionSettings::isEnabled();
+        $countOnly = $dryRun || !$retentionEnabled;
 
         $this->startTimeLogging();
         $lines = [];
+        if (!$retentionEnabled) {
+            $lines[] = __('Data_retention_switched_off');
+        }
 
-        $inactive = (new InactiveCustomerService())->run($dryRun);
-        if ($inactive['enabled'] || $dryRun) {
+        $inactive = (new InactiveCustomerService())->run($countOnly);
+        if ($inactive['enabled'] || $countOnly) {
             $lines[] = __('Data_retention_inactive_customers_{0}_{1}_{2}_{3}_{4}', [
                 $inactive['notified'],
                 $inactive['deleted'],
@@ -105,18 +116,18 @@ class DataRetentionCommand extends AppCommand
             $lines[] = __('Data_retention_inactive_customers_disabled');
         }
 
-        $pending = (new NewsletterSubscriberService())->purgeExpiredPending(null, $dryRun);
+        $pending = (new NewsletterSubscriberService())->purgeExpiredPending(null, $countOnly);
         $lines[] = __('Data_retention_newsletter_pending_{0}_{1}', [$pending, NewsletterSubscriberService::getPendingRetentionDays()]);
 
         /** @var NewsletterCampaignRecipientsTable $recipientsTable */
         $recipientsTable = $this->getTableLocator()->get('NewsletterCampaignRecipients');
-        $recipients = $recipientsTable->purgeExpired(null, $dryRun);
+        $recipients = $recipientsTable->purgeExpired(null, $countOnly);
         $lines[] = __('Data_retention_newsletter_recipients_{0}_{1}', [$recipients, NewsletterCampaignRecipientsTable::getRetentionMonths()]);
 
-        $logs = (new LogFileRetentionService())->purge(null, $dryRun);
+        $logs = (new LogFileRetentionService())->purge(null, $countOnly);
         $lines[] = __('Data_retention_log_files_{0}_{1}_{2}', [$logs['entries'], $logs['files'], LogFileRetentionService::getRetentionDays()]);
 
-        $backups = (new DbBackupRetentionService())->purge(null, $dryRun);
+        $backups = (new DbBackupRetentionService())->purge(null, $countOnly);
         $backupDays = DbBackupRetentionService::getRetentionDays();
         $lines[] = $backupDays > 0
             ? __('Data_retention_db_backups_{0}_{1}_{2}', [$backups['files'], $backups['total'], $backupDays])
@@ -126,7 +137,7 @@ class DataRetentionCommand extends AppCommand
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
         $actionLogMonths = ActionLogsTable::getRetentionMonths();
         // vor dem Eintrag dieses Laufs löschen, der eigene Eintrag ist ohnehin neu
-        $actionLogs = $actionLogsTable->purgeExpired(null, $dryRun);
+        $actionLogs = $actionLogsTable->purgeExpired(null, $countOnly);
         $lines[] = $actionLogMonths > 0
             ? __('Data_retention_action_logs_{0}_{1}', [$actionLogs, $actionLogMonths])
             : __('Data_retention_action_logs_off');

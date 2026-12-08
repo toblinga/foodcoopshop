@@ -41,7 +41,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | High-resolution images | Product, blog, manufacturer and category images keep the upload as a protected original and get a width ladder (200 to 2400 px, each also as WebP), delivered with `<picture>`/`srcset`/`sizes`. Details: [High-resolution images](#high-resolution-images). |
 | Earlier order deadline | Setting per manufacturer (`early_order_deadline_mode`) for products whose order list is sent earlier than usual (delivery rhythm → send order list weekday): between their own order deadline and the start of the next order round they are offered *as before* for the pickup day after next (default), are *hidden* or are *visible but not orderable* with the hint "Bestellschluss vorbei – wieder bestellbar ab Donnerstag, 10.12.". Details below. |
-| Retention periods | Deletion periods of the privacy policy, daily cronjob `DataRetention`: inactive customers are announced and deleted (off by default, preview `/admin/inactive-customers`), unconfirmed newsletter sign-ups, newsletter delivery status per recipient, shop log files, database backups, action log. See [Data retention](#data-retention). |
+| Retention periods | Deletion periods of the privacy policy, daily cronjob `DataRetention`, **off by default** (main switch `FCS_DATA_RETENTION_ENABLED`, nothing is deleted until it is switched on): inactive customers are announced and deleted (off by default, preview `/admin/inactive-customers`), unconfirmed newsletter sign-ups, newsletter delivery status per recipient, shop log files, database backups, action log. See [Data retention](#data-retention). |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
 | Product discounts ("Aktionen") | Per product a discount in percent with optional period (from/to, each optional, day-granular, inclusive). Valid for all variants. No cronjob: the period is checked on every request, the order time counts. The catalog shows a "−x %" badge on the image and the old price struck through; the shop page `/aktionen` lists all products with a discount valid today, its menu item only appears if there is at least one. Deposit is never discounted. Members who buy at purchase price or zero price get no extra discount. Admins set and end discounts per product or for marked products (action log). Each order line with a discount gets a row in `fcs_order_detail_discounts` (percent and price without discount); the paid price stays in `fcs_order_detail` as before, so invoices and billing use it unchanged. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
@@ -251,14 +251,26 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 * **Deactivate products with an expired online period** (`DeactivateExpiredProducts`, FCS cronjob, daily from 00:05, created and activated by a migration): see [Online period of products](#online-period-of-products).
 * **Clean up mail log** (`CleanupMailLogs`, FCS cronjob, daily from 03:40, created and activated by a migration): deletes expired mail log entries and expired SES events (see the two retention settings). It runs through the FCS cronjob system like the database backup, so no extra server cron entry is needed. Expired entries are also deleted while mails are sent and when the mail log or feedback page is opened.
 
-* **Retention periods** (`DataRetention`, FCS cronjob, daily from 03:50, created and activated by a migration): see [Data retention](#data-retention).
+* **Retention periods** (`DataRetention`, FCS cronjob, daily from 03:50, created and activated by a migration): see [Data retention](#data-retention). The cronjob runs, but deletes nothing until `FCS_DATA_RETENTION_ENABLED` is switched on.
 
 ## Data retention
 
 The cronjob `DataRetention` (`bin/cake data_retention`, `--dry-run` only counts and changes nothing) applies the periods of the privacy policy
 (`templates/element/legal/de_DE/privacyPolicy.php`). Every part works with cut-off dates, so a run after a longer pause catches up.
 
-**Inactive customers (3.6.4)**, only if `FCS_INACTIVE_CUSTOMER_DELETION_ENABLED` is on:
+**Main switch `FCS_DATA_RETENTION_ENABLED` (default: off).** After the migrations nothing is deleted automatically, also on other installations
+of this version. As long as the switch is off, the cronjob runs successfully but deletes nothing and sends nothing (no action log cleanup, no
+database backups, log files, unconfirmed newsletter sign-ups, newsletter delivery status or inactive accounts, no notices); it logs the numbers of
+what would be deleted, starting with "Löschfristen sind ausgeschaltet". The dry run and the preview page `/admin/inactive-customers` still show
+the numbers and a clear hint with a link to the setting. Deleting inactive accounts needs this switch **and** its own switch
+`FCS_INACTIVE_CUSTOMER_DELETION_ENABLED`. The mail log (`CleanupMailLogs`, `FCS_MAIL_LOG_RETENTION_HOURS`, SES events) does not depend on it.
+The manual command `bin/cake newsletter purge_pending` still deletes when called by hand.
+
+**Switching on:** first run `bin/cake data_retention --dry-run` and look at `/admin/inactive-customers`, then set "Löschfristen aktiv?" to yes
+(settings). The first run catches up on everything that is overdue: on a copy of the shop's test data it would delete about 78 % of the action log
+(entries older than 24 months) and all database backups older than 14 days except the latest one. Adjust the periods before, if needed.
+
+**Inactive customers (3.6.4)**, only if `FCS_DATA_RETENTION_ENABLED` and `FCS_INACTIVE_CUSTOMER_DELETION_ENABLED` are on:
 
 * Concerned: groups self-service customer (2) and member (3, called "customer" in retail mode) with a customer address, active and deactivated
   accounts alike (same period, same notice, same exceptions). Never admins, superadmins,
