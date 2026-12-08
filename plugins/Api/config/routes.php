@@ -23,12 +23,17 @@ return function (RouteBuilder $routes) {
         $builder->connect('/carddav/*', ['controller' => 'Carddav', 'action' => 'handle']);
         $builder->connect('/me', ['controller' => 'Me', 'action' => 'view'])->setMethods(['GET']);
         $builder->connect('/products', ['controller' => 'Products', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/products', ['controller' => 'Products', 'action' => 'add'])->setMethods(['POST']);
         $builder->connect('/products/{id}', ['controller' => 'Products', 'action' => 'view'])
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);
         $builder->connect('/products/{id}', ['controller' => 'Products', 'action' => 'edit'])
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['PATCH']);
         $builder->connect('/products/{id}/next-order-day', ['controller' => 'Products', 'action' => 'nextOrderDay'])
             ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['GET']);
+        $builder->connect('/products/{id}/attributes', ['controller' => 'Products', 'action' => 'addAttribute'])
+            ->setPatterns(['id' => '\d+'])->setPass(['id'])->setMethods(['POST']);
+        $builder->connect('/categories', ['controller' => 'Categories', 'action' => 'index'])->setMethods(['GET']);
+        $builder->connect('/taxes', ['controller' => 'Taxes', 'action' => 'index'])->setMethods(['GET']);
         $builder->connect('/products/{id}/attributes/{attributeId}', ['controller' => 'Products', 'action' => 'editAttribute'])
             ->setPatterns(['id' => '\d+', 'attributeId' => '\d+'])->setPass(['id', 'attributeId'])->setMethods(['PATCH']);
         $builder->connect('/orders', ['controller' => 'Orders', 'action' => 'index'])->setMethods(['GET']);
