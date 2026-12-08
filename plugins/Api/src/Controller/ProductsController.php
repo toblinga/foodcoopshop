@@ -39,7 +39,7 @@ class ProductsController extends ApiAppController
 
     private const PRODUCT_FIELDS = ['name', 'description_short', 'description', 'unity', 'gross_price', 'deposit',
         'active', 'quantity', 'always_available', 'tax_rate', 'price_per_unit', 'if_unmodified_since',
-        'online_from', 'online_to', 'online_next_order_day', 'category_ids', 'manufacturer_id'];
+        'online_from', 'online_to', 'online_next_order_day', 'category_ids'];
     // the tax rate belongs to the product, a variant always has the rate of its product
     private const ATTRIBUTE_FIELDS = ['gross_price', 'deposit', 'quantity', 'always_available', 'price_per_unit'];
 
@@ -92,6 +92,11 @@ class ProductsController extends ApiAppController
             return $this->error(404, 'product not found');
         }
         $data = $this->body();
+        if (array_key_exists('manufacturer_id', $data)) {
+            // Order lists and the manufacturer's billing assign order items via the current manufacturer of the product:
+            // a change would move existing orders to the new manufacturer. Refused even with the current value.
+            return $this->error(422, 'manufacturer_id cannot be changed; create a copy with POST /products (template_id, manufacturer_id) and set the old product offline', ['manufacturer_id' => $data['manufacturer_id']]);
+        }
         if ($unknown = array_diff(array_keys($data), self::PRODUCT_FIELDS)) {
             return $this->error(422, 'unknown fields', ['fields' => array_values($unknown)]);
         }
@@ -240,16 +245,6 @@ class ProductsController extends ApiAppController
                 }
                 continue;
             }
-            if ($field === 'manufacturer_id') {
-                if (!is_numeric($value) || $this->manufacturerName((int) $value) === null) {
-                    return $this->error(422, 'unknown manufacturer', ['manufacturer_id' => $value]);
-                }
-                $old = $current['manufacturer']['id'] ?? null;
-                if ((int) $old !== (int) $value) {
-                    $changes[$field] = ['old' => $old, 'new' => (int) $value];
-                }
-                continue;
-            }
             if ($field === 'tax_rate' && (!is_numeric($value) || $this->taxIdForRate((float) $value) === null)) {
                 return $this->error(422, 'unknown tax rate', ['tax_rate' => $value]);
             }
@@ -279,10 +274,6 @@ class ProductsController extends ApiAppController
             $countedInUnits = ($current['quantity_unit'] ?? null) !== null;
             $productsTable->getConnection()->transactional(function () use ($productsTable, $compositeId, $changes, $product, $countedInUnits) {
                 $new = fn($f) => $changes[$f]['new'];
-                if (isset($changes['manufacturer_id'])) {
-                    $entity = $productsTable->get($product->id_product);
-                    $productsTable->saveOrFail($productsTable->patchEntity($entity, ['id_manufacturer' => (int) $new('manufacturer_id')], ['validate' => false]));
-                }
                 if (isset($changes['category_ids'])) {
                     $this->saveCategories($product->id_product, $new('category_ids'));
                 }
@@ -498,7 +489,6 @@ class ProductsController extends ApiAppController
             'price_per_unit' => __('API_log_field_price_per_unit'),
             'online_from' => __('API_log_field_online_from'),
             'category_ids' => __('API_log_field_category_ids'),
-            'manufacturer_id' => __('API_log_field_manufacturer_id'),
             'online_to' => __('API_log_field_online_to'),
             default => $field,
         };
@@ -518,7 +508,6 @@ class ProductsController extends ApiAppController
             'description_short', 'description' => $this->shorten((string) $value),
             'online_from', 'online_to' => ProductOnlinePeriodService::format(ProductOnlinePeriodService::toDateTime($value)),
             'category_ids' => h(join(', ', $this->categoryNames((array) $value)) ?: '–'),
-            'manufacturer_id' => h((string) ($this->manufacturerName((int) $value) ?? $value)),
             default => h(is_scalar($value) ? (string) $value : (string) json_encode($value)),
         };
     }

@@ -6722,9 +6722,6 @@ msgstr "API: variant created"
 msgid "API_log_field_category_ids"
 msgstr "Categories"
 
-msgid "API_log_field_manufacturer_id"
-msgstr "Manufacturer"
-
 msgid "API_log_product_created_offline"
 msgstr "created (offline)"
 

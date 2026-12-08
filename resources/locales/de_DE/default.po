@@ -7059,9 +7059,6 @@ msgstr "API: Variante angelegt"
 msgid "API_log_field_category_ids"
 msgstr "Kategorien"
 
-msgid "API_log_field_manufacturer_id"
-msgstr "Produzent"
-
 msgid "API_log_product_created_offline"
 msgstr "neu angelegt (offline)"
 

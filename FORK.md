@@ -117,7 +117,7 @@ Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, li
 | `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today). Each product has `category_ids`, `delivery_rhythm` and `early_order_deadline`: `{mode, deadline_over, orderable, orderable_again_from}` |
 | `GET /products/{id}` | `api.products.read` | one product |
 | `POST /products` | `api.products.write` | create a product (offline), optionally from a template (see below) |
-| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, tax rate, price per unit, online period, categories, manufacturer (see below) |
+| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, tax rate, price per unit, online period, categories (see below); not the manufacturer |
 | `POST /products/{id}/attributes` | `api.products.write` | add a variant to a product, optionally from a template (see below) |
 | `GET /categories` | `api.products.read` | categories: `id`, `name`, `parent_id`, `active`, `path`; filter `active` |
 | `GET /taxes` | `api.products.read` | tax rates: `id`, `rate`, `active` (0 % only if the shop allows it) |
@@ -195,17 +195,24 @@ GET /api/v1/taxes
 {"count": 4, "taxes": [{"id": 0, "rate": 0.0, "active": 1}, {"id": 2, "rate": 10.0, "active": 1}, ...]}
 
 PATCH /api/v1/products/346?dry_run=1
-{"category_ids": [16, 21], "manufacturer_id": 4}
-→ {"dry_run": true, "id": "346", "changes": {"category_ids": {"old": [], "new": [16, 21]}, "manufacturer_id": {"old": 5, "new": 4}}}
+{"category_ids": [16, 21]}
+→ {"dry_run": true, "id": "346", "changes": {"category_ids": {"old": [], "new": [16, 21]}}}
+
+PATCH /api/v1/products/346
+{"manufacturer_id": 4}
+→ 422 {"error": {"status": 422, "message": "manufacturer_id cannot be changed; create a copy with POST /products (template_id, manufacturer_id) and set the old product offline", "details": {"manufacturer_id": 4}}}
 ```
 
 * The internal categories (root, home, "all products") are not listed. Every product is always in "all products"; it is
   not part of `category_ids` and is kept when the categories are changed.
 * `category_ids` replaces the categories of the product (`[]` = none). Unknown ids give 422 with the list of unknown ids.
-* `manufacturer_id` must exist. Like changing the manufacturer in the database, it also moves the product's existing
-  order items to the new manufacturer in the order lists and the manufacturer's billing (both use the manufacturer of the product).
+* The manufacturer of a product cannot be changed: order lists and the manufacturer's billing assign order items via the
+  current manufacturer of the product, so a change would move existing orders to the new manufacturer. `PATCH` with
+  `manufacturer_id` gives 422, also with the current value (nothing else of the request is saved). To move a product to
+  another manufacturer, create a copy with `POST /products` (`template_id` = old product, new `manufacturer_id`, name,
+  price) and put the old product offline with `PATCH {"active": 0}`.
 * `tax_rate` accepts the rates of `GET /taxes`, now also `0` when the shop allows 0 %.
-* Action log: "Kategorien: Gemüse → Fleischprodukte, Würste", "Produzent: Demo Gemüse-Hersteller → Demo Fleisch-Hersteller".
+* Action log: "Kategorien: Gemüse → Fleischprodukte, Würste".
 
 #### Create a product or a variant
 

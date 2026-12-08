@@ -166,21 +166,46 @@ class ApiProductBaseTest extends AppCakeTestCase
         $this->assertResponseCode(409);
     }
 
-    public function testChangeManufacturer(): void
+    public function testManufacturerCannotBeChanged(): void
     {
-        $dry = $this->api('patch', '/api/v1/products/346?dry_run=1', ['manufacturer_id' => 4]);
-        $this->assertSame(['old' => 5, 'new' => 4], $dry['changes']['manufacturer_id']);
-        $this->assertSame(5, $this->api('get', '/api/v1/products/346')['manufacturer']['id']);
+        // order lists and billing use the current manufacturer of the product: changing it would move old orders
+        $logsBefore = $this->getTableLocator()->get('ActionLogs')->find()->count();
+        foreach ([4, 5, 9999, 'abc', null] as $value) { // 5 = current manufacturer, refused as well
+            $result = $this->api('patch', '/api/v1/products/346', ['manufacturer_id' => $value, 'name' => 'Neuer Name']);
+            $this->assertResponseCode(422);
+            $this->assertStringContainsString('manufacturer_id cannot be changed', $result['error']['message']);
+            $this->assertStringContainsString('POST /products (template_id, manufacturer_id)', $result['error']['message']);
+        }
+        $this->api('patch', '/api/v1/products/346?dry_run=1', ['manufacturer_id' => 4]);
+        $this->assertResponseCode(422);
+        $product = $this->api('get', '/api/v1/products/346');
+        $this->assertSame(5, $product['manufacturer']['id']);
+        $this->assertNotSame('Neuer Name', $product['name']);
+        $this->assertSame($logsBefore, $this->getTableLocator()->get('ActionLogs')->find()->count());
+    }
 
-        $result = $this->api('patch', '/api/v1/products/346', ['manufacturer_id' => 4]);
+    public function testCopyToOtherManufacturerAndSetOldProductOffline(): void
+    {
+        // the intended way instead of changing the manufacturer: copy with the new manufacturer, old product offline
+        $old = $this->api('get', '/api/v1/products/346');
+        $this->assertSame(5, $old['manufacturer']['id']);
+        $result = $this->api('post', '/api/v1/products', ['template_id' => 346, 'manufacturer_id' => 4, 'name' => $old['name'], 'gross_price' => $old['gross_price']]);
+        $this->assertResponseCode(201);
+        $copy = $result['product'];
+        $this->assertNotSame(346, $copy['id']);
+        $this->assertSame(4, $copy['manufacturer']['id']);
+        $this->assertSame($old['name'], $copy['name']);
+        $this->assertSame($old['tax_rate'], $copy['tax_rate']);
+        $this->assertSame($old['category_ids'], $copy['category_ids']);
+        $this->assertSame(0, $copy['active']);
+
+        $this->api('patch', '/api/v1/products/346', ['active' => 0]);
         $this->assertResponseOk();
-        $this->assertSame(['id' => 4, 'name' => 'Demo Fleisch-Hersteller'], $result['product']['manufacturer']);
-        $this->assertStringContainsString('Produzent: Demo Gemüse-Hersteller → Demo Fleisch-Hersteller', $this->lastLog('product_changed_via_api'));
-
-        $this->api('patch', '/api/v1/products/346', ['manufacturer_id' => 9999]);
-        $this->assertResponseCode(422);
-        $this->api('patch', '/api/v1/products/346', ['manufacturer_id' => 'abc']);
-        $this->assertResponseCode(422);
+        $this->api('patch', '/api/v1/products/' . $copy['id'], ['active' => 1]);
+        $this->assertResponseOk();
+        $this->assertSame(0, $this->api('get', '/api/v1/products/346')['active']);
+        $this->assertSame(5, $this->api('get', '/api/v1/products/346')['manufacturer']['id']);
+        $this->assertSame(1, $this->api('get', '/api/v1/products/' . $copy['id'])['active']);
     }
 
     public function testZeroTaxRateCanBeSet(): void
