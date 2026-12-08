@@ -24,6 +24,7 @@ class CronCommandFactory {
 		'CheckCreditBalance'          => CheckCreditBalanceCommand::class,
 		'CleanupMailLogs'             => CleanupMailLogsCommand::class,
 		'DeactivateExpiredProducts'   => DeactivateExpiredProductsCommand::class,
+		'DataRetention'               => DataRetentionCommand::class,
 		'EmailOrderReminder'          => EmailOrderReminderCommand::class,
 		'PickupReminder'              => PickupReminderCommand::class,
 		'SendDeliveryNotes'           => SendDeliveryNotesCommand::class,

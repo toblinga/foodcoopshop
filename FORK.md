@@ -40,6 +40,7 @@ Nothing here has been sent to the original project. Single features can be offer
 | Start page credit | Each start page block can show a short image credit under the photo. |
 | High-resolution images | Product, blog, manufacturer and category images keep the upload as a protected original and get a width ladder (200 to 2400 px, each also as WebP), delivered with `<picture>`/`srcset`/`sizes`. Details: [High-resolution images](#high-resolution-images). |
 | Earlier order deadline | Setting per manufacturer (`early_order_deadline_mode`) for products whose order list is sent earlier than usual (delivery rhythm → send order list weekday): between their own order deadline and the start of the next order round they are offered *as before* for the pickup day after next (default), are *hidden* or are *visible but not orderable* with the hint "Bestellschluss vorbei – wieder bestellbar ab Donnerstag, 10.12.". Details below. |
+| Retention periods | Deletion periods of the privacy policy, daily cronjob `DataRetention`: inactive customers are announced and deleted (off by default, preview `/admin/inactive-customers`), unconfirmed newsletter sign-ups, newsletter delivery status per recipient, shop log files, database backups, action log. See [Data retention](#data-retention). |
 | Order round marker | Members' every 10th order is marked with a package icon in the order list and in the PDF "orders per member" (admin and superadmin only). |
 | Product discounts ("Aktionen") | Per product a discount in percent with optional period (from/to, each optional, day-granular, inclusive). Valid for all variants. No cronjob: the period is checked on every request, the order time counts. The catalog shows a "−x %" badge on the image and the old price struck through; the shop page `/aktionen` lists all products with a discount valid today, its menu item only appears if there is at least one. Deposit is never discounted. Members who buy at purchase price or zero price get no extra discount. Admins set and end discounts per product or for marked products (action log). Each order line with a discount gets a row in `fcs_order_detail_discounts` (percent and price without discount); the paid price stays in `fcs_order_detail` as before, so invoices and billing use it unchanged. |
 | Hardening | No CORS headers on the API, every API route checks its permission (covered by a test), invalid dates give 422 instead of 500, upload hardening from the original (`harden pdf uploads`, `harden image uploads`, `terms of use upload fix`). |
@@ -223,6 +224,12 @@ Admin area → **Settings** (super admin).
 | Mail limit (`FCS_MAIL_MAX_PER_MINUTE`) | Maximum mails per minute for the queue, 0 = unlimited. Newsletter mails have their own limit (`FCS_NEWSLETTER_SENDS_PER_MINUTE`, default 20). |
 | Mail log: retention in hours (`FCS_MAIL_LOG_RETENTION_HOURS`) | How long sent mails with their content stay in the mail log. Default 72, at most 2160 (90 days), 0 = mail log off. SES delivery and delivery-delay events use the same time; with 0 they are not stored at all. |
 | SES feedback: retention in days (`FCS_SES_FEEDBACK_RETENTION_DAYS`) | How long SES bounces, complaints and rejects are kept (page "Newsletter → Rückmeldungen" and the mail log). Default 30, minimum 7 (the window for a series of transient bounces), maximum 3650. Bounces and complaints of an address that is still on the suppression list or has the status "bounced" are kept until it is lifted, because lifting resets the status only if such an event exists. |
+| Inactive customers (`FCS_INACTIVE_CUSTOMER_DELETION_ENABLED`, `_AFTER_MONTHS`, `_NOTICE_DAYS`, `_MAX_PER_RUN`) | Off by default. Notice after 36 months without an order (12–120), deletion 28 days after the notice was sent (14–365), at most 3 notices and 3 deletions per run (1–500, deliberately small to start with). Deactivated accounts are included. See [Data retention](#data-retention). |
+| Newsletter: unconfirmed sign-ups (`FCS_NEWSLETTER_PENDING_RETENTION_DAYS`) | Deleted this many days after the confirmation mail. Default 30, minimum 7 (link validity), maximum 365. |
+| Newsletter: delivery status (`FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS`) | Rows of `fcs_newsletter_campaign_recipients` older than this are deleted; campaign and totals stay. Default 12 (1–120). |
+| Log files (`FCS_LOG_FILES_RETENTION_DAYS`) | Entries in `logs/*.log` older than this are removed, rotated files deleted. Default 30, 0 = off. |
+| Database backups (`FCS_DB_BACKUP_RETENTION_DAYS`) | Backups in `files_private/db-backups` older than this are deleted; the latest backup is always kept. Default 14, 0 = off, at most 3650. |
+| Action log (`FCS_ACTION_LOG_RETENTION_MONTHS`) | Entries of `fcs_action_logs` older than this are deleted (in batches). Default 24, 0 = off, at most 240. |
 | Newsletter settings (`FCS_NEWSLETTER_*`) | Sender name and address, consent text, size warning and stop limits in KB. Details in [NEWSLETTER.md](NEWSLETTER.md). |
 | Pickup day exceptions (`FCS_PICKUP_DAY_EXCEPTIONS`) | Move single pickup days to an earlier day, with an own order deadline (e.g. Christmas, New Year). The moved pickup day is shown in the catalog and the cart. |
 
@@ -238,10 +245,66 @@ In addition to the cronjobs of the original (see the [documentation](https://foo
 
 * **Send invoices to customers**: with the setting "Bill orders in the cronjob without invoices" this is the job that marks old orders as billed. Activate it in the admin area (Cronjobs), e.g. weekly on Saturday morning.
 * **Newsletter scheduled sending**: `bin/cake newsletter send_due` every 5 minutes (starts campaigns whose planned time has come).
-* **Newsletter housekeeping**: `bin/cake newsletter purge_pending` once a day (deletes unconfirmed sign-ups whose link has expired).
+* **Newsletter housekeeping**: `bin/cake newsletter purge_pending` deletes unconfirmed sign-ups after `FCS_NEWSLETTER_PENDING_RETENTION_DAYS`. This also runs in the cronjob `DataRetention`, a separate server cron entry is no longer needed.
 * **Queue worker**: e-mails (also the confirmation of API orders) are sent by the queue, so the worker must run as in the original.
 * **Deactivate products with an expired online period** (`DeactivateExpiredProducts`, FCS cronjob, daily from 00:05, created and activated by a migration): see [Online period of products](#online-period-of-products).
 * **Clean up mail log** (`CleanupMailLogs`, FCS cronjob, daily from 03:40, created and activated by a migration): deletes expired mail log entries and expired SES events (see the two retention settings). It runs through the FCS cronjob system like the database backup, so no extra server cron entry is needed. Expired entries are also deleted while mails are sent and when the mail log or feedback page is opened.
+
+* **Retention periods** (`DataRetention`, FCS cronjob, daily from 03:50, created and activated by a migration): see [Data retention](#data-retention).
+
+## Data retention
+
+The cronjob `DataRetention` (`bin/cake data_retention`, `--dry-run` only counts and changes nothing) applies the periods of the privacy policy
+(`templates/element/legal/de_DE/privacyPolicy.php`). Every part works with cut-off dates, so a run after a longer pause catches up.
+
+**Inactive customers (3.6.4)**, only if `FCS_INACTIVE_CUSTOMER_DELETION_ENABLED` is on:
+
+* Concerned: groups self-service customer (2) and member (3, called "customer" in retail mode) with a customer address, active and deactivated
+  accounts alike (same period, same notice, same exceptions). Never admins, superadmins,
+  API users, the hosting user, manufacturer logins (e-mail of the account = e-mail of a manufacturer address, as in `Customer::isManufacturer()`,
+  checked trimmed/lower-case and with the FCS query) or contact persons of a manufacturer (`fcs_manufacturer.id_customer`); the preview page
+  counts the excluded accounts. `CustomerDeletionService::delete()` checks manufacturer login and contact person again right before deleting
+  and refuses (also in the admin area). FCS has no separate group for "customers"
+  versus "members"; in this shop the member group is the customer group.
+* Inactive since = latest of registration (`date_add`), last order (`fcs_order_detail.created`) and the last reaction to an earlier notice.
+  FCS does not store the last sign-in, so a sign-in only counts as a reaction after a notice.
+* Notice: e-mail `inactive_customer_deletion_notice` with a sign-in link. Deactivated accounts cannot sign in (`CustomersTable::findAuth`),
+  so their notice has no sign-in link and asks them to reply to the mail if they want to keep the account. Stored in `fcs_inactive_customer_notices` (`notified`, `mail_sent`
+  set by the queue task after sending), so nobody is announced twice. The period counts from `mail_sent`; without a sent mail nothing is deleted.
+* Reaction: any request while signed in (checked at most every 15 minutes per session in `AppController`), an order after the notice, or
+  activating the account in the admin area (customer list → status; `reaction` = `reactivated`, the way to keep a deactivated account).
+  The notice is closed (`reacted`, `reaction`) and the inactivity period starts again.
+* Deletion: `App\Services\CustomerDeletionService`, the same code as "delete member" in the admin area (moved out of
+  `Admin\Traits\Customers\DeleteTrait`), with the same checks: credit balance 0, no order items not yet billed to the manufacturer,
+  no unapproved payments of the last two years, no manufacturer assigned. Blocked accounts are neither announced nor deleted, they are
+  listed on the preview page and reported once by e-mail to `FCS_APP_EMAIL`.
+* What deletion keeps (unchanged from the original): order items, invoices (rows and PDFs) and payments with the customer ID, for the
+  bookkeeping; the newsletter subscription (own consent; the notice mail mentions it if there is an active subscription by customer ID or e-mail). Deleted: customer row, address, feedback, profile image; name and e-mail are
+  replaced in the action log. Action log types: `inactive_customer_notice_sent`, `inactive_customer_reacted`, `inactive_customer_deleted`
+  (ID only), `cronjob_data_retention`.
+* Protection: at most `FCS_INACTIVE_CUSTOMER_MAX_PER_RUN` (default 3) notices and deletions per run; if more are due, the rest follows in the next runs
+  and `FCS_APP_EMAIL` gets a report.
+* Preview: `/admin/inactive-customers` (super admin, homepage administration → inactive customers). It changes nothing.
+
+**Newsletter (3.7.6)**: unconfirmed sign-ups are deleted after `FCS_NEWSLETTER_PENDING_RETENTION_DAYS` (unsubscribed and suppressed addresses
+stay); rows of `fcs_newsletter_campaign_recipients` (address, status, time, error per recipient) after
+`FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS`; the campaign totals are updated before and the campaign page falls back to them.
+
+**Log files (3.1.4)**: entries older than `FCS_LOG_FILES_RETENTION_DAYS` are removed from `logs/*.log`, rotated files (`*.log.N`) are deleted.
+Web server logs and backups are not part of FoodCoopShop.
+
+**Database backups**: files of the cronjob `BackupDatabase` (`files_private/db-backups/{host}-YYYY-MM-DD_HH-MM-SS.bz2`) whose time stamp in the
+file name is older than `FCS_DB_BACKUP_RETENTION_DAYS` are deleted. The latest backup is always kept, even if it is older (e.g. when the backup
+did not run for a while). Other files in the folder are not touched. The original FoodCoopShop never cleaned up this folder.
+
+**Action log**: entries of `fcs_action_logs` older than `FCS_ACTION_LOG_RETENTION_MONTHS` (column `date`, indexed) are deleted in batches of
+5000. The original FoodCoopShop has no cleanup of the action log. The run of the cronjob itself is logged after the cleanup.
+
+The preview page `/admin/inactive-customers` and the dry run also show how many deactivated accounts are among the candidates and how many
+backup files and action log entries the next run would delete.
+
+Not covered by code: e-mail enquiries (mailbox, 12 months), web server logs (7 days) and their backups (14 days), financial data after
+the legal retention period (7 years), copies of the database backups outside `files_private/db-backups` (e.g. the backup mail to the hosting address).
 
 ## Newsletter and mail route
 
@@ -313,4 +376,4 @@ Storage, roughly: for the 1127 product and 76 blog images of the test data (old 
 ## Tests
 
 PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. Earlier order deadline: `EarlyOrderDeadlineTest` (uses `DateTime::setTestNow()`, which `MyTimeHelper::getCurrentDay()` now follows). Newsletter download, automatic preheader and feedback page: `NewsletterCampaignsControllerTest`, `NewsletterPreheaderServiceTest`, `NewsletterSesEventsControllerTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.
+`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. Earlier order deadline: `EarlyOrderDeadlineTest` (uses `DateTime::setTestNow()`, which `MyTimeHelper::getCurrentDay()` now follows). Newsletter download, automatic preheader and feedback page: `NewsletterCampaignsControllerTest`, `NewsletterPreheaderServiceTest`, `NewsletterSesEventsControllerTest`. Retention periods: `DataRetentionCommandTest`. The suite passes (07.12.2026): 1121 tests, 9 skipped, no failures.

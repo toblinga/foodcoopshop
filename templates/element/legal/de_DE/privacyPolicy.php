@@ -89,6 +89,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 
 <h3>3.4 Mailversand</h3>
 <p>Alle E-Mails aus der Software (Bestellbestätigungen, Erinnerungen, Passwort-Mails, Bestätigungen der Newsletter-Anmeldung, Newsletter und Testmails) werden über <b>Amazon Simple Email Service (Amazon SES)</b> versendet (Amazon Web Services EMEA SARL, Luxemburg; Verarbeitung in der AWS-Region eu-north-1, Stockholm, Schweden). Dabei werden Empfänger- und Absenderadresse sowie der Inhalt der E-Mail an Amazon übermittelt. Amazon verarbeitet die Daten als Auftragsverarbeiter in unserem Auftrag. Eine Übermittlung in ein Drittland kann dabei nicht ausgeschlossen werden; die Absicherung erfolgt über den Auftragsverarbeitungsvertrag von Amazon einschließlich der EU-Standardvertragsklauseln.</p>
+<p>Damit wir bei Rückfragen nachvollziehen können, ob und wann eine E-Mail versendet wurde, speichern wir jede versendete E-Mail (Empfänger, Betreff, Inhalt, Versandstatus) in einem Mail-Protokoll, auf das nur Administrator:innen Zugriff haben. Die Einträge werden nach 72 Stunden gelöscht. Rückmeldungen von Amazon SES zur Zustellung speichern wir ebenso lange; Meldungen über unzustellbare E-Mails, Beschwerden und abgelehnte E-Mails bewahren wir 30 Tage auf, um weitere Zustellversuche an fehlerhafte Adressen zu vermeiden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
 
 <h3 id="cookies">3.5 Cookies</h3>
 <p><b>3.5.1 Beschreibung</b></p>
@@ -143,7 +144,7 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <p><b>3.6.3 Zweck</b></p>
 <p>Die Verarbeitung dient der Verwaltung der Kunden und Hersteller, der Abwicklung der Bestellungen und der dafür nötigen Kommunikation.</p>
 <p><b>3.6.4 Dauer</b></p>
-<p>Ihre Daten werden verarbeitet, solange Ihr Kundenkonto besteht. Haben Sie seit 3 Jahren nicht mehr bestellt (bei Konten ohne Bestellung: seit der Registrierung), kündigen wir Ihnen die Löschung Ihres Kundenkontos per E-Mail an. Melden Sie sich nicht innerhalb von 4 Wochen, löschen wir das Konto. Finanzdaten werden bis zum Ende der gesetzlichen Aufbewahrungspflicht (derzeit grundsätzlich 7 Jahre) personenbezogen aufbewahrt.</p>
+<p>Ihre Daten werden verarbeitet, solange Ihr Kundenkonto besteht. Haben Sie seit 3 Jahren nicht mehr bestellt (bei Konten ohne Bestellung: seit der Registrierung), kündigen wir Ihnen die Löschung Ihres Kundenkontos per E-Mail an. Das gilt auch für deaktivierte Konten. Melden Sie sich nicht innerhalb von 4 Wochen an (bei deaktivierten Konten: Antwort auf die E-Mail), löschen wir das Konto. Konten von Herstellern sind davon ausgenommen. Finanzdaten werden bis zum Ende der gesetzlichen Aufbewahrungspflicht (derzeit grundsätzlich 7 Jahre) personenbezogen aufbewahrt. Einträge im Aktionsprotokoll der Software (z. B. Anmeldungen, Bestellungen, Änderungen am Konto) löschen wir nach 24 Monaten. Sicherungskopien der Datenbank löschen wir nach 14 Tagen.</p>
 <p><b>3.6.5 Widerspruch und Löschung</b></p>
 <p>Die Verarbeitung ist für die Vertragserfüllung zwingend erforderlich. Ein Widerspruch ist nur mit Beendigung des Vertragsverhältnisses möglich. Kunden können ihr Profil nicht selbst löschen, die Löschung muss bei einem Administrator angefragt werden. Daten mit gesetzlicher Aufbewahrungsfrist bleiben für die Dauer dieser Frist erhalten.</p>
 <p><b>3.6.6 Auskunft</b></p>
@@ -199,4 +200,4 @@ Telefon: +43 1 52 152-0, E-Mail: dsb@dsb.gv.at, Web: <a href="https://www.dsb.gv
 <h3>3.11 Datenweitergabe an helloCash</h3>
 <p>Zur Erstellung von Angeboten, Rechnungen und Belegen werden Vor- und Nachname und E-Mail-Adresse der Kunden, bei Firmenkunden auf Wunsch auch UID-Nummer und Adresse, sowie die Rechnungsdaten (z. B. Produkte, Menge, Preis, Zahlungsart) an helloCash (www.hellocash.at) übermittelt. helloCash wird betrieben von der mRaP GmbH, Pulvermühlweg 11, 3250 Wieselburg, Österreich. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) sowie lit. c (gesetzliche Beleg- und Aufbewahrungspflichten). Zur Datenschutzerklärung von helloCash: <a href="https://hellocash.at/datenschutz" target="_blank">https://hellocash.at/datenschutz</a></p>
 
-<p><i>Diese Datenschutzerklärung wurde zuletzt geändert am [PRÜFEN: Datum der Änderung].</i></p>
+<p><i>Diese Datenschutzerklärung wurde zuletzt geändert am 8. Dezember 2026.</i></p>

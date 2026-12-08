@@ -74,6 +74,14 @@ class AppEmailTask extends EmailTask
             $orderDetailsTable->updateOrderState(null, null, [OrderDetail::STATE_OPEN], OrderDetail::STATE_ORDER_LIST_SENT_TO_MANUFACTURER, $afterRunParams['manufacturerId'], $afterRunParams['orderDetailIds']);
         }
 
+        if (isset($afterRunParams['inactiveCustomerNoticeId'])) {
+            // Ankündigung der Löschung verschickt: ab jetzt zählt die Frist (InactiveCustomerService)
+            TableRegistry::getTableLocator()->get('InactiveCustomerNotices')->updateAll(
+                ['mail_sent' => DateTime::now(), 'modified' => DateTime::now()],
+                ['id' => (int)$afterRunParams['inactiveCustomerNoticeId'], 'mail_sent IS' => null],
+            );
+        }
+
         if (isset($afterRunParams['invoiceId'])) {
             $invoicesTable = TableRegistry::getTableLocator()->get('Invoices');
             $invoiceId = $afterRunParams['invoiceId'];

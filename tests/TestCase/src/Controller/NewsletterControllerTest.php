@@ -193,6 +193,10 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertResponseContains('abgelaufen');
         $this->assertEquals(NewsletterSubscriber::STATUS_PENDING, $this->getSubscriber('neue.abonnentin@example.test')->status);
 
+        // Link abgelaufen, aber die Anmeldung bleibt bis zum Ende der Frist (FCS_NEWSLETTER_PENDING_RETENTION_DAYS, 30 Tage)
+        $this->exec('newsletter purge_pending');
+        $this->assertOutputContains('Gelöscht: 0');
+        $subscribersTable->updateAll(['confirmation_sent_at' => DateTime::now()->subDays(31)], ['id' => $subscriber->id]);
         $this->exec('newsletter purge_pending');
         $this->assertOutputContains('Gelöscht: 1');
         $this->assertNull($this->getSubscriber('neue.abonnentin@example.test'));

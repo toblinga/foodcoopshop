@@ -5,6 +5,7 @@ namespace Admin\Traits\Customers;
 
 use Cake\Core\Configure;
 use App\Mailer\AppMailer;
+use App\Services\DataRetention\InactiveCustomerService;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Http\Response;
 
@@ -46,6 +47,11 @@ trait ChangeStatusTrait
 
         $customer->active = $status;
         $customersTable->save($customer);
+
+        if ($status) {
+            // offene Ankündigung der Löschung als inaktives Konto: Aktivieren durch Admin = Konto behalten
+            InactiveCustomerService::registerReactivation($customerId, (int)$this->identity->getId());
+        }
 
         $message = __('The_member_{0}_has_been_deactivated_succesfully.', ['<b>' . $customer->name . '</b>']);
         $actionLogType = 'customer_set_inactive';

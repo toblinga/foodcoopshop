@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\OrderCustomerService;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
+use Cake\Log\Log;
 use Cake\Event\EventInterface;
 use hisorange\BrowserDetect\Parser as Browser;
 use Cake\Http\Response;
@@ -55,6 +57,10 @@ class AppController extends Controller
         $this->identity = $identity;
         $this->set('identity', $identity);
 
+        if ($identity !== null) {
+            $this->registerInactiveCustomerLogin((int)$identity->getId());
+        }
+
         if ($this->formProtectionEnabled && !$this->getRequest()->is('json') && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
             $this->loadComponent('FormProtection');
         }
@@ -70,6 +76,28 @@ class AppController extends Controller
         $this->set('isMobile', $isMobile);
         $this->set('isSafari', $isSafari);
         parent::beforeFilter($event);
+    }
+
+    /**
+     * Automatische Löschung inaktiver Kund:innen: Wer nach der Ankündigung angemeldet die Seite nutzt, hat reagiert.
+     * Geprüft wird höchstens alle 15 Minuten je Sitzung; Fehler (z. B. Tabelle noch nicht migriert) stören nie.
+     */
+    protected function registerInactiveCustomerLogin(int $customerId): void
+    {
+        if ($customerId <= 0) {
+            return;
+        }
+        try {
+            $session = $this->getRequest()->getSession();
+            $lastCheck = (int)$session->read(InactiveCustomerService::SESSION_KEY_LOGIN_CHECKED);
+            if ($lastCheck > time() - InactiveCustomerService::LOGIN_CHECK_INTERVAL_SECONDS) {
+                return;
+            }
+            $session->write(InactiveCustomerService::SESSION_KEY_LOGIN_CHECKED, time());
+            InactiveCustomerService::registerLogin($customerId);
+        } catch (\Throwable $e) {
+            Log::warning('Inactive customer login check failed: ' . $e->getMessage());
+        }
     }
 
     public function afterFilter(EventInterface $event): void

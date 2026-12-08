@@ -6409,3 +6409,291 @@ msgstr "The product was deactivated."
 
 msgid "The_product_{0}_from_manufacturer_{1}_is_online_only_for_the_next_order_day:_pickup_day_{2},_online_until_{3}."
 msgstr "The product {0} from manufacturer {1} is online only for the next order day: pickup day {2}, online until {3}."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
+msgstr "Inactive customers: announce and carry out deletion?"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_DELETION_ENABLED"
+msgstr "According to the privacy policy: customers who have not ordered for a long time get a notice by e-mail; without a sign-in or an order the account is deleted afterwards (same deletion logic as in the admin area, including its checks such as a credit balance other than 0). Customers only (also deactivated accounts; their notice asks for a reply because they cannot sign in), never admins, superadmins, manufacturers or API users. Check the preview first: homepage administration → inactive customers. Default: no."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
+msgstr "Inactive customers: notice after months without an order"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_AFTER_MONTHS"
+msgstr "Counted from the last order, without an order from the registration, after a reaction to an earlier notice from the reaction. Default 36 (3 years), at least 12, at most 120."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_NOTICE_DAYS"
+msgstr "Inactive customers: deletion days after the notice"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_NOTICE_DAYS"
+msgstr "Counted from sending the notice. A sign-in or an order within this time cancels the deletion. Default 28 (4 weeks), at least 14, at most 365."
+
+msgid "Configuration_text_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
+msgstr "Inactive customers: at most this many notices and deletions per run"
+
+msgid "Configuration_subtext_FCS_INACTIVE_CUSTOMER_MAX_PER_RUN"
+msgstr "Protection against mass errors, deliberately small to start with. Anything beyond is handled in the following nights; the shop address gets a report. Default 3, at least 1, at most 500."
+
+msgid "Configuration_text_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
+msgstr "Newsletter: delete unconfirmed sign-ups after days"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_PENDING_RETENTION_DAYS"
+msgstr "Sign-ups without confirmation (double opt-in) are deleted this many days after the confirmation e-mail. Unsubscriptions and the suppression list stay. Default 30, at least 7 (validity of the confirmation link), at most 365."
+
+msgid "Configuration_text_FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS"
+msgstr "Newsletter: delete delivery status per recipient after months"
+
+msgid "Configuration_subtext_FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS"
+msgstr "Sending data per recipient of a campaign (address, status, time sent, error). The campaign and its totals (sent, failed) stay. Default 12, at least 1, at most 120."
+
+msgid "Configuration_text_FCS_LOG_FILES_RETENTION_DAYS"
+msgstr "Log files of the shop software: retention in days"
+
+msgid "Configuration_subtext_FCS_LOG_FILES_RETENTION_DAYS"
+msgstr "Older entries in logs/*.log (error and debug logs) are removed daily, rotated files are deleted. The web server logs are not affected. Default 30, 0 = off."
+
+msgid "DataRetentionCronjob"
+msgstr "Retention periods (privacy)"
+
+msgid "Action_Log_Inactive_customer_notice_sent"
+msgstr "Inactive customers: deletion announced"
+
+msgid "Action_Log_Inactive_customer_reacted"
+msgstr "Inactive customers: reaction to notice"
+
+msgid "Action_Log_Inactive_customer_deleted"
+msgstr "Inactive customers: account deleted"
+
+msgid "Action_Log_Cronjob_data_retention"
+msgstr "Cronjob: retention periods applied"
+
+msgid "Inactive_customers_action_log_reacted_by_login_{0}"
+msgstr "Sign-in after the notice: the deletion of account {0} was cancelled."
+
+msgid "Inactive_customers_action_log_reacted_by_order_{0}"
+msgstr "Order after the notice: the deletion of account {0} was cancelled."
+
+msgid "Inactive_customers_action_log_deleted_{0}_{1}_{2}"
+msgstr "Inactive account {0} was deleted automatically (last order: {1}, announced on {2})."
+
+msgid "Inactive_customers_action_log_notice_sent_{0}_{1}"
+msgstr "The deletion of the inactive account of {0} was announced by e-mail (not before {1})."
+
+msgid "Inactive_customers_no_order"
+msgstr "none"
+
+msgid "Inactive_customers_notice_subject_{0}"
+msgstr "Your customer account at {0} will be deleted"
+
+msgid "Inactive_customers_admin_report_subject_{0}"
+msgstr "{0}: deletion of inactive customers - please check"
+
+msgid "Data_retention_inactive_customers_{0}_{1}_{2}_{3}_{4}"
+msgstr "Inactive customers: {0} notices, {1} deletions, {2} blocked, {3} announced (period running), {4} reactions."
+
+msgid "Data_retention_inactive_customers_limited_{0}_{1}_{2}"
+msgstr "Limited to {0} per run (due: {1} notices, {2} deletions)."
+
+msgid "Data_retention_inactive_customers_disabled"
+msgstr "Deletion of inactive customers is switched off."
+
+msgid "Data_retention_newsletter_pending_{0}_{1}"
+msgstr "Newsletter: {0} unconfirmed sign-ups deleted (older than {1} days)."
+
+msgid "Data_retention_newsletter_recipients_{0}_{1}"
+msgstr "Newsletter: delivery status of {0} recipients deleted (older than {1} months)."
+
+msgid "Data_retention_log_files_{0}_{1}_{2}"
+msgstr "Log files: {0} entries removed, {1} files deleted (older than {2} days)."
+
+msgid "Data_retention_dry_run"
+msgstr "Dry run: nothing is changed and nothing is sent."
+
+msgid "Inactive_customers"
+msgstr "Inactive customers"
+
+msgid "Inactive_customers_account_disabled"
+msgstr "account disabled"
+
+msgid "Inactive_customers_later_run"
+msgstr "later run"
+
+msgid "Inactive_customers_mail_not_sent_yet"
+msgstr "not sent yet"
+
+msgid "Inactive_customers_none"
+msgstr "Nobody."
+
+msgid "Inactive_customers_enabled_info"
+msgstr "The automatic deletion is <b>switched on</b>. The cronjob \"Retention periods (privacy)\" runs every night."
+
+msgid "Inactive_customers_disabled_info"
+msgstr "The automatic deletion is <b>switched off</b>. This page shows what the first run would do after switching it on."
+
+msgid "Inactive_customers_rules_{0}_{1}_{2}_{3}"
+msgstr "Notice after {0} months without an order (last order or registration before {1}), deletion {2} days after the notice was sent, at most {3} notices and {3} deletions per run."
+
+msgid "Inactive_customers_preview_hint"
+msgstr "This preview changes nothing. Dry run on the console: <code>bin/cake data_retention --dry-run</code>. Only customers are affected (group member or customer and self-service), never admins, superadmins, manufacturers or API users. Orders, invoices and payments stay as when deleting in the admin area."
+
+msgid "Inactive_customers_limit_warning_{0}"
+msgstr "More than {0} are due. The next run only handles the first {0} (the rest is marked \"later run\"), the shop address gets a report."
+
+msgid "Inactive_customers_to_delete"
+msgstr "Deletion due"
+
+msgid "Inactive_customers_to_delete_info"
+msgstr "Announced, no reaction, period over, nothing blocks the deletion: deleted in the next run."
+
+msgid "Inactive_customers_to_notify"
+msgstr "Notice due"
+
+msgid "Inactive_customers_to_notify_info"
+msgstr "No order for longer than the period, not announced yet: gets the notice by e-mail in the next run."
+
+msgid "Inactive_customers_blocked"
+msgstr "Blocked"
+
+msgid "Inactive_customers_blocked_info"
+msgstr "Inactive, but the deletion is blocked (same checks as when deleting in the admin area). These accounts are neither announced nor deleted until the reason is fixed. New blocks are reported once to the shop address."
+
+msgid "Inactive_customers_waiting"
+msgstr "Announced, period running"
+
+msgid "Inactive_customers_waiting_info"
+msgstr "Notice queued or sent. A sign-in or an order cancels the deletion. Without a sent e-mail nothing is deleted."
+
+msgid "Inactive_customers_reacted"
+msgstr "Reacted"
+
+msgid "Inactive_customers_reacted_info"
+msgstr "Ordered after the notice: the notice is reset in the next run. Sign-ins and activating a deactivated account in the admin area are taken into account immediately."
+
+msgid "Inactive_customers_last_order"
+msgstr "Last order"
+
+msgid "Inactive_customers_notified"
+msgstr "Announced on"
+
+msgid "Inactive_customers_mail_sent"
+msgstr "E-mail sent"
+
+msgid "Inactive_customers_delete_from"
+msgstr "Deletion from"
+
+msgid "Inactive_customers_registered"
+msgstr "Registered"
+
+msgid "Inactive_customers_inactive_since"
+msgstr "Inactive since"
+
+msgid "Inactive_customers_reasons"
+msgstr "Reasons"
+
+msgid "Inactive_customers_{0}_months"
+msgstr "{0} months"
+
+msgid "Inactive_customers_one_year"
+msgstr "one year"
+
+msgid "Inactive_customers_{0}_years"
+msgstr "{0} years"
+
+msgid "Inactive_customers_notice_last_order_{0}_{1}"
+msgstr "your last order at {0} was on {1}."
+
+msgid "Inactive_customers_notice_no_order_{0}_{1}"
+msgstr "you registered at {0} on {1}, but have not ordered since."
+
+msgid "Inactive_customers_notice_policy_{0}_{1}"
+msgstr "As described in our privacy policy, we delete customer accounts without an order for more than {0}. Your account will therefore be deleted on {1} at the earliest."
+
+msgid "Inactive_customers_notice_keep_account"
+msgstr "Do you want to keep your account? Simply sign in once or place an order until then:"
+
+msgid "Inactive_customers_notice_nothing_to_do"
+msgstr "If you do not need your account any more, you do not have to do anything."
+
+msgid "Inactive_customers_notice_retention"
+msgstr "We keep invoices and order data only as long as required by law."
+
+msgid "Inactive_customers_notice_questions"
+msgstr "Any questions? Simply reply to this e-mail."
+
+msgid "Inactive_customers_admin_report_intro_{0}_{1}"
+msgstr "Automatic deletion of inactive customers: {0} notices sent, {1} accounts deleted."
+
+msgid "Inactive_customers_admin_report_limited_{0}_{1}_{2}"
+msgstr "More was due than allowed ({0} per run): {1} notices and {2} deletions due. The rest follows in the next runs. Please check the preview."
+
+msgid "Inactive_customers_admin_report_blocked"
+msgstr "These inactive accounts cannot be deleted. Please fix the reason (e.g. settle the credit balance) or edit the account yourself:"
+
+msgid "Inactive_customers_admin_report_preview"
+msgstr "Preview in the admin area:"
+
+msgid "Mail_type_inactive_customer_deletion_notice"
+msgstr "Deletion notice (inactive)"
+
+msgid "Mail_type_inactive_customer_admin_report"
+msgstr "Report: deletion of inactive customers"
+
+msgid "Inactive_customers_notice_newsletter_unaffected"
+msgstr "Your newsletter subscription is not affected. You can unsubscribe at any time using the link in every newsletter."
+
+msgid "Customer_deletion_manufacturer_login"
+msgstr "The account is a manufacturer login (e-mail address of a manufacturer) and cannot be deleted."
+
+msgid "Inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Excluded (never notified or deleted): {0} manufacturer login, {1} manufacturer contact person, {2} other group (e.g. admin, superadmin), {3} other (API user, no customer address)."
+
+msgid "Data_retention_inactive_customers_excluded_{0}_{1}_{2}_{3}"
+msgstr "Inactive customers excluded: {0} manufacturer login, {1} contact person, {2} other group, {3} other."
+
+msgid "Inactive_customers_action_log_reacted_by_reactivation_{0}"
+msgstr "Account activated in the admin area after the notice: the deletion of account {0} was cancelled."
+
+msgid "Inactive_customers_notice_keep_account_disabled_{0}"
+msgstr "Your account is currently deactivated, so you cannot sign in. Do you still want to keep it? Then contact us until {0}, simply by replying to this e-mail. We will activate your account again."
+
+msgid "Inactive_customers_deactivated_count_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Deactivated among them: {0} of {1} accounts (to delete {2}, to notify {3}, blocked {4}, period running {5})."
+
+msgid "Inactive_customers_deactivated_info"
+msgstr "Deactivated accounts are treated like active ones (same period, same exceptions). As they cannot sign in, their notice asks for a reply instead of a sign-in. If an admin activates the account during the period, the deletion is cancelled."
+
+msgid "Data_retention_inactive_customers_deactivated_{0}_{1}_{2}_{3}_{4}_{5}"
+msgstr "Inactive customers deactivated: {0} of {1} accounts (to delete {2}, to notify {3}, blocked {4}, period running {5})."
+
+msgid "Data_retention_db_backups_{0}_{1}_{2}"
+msgstr "Database backups: {0} of {1} files deleted (older than {2} days, the latest one is always kept)."
+
+msgid "Data_retention_db_backups_off"
+msgstr "Database backups: retention is switched off."
+
+msgid "Data_retention_action_logs_{0}_{1}"
+msgstr "Action log: {0} entries deleted (older than {1} months)."
+
+msgid "Data_retention_action_logs_off"
+msgstr "Action log: retention is switched off."
+
+msgid "Inactive_customers_other_retention_title"
+msgstr "Other retention periods, the next run would delete:"
+
+msgid "Inactive_customers_retention_db_backups_{0}_{1}_{2}"
+msgstr "Database backups: {0} of {1} files (older than {2} days, the latest one is always kept)."
+
+msgid "Inactive_customers_retention_action_logs_{0}_{1}"
+msgstr "Action log: {0} entries (older than {1} months)."
+
+msgid "Configuration_text_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Database backups: retention in days"
+
+msgid "Configuration_subtext_FCS_DB_BACKUP_RETENTION_DAYS"
+msgstr "Older backups of the cronjob \"database backup\" in files_private/db-backups are deleted daily (cronjob \"retention periods\"). The latest backup is always kept, even if it is older. Other files in the folder are not touched. Default 14, 0 = off, at most 3650."
+
+msgid "Configuration_text_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Action log: retention in months"
+
+msgid "Configuration_subtext_FCS_ACTION_LOG_RETENTION_MONTHS"
+msgstr "Older entries in the action log are deleted daily (cronjob \"retention periods\", in batches). Default 24, 0 = off, at most 240."

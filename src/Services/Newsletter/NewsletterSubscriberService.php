@@ -7,6 +7,7 @@ use App\Mailer\AppMailer;
 use App\Model\Entity\Customer;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Model\Table\NewsletterSubscribersTable;
+use App\Services\MailTransportService;
 use Cake\Core\Configure;
 use Cake\Datasource\EntityInterface;
 use Cake\I18n\DateTime;
@@ -436,11 +437,31 @@ class NewsletterSubscriberService
     }
 
     /**
-     * Löscht unbestätigte Anmeldungen, deren Bestätigungslink abgelaufen ist.
+     * Unbestätigte Anmeldungen werden so viele Tage nach dem (letzten) Versand der Bestätigungsmail gelöscht
+     * (Datenschutzerklärung 3.7.6). Einstellung FCS_NEWSLETTER_PENDING_RETENTION_DAYS, Standard 30, nie kürzer als
+     * die Gültigkeit des Bestätigungslinks.
      */
-    public function purgeExpiredPending(): int
+    public const DEFAULT_PENDING_RETENTION_DAYS = 30;
+    public const MAX_PENDING_RETENTION_DAYS = 365;
+
+    public static function getPendingRetentionDays(): int
     {
-        $limit = DateTime::now()->subDays(self::CONFIRMATION_VALID_DAYS);
+        $value = MailTransportService::readSetting('FCS_NEWSLETTER_PENDING_RETENTION_DAYS');
+        if ($value === null || $value === '' || !is_numeric($value)) {
+            return self::DEFAULT_PENDING_RETENTION_DAYS;
+        }
+        return min(self::MAX_PENDING_RETENTION_DAYS, max(self::CONFIRMATION_VALID_DAYS, (int)$value));
+    }
+
+    /**
+     * Löscht unbestätigte Anmeldungen, deren Bestätigungsmail älter als die Aufbewahrungsfrist ist.
+     * Abgemeldete, gesperrte und aktive Adressen sowie die Sperrliste bleiben unberührt.
+     * Mit $dryRun wird nur gezählt.
+     */
+    public function purgeExpiredPending(?int $retentionDays = null, bool $dryRun = false): int
+    {
+        $retentionDays ??= self::getPendingRetentionDays();
+        $limit = DateTime::now()->subDays($retentionDays);
         $expired = $this->subscribersTable->find()->where([
             'NewsletterSubscribers.status' => NewsletterSubscriber::STATUS_PENDING,
             'OR' => [
@@ -448,6 +469,9 @@ class NewsletterSubscriberService
                 ['NewsletterSubscribers.confirmation_sent_at IS' => null, 'NewsletterSubscribers.created <' => $limit],
             ],
         ])->all();
+        if ($dryRun) {
+            return $expired->count();
+        }
         $count = 0;
         foreach ($expired as $subscriber) {
             if ($subscriber->id_customer !== null) {
