@@ -107,7 +107,7 @@ trait ProductCreateTrait
         }
         $taxRate = $this->taxRateForId($taxId);
 
-        $unity = array_key_exists('unity', $data) ? (string) $data['unity'] : (string) ($templateProduct?->unity ?? '');
+        $unity = array_key_exists('unity', $data) ? (string) $data['unity'] : ($templateProduct ? (string) $templateProduct->unity : '');
 
         $pricing = $this->resolvePricing($data, $template);
         if ($pricing instanceof Response) {
