@@ -191,10 +191,13 @@ class ProductDiscountService
     /**
      * Datum aus Entity (Date) oder aus der Admin-Produktliste (dort teils als Text).
      */
-    public static function toDate(mixed $value): ?ChronosDate
+    public static function toDate(mixed $value): ?Date
     {
-        if ($value instanceof ChronosDate) {
+        if ($value instanceof Date) {
             return $value;
+        }
+        if ($value instanceof ChronosDate) {
+            return new Date($value->format('Y-m-d'));
         }
         if ($value instanceof \DateTimeInterface) {
             return new Date($value->format('Y-m-d'));

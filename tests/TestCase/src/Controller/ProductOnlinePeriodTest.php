@@ -436,6 +436,7 @@ class ProductOnlinePeriodTest extends AppCakeTestCase
 
     /**
      * @param array<string, mixed> $body
+     * @param list<string> $permissions
      * @return array<string, mixed>
      */
     private function api(string $method, string $url, array $body = [], array $permissions = [P::API_PRODUCTS_READ, P::API_PRODUCTS_WRITE]): array
