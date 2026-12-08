@@ -8,7 +8,7 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 
 ## fcs_lieblingsspeis 1.0 (basiert auf FoodCoopShop 4.3.1)
 
-Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](https://github.com/toblinga/foodcoopshop), Branch `lieblingsspeis`. Technische Beschreibung von API, Einstellungen und Cronjobs: [FORK.md](FORK.md).
+Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](https://github.com/toblinga/foodcoopshop), Branch `lieblingsspeis`.
 
 ### Startseite, Seiten und Navigation
 - Startseite überarbeitet (u. a. Blog-Teaser). Pro Startseiten-Block ist jetzt einstellbar, ob er für alle, nur für eingeloggte oder nur für nicht eingeloggte Besucher angezeigt wird. Bild-Blöcke haben ein eigenes Feld für den Bildnachweis, der klein unter dem Foto steht. Fotos in Startseiten-Blöcken werden zusätzlich in 1000 und 1500 px gespeichert und per `srcset` ausgeliefert, damit sie auf hochauflösenden Bildschirmen (Handy, Retina) scharf sind. Bereits vorhandene Blockbilder bleiben bei 500 px, bis sie neu hochgeladen werden.
@@ -53,7 +53,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Neue Shop-Seite „Aktionen“ (`/aktionen`) wie „Neue Produkte“. Der Menüpunkt erscheint nur, wenn mindestens ein Produkt eine gültige Aktion hat.
 - Admin: neue Spalte „Aktion“ in der Produktliste zum Setzen und Beenden, dazu „Aktion für markierte Produkte“ unter „Aktionen…“. Nur für Admins und Superadmins, jede Änderung steht im Aktivitätenprotokoll.
 - Bestellungen: Warenkorb und Bestellposition enthalten den Aktionspreis (Steuer je Position wie bisher). Prozentsatz und Preis ohne Rabatt werden je Bestellposition in der neuen Tabelle `fcs_order_detail_discounts` gespeichert und in der Bestellübersicht als Hinweis gezeigt. Ändert ein Admin Anzahl, Gewicht oder Mitglied, wird der Preis ohne Rabatt mitgeführt; wird der Preis von Hand geändert, entfällt der Rabatt-Eintrag. Rechnungen und Abrechnung verwenden den bezahlten Preis.
-- REST-API: Produkte liefern Aktion (Prozent, Zeitraum, Status) und Aktionspreise, Filter `discount_active=1`; Bestellpositionen liefern Prozentsatz, Preis ohne Rabatt und Rabattbetrag (Details in [FORK.md](FORK.md)).
+- REST-API: Produkte liefern Aktion (Prozent, Zeitraum, Status) und Aktionspreise, Filter `discount_active=1`; Bestellpositionen liefern Prozentsatz, Preis ohne Rabatt und Rabattbetrag.
 
 ### Bestellungen und Hersteller
 - Neue Einstellung pro Hersteller „Bestellliste ohne Kundeninfo?“ (Standard: aus): Der Hersteller bekommt per E-Mail nur noch die Bestellliste nach Produkt – pro Produktname eine Zeile mit Anzahl, ohne Preise, Bestelltag, Mitglieder und Zwischensummen. Die Liste nach Mitglied wird dann nicht versendet und ist für den Hersteller auch nicht mehr abrufbar. Die Vorschau gibt es unter „Hersteller → Test-Bestellliste“.
