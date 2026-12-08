@@ -118,7 +118,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Neue Einstellung „Abholtag-Ausnahmen“: Einzelne Abholtage (z.B. Weihnachten oder Neujahr) können auf einen früheren Tag verschoben werden, inklusive eigenem Bestellschluss. Die Bestelllisten werden automatisch am Tag nach dem Bestellschluss versendet, alle anderen Abholtage bleiben unverändert. Im Produktkatalog und im Warenkorb wird der verschobene Abholtag angezeigt. Sammelbestellungen werden nicht verschoben, können aber auf den neuen Abholtag gelegt werden. [I#1289](https://github.com/foodcoopshop/foodcoopshop/issues/1289) / [PR#1290](https://github.com/foodcoopshop/foodcoopshop/pull/1290) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Härtung der Bild- und PDF-Uploads, Korrektur beim Upload der Nutzungsbedingungen, Seitennavigation bei „Neue Produkte“ korrigiert.
 
-Datum: 07.12.2026 (erste Fassung 03.12.2026, ergänzt um das Mail-Protokoll und die Löschfristen) / [Alle Änderungen anzeigen](https://github.com/toblinga/foodcoopshop/compare/v4.3.1...lieblingsspeis)
+Datum: 08.12.2026 (erste Fassung 03.12.2026, ergänzt um Mail-Protokoll, hochauflösende Bilder, Aktionen, Online-Zeitraum, früheren Bestellschluss, Newsletter-Kleinigkeiten, Löschfristen und Variantensuche) / [Alle Änderungen anzeigen](https://github.com/toblinga/foodcoopshop/compare/v4.3.1...lieblingsspeis)
 
 ## v4.3.1
 - Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden.
