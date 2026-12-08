@@ -22,6 +22,7 @@ use App\Services\ResponsiveImageService;
 use Cake\Core\Configure;
 use App\Model\Table\CustomerPermissionsTable as P;
 use Cake\Http\Response;
+use Api\Controller\Traits\ProductCreateTrait;
 
 /**
  * /api/v1/products – products incl. attributes (variants).
@@ -32,11 +33,13 @@ use Cake\Http\Response;
  */
 class ProductsController extends ApiAppController
 {
+    use ProductCreateTrait;
+
     private ?EarlyOrderDeadlineService $earlyOrderDeadlineService = null;
 
     private const PRODUCT_FIELDS = ['name', 'description_short', 'description', 'unity', 'gross_price', 'deposit',
         'active', 'quantity', 'always_available', 'tax_rate', 'price_per_unit', 'if_unmodified_since',
-        'online_from', 'online_to', 'online_next_order_day'];
+        'online_from', 'online_to', 'online_next_order_day', 'category_ids'];
     // the tax rate belongs to the product, a variant always has the rate of its product
     private const ATTRIBUTE_FIELDS = ['gross_price', 'deposit', 'quantity', 'always_available', 'price_per_unit'];
 
@@ -89,6 +92,11 @@ class ProductsController extends ApiAppController
             return $this->error(404, 'product not found');
         }
         $data = $this->body();
+        if (array_key_exists('manufacturer_id', $data)) {
+            // Order lists and the manufacturer's billing assign order items via the current manufacturer of the product:
+            // a change would move existing orders to the new manufacturer. Refused even with the current value.
+            return $this->error(422, 'manufacturer_id cannot be changed; create a copy with POST /products (template_id, manufacturer_id) and set the old product offline', ['manufacturer_id' => $data['manufacturer_id']]);
+        }
         if ($unknown = array_diff(array_keys($data), self::PRODUCT_FIELDS)) {
             return $this->error(422, 'unknown fields', ['fields' => array_values($unknown)]);
         }
@@ -227,7 +235,17 @@ class ProductsController extends ApiAppController
                 }
                 continue;
             }
-            if ($field === 'tax_rate' && $this->taxIdForRate((float) $value) === null) {
+            if ($field === 'category_ids') {
+                $new = $this->validCategoryIds($value);
+                if ($new instanceof Response) {
+                    return $new;
+                }
+                if ($new !== ($current['category_ids'] ?? [])) {
+                    $changes[$field] = ['old' => $current['category_ids'] ?? [], 'new' => $new];
+                }
+                continue;
+            }
+            if ($field === 'tax_rate' && (!is_numeric($value) || $this->taxIdForRate((float) $value) === null)) {
                 return $this->error(422, 'unknown tax rate', ['tax_rate' => $value]);
             }
             if ($field === 'quantity') {
@@ -256,6 +274,9 @@ class ProductsController extends ApiAppController
             $countedInUnits = ($current['quantity_unit'] ?? null) !== null;
             $productsTable->getConnection()->transactional(function () use ($productsTable, $compositeId, $changes, $product, $countedInUnits) {
                 $new = fn($f) => $changes[$f]['new'];
+                if (isset($changes['category_ids'])) {
+                    $this->saveCategories($product->id_product, $new('category_ids'));
+                }
                 if (array_intersect_key($changes, array_flip(['name', 'description_short', 'description', 'unity']))) {
                     $productsTable->changeName([[$compositeId => [
                         'name' => $changes['name']['new'] ?? $product->name,
@@ -347,6 +368,10 @@ class ProductsController extends ApiAppController
 
     private function taxIdForRate(float $rate): ?int
     {
+        // 0 % has no row in fcs_tax (id_tax 0), allowed when the shop allows it (same as TaxesTable::getForDropdown)
+        if ($rate == 0) {
+            return Configure::read('app.isZeroTaxEnabled') ? 0 : null;
+        }
         $tax = $this->getTableLocator()->get('Taxes')->find()
             ->where(['Taxes.deleted' => APP_OFF, 'Taxes.rate' => $rate])->first();
         return $tax ? (int) $tax->id_tax : null;
@@ -412,7 +437,7 @@ class ProductsController extends ApiAppController
     {
         return $this->getTableLocator()->get('Products')->find()
             ->contain([
-                'Manufacturers', 'Taxes', 'StockAvailables', 'DepositProducts', 'UnitProducts', 'Images',
+                'Manufacturers', 'Taxes', 'StockAvailables', 'DepositProducts', 'UnitProducts', 'Images', 'CategoryProducts',
                 'ProductAttributes' => [
                     'StockAvailables', 'DepositProductAttributes', 'UnitProductAttributes',
                     'ProductAttributeCombinations.Attributes',
@@ -463,6 +488,7 @@ class ProductsController extends ApiAppController
             'tax_rate' => __('API_log_field_tax_rate'),
             'price_per_unit' => __('API_log_field_price_per_unit'),
             'online_from' => __('API_log_field_online_from'),
+            'category_ids' => __('API_log_field_category_ids'),
             'online_to' => __('API_log_field_online_to'),
             default => $field,
         };
@@ -470,7 +496,7 @@ class ProductsController extends ApiAppController
 
     private function logValue(string $field, mixed $value): string
     {
-        if ($value === null || $value === '') {
+        if ($value === null || $value === '' || $value === []) {
             return '–';
         }
         $numberHelper = Configure::read('app.numberHelper');
@@ -481,6 +507,7 @@ class ProductsController extends ApiAppController
             'tax_rate' => rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',') . ' %',
             'description_short', 'description' => $this->shorten((string) $value),
             'online_from', 'online_to' => ProductOnlinePeriodService::format(ProductOnlinePeriodService::toDateTime($value)),
+            'category_ids' => h(join(', ', $this->categoryNames((array) $value)) ?: '–'),
             default => h(is_scalar($value) ? (string) $value : (string) json_encode($value)),
         };
     }
@@ -539,6 +566,7 @@ class ProductsController extends ApiAppController
                 'id' => $p->id_product . '-' . $a->id_product_attribute,
                 'attribute_id' => $a->id_product_attribute,
                 'name' => $a->product_attribute_combination->attribute->name ?? '',
+                'attribute_name_id' => isset($a->product_attribute_combination->id_attribute) ? (int) $a->product_attribute_combination->id_attribute : null,
                 'net_price' => (float) $a->price,
                 'gross_price' => $gross((float) $a->price),
                 'deposit' => (float) ($a->deposit_product_attribute->deposit ?? 0),
@@ -558,6 +586,7 @@ class ProductsController extends ApiAppController
             'description_short' => (string) $p->description_short,
             'description' => (string) $p->description,
             'unity' => (string) $p->unity,
+            'category_ids' => $this->categoryIdsOf($p),
             'tax_rate' => $taxRate,
             'net_price' => (float) $p->price,
             'gross_price' => $gross((float) $p->price),
@@ -582,6 +611,7 @@ class ProductsController extends ApiAppController
             'modified' => $p->modified?->toIso8601String(),
             'image' => $this->imageToArray($p),
             'early_order_deadline' => $this->earlyOrderDeadline($p),
+            'delivery_rhythm' => $this->deliveryRhythmOf($p),
             'attributes' => $attributes,
         ];
     }

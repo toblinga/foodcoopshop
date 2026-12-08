@@ -239,6 +239,18 @@ class ActionLogsTable extends AppTable
                     'manufacturer'
                 ]
             ],
+            'product_added_via_api' => [
+                'name' => __('Action_Log_Product_added_via_api'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
+            'product_attribute_added_via_api' => [
+                'name' => __('Action_Log_Product_attribute_added_via_api'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
             'product_remotely_changed' => [
                 'name' => __('Action_Log_Network_module_product_synchronized'),
                 'access' => [

@@ -6712,3 +6712,21 @@ msgstr "Action log: retention in months"
 
 msgid "Configuration_subtext_FCS_ACTION_LOG_RETENTION_MONTHS"
 msgstr "Older entries in the action log are deleted daily (cronjob \"retention periods\", in batches). Default 24, 0 = off, at most 240."
+
+msgid "Action_Log_Product_added_via_api"
+msgstr "API: product created"
+
+msgid "Action_Log_Product_attribute_added_via_api"
+msgstr "API: variant created"
+
+msgid "API_log_field_category_ids"
+msgstr "Categories"
+
+msgid "API_log_product_created_offline"
+msgstr "created (offline)"
+
+msgid "API_log_variant_created"
+msgstr "variant created"
+
+msgid "API_log_template"
+msgstr "Template"

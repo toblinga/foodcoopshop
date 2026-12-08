@@ -7049,3 +7049,21 @@ msgstr "Aktionsprotokoll: Aufbewahrung in Monaten"
 
 msgid "Configuration_subtext_FCS_ACTION_LOG_RETENTION_MONTHS"
 msgstr "Ältere Einträge im Aktionsprotokoll werden täglich gelöscht (Cronjob „Löschfristen“, in Stapeln). Standard 24, 0 = aus, höchstens 240."
+
+msgid "Action_Log_Product_added_via_api"
+msgstr "API: Produkt angelegt"
+
+msgid "Action_Log_Product_attribute_added_via_api"
+msgstr "API: Variante angelegt"
+
+msgid "API_log_field_category_ids"
+msgstr "Kategorien"
+
+msgid "API_log_product_created_offline"
+msgstr "neu angelegt (offline)"
+
+msgid "API_log_variant_created"
+msgstr "Variante neu angelegt"
+
+msgid "API_log_template"
+msgstr "Vorlage"
