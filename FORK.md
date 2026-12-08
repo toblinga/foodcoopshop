@@ -19,7 +19,7 @@ Nothing here has been sent to the original project. Single features can be offer
 
 | Area | Change |
 |---|---|
-| REST API `/api/v1` | Read and change products (with variants), manufacturers and customers, read orders, place instant orders and move pickup days, read members' contact data. Bearer tokens, per-user permissions. |
+| REST API `/api/v1` | Read, create and change products (with variants, categories, manufacturer), read categories and tax rates, read and change manufacturers and customers, read orders, place instant orders and move pickup days, read members' contact data. Bearer tokens, per-user permissions. |
 | Permissions | New table `fcs_customer_permissions`: rights are granted per user in addition to the customer group. No new user group. |
 | API tokens | Tokens are stored as hash and shown only once. They expire after 12 months by default ("no expiry" must be chosen explicitly). One token per app, each can be revoked on its own. Creating and revoking is written to the action log. |
 | Address book | Members' contact data as JSON, vCard and read-only CardDAV (for the phone address book). Which members are included is a setting. |
@@ -114,9 +114,13 @@ Known open point: there is no rate limit on `/api/v1` and CardDAV. If needed, li
 | Method and path | Permission | Description |
 |---|---|---|
 | `GET /me` | any token | user, permissions, token expiry |
-| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today). Each product has `early_order_deadline`: `{mode, deadline_over, orderable, orderable_again_from}` |
+| `GET /products` | `api.products.read` | list incl. variants; filters `modified_since`, `manufacturer_id`, `active`, `discount_active=1` (only products with a discount valid today). Each product has `category_ids`, `delivery_rhythm` and `early_order_deadline`: `{mode, deadline_over, orderable, orderable_again_from}` |
 | `GET /products/{id}` | `api.products.read` | one product |
-| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, online period (see below) |
+| `POST /products` | `api.products.write` | create a product (offline), optionally from a template (see below) |
+| `PATCH /products/{id}` | `api.products.write` | name, texts, unit, gross price, deposit, active, quantity, always available, tax rate, price per unit, online period, categories, manufacturer (see below) |
+| `POST /products/{id}/attributes` | `api.products.write` | add a variant to a product, optionally from a template (see below) |
+| `GET /categories` | `api.products.read` | categories: `id`, `name`, `parent_id`, `active`, `path`; filter `active` |
+| `GET /taxes` | `api.products.read` | tax rates: `id`, `rate`, `active` (0 % only if the shop allows it) |
 | `GET /products/{id}/next-order-day` | `api.products.read` | next pickup day of the product, its last order day and the `online_to` that `online_next_order_day` would set |
 | `PATCH /products/{id}/attributes/{attributeId}` | `api.products.write` | same for a variant |
 | `GET /manufacturers`, `GET /manufacturers/{id}` | `api.manufacturers.read` | read |
@@ -178,6 +182,70 @@ PATCH /api/v1/products/1428
 `online_next_order_day: true` sets `online_to` to the order deadline of the next pickup day (see below) and removes `online_from`;
 it cannot be combined with the two fields. A period puts the product online (`active` becomes 1); `active: 0` together with a period is refused (422),
 as are a past `online_to` and `online_to` before `online_from`. `dry_run` and the action log work as for the other fields.
+
+#### Categories, manufacturer and tax rates of products
+
+```
+GET /api/v1/categories
+{"count": 2, "categories": [
+  {"id": 16, "name": "Fleischprodukte", "parent_id": null, "active": 1, "path": "Fleischprodukte"},
+  {"id": 21, "name": "Würste", "parent_id": 16, "active": 0, "path": "Fleischprodukte > Würste"}]}
+
+GET /api/v1/taxes
+{"count": 4, "taxes": [{"id": 0, "rate": 0.0, "active": 1}, {"id": 2, "rate": 10.0, "active": 1}, ...]}
+
+PATCH /api/v1/products/346?dry_run=1
+{"category_ids": [16, 21], "manufacturer_id": 4}
+→ {"dry_run": true, "id": "346", "changes": {"category_ids": {"old": [], "new": [16, 21]}, "manufacturer_id": {"old": 5, "new": 4}}}
+```
+
+* The internal categories (root, home, "all products") are not listed. Every product is always in "all products"; it is
+  not part of `category_ids` and is kept when the categories are changed.
+* `category_ids` replaces the categories of the product (`[]` = none). Unknown ids give 422 with the list of unknown ids.
+* `manufacturer_id` must exist. Like changing the manufacturer in the database, it also moves the product's existing
+  order items to the new manufacturer in the order lists and the manufacturer's billing (both use the manufacturer of the product).
+* `tax_rate` accepts the rates of `GET /taxes`, now also `0` when the shop allows 0 %.
+* Action log: "Kategorien: Gemüse → Fleischprodukte, Würste", "Produzent: Demo Gemüse-Hersteller → Demo Fleisch-Hersteller".
+
+#### Create a product or a variant
+
+```
+POST /api/v1/products?dry_run=1
+{"template_id": 347, "name": "Forelle geräuchert", "gross_price": 7.00}
+
+POST /api/v1/products
+{"manufacturer_id": 5, "name": "Rote Rüben", "category_ids": [16], "tax_rate": 10, "gross_price": 2.50,
+ "deposit": 0.30, "unity": "ca. 1 kg", "always_available": true}
+→ 201 {"id": 353, "product": {...same as GET /products/353, "active": 0...}}
+
+POST /api/v1/products/348/attributes
+{"attribute_name": "2 kg", "template_id": "348-12", "gross_price": 15.00}
+→ 201 {"id": "348-16", "product_id": 348, "attribute_id": 16, "attribute": {...}, "product": {...}}
+```
+
+Fields of `POST /products`: `manufacturer_id`, `name` (required, at least 2 characters), `category_ids`, `tax_rate`, `gross_price`,
+`deposit`, `unity`, `price_per_unit`, `description_short`, `description`, `quantity`, `always_available`, `template_id`.
+Fields of `POST /products/{id}/attributes`: `attribute_name` (variant name like "500 g"; a name that does not exist yet is
+created) **or** `attribute_name_id` (id of an existing variant name, see `attribute_name_id` of the variants in `GET /products`),
+`gross_price`, `deposit`, `price_per_unit`, `quantity`, `always_available`, `template_id`.
+
+* **New products are always offline.** Put them online with `PATCH {"active": 1}` (or an online period). `active` is not accepted.
+* **Template** (`template_id`): a product id (`347`) or a variant (`"348-12"`). Taken from the template unless given in the request:
+  manufacturer, categories, tax rate, unit text (`unity`), deposit, price per unit settings (unit, amount, approximate weight,
+  "use weight as amount") and the delivery rhythm incl. order deadline (only `POST /products`). For a template product with
+  variants and without a given variant, deposit and price per unit come from its default variant. Never taken over: stock, images,
+  descriptions, barcode, purchase price, discount, online period, variants. Without a template the tax rate is the manufacturer's default
+  and the delivery rhythm the shop's default, like a product created in the admin area.
+* **Price**: `gross_price` is the price of one piece. `price_per_unit` is `{"price_incl_per_unit": 24.90, "name": "kg"|"g"|"l",
+  "amount": 1, "quantity_in_units": 0.5, "use_weight_as_amount": false}` or `null` (no price per unit even if the template has one).
+  The price of the template is never used: if only `gross_price` is given, the price per unit is calculated from it
+  (`gross_price / quantity_in_units * amount`); if only `price_incl_per_unit` is given, `gross_price` is calculated from it.
+* `dry_run=1` checks everything and returns the values the new product/variant would get (`"dry_run": true, "product": {...}`
+  resp. `"attribute": {...}`, incl. `attribute_name_created` and `first_variant`), nothing is saved.
+* Same code as the admin: `ProductsTable::add()` (stock, "all products", purchase price setting), `ProductAttributesTable::add()`
+  (as in the admin, the first variant sets the price of the product itself to 0), then the same price, deposit and stock methods as `PATCH`.
+* Action log: `product_added_via_api` resp. `product_attribute_added_via_api` (and `attribute_added` for a new variant name), e.g.
+  "API (ls-zentrale): **Forelle geräuchert** (Demo Fleisch-Hersteller, ID 353): neu angelegt (offline), Vorlage: Forelle (ID 347). Preis (brutto): 7,00 €, …".
 
 #### Move pickup day
 
@@ -388,5 +456,5 @@ Storage, roughly: for the 1127 product and 76 blog images of the test data (old 
 
 ## Tests
 
-PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`,
-`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. Earlier order deadline: `EarlyOrderDeadlineTest` (uses `DateTime::setTestNow()`, which `MyTimeHelper::getCurrentDay()` now follows). Newsletter download, automatic preheader and feedback page: `NewsletterCampaignsControllerTest`, `NewsletterPreheaderServiceTest`, `NewsletterSesEventsControllerTest`. Retention periods: `DataRetentionCommandTest`. The suite passes (08.12.2026, merged release state): 1236 tests, 9 skipped, no failures.
+PHPUnit tests as in the original (`vendor/bin/phpunit`). New tests: `ApiOrdersWriteTest`, `ApiOrderCommentTest`, `ApiSecurityTest`, `ApiActionLogTest`, `ApiContactsSettingsTest`, `ApiProductBaseTest` (categories, tax rates, creating products and variants),
+`BillOrdersWithoutInvoicesCommandTest`, `ProductOnlinePeriodTest`, plus the tests of the API controllers. Images: `ResponsiveImageServiceTest`, `ImagesRegenerateCommandTest`, `ImageMetadataServiceTest`. Mail log: `MailLogServiceTest`, `MailLogsControllerTest`, `SesEventsTableTest`, `SesEventsProcessorTest`. Discounts: `ProductDiscountServiceTest`, `ProductDiscountTest`. Earlier order deadline: `EarlyOrderDeadlineTest` (uses `DateTime::setTestNow()`, which `MyTimeHelper::getCurrentDay()` now follows). Newsletter download, automatic preheader and feedback page: `NewsletterCampaignsControllerTest`, `NewsletterPreheaderServiceTest`, `NewsletterSesEventsControllerTest`. Retention periods: `DataRetentionCommandTest`. The suite passes (08.12.2026, merged release state): 1236 tests, 9 skipped, no failures; with the product base API (`feature/api-produktbasis`): 1254 tests, 9 skipped, no failures.
