@@ -6,7 +6,7 @@ use Migrations\BaseMigration;
 /**
  * Weitere Löschfristen für den Cronjob DataRetention:
  *
- * - FCS_DB_BACKUP_RETENTION_DAYS: Datenbank-Sicherungen in files_private/db-backups (30, 0 = aus; die jüngste bleibt immer)
+ * - FCS_DB_BACKUP_RETENTION_DAYS: Datenbank-Sicherungen in files_private/db-backups (14, 0 = aus; die jüngste bleibt immer)
  * - FCS_ACTION_LOG_RETENTION_MONTHS: Einträge im Aktionsprotokoll (24, 0 = aus)
  *
  * Außerdem: neuer Standard für FCS_INACTIVE_CUSTOMER_MAX_PER_RUN ist 3 (vorher 20). Wo die Einstellung noch auf dem
@@ -17,7 +17,7 @@ use Migrations\BaseMigration;
 class AddConfigurationRetentionBackupsActionLogs extends BaseMigration
 {
     private const ROWS = [
-        ['FCS_DB_BACKUP_RETENTION_DAYS', '30', 'number', 3423],
+        ['FCS_DB_BACKUP_RETENTION_DAYS', '14', 'number', 3423],
         ['FCS_ACTION_LOG_RETENTION_MONTHS', '24', 'number', 3424],
     ];
 

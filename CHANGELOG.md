@@ -80,7 +80,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
   - Unbestätigte Newsletter-Anmeldungen werden nach 30 Tagen gelöscht (vorher beim manuellen `newsletter purge_pending` nach 7 Tagen), einstellbar. Abmeldungen und die Sperrliste bleiben.
   - Der Zustellstatus je Empfänger:in einer Newsletter-Kampagne wird nach 12 Monaten gelöscht, einstellbar. Kampagne und Summen bleiben.
   - Einträge in den Protokolldateien der Shop-Software (`logs/*.log`) werden nach 30 Tagen entfernt, einstellbar (0 = aus).
-  - Datenbank-Sicherungen in `files_private/db-backups` werden nach 30 Tagen gelöscht, einstellbar („Datenbank-Sicherungen: Aufbewahrung in Tagen“, 0 = aus). Die jüngste Sicherung bleibt immer, andere Dateien im Ordner bleiben unberührt.
+  - Datenbank-Sicherungen in `files_private/db-backups` werden nach 14 Tagen gelöscht, einstellbar („Datenbank-Sicherungen: Aufbewahrung in Tagen“, 0 = aus). Die jüngste Sicherung bleibt immer, andere Dateien im Ordner bleiben unberührt.
   - Einträge im Aktionsprotokoll werden nach 24 Monaten gelöscht, in Stapeln, einstellbar („Aktionsprotokoll: Aufbewahrung in Monaten“, 0 = aus).
 
 ### Technik

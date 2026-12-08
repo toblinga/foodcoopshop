@@ -31,7 +31,7 @@ use Cake\Log\Log;
 class DbBackupRetentionService
 {
 
-    public const DEFAULT_RETENTION_DAYS = 30;
+    public const DEFAULT_RETENTION_DAYS = 14;
     public const MAX_RETENTION_DAYS = 3650;
 
     // Dateiname wie in BackupDatabaseCommand: {host}-date('Y-m-d_H-i-s').bz2

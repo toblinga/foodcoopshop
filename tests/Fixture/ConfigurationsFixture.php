@@ -581,7 +581,7 @@ class ConfigurationsFixture extends AppFixture
         [
             'name' => 'FCS_DB_BACKUP_RETENTION_DAYS',
             'active' => 1,
-            'value' => '30',
+            'value' => '14',
             'type' => 'number',
             'position' => 3423,
         ],

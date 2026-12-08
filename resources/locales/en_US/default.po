@@ -6456,7 +6456,7 @@ msgid "Configuration_text_FCS_DB_BACKUP_RETENTION_DAYS"
 msgstr "Database backups: retention in days"
 
 msgid "Configuration_subtext_FCS_DB_BACKUP_RETENTION_DAYS"
-msgstr "Older backups of the cronjob \"database backup\" in files_private/db-backups are deleted daily (cronjob \"retention periods\"). The latest backup is always kept, even if it is older. Other files in the folder are not touched. Default 30, 0 = off, at most 3650."
+msgstr "Older backups of the cronjob \"database backup\" in files_private/db-backups are deleted daily (cronjob \"retention periods\"). The latest backup is always kept, even if it is older. Other files in the folder are not touched. Default 14, 0 = off, at most 3650."
 
 msgid "Configuration_text_FCS_ACTION_LOG_RETENTION_MONTHS"
 msgstr "Action log: retention in months"

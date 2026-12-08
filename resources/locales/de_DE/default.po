@@ -6793,7 +6793,7 @@ msgid "Configuration_text_FCS_DB_BACKUP_RETENTION_DAYS"
 msgstr "Datenbank-Sicherungen: Aufbewahrung in Tagen"
 
 msgid "Configuration_subtext_FCS_DB_BACKUP_RETENTION_DAYS"
-msgstr "Ältere Sicherungen des Cronjobs „Datenbank-Backup“ in files_private/db-backups werden täglich gelöscht (Cronjob „Löschfristen“). Die jüngste Sicherung bleibt immer, auch wenn sie älter ist. Andere Dateien im Ordner bleiben unberührt. Standard 30, 0 = aus, höchstens 3650."
+msgstr "Ältere Sicherungen des Cronjobs „Datenbank-Backup“ in files_private/db-backups werden täglich gelöscht (Cronjob „Löschfristen“). Die jüngste Sicherung bleibt immer, auch wenn sie älter ist. Andere Dateien im Ordner bleiben unberührt. Standard 14, 0 = aus, höchstens 3650."
 
 msgid "Configuration_text_FCS_ACTION_LOG_RETENTION_MONTHS"
 msgstr "Aktionsprotokoll: Aufbewahrung in Monaten"

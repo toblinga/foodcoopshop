@@ -868,7 +868,7 @@ class DataRetentionCommandTest extends AppCakeTestCase
         rmdir($dir);
 
         // Einstellung
-        $this->assertSame(30, DbBackupRetentionService::getRetentionDays());
+        $this->assertSame(14, DbBackupRetentionService::getRetentionDays());
         $this->changeConfiguration('FCS_DB_BACKUP_RETENTION_DAYS', 0);
         $this->assertSame(0, DbBackupRetentionService::getRetentionDays());
         $this->exec('data_retention --dry-run');
@@ -922,8 +922,8 @@ class DataRetentionCommandTest extends AppCakeTestCase
     {
         $this->loginAsSuperadmin();
         foreach ([
-            ['FCS_DB_BACKUP_RETENTION_DAYS', '-1', '30'],
-            ['FCS_DB_BACKUP_RETENTION_DAYS', '14', '14'],
+            ['FCS_DB_BACKUP_RETENTION_DAYS', '-1', '14'],
+            ['FCS_DB_BACKUP_RETENTION_DAYS', '21', '21'],
             ['FCS_ACTION_LOG_RETENTION_MONTHS', '241', '24'],
             ['FCS_ACTION_LOG_RETENTION_MONTHS', '36', '36'],
             ['FCS_INACTIVE_CUSTOMER_MAX_PER_RUN', '0', '3'],

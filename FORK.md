@@ -136,7 +136,7 @@ Admin area → **Settings** (super admin).
 | Newsletter: unconfirmed sign-ups (`FCS_NEWSLETTER_PENDING_RETENTION_DAYS`) | Deleted this many days after the confirmation mail. Default 30, minimum 7 (link validity), maximum 365. |
 | Newsletter: delivery status (`FCS_NEWSLETTER_DELIVERY_STATUS_RETENTION_MONTHS`) | Rows of `fcs_newsletter_campaign_recipients` older than this are deleted; campaign and totals stay. Default 12 (1–120). |
 | Log files (`FCS_LOG_FILES_RETENTION_DAYS`) | Entries in `logs/*.log` older than this are removed, rotated files deleted. Default 30, 0 = off. |
-| Database backups (`FCS_DB_BACKUP_RETENTION_DAYS`) | Backups in `files_private/db-backups` older than this are deleted; the latest backup is always kept. Default 30, 0 = off, at most 3650. |
+| Database backups (`FCS_DB_BACKUP_RETENTION_DAYS`) | Backups in `files_private/db-backups` older than this are deleted; the latest backup is always kept. Default 14, 0 = off, at most 3650. |
 | Action log (`FCS_ACTION_LOG_RETENTION_MONTHS`) | Entries of `fcs_action_logs` older than this are deleted (in batches). Default 24, 0 = off, at most 240. |
 | Newsletter settings (`FCS_NEWSLETTER_*`) | Sender name and address, consent text, size warning and stop limits in KB. Details in [NEWSLETTER.md](NEWSLETTER.md). |
 | Pickup day exceptions (`FCS_PICKUP_DAY_EXCEPTIONS`) | Move single pickup days to an earlier day, with an own order deadline (e.g. Christmas, New Year). The moved pickup day is shown in the catalog and the cart. |
