@@ -7,6 +7,7 @@ use App\Model\Entity\NewsletterCampaignRecipient;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\MailTransportService;
 use App\Services\Newsletter\NewsletterCampaignService;
+use App\Services\Newsletter\NewsletterEditorService;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Test\TestCase\AppCakeTestCase;
 use Cake\I18n\DateTime;
@@ -278,6 +279,46 @@ class NewsletterServicesTest extends AppCakeTestCase
         $this->assertMailCount(1);
         $this->assertMailSentTo('probe@example.test');
         $this->assertMailSubjectContainsAt(0, '[Test] Probe');
+    }
+
+    public function testAutoPreheaderIsTheSameInTestMailAndSending(): void
+    {
+        $this->createSubscriber('empfaenger@example.test');
+        $service = new NewsletterCampaignService();
+        $campaign = $service->create([
+            'subject' => 'Dezember',
+            'preheader' => '',
+            'blocks' => ['format' => NewsletterEditorService::FORMAT, 'version' => 1, 'blocks' => [['id' => 'b1', 'type' => 'text', 'html' => '<p>x</p>']]],
+        ]);
+        $html = '<!DOCTYPE html><html><head><title>Dezember</title></head><body style="margin:0;">'
+            . '<div><a href="{{webansicht_url}}">Diese Mail im Browser ansehen</a></div>'
+            . '<p>Hallo {{first_name|liebe Mitglieder}}!</p>'
+            . '<p>Im Dezember gibt es Kekse vom Biohof, Christstollen und Glühwein aus der Region. Die Abholung ist am Freitag.</p>'
+            . '<p><a href="{{unsubscribe_url}}">Abmelden</a></p></body></html>';
+        $this->getTableLocator()->get('NewsletterCampaigns')->updateAll(['html_cache' => $html], ['id' => $campaign->id]);
+        $expected = 'Im Dezember gibt es Kekse vom Biohof, Christstollen und Glühwein aus der Region. Die Abholung ist am Freitag.';
+
+        $service->sendTest($service->get($campaign->id), 'probe@example.test');
+        $this->runAndAssertQueue();
+        $service->start($service->get($campaign->id));
+        $service->processBatch($campaign->id, false);
+
+        $messages = TestEmailTransport::getMessages();
+        $this->assertCount(2, $messages);
+        $preheaders = [];
+        foreach ($messages as $message) {
+            $this->assertSame(1, preg_match('#<div data-preheader="1"[^>]*>(.*?)(?:&\#8199;|\x{2007}|</div>)#us', $message->getBodyHtml(), $m), mb_substr($message->getBodyHtml(), 0, 600));
+            // die Testmail laeuft ueber die Warteschlange, dort werden lange Zeilen umbrochen
+            $preheaders[] = trim((string)preg_replace('/\s+/u', ' ', $m[1] ?? ''));
+            $this->assertStringNotContainsString("\u{2007}", $message->getBodyText(), 'Fuellzeichen nicht im Textteil');
+        }
+        $this->assertSame([$expected, $expected], $preheaders);
+
+        // eigener Vorschautext hat Vorrang (Layout enthaelt ihn schon, kein zweites Element)
+        $campaign = $service->create(['subject' => 'Eigener', 'preheader' => 'Mein Vorschautext für Dezember', 'blocks' => [['type' => 'text', 'html' => '<p>Text</p>']]]);
+        $rendered = $service->render($campaign, false);
+        $this->assertStringContainsString('Mein Vorschautext für Dezember', $rendered);
+        $this->assertSame(1, substr_count($rendered, 'data-preheader'));
     }
 
     public function testSeedCommandCreatesAndResetsTestData(): void

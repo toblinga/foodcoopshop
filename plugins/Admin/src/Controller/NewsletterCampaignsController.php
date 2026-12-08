@@ -7,12 +7,14 @@ use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\Newsletter\NewsletterCampaignService;
 use App\Services\Newsletter\NewsletterEditorService;
+use App\Services\Newsletter\NewsletterPreheaderService;
 use App\Services\Newsletter\NewsletterTooLargeException;
 use App\View\Helper\MyHtmlHelper;
 use App\View\Helper\SlugHelper;
 use Cake\Core\Configure;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
+use Cake\Utility\Text;
 use Cake\View\View;
 use Throwable;
 
@@ -166,7 +168,14 @@ class NewsletterCampaignsController extends AdminAppController
         } catch (Throwable $e) {
             return $this->jsonError($e->getMessage(), 422);
         }
-        return $this->json(['status' => 1, 'ok' => true, 'savedAt' => date('c'), 'campaignId' => $campaign->id]);
+        return $this->json([
+            'status' => 1,
+            'ok' => true,
+            'savedAt' => date('c'),
+            'campaignId' => $campaign->id,
+            // automatischer Vorschautext, solange das Feld leer ist (Hinweis im Editor)
+            'autoPreheader' => NewsletterPreheaderService::fromHtml((string)$campaign->html_cache),
+        ]);
     }
 
     /**
@@ -177,6 +186,28 @@ class NewsletterCampaignsController extends AdminAppController
         $campaign = $this->getCampaign($campaignId);
         $html = $this->campaignService()->preview($campaign);
         return $this->response->withType('text/html')->withStringBody($html);
+    }
+
+    /**
+     * Fertiges Mail-HTML als Datei: mit Platzhaltern wie {{unsubscribe_url}}, so wie es gespeichert und
+     * verschickt wird, inkl. automatischem Vorschautext. Der Editor speichert vorher den aktuellen Stand.
+     */
+    public function download(int $campaignId): Response
+    {
+        $this->getRequest()->allowMethod(['get']);
+        $campaign = $this->getCampaign($campaignId);
+        if ((string)$campaign->html_cache === '' && NewsletterEditorService::isEditorFormat($campaign->blocks)) {
+            throw new NotFoundException('Die Kampagne ist noch leer.');
+        }
+        $html = $this->campaignService()->render($campaign, false);
+        $slug = trim(substr(strtolower(Text::slug((string)$campaign->subject)), 0, 60), '-');
+        $filename = 'newsletter-' . $campaign->id . ($slug !== '' ? '-' . $slug : '') . '.html';
+        return $this->response
+            ->withHeader('Content-Type', 'text/html; charset=utf-8')
+            ->withHeader('Content-Length', (string)strlen($html))
+            ->withHeader('X-Content-Type-Options', 'nosniff')
+            ->withDownload($filename)
+            ->withStringBody($html);
     }
 
     public function sendTest(int $campaignId): Response

@@ -190,6 +190,8 @@ class NewsletterEditorService
                 'senderName' => (string)$campaign->sender_name,
                 'senderEmail' => (string)$campaign->sender_email,
                 'scheduledAt' => $campaign->scheduled_at ? $campaign->scheduled_at->format('Y-m-d\TH:i') : '',
+                // wird verwendet, solange das Feld "Vorschautext" leer ist (NewsletterPreheaderService)
+                'autoPreheader' => NewsletterPreheaderService::fromHtml((string)$campaign->html_cache),
             ],
         ];
     }

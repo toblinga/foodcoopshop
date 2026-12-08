@@ -78,7 +78,7 @@ In der Abonnent:innen-Liste zeigt die Spalte „Gesperrt (SES)“ den Grund. Mit
 
 Die Meldungen kommen über den Rückkanal des Versanddienstes: über SNS an `/ses/events` (siehe [Amazon SES einrichten](#amazon-ses-einrichten)).
 
-**Rückmeldungen und Aufbewahrung.** Die Admin-Seite „Rückmeldungen“ (`/admin/newsletter-ses-events`) listet Bounces und Beschwerden der letzten `FCS_SES_FEEDBACK_RETENTION_DAYS` Tage (Einstellung „SES-Rückmeldungen: Aufbewahrung in Tagen“, Standard 30, mindestens 7) und nennt den Zeitraum oben auf der Seite. Ältere Meldungen löscht der Cronjob „Mail-Protokoll aufräumen“. Die Sperre selbst steht in der Sperrliste und im Status der Abonnent:in und bleibt davon unberührt. Meldungen zu Adressen, die noch gesperrt oder „unzustellbar“ sind, bleiben trotzdem gespeichert, bis die Adresse entsperrt ist: „Entsperren“ setzt den Status nur dann auf aktiv zurück, wenn es eine SES-Meldung zur Adresse gibt.
+**Rückmeldungen und Aufbewahrung.** Die Admin-Seite „Rückmeldungen“ (`/admin/newsletter-ses-events`) listet Bounces und Beschwerden (Meldungen ohne Mailtyp, also ohne SES-Tag `mail_type`, als „nicht markiert“) der letzten `FCS_SES_FEEDBACK_RETENTION_DAYS` Tage (Einstellung „SES-Rückmeldungen: Aufbewahrung in Tagen“, Standard 30, mindestens 7) und nennt den Zeitraum oben auf der Seite. Ältere Meldungen löscht der Cronjob „Mail-Protokoll aufräumen“. Die Sperre selbst steht in der Sperrliste und im Status der Abonnent:in und bleibt davon unberührt. Meldungen zu Adressen, die noch gesperrt oder „unzustellbar“ sind, bleiben trotzdem gespeichert, bis die Adresse entsperrt ist: „Entsperren“ setzt den Status nur dann auf aktiv zurück, wenn es eine SES-Meldung zur Adresse gibt.
 
 Zustellmeldungen (Delivery, DeliveryDelay) und Ablehnungen (Reject) werden ebenfalls gespeichert, aber nur im [Mail-Protokoll](#mail-protokoll) angezeigt. Sie wirken nicht auf die Sperrliste.
 
@@ -100,6 +100,8 @@ Für bestehende Kunden mit Newsletter-Häkchen gibt es `bin/cake newsletter sync
 
 Eine Kampagne ist ein Entwurf mit Betreff, Vorschautext (Preheader), Absender (optional) und Inhalt. Status: `draft`, `sending`, `sent`.
 
+**Vorschautext automatisch.** Bleibt das Feld „Vorschautext“ leer, setzt der Server beim Rendern einen Vorschautext aus dem sichtbaren Text der Mail ein (`NewsletterPreheaderService`): die ersten rund 90 bis 110 Zeichen, an der Wortgrenze bzw. am Satzende gekürzt. Übersprungen werden Platzhalter wie `{{vorname}}`, Anrede-Zeilen („Hallo …“, „Liebe …“; bei „Liebe Mitglieder, heute …“ nur die Anrede) und Zeilen mit „Im Browser ansehen“ bzw. „Abmelden“. Eine Überschrift ohne Satzzeichen wird mit „–“ an den folgenden Text gehängt. Der Text kommt als verstecktes Element (`data-preheader`) direkt nach `<body>`. Vorschau, Testmail, Versand, Webansicht und HTML-Download verwenden denselben Text, der Textteil der Mail enthält ihn nicht. Ein eingetragener Vorschautext hat immer Vorrang. Der Editor zeigt den automatischen Text als Platzhalter und als Zeile „Automatisch: …“ unter dem Feld; er wird nach jedem Speichern aktualisiert.
+
 Im Admin-Bereich unter „Newsletter“ → „Kampagnen“:
 
 * Liste mit Status, Empfänger:innen, verschickt und Fehlern.
@@ -116,7 +118,7 @@ Der Editor ist ein Baukasten aus Bausteinen (Überschrift, Text, Bild, Knopf, Tr
 
 * Blöcke per Drag & Drop sortieren, Rückgängig, automatisches Speichern.
 * Textbausteine mit Formatierung (Fett, Links, **Aufzählung und nummerierte Liste** über die Schaltflächen der Leiste).
-* Vorschau für Desktop und Handy.
+* Vorschau für Desktop und Handy. „HTML herunterladen“ in der Vorschau speichert zuerst den aktuellen Stand und holt dann die Datei vom Server (`/admin/newsletter-campaigns/download/{id}`, `newsletter-<id>-<betreff>.html`, mit Platzhaltern wie `{{unsubscribe_url}}`, so wie die Mail gespeichert und verschickt wird). Bei versendeten Kampagnen steht der Knopf oben auf der Statusseite.
 * Prüfpanel: zeigt den Spam-Check und die Größenprüfung; ein Klick auf einen Fund springt zum Block.
 
 **Bausteine und Vorlagen** (`/admin/newsletter-templates`): Ein gespeicherter Baustein kann in andere Kampagnen eingefügt werden. Eine Vorlage ist ein ganzer Entwurf, aus dem neue Kampagnen entstehen. Umbenennen und Löschen sind möglich.
@@ -169,7 +171,7 @@ Stufen:
 Wichtige Prüfungen (Auswahl, Stand der Regeln):
 
 * **Betreff:** fehlt, Länge (Richtwert 30 bis 60 Zeichen), GROSSSCHREIBUNG, mehrere Satzzeichen, Werbewörter, Emojis, Platzhalter ohne Ersatz.
-* **Vorschautext:** fehlt, Länge, gleich wie der Betreff, versteckter Text.
+* **Vorschautext:** fehlt, Länge, gleich wie der Betreff, versteckter Text. Ist das Feld leer, meldet die Prüfung statt „fehlt“ nur einen Hinweis ohne Punktabzug (`PREHEADER_AUTO`, „Vorschautext wird automatisch aus dem Text erzeugt: …“) und prüft den erzeugten Text.
 * **Inhalt:** leer, nur Bild ohne Text, Verhältnis Text zu Bild (mindestens 60 % Text, sonst Warnung, wenn wenig Text), Werbewörter, Platzhaltertext („Lorem ipsum“, „TODO“), Schriftgröße, versteckter Text, niedriger Kontrast, Skripte und Formulare im HTML.
 * **Bilder:** Alt-Text fehlt (auch bei verlinkten Bildern), Dateigröße (Warnung ab 200 KB, Fehler ab 1 MB), Gesamtgewicht, Breite über 600 px, Daten-URIs.
 * **HTML-Größe:** Warnung ab 90 KB, Fehler ab 102 KB.

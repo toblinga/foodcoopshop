@@ -184,6 +184,12 @@ class NewsletterSpamCheckService
         // Preheader aus dem HTML, falls nicht uebergeben
         $preheaderFromHtml = trim(implode(' ', array_map(fn($s) => $s['text'], array_filter($segments, fn($s) => $s['preheader']))));
         $preheaderText = trim((string)$preheader);
+        // automatischer Vorschautext (NewsletterPreheaderService), wenn kein eigener eingetragen ist
+        $autoPreheader = $this->normalizeSpace((string)($options['autoPreheader'] ?? ''));
+        $preheaderIsAuto = $preheaderText === '' && $autoPreheader !== '';
+        if ($preheaderIsAuto) {
+            $preheaderText = $autoPreheader;
+        }
         if ($preheaderText === '' && $preheaderFromHtml !== '') {
             $preheaderText = $this->normalizeSpace($preheaderFromHtml);
         }
@@ -201,7 +207,7 @@ class NewsletterSpamCheckService
         $visibleChars = mb_strlen($visibleText);
 
         $this->checkSubject($subject);
-        $this->checkPreheader($preheaderText, $subject);
+        $this->checkPreheader($preheaderText, $subject, $preheaderIsAuto);
 
         $imageStats = $body !== null ? $this->checkImages($doc, $visibleChars) : ['count' => 0, 'area' => 0, 'bytes' => 0];
         $this->checkBodyText($visibleText, $visibleSegments, $imageStats);
@@ -282,11 +288,14 @@ class NewsletterSpamCheckService
         }
     }
 
-    private function checkPreheader(string $preheader, string $subject): void
+    private function checkPreheader(string $preheader, string $subject, bool $isAuto = false): void
     {
         if ($preheader === '') {
             $this->add('PREHEADER_MISSING', [], null, 'preheader');
             return;
+        }
+        if ($isAuto) {
+            $this->add('PREHEADER_AUTO', ['text' => $preheader], null, 'preheader');
         }
         $rule = $this->rule('PREHEADER_LENGTH');
         $length = mb_strlen($preheader);
