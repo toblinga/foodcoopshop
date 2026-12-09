@@ -1133,6 +1133,21 @@ div.date-field-wrapper {
     float: left;
     margin-right: 4px;
 }
+/* fork: checkbox "show contact exports" in the activities filter, wraps as a whole on small screens */
+#actionLogs .filter-container .input.checkbox {
+    float: left;
+    max-width: 100%;
+    margin-right: 4px;
+}
+#actionLogs .filter-container .input.checkbox label {
+    line-height: 32px;
+    margin: 0;
+    white-space: nowrap;
+    cursor: pointer;
+}
+#actionLogs .filter-container .input.checkbox input[type="checkbox"] {
+    margin-top: 10px;
+}
 ul.nav-tabs {
     width: 100%;
     background: #efefef;
