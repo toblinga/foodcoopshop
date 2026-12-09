@@ -1,4 +1,4 @@
-﻿msgid "(Link_only_works_for_superadmins)."
+msgid "(Link_only_works_for_superadmins)."
 msgstr "(Link only works for superadmins)."
 
 msgid "1_day_ahead"
