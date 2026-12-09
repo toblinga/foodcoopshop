@@ -54,6 +54,16 @@ use Cake\ORM\TableRegistry;
                         'default' => $newsletter,
                     ]);
                 }
+                echo $this->Form->control('excluded_from_recommendations', [
+                    'type' => 'select',
+                    'label' => '',
+                    'empty' => __('Product_recommendation_filter_all'),
+                    'options' => [
+                        '1' => __('Product_recommendation_filter_excluded'),
+                        '0' => __('Product_recommendation_filter_not_excluded'),
+                    ],
+                    'default' => $excludedFromRecommendations,
+                ]);
             ?>
             <div class="right">
                 <?php

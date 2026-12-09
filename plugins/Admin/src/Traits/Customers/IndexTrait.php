@@ -44,6 +44,10 @@ trait IndexTrait
         }
         $this->set('newsletter', $newsletter);
 
+        $excludedFromRecommendations = h($this->getRequest()->getQuery('excluded_from_recommendations', ''));
+        $excludedFromRecommendations = $excludedFromRecommendations === '' ? null : (bool) $excludedFromRecommendations;
+        $this->set('excludedFromRecommendations', $excludedFromRecommendations);
+
         $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
 
         $firstOrderYear = $orderDetailsTable->getFirstOrderYear();
@@ -56,7 +60,7 @@ trait IndexTrait
         }
         $this->set('years', $years);
 
-        $customers = $this->getCustomers($active, $year, $newsletter);
+        $customers = $this->getCustomers($active, $year, $newsletter, $excludedFromRecommendations);
         $this->set('customers', $customers);
 
         $this->set('title_for_layout', __('Members'));
