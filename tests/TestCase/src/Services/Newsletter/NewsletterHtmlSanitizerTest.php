@@ -254,10 +254,10 @@ class NewsletterHtmlSanitizerTest extends TestCase
         $dom = $this->loadDom($html);
         $xpath = new DOMXPath($dom);
         $inHead = [];
-        foreach ($xpath->query('//head//*') as $el) {
+        foreach ($xpath->query('//head//*') ?: [] as $el) {
             $inHead[spl_object_id($el)] = true;
         }
-        foreach ($xpath->query('//*') as $el) {
+        foreach ($xpath->query('//*') ?: [] as $el) {
             /** @var DOMElement $el */
             $tag = strtolower($el->nodeName);
             $allowed = isset($inHead[spl_object_id($el)]) || $tag === 'head' ? self::HEAD_ELEMENTS : self::BODY_ELEMENTS;
@@ -282,7 +282,7 @@ class NewsletterHtmlSanitizerTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression('~<|expression|javascript|behavior|@import~i', (string)$el->textContent, $name . ': style-Block');
             }
         }
-        foreach ($xpath->query('//comment()') as $comment) {
+        foreach ($xpath->query('//comment()') ?: [] as $comment) {
             $data = (string)$comment->nodeValue;
             $this->assertMatchesRegularExpression(NewsletterHtmlSanitizer::MSO_COMMENT_REGEXP, trim($data), $name . ': Kommentar ' . $data);
             $this->assertDoesNotMatchRegularExpression('~<script|script:|\son[a-z]+\s*=~i', $data, $name . ': Kommentar ' . $data);
@@ -309,7 +309,7 @@ class NewsletterHtmlSanitizerTest extends TestCase
         $dom = $this->loadDom($html);
         $xpath = new DOMXPath($dom);
         $out = [];
-        foreach ($xpath->query('//*|//text()[normalize-space()]|//comment()') as $node) {
+        foreach ($xpath->query('//*|//text()[normalize-space()]|//comment()') ?: [] as $node) {
             if ($node instanceof DOMElement) {
                 $attrs = [];
                 foreach ($node->attributes as $attr) {

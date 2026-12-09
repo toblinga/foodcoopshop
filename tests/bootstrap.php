@@ -50,6 +50,8 @@ $markAsMigratedMigrations = [
     // settings that are part of the ConfigurationsFixture (otherwise duplicate keys on a fresh test database)
     '20261120120000_AddConfigurationBillOrdersWithoutInvoices',
     '20261120130000_AddConfigurationContacts',
+    '20261201100000_AddNewsletterSizeLimits',
+    '20261202100000_AddConfigurationSes',
     '20261118120000_AddConfigurationPickupDayExceptions',
     '20261127100100_AddConfigurationNewsletter',
     // Mail-Protokoll: Einstellung steht im ConfigurationsFixture, Cronjob-Zeile würde mit dem CronjobsFixture kollidieren

@@ -159,10 +159,12 @@ trait IndexTrait
 
     }
 
-     /**
-     * @param \App\Model\Entity\OrderDetail[] $orderDetails
-     * @return \App\Model\Entity\OrderDetail[]|list<array<string, mixed>>
-     */
+    private function toIsoPickupDay(string $day): string
+    {
+        $date = \DateTime::createFromFormat('d.m.Y', $day);
+        return $date ? $date->format('Y-m-d') : $day;
+    }
+
     /**
      * Ermittelt pro Mitglied die Bestellnummern (jede zehnte Bestellung, OrderRoundService::ROUND_SIZE),
      * die im angezeigten Zeitraum liegen. Die Zählung erfolgt über alle Abholtage des Mitglieds.
@@ -172,12 +174,6 @@ trait IndexTrait
      * @param string[] $pickupDay
      * @return array<int, array<string, mixed>>
      */
-    private function toIsoPickupDay(string $day): string
-    {
-        $date = \DateTime::createFromFormat('d.m.Y', $day);
-        return $date ? $date->format('Y-m-d') : $day;
-    }
-
     private function markOrderRoundCustomers(array $preparedOrderDetails, array $pickupDay): array
     {
         if (empty($preparedOrderDetails) || empty($pickupDay)) {
@@ -211,7 +207,11 @@ trait IndexTrait
         return $preparedOrderDetails;
     }
 
-   private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy): array
+    /**
+     * @param \App\Model\Entity\OrderDetail[] $orderDetails
+     * @return \App\Model\Entity\OrderDetail[]|list<array<string, mixed>>
+     */
+    private function prepareGroupedOrderDetails(array $orderDetails, string $groupBy): array
     {
 
         $preparedOrderDetails = [];

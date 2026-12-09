@@ -26,6 +26,9 @@ use Cake\TestSuite\TestCase;
 class PublicUrlGuardTest extends TestCase
 {
 
+    /**
+     * @param array<string, list<string>> $dns
+     */
     private function guard(array $dns): PublicUrlGuard
     {
         return new PublicUrlGuard(fn(string $host): array => $dns[$host] ?? []);

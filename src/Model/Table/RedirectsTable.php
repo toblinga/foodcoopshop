@@ -36,6 +36,11 @@ class RedirectsTable extends AppTable
         $this->addBehavior('Timestamp');
     }
 
+    /**
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \ArrayObject<string, mixed> $data
+     * @param \ArrayObject<string, mixed> $options
+     */
     public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
     {
         if (isset($data['source_path']) && is_string($data['source_path'])) {
@@ -46,11 +51,19 @@ class RedirectsTable extends AppTable
         }
     }
 
+    /**
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \ArrayObject<string, mixed> $options
+     */
     public function afterSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
         RedirectService::clearCache();
     }
 
+    /**
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event
+     * @param \ArrayObject<string, mixed> $options
+     */
     public function afterDelete(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
         RedirectService::clearCache();

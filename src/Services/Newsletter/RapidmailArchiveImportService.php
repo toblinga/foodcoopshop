@@ -235,7 +235,7 @@ class RapidmailArchiveImportService
         }
         $cid = trim($node['headers']['content-id'] ?? '', '<> ');
         if ($cid !== '') {
-            $parts[$cid] = ['type' => $node['type'], 'data' => $node['body']];
+            $parts[$cid] = ['type' => (string)$node['type'], 'data' => (string)$node['body']];
         }
     }
 

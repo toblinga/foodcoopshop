@@ -21,6 +21,9 @@ use Cake\TestSuite\TestCase;
 class NewsletterScheduleTest extends TestCase
 {
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function campaign(array $overrides = []): NewsletterCampaign
     {
         return new NewsletterCampaign(array_merge([
@@ -33,7 +36,7 @@ class NewsletterScheduleTest extends TestCase
     public function testReadyCampaignPasses(): void
     {
         (new NewsletterCampaignService())->assertReadyToSend($this->campaign());
-        $this->assertTrue(true);
+        $this->expectNotToPerformAssertions();
     }
 
     public function testSentCampaignIsRefused(): void

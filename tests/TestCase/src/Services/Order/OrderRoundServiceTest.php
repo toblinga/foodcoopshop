@@ -75,6 +75,9 @@ class OrderRoundServiceTest extends AppCakeTestCase
         return $result;
     }
 
+    /**
+     * @return list<string>
+     */
     private function getPickupDays(int $count): array
     {
         // 2025 und 2026 gemischt, damit die Zählung nicht auf das laufende Jahr beschränkt ist

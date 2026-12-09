@@ -58,7 +58,7 @@ class RedirectFallbackMiddleware implements MiddlewareInterface
         }
 
         if ($response === null) {
-            throw $exception ?? new NotFoundException();
+            throw $exception;
         }
         return $response;
     }
