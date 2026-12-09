@@ -45,6 +45,9 @@ class CustomersTable extends AppTable
     /**
      * Bei jeder Passwortaenderung wird session_version erhoeht.
      * Angemeldete Sitzungen mit alter Version werden beim naechsten Request abgemeldet.
+     *
+     * @param EventInterface<\App\Model\Table\CustomersTable> $event
+     * @param ArrayObject<string, mixed> $options
      */
     public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
