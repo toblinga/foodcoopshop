@@ -8,6 +8,7 @@ use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Event\EventInterface;
 use Cake\Core\Configure;
 use App\Services\CatalogService;
+use App\Services\ProductRecommendation\ProductRecommendationService;
 use Cake\Http\Response;
 
 /**
@@ -52,6 +53,8 @@ class ProductsController extends FrontendController
         $productBlogPosts = $blogPostsTable->findBlogPostsForProduct($productId, (int) $product[0]->id_manufacturer, 4);
         $this->set('productBlogPosts', $productBlogPosts);
 
+        $this->set('productRecommendations', $this->getProductRecommendations((int) $product[0]->id_product));
+
         $correctSlug = StringComponent::slugify($product[0]->name);
         $givenSlug = StringComponent::removeIdFromSlug($this->getRequest()->getParam('idAndSlug'));
         if ($correctSlug != $givenSlug) {
@@ -60,5 +63,27 @@ class ProductsController extends FrontendController
 
         $this->set('title_for_layout', $product[0]->name);
         return null;
+    }
+
+    /**
+     * Block "Dazu passt": nur wenn der Schalter an ist. Gäste bekommen keine persönliche Historie und keinen Warenkorb.
+     *
+     * @return list<array{reason: string, product: object, count: int}>
+     */
+    private function getProductRecommendations(int $productId): array
+    {
+        if (!ProductRecommendationService::isEnabled()) {
+            return [];
+        }
+        $identity = $this->getRequest()->getAttribute('identity');
+        $customerId = null;
+        $cartProductIds = [];
+        if ($identity !== null) {
+            $customerId = (int) $identity->getId();
+            foreach ($identity->getProducts() as $cartProduct) {
+                $cartProductIds[] = (int) $cartProduct->id_product;
+            }
+        }
+        return (new ProductRecommendationService())->getSuggestions($productId, $customerId, $cartProductIds);
     }
 }

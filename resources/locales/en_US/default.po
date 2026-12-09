@@ -6733,3 +6733,57 @@ msgstr "variant created"
 
 msgid "API_log_template"
 msgstr "Template"
+
+msgid "Product_recommendation_block_title"
+msgstr "Goes well with"
+
+msgid "Product_recommendation_tag_copurchase"
+msgstr "Often bought together"
+
+msgid "Product_recommendation_tag_own"
+msgstr "Often by you"
+
+msgid "Product_recommendation_tag_popular"
+msgstr "Popular right now"
+
+msgid "Product_recommendation_why_copurchase"
+msgstr "Often ordered together with this product"
+
+msgid "Product_recommendation_why_own_{0}"
+msgstr "You have ordered this {0} times"
+
+msgid "Product_recommendation_why_popular"
+msgstr "Often ordered in recent weeks"
+
+msgid "Product_recommendation_exclude_label"
+msgstr "Exclude from product recommendations"
+
+msgid "Product_recommendation_exclude_hint"
+msgstr "This account (e.g. direct sales, test or collective account) is not counted for \"Goes well with\"."
+
+msgid "Product_recommendations_rebuilt_{0}_{1}"
+msgstr "Goes well with: {0} product pairs and {1} popular products calculated."
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_ENABLED"
+msgstr "Show the \"Goes well with\" block on product pages"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS"
+msgstr "Goes well with: period in months for \"Often bought together\""
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS"
+msgstr "Goes well with: period in weeks for \"Popular right now\""
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS"
+msgstr "Goes well with: minimum number of different customers per suggestion"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS"
+msgstr "Goes well with: minimum number of suggestions (otherwise the block is hidden)"
+
+msgid "Product_recommendation_filter_all"
+msgstr "Goes well with: all accounts"
+
+msgid "Product_recommendation_filter_excluded"
+msgstr "Excluded from recommendations"
+
+msgid "Product_recommendation_filter_not_excluded"
+msgstr "Not excluded"

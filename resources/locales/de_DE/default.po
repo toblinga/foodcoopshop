@@ -7070,3 +7070,57 @@ msgstr "Variante neu angelegt"
 
 msgid "API_log_template"
 msgstr "Vorlage"
+
+msgid "Product_recommendation_block_title"
+msgstr "Dazu passt"
+
+msgid "Product_recommendation_tag_copurchase"
+msgstr "Oft zusammen gekauft"
+
+msgid "Product_recommendation_tag_own"
+msgstr "Oft bei dir"
+
+msgid "Product_recommendation_tag_popular"
+msgstr "Gerade beliebt"
+
+msgid "Product_recommendation_why_copurchase"
+msgstr "Oft zusammen mit diesem Produkt bestellt"
+
+msgid "Product_recommendation_why_own_{0}"
+msgstr "Du hast das schon {0}× bestellt"
+
+msgid "Product_recommendation_why_popular"
+msgstr "In den letzten Wochen oft bestellt"
+
+msgid "Product_recommendation_exclude_label"
+msgstr "Von Empfehlungen ausschließen"
+
+msgid "Product_recommendation_exclude_hint"
+msgstr "Dieses Konto (z. B. Direktverkauf, Test- oder Sammelkonto) fließt nicht in „Dazu passt“ ein."
+
+msgid "Product_recommendations_rebuilt_{0}_{1}"
+msgstr "Dazu passt: {0} Produktpaare und {1} beliebte Produkte berechnet."
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_ENABLED"
+msgstr "Block „Dazu passt“ auf der Produktseite anzeigen"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS"
+msgstr "Dazu passt: Zeitraum für „Oft zusammen gekauft“ in Monaten"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS"
+msgstr "Dazu passt: Zeitraum für „Gerade beliebt“ in Wochen"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS"
+msgstr "Dazu passt: Mindestanzahl verschiedener Kund:innen je Empfehlung"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS"
+msgstr "Dazu passt: Mindestanzahl Vorschläge (sonst wird der Block ausgeblendet)"
+
+msgid "Product_recommendation_filter_all"
+msgstr "Dazu passt: alle Konten"
+
+msgid "Product_recommendation_filter_excluded"
+msgstr "Von Empfehlungen ausgeschlossen"
+
+msgid "Product_recommendation_filter_not_excluded"
+msgstr "Nicht ausgeschlossen"
