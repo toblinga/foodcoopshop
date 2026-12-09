@@ -6810,3 +6810,10 @@ msgstr "All other sessions have been ended."
 
 msgid "Session_overview_ended_all"
 msgstr "All sessions have been ended."
+
+msgid "If this email address belongs to an active account, we sent you the activation link for your new password."
+msgstr "If this email address belongs to an active member account, we have just sent you the activation link for your new password."
+
+msgid "User logged out and cart was emptied"
+msgstr "User logged out and cart was emptied"
+

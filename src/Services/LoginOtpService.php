@@ -137,11 +137,12 @@ class LoginOtpService
     }
 
     /**
-     * Nur Kundenkonten duerfen sich per Einmal-Code anmelden (keine Admin- oder Superadmin-Konten).
+     * Nur Kundenkonten (Mitglieder und Selbstbedienungs-Kunden) duerfen sich per Einmal-Code anmelden.
+     * Admin-, Superadmin- und Hersteller-Konten nicht.
      */
     public static function isEligible(Customer $customer): bool
     {
-        return !$customer->isAdmin() && !$customer->isSuperadmin();
+        return $customer->isCustomer();
     }
 
     /**
