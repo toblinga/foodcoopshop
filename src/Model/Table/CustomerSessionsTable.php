@@ -17,6 +17,8 @@ namespace App\Model\Table;
 
 /**
  * Tabelle fcs_customer_sessions (siehe Migration 20261204130000_CreateCustomerSessions)
+ *
+ * @extends \App\Model\Table\AppTable<\Cake\Datasource\EntityInterface>
  */
 class CustomerSessionsTable extends AppTable
 {

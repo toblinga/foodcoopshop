@@ -17,6 +17,8 @@ namespace App\Model\Table;
 
 /**
  * Tabelle fcs_login_otps (siehe Migration 20261221110000_CreateLoginOtps)
+ *
+ * @extends \App\Model\Table\AppTable<\Cake\Datasource\EntityInterface>
  */
 class LoginOtpsTable extends AppTable
 {

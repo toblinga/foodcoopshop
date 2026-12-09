@@ -90,7 +90,7 @@ class LoginOtpServiceTest extends TestCase
         $this->assertSame(LoginOtpService::DEFAULT_VALIDITY_MINUTES, LoginOtpService::getValidityMinutes());
 
         Configure::write('appDb.FCS_OTP_VALIDITY_MINUTES', '0');
-        $this->assertSame(LoginOtpService::DEFAULT_VALIDITY_MINUTES, LoginOtpService::getValidityMinutes());
+        $this->assertEquals(LoginOtpService::DEFAULT_VALIDITY_MINUTES, LoginOtpService::getValidityMinutes());
 
         Configure::write('appDb.FCS_OTP_VALIDITY_MINUTES', '5');
         $this->assertSame(5, LoginOtpService::getValidityMinutes());

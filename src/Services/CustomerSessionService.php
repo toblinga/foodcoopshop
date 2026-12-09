@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Cake\Core\Configure;
+use Cake\Datasource\EntityInterface;
 use Cake\Http\ServerRequest;
 use Cake\I18n\DateTime;
 use Cake\ORM\TableRegistry;
@@ -88,7 +89,7 @@ class CustomerSessionService
         return $token;
     }
 
-    public function findOwnSession(int $customerId, string $token): ?object
+    public function findOwnSession(int $customerId, string $token): ?EntityInterface
     {
         return TableRegistry::getTableLocator()->get('CustomerSessions')->find()
             ->where([
@@ -101,7 +102,7 @@ class CustomerSessionService
     /**
      * Aktualisiert "zuletzt aktiv" hoechstens einmal pro Minute (weniger Schreibzugriffe).
      */
-    public function touchSession(object $session): void
+    public function touchSession(EntityInterface $session): void
     {
         $lastSeen = $session->get('last_seen');
         if ($lastSeen instanceof DateTime && DateTime::now()->toUnixString() - $lastSeen->toUnixString() < self::TOUCH_INTERVAL_SECONDS) {
@@ -152,7 +153,7 @@ class CustomerSessionService
     }
 
     /**
-     * @return list<array{entity: object, current: bool}>
+     * @return list<array{entity: EntityInterface, current: bool}>
      */
     public function listActiveSessions(int $customerId, ?string $currentToken): array
     {

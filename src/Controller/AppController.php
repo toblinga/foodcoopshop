@@ -182,7 +182,7 @@ class AppController extends Controller
                 'expires' => DateTime::now()->addDays(CustomerSessionService::getRememberMeDays()),
                 'path' => '/',
                 'httponly' => true,
-                'secure' => $this->getRequest()->is('ssl'),
+                'secure' => $this->getRequest()->getUri()->getScheme() === 'https',
                 'samesite' => Cookie::SAMESITE_LAX,
             ],
         )));
