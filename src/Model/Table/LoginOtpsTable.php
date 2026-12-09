@@ -16,7 +16,7 @@ namespace App\Model\Table;
  */
 
 /**
- * Tabelle fcs_login_otps (siehe Migration 20261204110000_CreateLoginOtps)
+ * Tabelle fcs_login_otps (siehe Migration 20261221110000_CreateLoginOtps)
  */
 class LoginOtpsTable extends AppTable
 {
