@@ -45,7 +45,7 @@ jobs:
           sed -i 's/HELLO_CASH_CASHIER_ID/${{secrets.HELLO_CASH_CASHIER_ID}}/' ./config/custom_config.php
 
       - name: Upload files to server
-        if: ${{github.event_name == 'push'}}
+        if: ${{github.event_name == 'push' && github.repository == 'toblinga/foodcoopshop'}}
         uses: up9cloud/action-rsync@v1.4
         env:
           HOST: ${{secrets.DEPLOY_HOST}}
