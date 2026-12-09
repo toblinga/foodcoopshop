@@ -38,6 +38,10 @@ class SesEventsProcessorTest extends AppCakeTestCase
         ];
     }
 
+    /**
+     * @param list<string> $emails
+     * @return array<string, mixed>
+     */
     private function bounce(string $bounceType, array $emails): array
     {
         return [
@@ -49,6 +53,10 @@ class SesEventsProcessorTest extends AppCakeTestCase
         ];
     }
 
+    /**
+     * @param list<string> $emails
+     * @return array<string, mixed>
+     */
     private function complaint(array $emails): array
     {
         return [
@@ -59,6 +67,9 @@ class SesEventsProcessorTest extends AppCakeTestCase
         ];
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function suppressionEmails(): array
     {
         return $this->getTableLocator()->get('NewsletterSuppressions')->find()

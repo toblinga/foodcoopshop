@@ -21,7 +21,11 @@ class SnsMessageVerifierTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        if ($key === false) {
+            $this->fail('RSA-Schluessel konnte nicht erzeugt werden');
+        }
+        $this->key = $key;
         $csr = openssl_csr_new(['commonName' => 'sns-test.example'], $this->key, ['digest_alg' => 'sha256']);
         $cert = openssl_csr_sign($csr, null, $this->key, 1, ['digest_alg' => 'sha256']);
         $pem = '';
@@ -36,7 +40,7 @@ class SnsMessageVerifierTest extends TestCase
 
     private function verifier(): SnsMessageVerifier
     {
-        return new SnsMessageVerifier(fn (string $url): ?string => $this->pem);
+        return new SnsMessageVerifier(fn (string $url): string => $this->pem);
     }
 
     /**
@@ -126,7 +130,7 @@ class SnsMessageVerifierTest extends TestCase
     public function testCertificateFromForeignHostIsNeverFetched(): void
     {
         $fetched = false;
-        $verifier = new SnsMessageVerifier(function () use (&$fetched): ?string {
+        $verifier = new SnsMessageVerifier(function () use (&$fetched): string {
             $fetched = true;
             return $this->pem;
         });
@@ -180,7 +184,7 @@ class SnsMessageVerifierTest extends TestCase
 
     public function testBrokenCertificateIsUnavailable(): void
     {
-        $verifier = new SnsMessageVerifier(fn (): ?string => 'das ist kein PEM');
+        $verifier = new SnsMessageVerifier(fn (): string => 'das ist kein PEM');
         $this->assertCertificateUnavailable(fn () => $verifier->verify($this->signedMessage()));
     }
 
@@ -211,7 +215,7 @@ class SnsMessageVerifierTest extends TestCase
     {
         $now = new \DateTimeImmutable('2026-11-30T12:00:00Z');
         $fetched = false;
-        $verifier = new SnsMessageVerifier(function () use (&$fetched): ?string {
+        $verifier = new SnsMessageVerifier(function () use (&$fetched): string {
             $fetched = true;
             return $this->pem;
         });
