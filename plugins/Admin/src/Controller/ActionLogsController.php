@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Admin\Controller;
 
+use App\Model\Table\ActionLogsTable;
+use App\Model\Table\CustomerPermissionsTable;
 use Cake\Core\Configure;
 use Cake\Database\Expression\QueryExpression;
 
@@ -105,15 +107,27 @@ class ActionLogsController extends AdminAppController
         }
 
         $types = [];
+        $typesSelected = false;
         if (! empty($this->getRequest()->getQuery('types'))) {
             $types = h($this->getRequest()->getQuery('types'));
             if (!empty($types[0])) {
                 $conditions['ActionLogs.type IN'] = $types;
+                $typesSelected = true;
             }
         }
         $this->set('types', $types);
 
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
+
+        // fork: the contacts API / CardDAV sync writes an entry on every retrieval (e.g. every 30 minutes),
+        // so these entries are hidden unless the checkbox is set or the type is selected explicitly
+        $showContactExports = (bool) $this->getRequest()->getQuery('showContactExports');
+        $this->set('showContactExports', $showContactExports);
+        if (!$showContactExports && !$typesSelected) {
+            $conditions[] = ['ActionLogs.type !=' => ActionLogsTable::TYPE_CUSTOMER_CONTACTS_EXPORTED];
+        }
+        $this->set('showContactExportsCheckbox', $showContactExports || $this->isContactsExportInUse());
+
         $query = $actionLogsTable->find('all',
         conditions: $conditions,
         contain: [
@@ -153,5 +167,23 @@ class ActionLogsController extends AdminAppController
 
         $titleForLayout = __('Activities');
         $this->set('title_for_layout', $titleForLayout);
+    }
+
+    /**
+     * The contacts export has no on/off switch (FCS_CONTACTS_MODE only decides which members are included),
+     * it is in use as soon as somebody has the permission contacts.read or contact exports were logged.
+     * Admins see this for the whole shop, all others only for themselves.
+     */
+    private function isContactsExportInUse(): bool
+    {
+        $ownOnly = !($this->identity->isSuperadmin() || $this->identity->isAdmin());
+        $permissionConditions = ['permission' => CustomerPermissionsTable::CONTACTS_READ];
+        $logConditions = ['type' => ActionLogsTable::TYPE_CUSTOMER_CONTACTS_EXPORTED];
+        if ($ownOnly) {
+            $permissionConditions['customer_id'] = $this->identity->getId();
+            $logConditions['customer_id'] = $this->identity->getId();
+        }
+        return $this->getTableLocator()->get('CustomerPermissions')->exists($permissionConditions)
+            || $this->getTableLocator()->get('ActionLogs')->exists($logConditions);
     }
 }

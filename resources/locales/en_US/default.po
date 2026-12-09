@@ -5570,6 +5570,9 @@ msgstr "This member agreed to share contact data."
 msgid "Action_Log_Member_contacts_exported"
 msgstr "Member: contact data exported"
 
+msgid "Show_contact_exports"
+msgstr "Show contact exports"
+
 msgid "{0}_contacts_exported_via_API_({1})."
 msgstr "{0} contacts exported via API ({1})."
 

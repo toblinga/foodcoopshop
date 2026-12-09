@@ -28,6 +28,12 @@ class ActionLogsTable extends AppTable
 {
 
     /**
+     * fork: written on every retrieval of the contacts API / CardDAV address book,
+     * hidden in the activities list unless requested (see Admin ActionLogsController)
+     */
+    public const TYPE_CUSTOMER_CONTACTS_EXPORTED = 'customer_contacts_exported';
+
+    /**
      * @var array<string, mixed>
      */
     public array $types;

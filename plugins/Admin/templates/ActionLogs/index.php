@@ -45,6 +45,15 @@ use Cake\Core\Configure;
                 <?php echo $this->Form->control('productId', ['type' => 'select', 'label' => '', 'placeholder' => __('all_products'), 'options' => []]); ?>
             <?php } ?>
             <?php echo $this->element('dateFields', ['dateFrom' => $dateFrom, 'dateTo' => $dateTo, 'nameFrom' => 'dateFrom', 'nameTo' => 'dateTo']); ?>
+            <?php if ($showContactExportsCheckbox) { ?>
+                <?php echo $this->Form->control('showContactExports', [
+                    'type' => 'checkbox',
+                    'label' => __('Show_contact_exports'),
+                    'checked' => $showContactExports,
+                    'hiddenField' => false,
+                    'value' => 1,
+                ]); ?>
+            <?php } ?>
             <div class="right">
                 <?php
                    echo $this->element('printIcon');
@@ -110,7 +119,7 @@ foreach ($actionLogs as $actionLog) {
     if (isset($name)) {
         echo $this->Html->link(
             $name,
-            '/admin/action-logs/index/?types[]='.join('&types[]=', $types).'&productId='.$productId.'&customerId='.($actionLog->customer ? $actionLog->customer->id_customer : '').'&dateFrom='.$dateFrom.'&dateTo='.$dateTo.(!empty($this->request->getQuery('sort')) ? '&sort='.$this->request->getQuery('sort') : '').(!empty($this->request->getQuery('direction')) ? '&direction='.$this->request->getQuery('direction') : ''),
+            '/admin/action-logs/index/?types[]='.join('&types[]=', $types).'&productId='.$productId.'&customerId='.($actionLog->customer ? $actionLog->customer->id_customer : '').'&dateFrom='.$dateFrom.'&dateTo='.$dateTo.($showContactExports ? '&showContactExports=1' : '').(!empty($this->request->getQuery('sort')) ? '&sort='.$this->request->getQuery('sort') : '').(!empty($this->request->getQuery('direction')) ? '&direction='.$this->request->getQuery('direction') : ''),
             [
                 'escape' => false
             ]
