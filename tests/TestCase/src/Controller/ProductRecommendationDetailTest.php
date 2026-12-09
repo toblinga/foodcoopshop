@@ -64,8 +64,8 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
             $this->addOrderDetail($customerId, self::CHARD, '2026-12-18', DateTime::now()->subDays(2));
             $this->addOrderDetail($customerId, self::GARLIC, '2026-12-18', DateTime::now()->subDays(2));
         }
-        $this->addOrderDetail(87, self::TROUT, '2025-03-03', DateTime::now()->subYear());
-        $this->addOrderDetail(87, self::TROUT, '2025-03-10', DateTime::now()->subYear());
+        $this->addOrderDetail(87, self::TROUT, '2025-03-03', DateTime::now()->subYears(1));
+        $this->addOrderDetail(87, self::TROUT, '2025-03-10', DateTime::now()->subYears(1));
         $this->runRebuild();
     }
 
@@ -76,7 +76,7 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
 
     private function getMilkDetailUrl(): string
     {
-        return $this->Slug->getProductDetail(self::MILK, 'Milch');
+        return $this->getProductUrl(self::MILK);
     }
 
     private function getProductUrl(int $productId): string
@@ -117,6 +117,7 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
     public function testGuestSeesNoPersonalSuggestion(): void
     {
         $this->changeConfiguration(Service::SETTING_ENABLED, 1);
+        $this->changeConfiguration('FCS_SHOW_PRODUCTS_FOR_GUESTS', 1);
         $this->prepareData();
 
         $this->get($this->getMilkDetailUrl());
@@ -131,6 +132,7 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
     public function testBlockIsHiddenWithLessThanTwoSuggestions(): void
     {
         $this->changeConfiguration(Service::SETTING_ENABLED, 1);
+        $this->loginAsCustomer();
         foreach ([88, 89, 90] as $customerId) {
             $this->addOrderDetail($customerId, self::MILK, '2026-12-18', DateTime::now()->subDays(2));
             $this->addOrderDetail($customerId, self::CHARD, '2026-12-18', DateTime::now()->subDays(2));

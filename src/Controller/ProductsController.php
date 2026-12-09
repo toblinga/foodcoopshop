@@ -81,7 +81,7 @@ class ProductsController extends FrontendController
         if ($identity !== null) {
             $customerId = (int) $identity->getId();
             foreach ($identity->getProducts() as $cartProduct) {
-                $cartProductIds[] = (int) $cartProduct->id_product;
+                $cartProductIds[] = (int) explode('-', (string) $cartProduct['productId'])[0];
             }
         }
         return (new ProductRecommendationService())->getSuggestions($productId, $customerId, $cartProductIds);

@@ -166,8 +166,8 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
         $this->addRecentOrder([87, 88, 89, 91], [self::MILK, self::CHARD]);
         $this->addRecentOrder([87, 88, 89], [self::MILK, self::GARLIC]);
         // Konto 92 hat TROUT in zwei Abholungen bestellt (eigene Historie, ohne Zeitgrenze)
-        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYear());
-        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYear());
+        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYears(1));
+        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYears(1));
         (new Service())->rebuild();
 
         $suggestions = (new Service())->getSuggestions(self::MILK, 92, [self::GARLIC]);
@@ -184,8 +184,8 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
     {
         $this->addRecentOrder([87, 88, 89], [self::MILK, self::CHARD]);
         $this->addRecentOrder([87, 88, 89], [self::GARLIC]);
-        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYear());
-        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYear());
+        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYears(1));
+        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYears(1));
         (new Service())->rebuild();
 
         $reasons = array_column((new Service())->getSuggestions(self::MILK, null, []), 'reason');
@@ -206,8 +206,8 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
     public function testOfflineProductIsNotSuggested(): void
     {
         $this->addRecentOrder([87, 88, 89], [self::MILK, self::CHARD]);
-        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYear());
-        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYear());
+        $this->addOrderDetail(92, self::TROUT, '2025-03-03', DateTime::now()->subYears(1));
+        $this->addOrderDetail(92, self::TROUT, '2025-03-10', DateTime::now()->subYears(1));
         (new Service())->rebuild();
         $this->setProductActive(self::CHARD, 0);
 
