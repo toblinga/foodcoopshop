@@ -5907,6 +5907,9 @@ msgstr "Dieses Mitglied hat zugestimmt, seine Kontaktdaten zu teilen."
 msgid "Action_Log_Member_contacts_exported"
 msgstr "Mitglied: Kontaktdaten exportiert"
 
+msgid "Show_contact_exports"
+msgstr "Kontakt-Exporte anzeigen"
+
 msgid "{0}_contacts_exported_via_API_({1})."
 msgstr "{0} Kontakte über die API exportiert ({1})."
 
