@@ -26,7 +26,7 @@ class ImportRedirectsData extends BaseMigration
             throw new \RuntimeException('Weiterleitungs-CSV nicht gefunden: ' . $this->csvPath());
         }
         $first = true;
-        while (($data = fgetcsv($handle, 0, ';')) !== false) {
+        while (($data = fgetcsv($handle, 0, ';', '"', '\\')) !== false) {
             if ($first) {
                 $first = false;
                 continue;
