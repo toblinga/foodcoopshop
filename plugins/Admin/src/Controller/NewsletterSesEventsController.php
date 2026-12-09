@@ -44,7 +44,7 @@ class NewsletterSesEventsController extends AdminAppController
     public const MAIL_TYPE_UNMARKED = 'unmarkiert';
 
     /**
-     * @return SelectQuery<\App\Model\Entity\Entity>
+     * @return SelectQuery<\Cake\ORM\Entity>
      */
     protected function filteredQuery(): SelectQuery
     {

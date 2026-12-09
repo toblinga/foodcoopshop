@@ -25,6 +25,10 @@ parameters:
             - templates
             - plugins/Admin/templates
             - plugins/Network/templates
+        # $this is bound in the view closure of the template at runtime, PHPStan cannot see it
+        - message: '#Undefined variable: \$this#'
+          paths:
+            - plugins/Admin/templates/NewsletterTemplates
         - message: '#Call to an undefined method Authorization\\IdentityInterface::*.#'
         - message: '#Call to an undefined method Authentication\\IdentityInterface::*.#'
         - message: '#Method .* has parameter .* with no type specified.#'
