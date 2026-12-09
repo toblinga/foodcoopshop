@@ -153,8 +153,11 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
         (new Service())->rebuild();
 
         $this->assertNull($this->copurchaseCount(self::TROUT, self::GARLIC));
-        $popularity = $this->getTableLocator()->get('ProductPopularity')->find()->disableHydration()->indexBy('id_product')->toArray();
-        $this->assertSame(3, (int)$popularity[self::TROUT]['customer_count']);
+        $popularity = [];
+        foreach ($this->getTableLocator()->get('ProductPopularity')->find()->disableHydration()->all() as $row) {
+            $popularity[(int)$row['id_product']] = (int)$row['customer_count'];
+        }
+        $this->assertSame(3, $popularity[self::TROUT] ?? null);
         $this->assertArrayNotHasKey(self::GARLIC, $popularity);
     }
 
