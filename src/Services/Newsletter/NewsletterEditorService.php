@@ -139,7 +139,7 @@ class NewsletterEditorService
         libxml_use_internal_errors($previous);
 
         $xpath = new \DOMXPath($dom);
-        foreach ($xpath->query("//script | //*[contains(concat(' ', normalize-space(@class), ' '), ' preheader ')]") as $node) {
+        foreach ($xpath->query("//script | //*[contains(concat(' ', normalize-space(@class), ' '), ' preheader ')]") ?: [] as $node) {
             $node->parentNode?->removeChild($node);
         }
         $body = $dom->getElementsByTagName('body')->item(0);

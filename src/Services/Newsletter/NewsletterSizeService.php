@@ -144,7 +144,7 @@ class NewsletterSizeService
     public function findLinkedImages(string $html): array
     {
         preg_match_all('/<img\b[^>]*\bsrc\s*=\s*["\']?(https?:\/\/[^"\'\s>]+)/i', $html, $matches);
-        return array_values(array_unique($matches[1] ?? []));
+        return array_values(array_unique($matches[1]));
     }
 
 }

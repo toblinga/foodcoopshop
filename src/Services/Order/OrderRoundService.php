@@ -108,6 +108,10 @@ class OrderRoundService
         return $date !== false ? $date->getTimestamp() : 0;
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, int>>
+     */
     public static function numberPickupDaysByCustomer(array $rows): array
     {
         $daysByCustomer = [];

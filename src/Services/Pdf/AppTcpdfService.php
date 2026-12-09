@@ -72,7 +72,7 @@ abstract class AppTcpdfService extends TCPDF
             if (!preg_match('/\ssrc\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $m[0], $src)) {
                 return '';
             }
-            $value = html_entity_decode(($src[1] ?? '') . ($src[2] ?? '') . ($src[3] ?? ''), ENT_QUOTES);
+            $value = html_entity_decode($src[1] . ($src[2] ?? '') . ($src[3] ?? ''), ENT_QUOTES);
             if (str_starts_with($value, '@')) {
                 return $m[0];
             }
