@@ -63,6 +63,9 @@ $markAsMigratedMigrations = [
     '20261220100200_AddCronjobDataRetention',
     '20261220100300_AddConfigurationRetentionBackupsActionLogs',
     '20261220100400_AddConfigurationDataRetentionEnabled',
+    // Produktempfehlung "Dazu passt": Einstellungen stehen im ConfigurationsFixture, Cronjob-Zeile würde mit dem CronjobsFixture kollidieren
+    '20261221100200_AddConfigurationProductRecommendation',
+    '20261221100300_AddCronjobProductRecommendations',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);
