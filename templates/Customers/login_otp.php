@@ -18,7 +18,7 @@ $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace').".Helper.init();"
 ]);
 ?>
-<div id="login-otp-form" class="form">
+<div id="login-form" class="form">
 
     <h1><?php echo $title_for_layout; ?></h1>
 
