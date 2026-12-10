@@ -65,6 +65,8 @@ $markAsMigratedMigrations = [
     '20261220100200_AddCronjobDataRetention',
     '20261220100300_AddConfigurationRetentionBackupsActionLogs',
     '20261220100400_AddConfigurationDataRetentionEnabled',
+    // Empfaenger Produkt-Feedback: Einstellung steht im ConfigurationsFixture
+    '20261222100000_AddConfigurationFeedbackRecipient',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);

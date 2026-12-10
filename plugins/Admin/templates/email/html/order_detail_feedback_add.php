@@ -22,7 +22,7 @@ use Cake\Core\Configure;
 
     <tr>
         <td style="font-weight: bold; font-size: 18px; padding-bottom: 20px;">
-            <?php echo __('Hello'); ?> <?php echo $orderDetail->product->manufacturer->address_manufacturer->firstname; ?>,
+            <?php echo __('Hello'); ?><?php if (empty($sendToShop)) { echo ' ' . h($orderDetail->product->manufacturer->address_manufacturer->firstname); } ?>,
         </td>
     </tr>
 

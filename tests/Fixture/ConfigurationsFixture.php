@@ -307,6 +307,13 @@ class ConfigurationsFixture extends AppFixture
         ],
         [
             'active' => 1,
+            'name' => 'FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT',
+            'value' => 'manufacturer',
+            'type' => 'dropdown',
+            'position' => 3201,
+        ],
+        [
+            'active' => 1,
             'name' => 'FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY',
             'value' => '0',
             'type' => 'readonly',

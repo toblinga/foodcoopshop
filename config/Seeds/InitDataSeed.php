@@ -65,6 +65,7 @@ class InitDataSeed extends BaseSeed
             (1,'FCS_SELF_SERVICE_MODE_TEST_MODE_ENABLED','0','boolean',3100),
             (1,'FCS_CASHLESS_PAYMENT_ADD_TYPE','list-upload','dropdown',1450),
             (1,'FCS_FEEDBACK_TO_PRODUCTS_ENABLED','0','boolean',3200),
+            (1,'FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT','manufacturer','dropdown',3201),
             (1,'FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY','0','readonly',590),
             (1,'FCS_SEND_INVOICES_TO_CUSTOMERS','0','readonly',580),
             (1,'FCS_DEPOSIT_TAX_RATE','20,00','readonly',580),

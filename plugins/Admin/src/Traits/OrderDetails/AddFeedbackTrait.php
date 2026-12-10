@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Traits\OrderDetails;
 
 use App\Mailer\AppMailer;
+use Cake\Core\Configure;
 use Cake\Http\Response;
 
 /**
@@ -69,9 +70,18 @@ trait AddFeedbackTrait
 
         $result = $orderDetailFeedbacksTable->save($entity);
 
+        $sendToShop = Configure::read('appDb.FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT') === 'shop';
+        if ($sendToShop) {
+            $recipientEmail = Configure::read('appDb.FCS_APP_EMAIL');
+            $recipientName = Configure::read('appDb.FCS_APP_NAME') ?: __('Shop');
+        } else {
+            $recipientEmail = $orderDetail->product->manufacturer->address_manufacturer->email;
+            $recipientName = $orderDetail->product->manufacturer->name;
+        }
+
         $email = new AppMailer();
         $email->viewBuilder()->setTemplate('Admin.order_detail_feedback_add');
-        $email->setTo($orderDetail->product->manufacturer->address_manufacturer->email)
+        $email->setTo($recipientEmail)
             ->setSubject(__('{0}_has_written_a_feedback_to_product_{1}.', [
                 $orderDetail->customer->name,
                 '"' . $orderDetail->product_name . '"',
@@ -81,12 +91,13 @@ trait AddFeedbackTrait
             'orderDetail' => $orderDetail,
             'identity' => $this->identity,
             'orderDetailFeedback' => $orderDetailFeedback,
+            'sendToShop' => $sendToShop,
         ]);
         $email->customerAnonymizationForManufacturers = false;
 
         $email->addToQueue();
 
-        $this->Flash->success(__('The_feedback_was_saved_successfully_and_sent_to_{0}.', ['<b>' . $orderDetail->product->manufacturer->name . '</b>']));
+        $this->Flash->success(__('The_feedback_was_saved_successfully_and_sent_to_{0}.', ['<b>' . $recipientName . '</b>']));
 
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');
         $actionLogMessage = __('{0}_has_written_a_feedback_to_product_{1}.', [

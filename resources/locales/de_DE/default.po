@@ -1266,6 +1266,18 @@ msgstr "Facebook-Url für die Einbindung im Footer"
 msgid "Configuration_text_FCS_FEEDBACK_TO_PRODUCTS_ENABLED"
 msgstr "Feedback-Funktion für Produkte aktiviert?"
 
+msgid "Configuration_text_FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT"
+msgstr "Empfänger der Produkt-Feedback-Mails"
+
+msgid "Configuration_subtext_FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT"
+msgstr "Wohin die Feedback-Mails gehen: an den Hersteller des Produkts oder an die E-Mail-Adresse der Foodcoop (Einstellung „E-Mail-Adresse der Foodcoop“)."
+
+msgid "Feedback_recipient_manufacturer"
+msgstr "An den Hersteller"
+
+msgid "Feedback_recipient_shop"
+msgstr "An die Foodcoop (E-Mail-Adresse der Foodcoop)"
+
 msgid "Configuration_text_FCS_FOODCOOPS_MAP_ENABLED"
 msgstr "Karte mit anderen Foodcoops anzeigen?"
 

@@ -379,6 +379,12 @@ class ConfigurationsTable extends AppTable
         return $this->getNumberRangeValidator($validator, 'value', 0, 1);
     }
 
+    public function validationFcsFeedbackToProductsRecipient(Validator $validator): Validator
+    {
+        $validator->inList('value', ['manufacturer', 'shop']);
+        return $validator;
+    }
+
     public function validationFcsOrderCommentEnabled(Validator $validator): Validator
     {
         return $this->getNumberRangeValidator($validator, 'value', 0, 1);

@@ -61,6 +61,20 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
         $this->assertMailSubjectContainsAt($mailIndex, 'Demo Superadmin hat ein Feedback zum Produkt "Artischocke : Stück" verfasst.');
     }
 
+    public function testAddFeedbackToShopRecipient(): void
+    {
+        $this->changeConfiguration('FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT', 'shop');
+        $this->loginAsSuperadmin();
+        $this->addFeedbackToOrderDetail($this->orderDetailId, $this->orderDetailFeedback);
+        $this->assertJsonOk();
+        $this->runAndAssertQueue();
+        $this->assertMailCount(1);
+        $mailIndex = 0;
+        $this->assertMailSentToAt($mailIndex, Configure::read('appDb.FCS_APP_EMAIL'));
+        $this->assertMailContainsHtmlAt($mailIndex, $this->orderDetailFeedback);
+        $this->assertMailSubjectContainsAt($mailIndex, 'Demo Superadmin hat ein Feedback zum Produkt "Artischocke : Stück" verfasst.');
+    }
+
     public function testAddFeedbackAsCustomerForbidden(): void
     {
         $this->loginAsCustomer();

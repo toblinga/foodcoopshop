@@ -66,6 +66,11 @@ class ConfigurationHelper extends Helper
                     'opt_out' => __('Contacts_mode_opt_out'),
                     'all' => __('Contacts_mode_all'),
                 ];
+            case 'FCS_FEEDBACK_TO_PRODUCTS_RECIPIENT':
+                return [
+                    'manufacturer' => __('Feedback_recipient_manufacturer'),
+                    'shop' => __('Feedback_recipient_shop'),
+                ];
             case 'FCS_MAIL_TRANSPORT':
                 return [
                     'own_smtp' => __('Mail_transport_own_smtp'),
