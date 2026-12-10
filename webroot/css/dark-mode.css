@@ -408,3 +408,15 @@ body.dark #modal-product-online-period-edit input[type="datetime-local"] {
 body.dark .early-order-deadline-info {
     color: var(--warning-yellow);
 }
+
+/* Instanzfarbe (--theme-color) ist auf dunklem Grund zu dunkel: im Dark Mode nur fuer Text aufhellen.
+   Die Flaechen (Buttons, Rahmen) behalten die Instanzfarbe. */
+body.dark {
+    --theme-text-color: color-mix(in srgb, var(--theme-color) 35%, #fff);
+}
+body.dark .product-name,
+body.dark .price,
+body.dark .price-asterisk,
+body.dark a[href*="/hersteller/"] {
+    color: var(--theme-text-color) !important;
+}
