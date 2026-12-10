@@ -3023,3 +3023,21 @@ body.carts .cart:not(#cart) .cart-image-wrapper .image {
 .favorites-intro {
     margin-bottom: 10px;
 }
+
+/* Warenkorb: Rabatt-Abzeichen links oben am Vorschaubild (gleiche Optik wie in der Produktliste, kleiner) */
+.cart .cart-image-wrapper .cart-discount-badge {
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    z-index: 2;
+    pointer-events: none;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+}

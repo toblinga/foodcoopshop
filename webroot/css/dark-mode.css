@@ -438,3 +438,7 @@ body.dark .favorite-heart:focus-visible {
 body.dark .favorites-empty-heart {
     color: #ff8a80;
 }
+body.dark .cart .cart-image-wrapper .cart-discount-badge {
+    background: #d9473a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
