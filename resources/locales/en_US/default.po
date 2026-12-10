@@ -6835,3 +6835,24 @@ msgstr "Product: marked as popular"
 
 msgid "Action_Log_Product_popular_ended"
 msgstr "Product: popular mark removed"
+
+msgid "Block_type"
+msgstr "Block type"
+
+msgid "Block_type_content"
+msgstr "Text/image"
+
+msgid "Block_type_products"
+msgstr "Products"
+
+msgid "Block_product_source"
+msgstr "Content"
+
+msgid "Block_product_source_popular"
+msgstr "Popular"
+
+msgid "Block_product_source_new"
+msgstr "New"
+
+msgid "Block_products_hint"
+msgstr "Shown as a slider with 4 to 6 products. If the content has no products, 6 random products are shown; with 1 to 3, random products fill up to 4."

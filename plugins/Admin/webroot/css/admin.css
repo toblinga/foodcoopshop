@@ -1607,3 +1607,24 @@ body.products.index td.status .online-period-product-offline {
 #products td.popular small {
     white-space: nowrap;
 }
+
+/* Startseiten-Block "Produkte": Bild, Text und Buttons ausblenden, Auswahl Inhalt zeigen */
+.home-block-type-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+.home-block-row:not(.is-products-block) .home-block-product-source-wrapper {
+    display: none;
+}
+.home-block-row.is-products-block .home-block-image-input,
+.home-block-row.is-products-block .home-block-text-inputs > .input.textarea,
+.home-block-row.is-products-block .home-block-actions-editor {
+    display: none;
+}
+.home-block-product-source-hint {
+    max-width: 420px;
+    margin-top: 4px;
+}

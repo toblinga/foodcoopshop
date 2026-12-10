@@ -2970,6 +2970,13 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
     font-size: 20px;
     margin: 0 0 12px;
 }
+/* Startseite: Blockart "Produkte" */
+.home-block.home-block-products {
+    display: block;
+}
+.home-block-products .product-slider {
+    margin: 0;
+}
 /* Warenkorb: über der Überschrift "Dein Warenkorb" */
 .product-slider.cart-recommendations {
     margin: 0 0 24px;

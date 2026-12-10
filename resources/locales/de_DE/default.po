@@ -7172,3 +7172,24 @@ msgstr "Produkt: als beliebt markiert"
 
 msgid "Action_Log_Product_popular_ended"
 msgstr "Produkt: Markierung beliebt entfernt"
+
+msgid "Block_type"
+msgstr "Blockart"
+
+msgid "Block_type_content"
+msgstr "Text/Bild"
+
+msgid "Block_type_products"
+msgstr "Produkte"
+
+msgid "Block_product_source"
+msgstr "Inhalt"
+
+msgid "Block_product_source_popular"
+msgstr "Beliebt"
+
+msgid "Block_product_source_new"
+msgstr "Neu"
+
+msgid "Block_products_hint"
+msgstr "Wird als Slider mit 4 bis 6 Produkten gezeigt. Liefert der Inhalt keine Produkte, erscheinen 6 zufällige; bei 1 bis 3 wird mit zufälligen auf 4 aufgefüllt."

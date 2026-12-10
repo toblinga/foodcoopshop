@@ -561,6 +561,11 @@ foodcoopshop.Admin = {
             toggleEmptyState();
         });
 
+        // Blockart "Produkte": Bild, Text und Buttons ausblenden, Auswahl Inhalt (Beliebt/Neu) zeigen
+        $(document).on('change', '.home-block-type-select', function () {
+            $(this).closest('.home-block-row').toggleClass('is-products-block', $(this).val() === 'products');
+        });
+
         $(document).on('click', '.home-block-row-actions .submit', function (e) {
             e.preventDefault();
             foodcoopshop.Helper.disableButton($(this));

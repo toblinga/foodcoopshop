@@ -29,4 +29,23 @@ class Block extends AppEntity
 		self::VISIBILITY_LOGGED_IN,
 		self::VISIBILITY_LOGGED_OUT,
 	];
+
+	// Blockart: Text/Bild/Buttons oder Produkt-Slider (Inhalt Beliebt oder Neu)
+	public const string TYPE_CONTENT = 'content';
+	public const string TYPE_PRODUCTS = 'products';
+	public const array TYPES = [
+		self::TYPE_CONTENT,
+		self::TYPE_PRODUCTS,
+	];
+	public const string PRODUCT_SOURCE_POPULAR = 'popular';
+	public const string PRODUCT_SOURCE_NEW = 'new';
+	public const array PRODUCT_SOURCES = [
+		self::PRODUCT_SOURCE_POPULAR,
+		self::PRODUCT_SOURCE_NEW,
+	];
+
+	public function isProductBlock(): bool
+	{
+		return ($this->type ?? self::TYPE_CONTENT) === self::TYPE_PRODUCTS;
+	}
 }

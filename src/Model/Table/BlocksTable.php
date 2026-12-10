@@ -37,6 +37,8 @@ class BlocksTable extends AppTable
     public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
     {
         $plainStringFields = [
+            'type',
+            'product_source',
             'heading',
             'image',
             'image_credit',
@@ -75,6 +77,10 @@ class BlocksTable extends AppTable
         $validator->greaterThanOrEqual('position', 0, __('Please_enter_a_number_between_{0}_and_{1}.', [0, 9999]));
 
         $validator->boolean('active');
+        $validator->allowEmptyString('type');
+        $validator->inList('type', Block::TYPES, __('Please_choose_one_of_the_available_options.'));
+        $validator->allowEmptyString('product_source', null, fn(array $context): bool => ($context['data']['type'] ?? Block::TYPE_CONTENT) !== Block::TYPE_PRODUCTS);
+        $validator->inList('product_source', Block::PRODUCT_SOURCES, __('Please_choose_one_of_the_available_options.'));
         $validator->inList('visibility', Block::VISIBILITIES, __('Please_choose_one_of_the_available_options.'));
         $validator->allowEmptyString('image');
         $validator->maxLength('image_credit', 255, __('Please enter at most {0} characters for the image credit.', [255]));
@@ -105,6 +111,10 @@ class BlocksTable extends AppTable
 
         $validator->add('position', 'atLeastOneContentField', [
             'rule' => function (mixed $value, array $context): bool {
+                // Produkt-Block: Inhalt kommt aus dem Shop, Überschrift ist optional
+                if (($context['data']['type'] ?? Block::TYPE_CONTENT) === Block::TYPE_PRODUCTS) {
+                    return true;
+                }
                 $image = trim((string)($context['data']['image'] ?? ''));
                 $tmpImage = trim((string)($context['data']['tmp_image'] ?? ''));
                 $heading = trim(strip_tags((string)($context['data']['heading'] ?? '')));
