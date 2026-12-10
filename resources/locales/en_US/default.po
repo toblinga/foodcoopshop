@@ -6787,3 +6787,51 @@ msgstr "Previous"
 
 msgid "Product_slider_next"
 msgstr "Next"
+
+msgid "Popular_badge"
+msgstr "Popular"
+
+msgid "Popular_column"
+msgstr "Popular"
+
+msgid "Edit_popular"
+msgstr "Edit popular"
+
+msgid "Edit_popular_for_selected_products"
+msgstr "Popular for selected products"
+
+msgid "Mark_as_popular"
+msgstr "Mark as popular"
+
+msgid "Remove_popular_mark"
+msgstr "Remove mark"
+
+msgid "Popular_dialog_info_text"
+msgstr "Both dates are optional, empty means unlimited. The mark only applies within the period (inclusive). In addition, the products from the \"popular right now\" analysis count as popular; manually marked products always come first in lists."
+
+msgid "Popular_status_active"
+msgstr "Active"
+
+msgid "Popular_status_planned"
+msgstr "Planned"
+
+msgid "Popular_status_expired"
+msgstr "Expired"
+
+msgid "Popular_by_analysis"
+msgstr "by analysis"
+
+msgid "The_popular_end_date_must_not_be_before_the_start_date."
+msgstr "The end date must not be before the start date."
+
+msgid "The_popular_mark_of_{0,plural,=1{1_product} other{#_products}}_was_removed:_{1}"
+msgstr "The popular mark of {0,plural,=1{1 product} other{# products}} was removed: {1}"
+
+msgid "{0,plural,=1{1_product_was} other{#_products_were}}_marked_as_popular:_{1}"
+msgstr "{0,plural,=1{1 product was} other{# products were}} marked as popular: {1}"
+
+msgid "Action_Log_Product_popular_changed"
+msgstr "Product: marked as popular"
+
+msgid "Action_Log_Product_popular_ended"
+msgstr "Product: popular mark removed"

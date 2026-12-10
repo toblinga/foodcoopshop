@@ -7124,3 +7124,51 @@ msgstr "Zurück"
 
 msgid "Product_slider_next"
 msgstr "Weiter"
+
+msgid "Popular_badge"
+msgstr "Beliebt"
+
+msgid "Popular_column"
+msgstr "Beliebt"
+
+msgid "Edit_popular"
+msgstr "Beliebt bearbeiten"
+
+msgid "Edit_popular_for_selected_products"
+msgstr "Beliebt für markierte Produkte"
+
+msgid "Mark_as_popular"
+msgstr "Als beliebt markieren"
+
+msgid "Remove_popular_mark"
+msgstr "Markierung entfernen"
+
+msgid "Popular_dialog_info_text"
+msgstr "Beide Daten sind optional, leer bedeutet unbefristet. Die Markierung gilt nur innerhalb des Zeitraums (jeweils einschließlich). Zusätzlich gelten die Produkte aus der Auswertung „Gerade beliebt“ als beliebt; die manuelle Auswahl steht in Listen immer vorne."
+
+msgid "Popular_status_active"
+msgstr "Gilt"
+
+msgid "Popular_status_planned"
+msgstr "Geplant"
+
+msgid "Popular_status_expired"
+msgstr "Abgelaufen"
+
+msgid "Popular_by_analysis"
+msgstr "lt. Auswertung"
+
+msgid "The_popular_end_date_must_not_be_before_the_start_date."
+msgstr "Das Enddatum darf nicht vor dem Startdatum liegen."
+
+msgid "The_popular_mark_of_{0,plural,=1{1_product} other{#_products}}_was_removed:_{1}"
+msgstr "Die Markierung „Beliebt“ wurde bei {0,plural,=1{1 Produkt} other{# Produkten}} entfernt: {1}"
+
+msgid "{0,plural,=1{1_product_was} other{#_products_were}}_marked_as_popular:_{1}"
+msgstr "{0,plural,=1{1 Produkt wurde} other{# Produkte wurden}} als beliebt markiert: {1}"
+
+msgid "Action_Log_Product_popular_changed"
+msgstr "Produkt: als beliebt markiert"
+
+msgid "Action_Log_Product_popular_ended"
+msgstr "Produkt: Markierung beliebt entfernt"

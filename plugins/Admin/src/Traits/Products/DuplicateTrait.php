@@ -281,6 +281,10 @@ trait DuplicateTrait
         $product['discount_percent'] = null;
         $product['discount_from'] = null;
         $product['discount_to'] = null;
+        // Kennzeichen "Beliebt" wird nicht mitkopiert
+        $product['popular_manual'] = false;
+        $product['popular_from'] = null;
+        $product['popular_to'] = null;
         // Online-Zeitraum wird nicht mitkopiert
         $product['online_from'] = null;
         $product['online_to'] = null;

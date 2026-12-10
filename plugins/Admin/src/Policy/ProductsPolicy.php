@@ -52,6 +52,7 @@ class ProductsPolicy implements RequestPolicyInterface
             case 'import':
             case 'export':
             case 'editDiscount':
+            case 'editPopular':
                 return $identity->isSuperadmin() || $identity->isAdmin();
             case 'editPrice':
             case 'editDeposit':

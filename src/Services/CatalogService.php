@@ -726,8 +726,14 @@ class CatalogService
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $customersTable = TableRegistry::getTableLocator()->get('Customers');
 
+        // Beliebt: Auswertung einmal für die ganze Liste laden
+        $popularProductService = new PopularProductService();
+        $popularAnalysisProductIds = $products === [] ? [] : $popularProductService->getAnalysisProductIds();
+
         $i = 0;
         foreach ($products as $product) {
+
+            $products[$i]->is_popular = $popularProductService->isPopular($products[$i], $popularAnalysisProductIds);
 
             $taxRate = $products[$i]->tax_rate;
 
