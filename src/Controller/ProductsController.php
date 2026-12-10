@@ -66,7 +66,7 @@ class ProductsController extends FrontendController
     }
 
     /**
-     * Block "Dazu passt": nur wenn der Schalter an ist. Gäste bekommen keine persönliche Historie und keinen Warenkorb.
+     * Block "Das könnte dir auch schmecken": nur wenn der Schalter an ist. Gäste bekommen keine persönliche Historie und keinen Warenkorb.
      *
      * @return list<array{reason: string, product: object, count: int}>
      */

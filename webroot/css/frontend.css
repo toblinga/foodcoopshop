@@ -2930,6 +2930,10 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
     font-size: 20px;
     margin: 0 0 12px;
 }
+/* Warenkorb: über der Überschrift "Dein Warenkorb" */
+.product-slider.cart-recommendations {
+    margin: 0 0 24px;
+}
 .product-slider-viewport {
     position: relative;
 }

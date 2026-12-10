@@ -8,7 +8,8 @@ declare(strict_types=1);
  * For full copyright and license information, please see LICENSE
  * Redistributions of files must retain the above copyright notice.
  *
- * Produktempfehlung "Dazu passt" auf der Produktdetailseite (v1).
+ * Produktempfehlung "Das könnte dir auch schmecken" auf der Produktdetailseite (bis zu 4) und im Warenkorb (bis zu 8).
+ * Die Begründung bestimmt nur Auswahl und Reihenfolge, sie wird nicht angezeigt.
  *
  * Drei Begründungen in dieser Reihenfolge, jedes Produkt höchstens einmal:
  * 1. "Oft zusammen gekauft": Paare aus fcs_product_copurchase (vorberechnet, Zeitraum FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS),
@@ -53,10 +54,12 @@ class ProductRecommendationService
     public const REASON_POPULAR = 'popular';
 
     public const MAX_SUGGESTIONS = 4;
+    public const MAX_CART_SUGGESTIONS = 8;
     public const OWN_MIN_ORDERS = 2;
 
     private const CANDIDATE_LIMIT = 20;
     private const MAX_VALIDATIONS = 12;
+    private const MAX_CART_VALIDATIONS = 20;
     private const INSERT_CHUNK_SIZE = 500;
 
     public static function isEnabled(): bool
@@ -189,7 +192,31 @@ class ProductRecommendationService
     {
         $cartProductIds = array_map('intval', $cartProductIds);
         $excluded = array_values(array_unique(array_merge([$productId], $cartProductIds)));
+        return $this->collectSuggestions($excluded, $customerId, self::MAX_SUGGESTIONS, self::MAX_VALIDATIONS);
+    }
 
+    /**
+     * Vorschläge für den Warenkorb: auf Basis der Produkte im Warenkorb (gleiche Auswahl-Logik wie auf der Produktseite),
+     * bis zu MAX_CART_SUGGESTIONS. Ohne Produkte im Warenkorb gibt es keine Vorschläge.
+     *
+     * @param list<int> $cartProductIds
+     * @return list<array{reason: string, product: object, count: int}> leer, wenn weniger als MinSuggestions übrig bleiben
+     */
+    public function getCartSuggestions(?int $customerId, array $cartProductIds): array
+    {
+        $cartProductIds = array_values(array_unique(array_map('intval', $cartProductIds)));
+        if ($cartProductIds === []) {
+            return [];
+        }
+        return $this->collectSuggestions($cartProductIds, $customerId, self::MAX_CART_SUGGESTIONS, self::MAX_CART_VALIDATIONS);
+    }
+
+    /**
+     * @param list<int> $excluded Produkte, die nicht vorgeschlagen werden; sie sind zugleich die Basis für "zusammen gekauft"
+     * @return list<array{reason: string, product: object, count: int}>
+     */
+    private function collectSuggestions(array $excluded, ?int $customerId, int $maxSuggestions, int $maxValidations): array
+    {
         $groups = [
             [self::REASON_COPURCHASE, $this->getCopurchaseCandidates($excluded)],
             [self::REASON_OWN, $customerId !== null ? $this->getOwnCandidates($customerId, $excluded) : []],
@@ -203,7 +230,7 @@ class ProductRecommendationService
         $validations = 0;
         foreach ($groups as [$reason, $candidates]) {
             foreach ($candidates as $candidate) {
-                if (count($suggestions) >= self::MAX_SUGGESTIONS || $validations >= self::MAX_VALIDATIONS) {
+                if (count($suggestions) >= $maxSuggestions || $validations >= $maxValidations) {
                     break 2;
                 }
                 if (isset($checked[$candidate['id_product']])) {
