@@ -135,6 +135,22 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
         $this->assertSame(3, $this->copurchaseCount(self::MILK, self::CHARD));
     }
 
+    public function testRebuildIgnoresStornoedOrderDetails(): void
+    {
+        $this->addRecentOrder([87, 88, 89], [self::MILK, self::CHARD]);
+        $this->addRecentOrder([87, 88, 89], [self::MILK, self::GARLIC]);
+        // Storno: Position wird physisch gelöscht, darf nicht mehr zählen
+        $garlicOfCustomer89 = $this->getTableLocator()->get('OrderDetails')->find()
+            ->where(['id_customer' => 89, 'product_id' => self::GARLIC])
+            ->firstOrFail();
+        $this->getTableLocator()->get('OrderDetails')->deleteOrderDetail($garlicOfCustomer89);
+
+        (new Service())->rebuild();
+
+        $this->assertSame(3, $this->copurchaseCount(self::MILK, self::CHARD));
+        $this->assertNull($this->copurchaseCount(self::MILK, self::GARLIC));
+    }
+
     public function testRebuildRespectsPeriods(): void
     {
         // Paar vor 7 Monaten: außerhalb des Zeitraums von 6 Monaten
