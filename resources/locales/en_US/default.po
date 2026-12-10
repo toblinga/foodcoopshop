@@ -6735,25 +6735,13 @@ msgid "API_log_template"
 msgstr "Template"
 
 msgid "Product_recommendation_block_title"
-msgstr "Goes well with"
+msgstr "You might also like"
 
-msgid "Product_recommendation_tag_copurchase"
-msgstr "Often bought together"
 
-msgid "Product_recommendation_tag_own"
-msgstr "Often by you"
 
-msgid "Product_recommendation_tag_popular"
-msgstr "Popular right now"
 
-msgid "Product_recommendation_why_copurchase"
-msgstr "Often ordered together with this product"
 
-msgid "Product_recommendation_why_own_{0}"
-msgstr "You have ordered this {0} times"
 
-msgid "Product_recommendation_why_popular"
-msgstr "Often ordered in recent weeks"
 
 msgid "Product_recommendation_exclude_label"
 msgstr "Exclude from product recommendations"
@@ -6787,3 +6775,15 @@ msgstr "Excluded from recommendations"
 
 msgid "Product_recommendation_filter_not_excluded"
 msgstr "Not excluded"
+
+msgid "Product_slider_price_from"
+msgstr "from"
+
+msgid "Product_slider_show_product"
+msgstr "View product"
+
+msgid "Product_slider_previous"
+msgstr "Previous"
+
+msgid "Product_slider_next"
+msgstr "Next"

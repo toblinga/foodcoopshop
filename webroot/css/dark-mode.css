@@ -408,3 +408,30 @@ body.dark #modal-product-online-period-edit input[type="datetime-local"] {
 body.dark .early-order-deadline-info {
     color: var(--warning-yellow);
 }
+
+/* Produkt-Slider */
+body.dark .product-slider-card {
+    background: #1b1b1b;
+    border-color: #3a3a3a;
+}
+body.dark .product-slider-image {
+    background: #2a2a2a;
+}
+body.dark .product-slider-price,
+body.dark .product-slider a.btn-slider-cart {
+    color: #ff8a80;
+}
+body.dark .product-slider a.btn-slider-cart {
+    background: transparent;
+    border-color: #ff8a80;
+}
+body.dark .product-slider a.btn-slider-cart:hover,
+body.dark .product-slider a.btn-slider-cart:focus {
+    background: #ff8a80;
+    color: #1b1b1b;
+}
+body.dark .product-slider-nav {
+    background: #2a2a2a;
+    border-color: var(--dark-mode-main-border-color);
+    color: var(--dark-mode-main-font-color);
+}

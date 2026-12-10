@@ -218,7 +218,8 @@ class ProductRecommendationService
                 }
                 $suggestions[] = [
                     'reason' => $reason,
-                    'product' => $products[0],
+                    // Preise, Abholtag usw. wie im Katalog, damit die Karte Preis und In-den-Warenkorb zeigen kann
+                    'product' => $catalogService->prepareProducts([$products[0]])[0],
                     'count' => $candidate['count'],
                 ];
             }

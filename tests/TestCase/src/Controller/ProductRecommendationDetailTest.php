@@ -12,7 +12,7 @@ use App\Test\TestCase\Traits\LoginTrait;
 use Cake\I18n\DateTime;
 
 /**
- * Block "Dazu passt" auf der Produktdetailseite: Sichtbarkeit, Gast gegen eingeloggt, Warenkorb.
+ * Block "Das könnte dir auch schmecken" auf der Produktdetailseite: Sichtbarkeit, Gast gegen eingeloggt, Warenkorb.
  * Eingeloggt ist das Demo-Mitglied (Konto 87).
  *
  * @since         FoodCoopShop 4.3.1 (fork lieblingsspeis)
@@ -79,6 +79,11 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
         return $this->getProductUrl(self::MILK);
     }
 
+    private function getCardLink(int $productId): string
+    {
+        return '<a class="product-slider-name" href="' . $this->getProductUrl($productId) . '"';
+    }
+
     private function getProductUrl(int $productId): string
     {
         $name = $this->getTableLocator()->get('Products')->get($productId)->name;
@@ -106,12 +111,18 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('product-recommendations');
-        $this->assertResponseContains('Oft zusammen gekauft');
-        $this->assertResponseContains('Oft bei dir');
-        $this->assertResponseContains($this->getProductUrl(self::CHARD));
-        $this->assertResponseContains($this->getProductUrl(self::TROUT));
+        $this->assertResponseContains('Das könnte dir auch schmecken');
+        $this->assertResponseContains($this->getCardLink(self::CHARD));
+        $this->assertResponseContains($this->getCardLink(self::TROUT));
+        // Begründungen werden nicht mehr angezeigt
+        $this->assertResponseNotContains('Oft zusammen gekauft');
+        $this->assertResponseNotContains('Oft bei dir');
+        $this->assertResponseNotContains('Dazu passt');
+        // Karte mit Preis und In-den-Warenkorb
+        $this->assertResponseContains('class="btn btn-slider-cart"');
+        $this->assertResponseContains('class="product-slider-price"');
         // das aktuelle Produkt erscheint nie im Block
-        $this->assertResponseNotContains('<a class="product-recommendation-card" href="' . $this->getMilkDetailUrl());
+        $this->assertResponseNotContains($this->getCardLink(self::MILK));
     }
 
     public function testGuestSeesNoPersonalSuggestion(): void
@@ -124,9 +135,10 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
 
         $this->assertResponseOk();
         $this->assertResponseContains('product-recommendations');
-        $this->assertResponseContains('Oft zusammen gekauft');
-        $this->assertResponseNotContains('Oft bei dir');
-        $this->assertResponseNotContains($this->getProductUrl(self::TROUT));
+        $this->assertResponseContains($this->getCardLink(self::CHARD));
+        $this->assertResponseNotContains($this->getCardLink(self::TROUT));
+        // Gäste können nicht direkt in den Warenkorb legen, der Knopf führt zur Produktseite
+        $this->assertResponseContains('btn-slider-cart-link');
     }
 
     public function testBlockIsHiddenWithLessThanTwoSuggestions(): void
@@ -156,8 +168,8 @@ class ProductRecommendationDetailTest extends AppCakeTestCase
         $this->get($this->getMilkDetailUrl());
 
         $this->assertResponseOk();
-        $this->assertResponseNotContains('<a class="product-recommendation-card" href="' . $this->getProductUrl(self::CHARD));
-        $this->assertResponseContains($this->getProductUrl(self::GARLIC));
+        $this->assertResponseNotContains($this->getCardLink(self::CHARD));
+        $this->assertResponseContains($this->getCardLink(self::GARLIC));
     }
 
 }
