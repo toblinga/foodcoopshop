@@ -29,12 +29,13 @@ if (!empty($product->is_popular)) {
     $badges[] = '<span class="image-badge image-badge-popular">' . __('Popular_badge') . '</span>';
 }
 
+// "Neu" im früheren Aussehen: Button mit goldenem Stern
 if (!empty($product->is_new)) {
+    $isNewSrc = 'javascript:void(0);';
     if (!empty($showIsNewBadgeAsLink)) {
-        $badges[] = '<a href="' . $this->Slug->getNewProducts() . '" class="image-badge image-badge-new" title="' . h(__('New')) . '">' . __('New') . '</a>';
-    } else {
-        $badges[] = '<span class="image-badge image-badge-new">' . __('New') . '</span>';
+        $isNewSrc = $this->Slug->getNewProducts();
     }
+    $badges[] = '<a href="' . $isNewSrc . '" class="image-badge image-badge-new btn btn-outline-light" title="' . h(__('New')) . '"><i class="fas fa-star gold"></i> ' . __('New') . '</a>';
 }
 
 if (!empty($product->discount)) {

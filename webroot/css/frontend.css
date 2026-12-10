@@ -2850,7 +2850,8 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     pointer-events: none;
     text-align: left;
 }
-.image-badges .image-badge {
+/* "Neu" behält das frühere Aussehen (Button btn-outline-light mit goldenem Stern), daher hier ausgenommen */
+.image-badges .image-badge:not(.image-badge-new) {
     display: inline-block;
     font-weight: 700;
     font-size: 12px;
@@ -2870,19 +2871,12 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     color: var(--theme-color);
     border-color: var(--theme-color);
 }
-.image-badges .image-badge-new,
-.image-badges a.image-badge-new:hover,
-.image-badges a.image-badge-new:focus {
-    background: #2e7d32;
-    border-color: #2e7d32;
-    color: #fff;
-}
 .image-badges .discount-badge {
     background: #c0392b;
     border-color: #c0392b;
     color: #fff;
 }
-body.products.detail .pw div.c1 .image-badges .image-badge {
+body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
     font-size: 15px;
     padding: 4px 9px;
 }
@@ -2937,7 +2931,7 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
         top: 2px;
         gap: 3px;
     }
-    .image-badges .image-badge {
+    .image-badges .image-badge:not(.image-badge-new) {
         font-size: 11px;
         padding: 2px 5px;
     }
@@ -2951,7 +2945,7 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
         transform: translateX(-160px);
         top: 4px;
     }
-    body.products.detail .pw div.c1 .image-badges .image-badge {
+    body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
         font-size: 14px;
         padding: 4px 8px;
     }
