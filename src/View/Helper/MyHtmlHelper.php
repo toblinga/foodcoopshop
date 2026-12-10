@@ -12,6 +12,7 @@ use App\Services\DeliveryRhythmService;
 use App\Services\ResponsiveImageService;
 use App\Services\OutputFilter\OutputFilterService;
 use App\Services\OrderCustomerService;
+use App\Services\FavoriteService;
 use App\Model\Entity\Customer;
 use App\Model\Entity\Cart;
 use App\Model\Entity\Manufacturer;
@@ -98,6 +99,8 @@ class MyHtmlHelper extends HtmlHelper
             'isOrderForDifferentCustomerMode-' . (OrderCustomerService::isOrderForDifferentCustomerMode() ? 1 : 0),
             ($identity != null ? $identity->shopping_price : Customer::SELLING_PRICE),
             'date-' . date('Y-m-d'),
+            // Favoriten-Herz (voll/leer) ist Teil des Produkt-Elements
+            FavoriteService::getElementCacheKeyPart($identity, (int) $product->id_product),
         ]);
         return $elementCacheKey;
     }

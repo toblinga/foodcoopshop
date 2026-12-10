@@ -494,6 +494,14 @@ foodcoopshop.Cart = {
         if (!$(image).attr('src').match(/de-default-home/)) {
             imgHtml = '<a href="javascript:void(0);" data-modal-title="' + productName + '" data-modal-image="'  + $(image).attr('src').replace(/-home_/, '-thickbox_') +  '" class="image">' + image + '</a>';
         }
+        // Vorschaubild mit Favoriten-Herz (rechts oben)
+        var overlayHtml = '';
+        if (foodcoopshop.Favorite && foodcoopshop.Favorite.isEnabled()) {
+            overlayHtml += foodcoopshop.Favorite.getHeartHtml(productId, 'cart');
+        }
+        if (overlayHtml !== '') {
+            imgHtml = '<span class="cart-image-wrapper">' + imgHtml + overlayHtml + '</span>';
+        }
         var unityHtml = '<span class="unity">';
         if (orderedQuantityInUnits) {
             unityHtml += parseFloat(orderedQuantityInUnits).toLocaleString() + ' ' + unitName;

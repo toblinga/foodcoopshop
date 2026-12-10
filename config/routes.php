@@ -36,6 +36,8 @@ return function (RouteBuilder $routes) {
         $routes->connect('/'.__('route_discounted_products'), ['controller' => 'Categories', 'action' => 'discountedProducts']);
         // Shop direkt unter /shop (ohne Umweg über einen Menüpunkt): zeigt den Katalog "Alle Produkte"
         $routes->connect('/shop', ['controller' => 'Categories', 'action' => 'detail', 'idAndSlug' => (string) Configure::read('app.categoryAllProducts'), 'shop' => true]);
+        $routes->connect('/'.__('route_favorites'), ['controller' => 'Favorites', 'action' => 'index']);
+        $routes->connect('/'.__('route_favorites').'/ajaxToggle', ['controller' => 'Favorites', 'action' => 'ajaxToggle']);
         $routes->connect('/'.__('route_random_products'), ['controller' => 'Categories', 'action' => 'randomProducts']);
         $routes->connect('/'.__('route_request_new_password'), ['controller' => 'Customers', 'action' => 'newPasswordRequest']);
         $routes->connect('/'.__('route_activate_new_password').'/*', ['controller' => 'Customers', 'action' => 'activateNewPassword']);

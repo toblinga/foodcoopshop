@@ -420,3 +420,21 @@ body.dark .price-asterisk,
 body.dark a[href*="/hersteller/"] {
     color: var(--theme-text-color) !important;
 }
+
+/* Favoriten-Herz im Dunkelmodus: hellere Rotfarbe, dunkler Schatten statt weissem */
+body.dark .favorite-heart .favorite-heart-fill {
+    color: rgba(0, 0, 0, .35);
+}
+body.dark .favorite-heart .favorite-heart-outline {
+    color: #ff8a80;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8));
+}
+body.dark .favorite-heart.is-favorite .favorite-heart-fill {
+    color: #ff8a80;
+}
+body.dark .favorite-heart:focus-visible {
+    outline-color: #ff8a80;
+}
+body.dark .favorites-empty-heart {
+    color: #ff8a80;
+}

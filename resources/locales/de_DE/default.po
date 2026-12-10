@@ -7162,3 +7162,30 @@ msgstr "Alle anderen Sitzungen wurden beendet."
 
 msgid "Session_overview_ended_all"
 msgstr "Alle Sitzungen wurden beendet."
+
+msgid "route_favorites"
+msgstr "favoriten"
+
+msgid "Favorites"
+msgstr "Favoriten"
+
+msgid "Favorites_add"
+msgstr "Als Favorit merken"
+
+msgid "Favorites_remove"
+msgstr "Aus den Favoriten entfernen"
+
+msgid "Favorites_please_sign_in"
+msgstr "Bitte melde dich an, um Favoriten zu speichern."
+
+msgid "Favorites_not_available"
+msgstr "Favoriten sind hier nicht verfügbar."
+
+msgid "Favorites_product_not_found"
+msgstr "Das Produkt wurde nicht gefunden."
+
+msgid "Favorites_empty_hint_{0}"
+msgstr "Du hast noch keine Favoriten, die gerade bestellbar sind. Tippe in der Produktliste auf das Herz {0} rechts oben am Produktbild, um ein Produkt als Favorit zu merken."
+
+msgid "Favorites_intro"
+msgstr "Hier findest du deine Favoriten, die gerade bestellbar sind."

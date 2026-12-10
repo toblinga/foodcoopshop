@@ -97,6 +97,9 @@ trait DeleteTrait
             'id_product IN' => $productIds
         ]);
 
+        // Favoriten der Kunden zu diesen Produkten mitlöschen
+        $this->getTableLocator()->get('CustomerFavorites')->deleteByProductIds($productIds);
+
         // 2) delete image
         foreach($productIds as $productId) {
             $productsTable->changeImage(

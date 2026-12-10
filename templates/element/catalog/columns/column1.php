@@ -35,19 +35,29 @@ if ($productImageData['productImageLargeExists']) {
     echo '</a>';
 }
 
+// Abzeichen links oben untereinander (Neu, Aktion), das Favoriten-Herz rechts oben
+$badgesHtml = '';
 if ($product->is_new) {
     $isNewSrc = 'javascript:void(0);';
     if ($showIsNewBadgeAsLink) {
         $isNewSrc = $this->Slug->getNewProducts();
     }
-    echo '<a href="'.$isNewSrc.'" class="image-badge btn btn-outline-light" title="'.__('New').'">';
-        echo '<i class="fas fa-star gold"></i> '.__('New');
-    echo '</a>';
+    $badgesHtml .= '<a href="'.$isNewSrc.'" class="image-badge btn btn-outline-light" title="'.__('New').'">';
+        $badgesHtml .= '<i class="fas fa-star gold"></i> '.__('New');
+    $badgesHtml .= '</a>';
 }
 
 // Aktion: Rabatt als Overlay auf dem Produktbild (Kachel, Liste, Detail)
 if (!empty($product->discount)) {
-    echo '<span class="discount-badge" title="' . h(__('Discount_badge_title_{0}', [\App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent'])])) . '">';
-        echo \App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent']);
-    echo '</span>';
+    $badgesHtml .= '<span class="discount-badge" title="' . h(__('Discount_badge_title_{0}', [\App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent'])])) . '">';
+        $badgesHtml .= \App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent']);
+    $badgesHtml .= '</span>';
 }
+
+if ($badgesHtml != '') {
+    echo '<div class="image-badges">' . $badgesHtml . '</div>';
+}
+
+echo $this->element('catalog/favoriteHeart', [
+    'productId' => $product->id_product,
+]);
