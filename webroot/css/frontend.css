@@ -703,11 +703,6 @@ body.products.detail .pw.delivery-break-enabled .descriptions {
     min-height: 148px;
     position: relative;
 }
-.image-badge {
-    position: absolute;
-    right: -10px;
-    top: -10px;
-}
 .pw div.c3,
 .manufacturer-wrapper div.c3 {
     float: left;
@@ -2839,25 +2834,64 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     padding: 0 16px;
 }
 
-/* ---------- Aktion (Rabatt in Prozent) ----------
-   Overlay auf dem Produktbild (Kachel, Liste, Detail), alter Preis durchgestrichen neben dem Preis.
-   Das Overlay faengt keine Klicks ab, damit das Bild weiter vergroessert werden kann. */
-.pw div.c1 .discount-badge {
+/* ---------- Abzeichen am Produktbild ----------
+   Links oben untereinander: Beliebt, Neu, Rabatt (Kachel, Liste, Detail, Startseite, Slider; nicht im Warenkorb).
+   Rechts oben bleibt frei (Favoriten-Herz). Die Abzeichen fangen keine Klicks ab, damit das Bild weiter
+   vergrößert werden kann; nur "Neu" ist in der Liste ein Link auf die neuen Produkte. */
+.image-badges {
     position: absolute;
     left: 4px;
     top: 4px;
     z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
     pointer-events: none;
-    background: #c0392b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 1;
-    padding: 5px 7px;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    white-space: nowrap;
+    text-align: left;
 }
+.image-badges .image-badge {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 3px 7px;
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+    text-decoration: none;
+}
+.image-badges a.image-badge {
+    pointer-events: auto;
+}
+.image-badges .image-badge-popular {
+    background: #fff;
+    color: var(--theme-color);
+    border-color: var(--theme-color);
+}
+.image-badges .image-badge-new,
+.image-badges a.image-badge-new:hover,
+.image-badges a.image-badge-new:focus {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #fff;
+}
+.image-badges .discount-badge {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+}
+body.products.detail .pw div.c1 .image-badges .image-badge {
+    font-size: 15px;
+    padding: 4px 9px;
+}
+.home-product-card .home-product-image {
+    position: relative;
+}
+
+/* ---------- Aktion (Rabatt in Prozent) ----------
+   Alter Preis durchgestrichen neben dem Preis. */
 .pw .price-before-discount {
     float: left;
     margin: 4px 0 0 8px;
@@ -2897,23 +2931,29 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
 }
 /* Detailseite am Handy: Preis ist dort ein Block, alter Preis darunter */
 @media (max-width: 767px) {
-    .pw div.c1 .discount-badge {
-        font-size: 13px;
-        padding: 4px 5px;
+    /* Handy: Abzeichen kleiner, damit sie das schmale Listenbild nicht ganz verdecken */
+    .image-badges {
         left: 2px;
         top: 2px;
+        gap: 3px;
+    }
+    .image-badges .image-badge {
+        font-size: 11px;
+        padding: 2px 5px;
     }
     body.products.detail .pw .price-before-discount {
         float: none;
         margin: 2px 0 0 0;
         font-size: 16px;
     }
-    body.products.detail .pw div.c1 .discount-badge {
-        font-size: 18px;
-        padding: 6px 9px;
+    body.products.detail .pw div.c1 .image-badges {
         left: 50%;
         transform: translateX(-160px);
         top: 4px;
+    }
+    body.products.detail .pw div.c1 .image-badges .image-badge {
+        font-size: 14px;
+        padding: 4px 8px;
     }
 }
 

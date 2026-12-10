@@ -35,19 +35,8 @@ if ($productImageData['productImageLargeExists']) {
     echo '</a>';
 }
 
-if ($product->is_new) {
-    $isNewSrc = 'javascript:void(0);';
-    if ($showIsNewBadgeAsLink) {
-        $isNewSrc = $this->Slug->getNewProducts();
-    }
-    echo '<a href="'.$isNewSrc.'" class="image-badge btn btn-outline-light" title="'.__('New').'">';
-        echo '<i class="fas fa-star gold"></i> '.__('New');
-    echo '</a>';
-}
-
-// Aktion: Rabatt als Overlay auf dem Produktbild (Kachel, Liste, Detail)
-if (!empty($product->discount)) {
-    echo '<span class="discount-badge" title="' . h(__('Discount_badge_title_{0}', [\App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent'])])) . '">';
-        echo \App\Services\ProductDiscountService::formatPercentLabel($product->discount['percent']);
-    echo '</span>';
-}
+// Abzeichen Beliebt, Neu und Rabatt links oben am Produktbild (Kachel, Liste, Detail)
+echo $this->element('catalog/imageBadges', [
+    'product' => $product,
+    'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
+]);

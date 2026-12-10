@@ -178,6 +178,10 @@ if (!empty($newProducts)) {
                         'sizes' => 'auto',
                         'alt' => (string) $product->name,
                     ]);
+                    echo $this->element('catalog/imageBadges', [
+                        'product' => $product,
+                        'showIsNewBadgeAsLink' => false,
+                    ]);
                 echo '</a>';
                 echo '<div class="home-product-body">';
                     echo '<a class="home-product-name" href="' . h($detailUrl) . '">' . h($product->name) . '</a>';

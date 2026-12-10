@@ -21,10 +21,12 @@ declare(strict_types=1);
  *
  * @var \App\View\AppView $this
  * @var object $product
+ * @var bool $showBadges Abzeichen am Bild (im Warenkorb nicht)
  */
 
 use App\Services\OrderCustomerService;
 
+$showBadges = $showBadges ?? true;
 $detailUrl = $this->Slug->getProductDetail((int) $product->id_product, (string) $product->name);
 $imageData = $this->Html->getProductImageSrcWithManufacturerImageFallback(
     !empty($product->image) ? (int) $product->image->id_image : 0,
@@ -99,6 +101,12 @@ if (!$hasAttributes) {
                 'alt' => (string) $product->name,
             ]) ?>
         </a>
+        <?php if ($showBadges) {
+            echo $this->element('catalog/imageBadges', [
+                'product' => $product,
+                'showIsNewBadgeAsLink' => false,
+            ]);
+        } ?>
     </div>
     <div class="product-slider-body">
         <a class="product-slider-name" href="<?= h($detailUrl) ?>"><?= h($product->name) ?></a>
