@@ -6562,7 +6562,7 @@ msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
 msgstr "So lange bleiben Bounces, Beschwerden und Ablehnungen (Reject) von Amazon SES gespeichert (Newsletter → Rückmeldungen, Mail-Protokoll). Meldungen zu Adressen, die noch gesperrt oder unzustellbar sind, bleiben bis nach dem Entsperren erhalten. Zustellmeldungen folgen der Frist des Mail-Protokolls. Standard 30, mindestens 7, höchstens 3650."
 
 msgid "Discounted_products"
-msgstr "Aktionen"
+msgstr "Im Angebot"
 
 msgid "route_discounted_products"
 msgstr "aktionen"
