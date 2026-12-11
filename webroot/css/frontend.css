@@ -2964,12 +2964,23 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
     font-size: 20px;
     margin: 0 0 12px;
 }
-/* Startseite: Blockart "Produkte" */
+/* Startseite: Blockart "Produkte" - immer eine eigene Zeile über die volle Breite, auch wenn die übrigen
+   Blöcke (z. B. per eigenem CSS in den Einstellungen) als Raster mit mehreren Spalten dargestellt werden */
 .home-block.home-block-products {
     display: block;
 }
+body.pages.home .home-blocks > article.home-block-products {
+    grid-column: 1 / -1 !important;
+    min-width: 0;
+    max-width: 100%;
+}
 .home-block-products .product-slider {
     margin: 0;
+}
+@media (min-width: 1200px) {
+    .home-block-products .product-slider {
+        --product-slider-visible: 5;
+    }
 }
 /* Warenkorb: über der Überschrift "Dein Warenkorb" */
 .product-slider.cart-recommendations {
