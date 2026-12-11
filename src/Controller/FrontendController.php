@@ -9,6 +9,7 @@ use App\Services\CatalogService;
 use App\Services\OrderCustomerService;
 use App\Services\FavoriteService;
 use App\Services\ProductOnlinePeriodService;
+use App\Services\ShopFilterService;
 use Cake\Routing\Router;
 use Cake\Cache\Cache;
 use App\Model\Entity\Cart;
@@ -72,6 +73,7 @@ class FrontendController extends AppController
             'op-' . ProductOnlinePeriodService::getCatalogCacheKeyPart(),
             'isLoggedIn-' . ((int) ($this->identity !== null)),
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
+            ShopFilterService::getCacheKeyPart($this->identity),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'gosp-' . $catalogService->getOnlyStockProductsRespectingConfiguration(false),
         ]);
@@ -139,6 +141,25 @@ class FrontendController extends AppController
                 'slug' => Configure::read('app.slugHelper')->getChangeShowOnlyProductsForNextWeek(),
                 'name' => $name,
                 'options' => $options,
+            ];
+        }
+        // Shop-Filter (Favoriten, Angebot, neu): gleiche Darstellung wie der Wochen-Filter
+        $shopFilterNames = [
+            ShopFilterService::FILTER_FAVORITES => __('Show_only_favorites'),
+            ShopFilterService::FILTER_DISCOUNTED => __('Show_only_discounted_products'),
+            ShopFilterService::FILTER_NEW => __('Show_only_new_products'),
+        ];
+        $shopFilters = [];
+        if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $this->identity !== null) {
+            $shopFilters = ShopFilterService::getAvailableFilters($this->identity);
+        }
+        foreach ($shopFilters as $shopFilter) {
+            $filtersForMenu[] = [
+                'slug' => Configure::read('app.slugHelper')->getToggleShopFilter($shopFilter),
+                'name' => $shopFilterNames[$shopFilter],
+                'options' => [
+                    'fa-icon' => ShopFilterService::isStored($shopFilter) ? 'fa-square-check' : 'far fa-square',
+                ],
             ];
         }
         $this->set('filtersForMenu', $filtersForMenu);

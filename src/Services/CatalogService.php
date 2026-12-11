@@ -35,6 +35,8 @@ class CatalogService
 
     protected mixed $identity;
     public bool $showOnlyProductsForNextWeekFilterEnabled = true;
+    // Shop-Filter der Seitenleiste (Favoriten, Angebot, neu), siehe ShopFilterService; im Backend ausschalten
+    public bool $shopFiltersEnabled = true;
 
     const int MAX_PRODUCTS_PER_PAGE = 100;
     const string BARCODE_WITH_WEIGHT_PREFIX = '27';
@@ -78,6 +80,16 @@ class CatalogService
         bool $onlyOrderableProducts = false,
         ): array|int
     {
+
+        // Shop-Filter der Seitenleiste (UND-verknüpft), nicht auf der Produktseite
+        if ($this->shopFiltersEnabled && $productId == 0) {
+            [$filterByNewProducts, $filterByDiscountedProducts, $filterByProductIds] = ShopFilterService::applyToCatalogParams(
+                $this->identity,
+                $filterByNewProducts,
+                $filterByDiscountedProducts,
+                $filterByProductIds,
+            );
+        }
 
         // Favoriten: leere Liste ergibt keine Produkte (kein "IN ()")
         if ($filterByProductIds !== null && empty($filterByProductIds)) {

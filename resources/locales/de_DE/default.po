@@ -4158,6 +4158,15 @@ msgstr "Auf Startseite anzeigen bis"
 msgid "Show_only_products_for_next_week"
 msgstr "Nur Produkte für diese Woche anzeigen"
 
+msgid "Show_only_favorites"
+msgstr "Nur Favoriten"
+
+msgid "Show_only_discounted_products"
+msgstr "Nur Produkte im Angebot"
+
+msgid "Show_only_new_products"
+msgstr "Nur neue Produkte"
+
 msgid "Show_only_products_with_differences"
 msgstr "Nur Produkte mit Abweichungen anzeigen"
 

@@ -87,6 +87,7 @@ trait ManufacturersFilterTrait
 
         $catalogService = new CatalogService();
         $catalogService->showOnlyProductsForNextWeekFilterEnabled = false;
+        $catalogService->shopFiltersEnabled = false;
         
         /** @var \App\Model\Entity\Manufacturer $manufacturer */
         foreach ($manufacturers as $manufacturer) {

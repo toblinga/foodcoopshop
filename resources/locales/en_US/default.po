@@ -3964,6 +3964,15 @@ msgstr "Show on start page until"
 msgid "Show_only_products_for_next_week"
 msgstr "Show only products for next week"
 
+msgid "Show_only_favorites"
+msgstr "Only favorites"
+
+msgid "Show_only_discounted_products"
+msgstr "Only discounted products"
+
+msgid "Show_only_new_products"
+msgstr "Only new products"
+
 msgid "Show_only_products_with_differences"
 msgstr "Show only products with differences"
 
