@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Authenticator\AppCookieAuthenticator;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
@@ -563,6 +564,30 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
 
         // 5) logout
         $this->logout();
+    }
+
+    /**
+     * Remember-me-Cookie wird bei jedem Request verlaengert, ohne die Session-Identitaet neu zu setzen.
+     * Frueher lief das ueber Authentication->setIdentity(): clearIdentity()/persistIdentity() erneuern die
+     * Session-ID bei jedem Request, dadurch scheiterte jedes Formular mit FormProtection ("Bad Request").
+     * Hinweis: Die Session-ID-Erneuerung selbst laesst sich hier nicht pruefen, im CLI ist Session::renew()
+     * wirkungslos. Der Test sichert das Verhalten ab: genau ein neu gesetzter CookieAuth-Cookie mit Wert,
+     * Anmeldung in der Session bleibt erhalten.
+     */
+    public function testRememberMeCookieRefreshKeepsSessionIdentity(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->cookieEncrypted(AppCookieAuthenticator::COOKIE_NAME, 'dummy', 'aes', Configure::read('Security.cookieKey'));
+        $this->get('/');
+        $this->assertResponseOk();
+
+        $rememberMeCookies = array_values(array_filter(
+            $this->_response->getHeader('Set-Cookie'),
+            fn(string $header) => str_starts_with($header, AppCookieAuthenticator::COOKIE_NAME . '='),
+        ));
+        $this->assertCount(1, $rememberMeCookies, join("\n", $rememberMeCookies));
+        $this->assertStringStartsNotWith(AppCookieAuthenticator::COOKIE_NAME . '=;', $rememberMeCookies[0]);
+        $this->assertSession(Configure::read('test.superadminId'), 'Auth');
     }
 
     /**
