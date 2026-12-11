@@ -159,9 +159,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 686,
@@ -290,9 +287,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 674,
@@ -413,9 +407,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 680,
@@ -536,9 +527,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 708,
@@ -684,9 +672,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 713,
@@ -832,9 +817,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 714,
@@ -980,9 +962,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [
                 {
                     "id_product_attribute": 13,
@@ -1371,9 +1350,6 @@
             "discount_to": null,
             "online_from": null,
             "online_to": null,
-            "popular_manual": false,
-            "popular_from": null,
-            "popular_to": null,
             "product_attributes": [],
             "stock_available": {
                 "id_stock_available": 318,
