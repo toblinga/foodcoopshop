@@ -1,10 +1,15 @@
 <?php
 declare(strict_types=1);
 
+use App\Authenticator\AppCookieAuthenticator;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
+use Cake\Controller\Controller;
 use Cake\Core\Configure;
+use Cake\Event\EventInterface;
+use Cake\Event\EventManager;
+use Cake\Http\Session;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\TestEmailTransport;
@@ -563,6 +568,75 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
 
         // 5) logout
         $this->logout();
+    }
+
+    /**
+     * Remember-me-Cookie wird bei jedem Request verlaengert, ohne die Session-Identitaet neu zu setzen.
+     * Frueher lief das ueber Authentication->setIdentity(): clearIdentity()/persistIdentity() erneuern die
+     * Session-ID bei jedem Request, dadurch scheiterte jedes Formular mit FormProtection ("Bad Request").
+     * Hinweis: Die Session-ID-Erneuerung selbst laesst sich hier nicht pruefen, im CLI ist Session::renew()
+     * wirkungslos. Der Test sichert das Verhalten ab: genau ein neu gesetzter CookieAuth-Cookie mit Wert,
+     * Anmeldung in der Session bleibt erhalten.
+     */
+    public function testRememberMeCookieRefreshKeepsSessionIdentity(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->cookieEncrypted(AppCookieAuthenticator::COOKIE_NAME, 'dummy', 'aes', Configure::read('Security.cookieKey'));
+        $this->get('/');
+        $this->assertResponseOk();
+
+        $rememberMeCookies = array_values(array_filter(
+            $this->_response->getHeader('Set-Cookie'),
+            fn(string $header) => str_starts_with($header, AppCookieAuthenticator::COOKIE_NAME . '='),
+        ));
+        $this->assertCount(1, $rememberMeCookies, join("\n", $rememberMeCookies));
+        $this->assertStringStartsNotWith(AppCookieAuthenticator::COOKIE_NAME . '=;', $rememberMeCookies[0]);
+        $this->assertSession(Configure::read('test.superadminId'), 'Auth');
+    }
+
+    /**
+     * Regressionstest "Bad Request" (FormProtectionException) bei "Angemeldet bleiben":
+     * Ein normaler Request einer bereits angemeldeten Sitzung mit Remember-me-Cookie darf die Session-ID
+     * nicht erneuern, sonst passt das FormProtection-Token des zuvor ausgelieferten Formulars nicht mehr.
+     * Im CLI ist Session::renew() wirkungslos, daher wird die Session im Controller durch einen Spy ersetzt,
+     * der die renew()-Aufrufe zaehlt (vor beforeFilter, also vor checkLoginState()).
+     */
+    public function testRememberMeCookieRefreshDoesNotRenewSessionId(): void
+    {
+        $spySession = new class extends Session {
+            public int $renewCalls = 0;
+            public function renew(): void
+            {
+                $this->renewCalls++;
+                parent::renew();
+            }
+        };
+        $listener = function (EventInterface $event) use ($spySession): void {
+            /** @var Controller $controller */
+            $controller = $event->getSubject();
+            $request = $controller->getRequest();
+            $spySession->write((array) $request->getSession()->read());
+            $controller->setRequest($request->withAttribute('session', $spySession));
+        };
+        EventManager::instance()->on('Controller.initialize', ['priority' => 1], $listener);
+
+        try {
+            $this->loginAsSuperadmin();
+            $this->cookieEncrypted(AppCookieAuthenticator::COOKIE_NAME, 'dummy', 'aes', Configure::read('Security.cookieKey'));
+            $this->get('/');
+        } finally {
+            EventManager::instance()->off('Controller.initialize', $listener);
+        }
+
+        $this->assertResponseOk();
+        $rememberMeCookies = array_filter(
+            $this->_response->getHeader('Set-Cookie'),
+            fn(string $header) => str_starts_with($header, AppCookieAuthenticator::COOKIE_NAME . '=')
+                && !str_starts_with($header, AppCookieAuthenticator::COOKIE_NAME . '=;'),
+        );
+        $this->assertNotEmpty($rememberMeCookies, 'Remember-me-Cookie wurde nicht verlaengert.');
+        $this->assertSame(0, $spySession->renewCalls, 'Session-ID wurde bei einem normalen Request erneuert.');
+        $this->assertSame(Configure::read('test.superadminId'), $spySession->read('Auth'));
     }
 
     /**

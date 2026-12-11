@@ -6,6 +6,8 @@ namespace App\Controller;
 use App\Services\DataRetention\InactiveCustomerService;
 use App\Services\OrderCustomerService;
 use App\Authenticator\AppCookieAuthenticator;
+use ArrayAccess;
+use Authentication\AuthenticationService;
 use App\Services\CustomerSessionService;
 use Cake\Http\Cookie\Cookie;
 use Cake\I18n\DateTime;
@@ -189,8 +191,29 @@ class AppController extends Controller
 
         // 3. Gleitende Verlaengerung des Remember-me-Cookies
         if (isset($this->getRequest()->getCookieParams()[AppCookieAuthenticator::COOKIE_NAME])) {
-            $this->Authentication->setIdentity($this->identity);
+            $this->refreshRememberMeCookie();
         }
+    }
+
+    /**
+     * Setzt nur den Remember-me-Cookie neu (gleitende Lebensdauer).
+     * Bewusst nicht ueber $this->Authentication->setIdentity(): das ruft clearIdentity() und
+     * persistIdentity() aller Authenticatoren auf, der SessionAuthenticator erneuert dabei die
+     * Session-ID. Bei jedem Request eine neue Session-ID macht jedes FormProtection-Token ungueltig,
+     * das mit der vorherigen Session-ID erzeugt wurde (Absenden -> "Bad Request", FormProtectionException).
+     */
+    protected function refreshRememberMeCookie(): void
+    {
+        $service = $this->Authentication->getAuthenticationService();
+        if (!$service instanceof AuthenticationService || !$service->authenticators()->has('AppCookie')) {
+            return;
+        }
+        $authenticator = $service->authenticators()->get('AppCookie');
+        if (!$authenticator instanceof AppCookieAuthenticator || !$this->identity instanceof ArrayAccess) {
+            return;
+        }
+        $result = $authenticator->persistIdentity($this->getRequest(), $this->getResponse(), $this->identity);
+        $this->setResponse($result['response']);
     }
 
     /**
