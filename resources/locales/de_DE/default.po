@@ -7177,28 +7177,28 @@ msgid "Product_recommendation_exclude_label"
 msgstr "Von Empfehlungen ausschließen"
 
 msgid "Product_recommendation_exclude_hint"
-msgstr "Dieses Konto (z. B. Direktverkauf, Test- oder Sammelkonto) fließt nicht in „Dazu passt“ ein."
+msgstr "Dieses Konto (z. B. Direktverkauf, Test- oder Sammelkonto) fließt nicht in die Produktempfehlung „Das könnte dir auch schmecken“ ein."
 
 msgid "Product_recommendations_rebuilt_{0}_{1}"
-msgstr "Dazu passt: {0} Produktpaare und {1} beliebte Produkte berechnet."
+msgstr "Produktempfehlung: {0} Produktpaare und {1} beliebte Produkte berechnet."
 
 msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_ENABLED"
-msgstr "Block „Dazu passt“ auf der Produktseite anzeigen"
+msgstr "Block „Das könnte dir auch schmecken“ (Produktempfehlung) auf der Produktseite anzeigen"
 
 msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS"
-msgstr "Dazu passt: Zeitraum für „Oft zusammen gekauft“ in Monaten"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Zeitraum für „Oft zusammen gekauft“ in Monaten (1–24)"
 
 msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS"
-msgstr "Dazu passt: Zeitraum für „Gerade beliebt“ in Wochen"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Zeitraum für „Gerade beliebt“ in Wochen (1–52)"
 
 msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS"
-msgstr "Dazu passt: Mindestanzahl verschiedener Kund:innen je Empfehlung"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Mindestanzahl verschiedener Kund:innen je Empfehlung (1–1000)"
 
 msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS"
-msgstr "Dazu passt: Mindestanzahl Vorschläge (sonst wird der Block ausgeblendet)"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Mindestanzahl Vorschläge, sonst wird der Block ausgeblendet (1–4)"
 
 msgid "Product_recommendation_filter_all"
-msgstr "Dazu passt: alle Konten"
+msgstr "Produktempfehlung: alle Konten"
 
 msgid "Product_recommendation_filter_excluded"
 msgstr "Von Empfehlungen ausgeschlossen"

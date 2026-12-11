@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 /**
- * Vorberechnete Beliebtheit je Produkt für "Dazu passt" ("Gerade beliebt"): Anzahl verschiedener Kund:innen im
+ * Vorberechnete Beliebtheit je Produkt für die Produktempfehlung "Das könnte dir auch schmecken" ("Gerade beliebt"): Anzahl verschiedener Kund:innen im
  * Zeitraum. Wird je Lauf des Cronjobs ProductRecommendations komplett neu geschrieben.
  *
  * @extends \App\Model\Table\AppTable<\App\Model\Entity\ProductPopularity>
