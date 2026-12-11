@@ -242,7 +242,7 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
         $this->exec('product_recommendations');
 
         $this->assertExitSuccess();
-        $this->assertOutputContains('Dazu passt');
+        $this->assertOutputContains('Produktempfehlung:');
         $this->assertSame(3, $this->copurchaseCount(self::MILK, self::CHARD));
     }
 

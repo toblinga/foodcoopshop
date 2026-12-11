@@ -8,7 +8,7 @@ declare(strict_types=1);
  * For full copyright and license information, please see LICENSE
  * Redistributions of files must retain the above copyright notice.
  *
- * Cronjob ProductRecommendations (täglich ab 04:20): berechnet die Auswertung für "Dazu passt" neu
+ * Cronjob ProductRecommendations (täglich ab 04:20): berechnet die Auswertung für die Produktempfehlung "Das könnte dir auch schmecken" neu
  * (siehe ProductRecommendationService). Läuft auch bei ausgeschaltetem Block, damit beim Einschalten sofort Daten da sind.
  *
  * @since         FoodCoopShop 4.3.1 (fork lieblingsspeis)

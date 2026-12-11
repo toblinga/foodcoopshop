@@ -344,6 +344,35 @@ class ConfigurationsTable extends AppTable
         return $validator;
     }
 
+    public function validationFcsProductRecommendationEnabled(Validator $validator): Validator
+    {
+        return $this->getNumberRangeValidator($validator, 'value', 0, 1);
+    }
+
+    public function validationFcsProductRecommendationCopurchaseMonths(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 1, 24);
+    }
+
+    public function validationFcsProductRecommendationPopularWeeks(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 1, 52);
+    }
+
+    public function validationFcsProductRecommendationMinCustomers(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 1, 1000);
+    }
+
+    public function validationFcsProductRecommendationMinSuggestions(Validator $validator): Validator
+    {
+        $validator->integer('value', __('Decimals_are_not_allowed.'));
+        return $this->getNumberRangeValidator($validator, 'value', 1, \App\Services\ProductRecommendation\ProductRecommendationService::MAX_SUGGESTIONS);
+    }
+
     public function validationFcsShowProductsForGuests(Validator $validator): Validator
     {
         return $this->getNumberRangeValidator($validator, 'value', 0, 1);

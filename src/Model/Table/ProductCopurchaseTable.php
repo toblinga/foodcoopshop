@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 /**
- * Vorberechnete Paare für "Dazu passt" (Cronjob ProductRecommendations): Anzahl verschiedener Kund:innen, die beide
+ * Vorberechnete Paare für die Produktempfehlung "Das könnte dir auch schmecken" (Cronjob ProductRecommendations): Anzahl verschiedener Kund:innen, die beide
  * Produkte in derselben Bestellung hatten. Wird je Lauf komplett neu geschrieben.
  *
  * @extends \App\Model\Table\AppTable<\App\Model\Entity\ProductCopurchase>

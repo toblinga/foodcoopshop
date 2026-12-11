@@ -48,6 +48,73 @@ class ConfigurationsControllerTest extends AppCakeTestCase
         ]);
     }
 
+    private const PRODUCT_RECOMMENDATION_SETTINGS = [
+        'FCS_PRODUCT_RECOMMENDATION_ENABLED',
+        'FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS',
+        'FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS',
+        'FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS',
+        'FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS',
+    ];
+
+    /**
+     * Alle Einstellungen der Produktempfehlung: Bearbeitungsseite rendert vollstaendig (Formular, Speichern,
+     * Ja/Nein-Auswahl), keine alten "Dazu passt"-Texte mehr.
+     */
+    public function testProductRecommendationConfigurationEditPagesRender(): void
+    {
+        $this->loginAsSuperadmin();
+        foreach (self::PRODUCT_RECOMMENDATION_SETTINGS as $name) {
+            $this->get('/admin/configurations/edit/' . $name);
+            $this->assertResponseOk($name);
+            $this->assertResponseContains('id="configurationEditForm"', $name);
+            $this->assertResponseContains('name="Configurations[value]"', $name);
+            $this->assertResponseContains('btn btn-success submit', $name);
+            $this->assertResponseContains('Das könnte dir auch schmecken', $name);
+            $this->assertResponseNotContains('Dazu passt', $name);
+        }
+        $this->get('/admin/configurations/edit/FCS_PRODUCT_RECOMMENDATION_ENABLED');
+        $this->assertResponseContains('<option value="1"');
+        $this->assertResponseContains('<option value="0"');
+
+        $this->get('/admin/configurations');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('Dazu passt');
+    }
+
+    public function testProductRecommendationConfigurationEditFormSave(): void
+    {
+        $values = [
+            'FCS_PRODUCT_RECOMMENDATION_ENABLED' => '1',
+            'FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS' => '12',
+            'FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS' => '5',
+            'FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS' => '4',
+            'FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS' => '3',
+        ];
+        $configurationsTable = $this->getTableLocator()->get('Configurations');
+        foreach ($values as $name => $value) {
+            $this->changeConfigurationEditForm($name, $value);
+            $this->assertRedirect($name);
+            $saved = $configurationsTable->find('all', conditions: ['Configurations.name' => $name])->first();
+            $this->assertSame($value, (string) $saved->value, $name);
+        }
+    }
+
+    public function testProductRecommendationConfigurationEditFormValidation(): void
+    {
+        $invalid = [
+            'FCS_PRODUCT_RECOMMENDATION_ENABLED' => '2',
+            'FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS' => '0',
+            'FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS' => '53',
+            'FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS' => '0',
+            'FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS' => '5',
+        ];
+        foreach ($invalid as $name => $value) {
+            $this->changeConfigurationEditForm($name, $value);
+            $this->assertNoRedirect($name);
+            $this->assertResponseContains('Bitte gib eine Zahl zwischen', $name);
+        }
+    }
+
     public function testConfigurationEditFormFcsAppNameEmpty(): void
     {
         $this->changeConfigurationEditForm('FCS_APP_NAME', '');
