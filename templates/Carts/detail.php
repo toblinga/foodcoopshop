@@ -34,7 +34,7 @@ if (!$identity->termsOfUseAccepted()) {
     ]);
 }
 
-// Vorschläge über der Überschrift, volle Breite, ohne Abzeichen
+// Vorschläge über der Überschrift, volle Breite, ohne "Beliebt"/"Neu", nur mit Rabatt-Abzeichen
 if (!empty($cartRecommendations)) {
     echo $this->element('productRecommendations', [
         'recommendations' => $cartRecommendations,

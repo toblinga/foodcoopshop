@@ -21,7 +21,7 @@ declare(strict_types=1);
  *
  * @var \App\View\AppView $this
  * @var object $product
- * @var bool $showBadges Abzeichen am Bild (im Warenkorb nicht)
+ * @var bool $showBadges alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen (im Warenkorb)
  */
 
 use App\Services\OrderCustomerService;
@@ -101,12 +101,11 @@ if (!$hasAttributes) {
                 'alt' => (string) $product->name,
             ]) ?>
         </a>
-        <?php if ($showBadges) {
-            echo $this->element('catalog/imageBadges', [
-                'product' => $product,
-                'showIsNewBadgeAsLink' => false,
-            ]);
-        } ?>
+        <?= $this->element('catalog/imageBadges', [
+            'product' => $product,
+            'showIsNewBadgeAsLink' => false,
+            'onlyDiscountBadge' => !$showBadges,
+        ]) ?>
     </div>
     <div class="product-slider-body">
         <a class="product-slider-name" href="<?= h($detailUrl) ?>"><?= h($product->name) ?></a>

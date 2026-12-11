@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Redistributions of files must retain the above copyright notice.
  *
  * Abzeichen am Produktbild: links oben untereinander "Beliebt", "Neu" und Rabatt.
- * Rechts oben bleibt frei (Platz für das Favoriten-Herz). Im Warenkorb werden keine Abzeichen gezeigt.
+ * Rechts oben bleibt frei (Platz für das Favoriten-Herz). Im Warenkorb-Slider nur das Rabatt-Abzeichen (onlyDiscountBadge).
  * Die Abzeichen fangen keine Klicks ab, damit das Bild weiter anklickbar bleibt (außer "Neu" als Link).
  *
  * @since         FoodCoopShop 4.3.1 (fork lieblingsspeis)
@@ -19,18 +19,20 @@ declare(strict_types=1);
  * @var \App\View\AppView $this
  * @var object $product mit CatalogService::prepareProducts() aufbereitet
  * @var bool $showIsNewBadgeAsLink
+ * @var bool $onlyDiscountBadge ohne "Beliebt" und "Neu"
  */
 
 use App\Services\ProductDiscountService;
 
 $badges = [];
+$onlyDiscountBadge = !empty($onlyDiscountBadge);
 
-if (!empty($product->is_popular)) {
+if (!$onlyDiscountBadge && !empty($product->is_popular)) {
     $badges[] = '<span class="image-badge image-badge-popular">' . __('Popular_badge') . '</span>';
 }
 
 // "Neu" im früheren Aussehen: Button mit goldenem Stern
-if (!empty($product->is_new)) {
+if (!$onlyDiscountBadge && !empty($product->is_new)) {
     $isNewSrc = 'javascript:void(0);';
     if (!empty($showIsNewBadgeAsLink)) {
         $isNewSrc = $this->Slug->getNewProducts();

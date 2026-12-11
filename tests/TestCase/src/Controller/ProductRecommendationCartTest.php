@@ -9,6 +9,7 @@ use App\Test\Fixture\ProductsFixture;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
+use Cake\Cache\Cache;
 use Cake\I18n\DateTime;
 
 /**
@@ -107,8 +108,36 @@ class ProductRecommendationCartTest extends AppCakeTestCase
         // Slider steht über der Überschrift "Dein Warenkorb"
         $body = (string) $this->_response->getBody();
         $this->assertLessThan(strpos($body, '<h1>Dein Warenkorb</h1>'), strpos($body, 'cart-recommendations'));
-        // im Warenkorb keine Abzeichen am Bild
+        // ohne Rabatt keine Abzeichen am Bild, auch nicht "Beliebt" (GARLIC und TROUT sind gerade beliebt)
         $this->assertDoesNotMatchRegularExpression('/product-slider-card.*?image-badges/s', $body);
+    }
+
+    public function testSliderShowsOnlyDiscountBadge(): void
+    {
+        $this->changeConfiguration(Service::SETTING_ENABLED, 1);
+        $this->prepareData();
+        $this->getTableLocator()->get('Products')->updateAll(
+            ['new' => DateTime::now()->format('Y-m-d H:i:s')],
+            ['id_product IN' => [self::GARLIC, self::TROUT]],
+        );
+        $this->getTableLocator()->get('Products')->changeDiscount([self::GARLIC], 20, null, null);
+        Cache::clearAll();
+        $this->loginAsCustomer();
+        $this->addProductToCart(self::CHARD, 1);
+
+        $this->get($this->Slug->getCartDetail());
+
+        $this->assertResponseOk();
+        $body = (string) $this->_response->getBody();
+        $sliderStart = strpos($body, 'cart-recommendations');
+        $this->assertNotFalse($sliderStart);
+        $slider = substr($body, $sliderStart, strpos($body, '<h1>Dein Warenkorb</h1>') - $sliderStart);
+        // Rabatt-Abzeichen links oben am Bild von GARLIC, wie in den Produktlisten
+        $this->assertMatchesRegularExpression('/<div class="image-badges"><span class="image-badge discount-badge"[^>]*>−20 %<\/span><\/div>/u', $slider);
+        $this->assertSame(1, substr_count($slider, 'image-badges'));
+        // "Beliebt" und "Neu" bleiben im Warenkorb-Slider aus, obwohl beide Produkte beliebt und neu sind
+        $this->assertStringNotContainsString('image-badge-popular', $slider);
+        $this->assertStringNotContainsString('image-badge-new', $slider);
     }
 
     public function testSliderIsHiddenBelowMinimumSuggestions(): void

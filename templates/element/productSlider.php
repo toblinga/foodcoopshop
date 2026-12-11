@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @var list<object> $products mit CatalogService::prepareProducts() aufbereitet
  * @var string $class zusätzliche CSS-Klasse
  * @var string $headingClass zusätzliche CSS-Klasse für die Überschrift
- * @var bool $showBadges Abzeichen am Bild (im Warenkorb nicht)
+ * @var bool $showBadges alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen (im Warenkorb)
  */
 
 use Cake\Core\Configure;
