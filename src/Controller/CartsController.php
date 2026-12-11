@@ -10,6 +10,7 @@ use Cake\Event\EventInterface;
 use Cake\Http\Exception\ForbiddenException;
 use App\Services\DeliveryRhythmService;
 use App\Services\OrderCustomerService;
+use App\Services\ProductRecommendation\ProductRecommendationService;
 use Cake\View\JsonView;
 use Cake\ORM\TableRegistry;
 use Cake\Http\Response;
@@ -78,8 +79,29 @@ class CartsController extends FrontendController
             }
 
             $this->set('cart', $cart['Cart']);
+            $this->set('cartRecommendations', $this->getCartRecommendations());
 
         }
+    }
+
+    /**
+     * Slider "Das könnte dir auch schmecken" über dem Warenkorb: auf Basis der Produkte im Warenkorb,
+     * nicht beim Bestellen für andere Mitglieder und nicht in der Selbstbedienung.
+     *
+     * @return list<array{reason: string, product: object, count: int}>
+     */
+    private function getCartRecommendations(): array
+    {
+        if (!ProductRecommendationService::isEnabled()
+            || OrderCustomerService::isOrderForDifferentCustomerMode()
+            || OrderCustomerService::isSelfServiceModeByUrl()) {
+            return [];
+        }
+        $cartProductIds = [];
+        foreach ($this->identity->getProducts() as $cartProduct) {
+            $cartProductIds[] = (int) explode('-', (string) $cartProduct['productId'])[0];
+        }
+        return (new ProductRecommendationService())->getCartSuggestions((int) $this->identity->getId(), $cartProductIds);
     }
 
     public function generateRightOfWithdrawalInformationPdf(): void

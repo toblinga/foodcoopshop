@@ -19,9 +19,49 @@ if (!empty($block['tmp_image'])) {
 } elseif (!empty($block['image']) && !empty($block['id'])) {
     $imageSrc = $this->Html->getBlockImageSrc($blockEntity);
 }
+$blockType = !empty($block['type']) ? (string)$block['type'] : Block::TYPE_CONTENT;
+$rowClasses = ['home-block-row'];
+if ($isTemplate) {
+    $rowClasses[] = 'template';
+    $rowClasses[] = 'hide';
+}
+if ($blockType === Block::TYPE_PRODUCTS) {
+    $rowClasses[] = 'is-products-block';
+}
 ?>
-<div class="home-block-row<?php echo $isTemplate ? ' template hide' : ''; ?>" data-object-id="<?php echo h($rowKey); ?>">
+<div class="<?php echo join(' ', $rowClasses); ?>" data-object-id="<?php echo h($rowKey); ?>">
     <?php echo $this->Form->hidden('Blocks.' . $rowKey . '.id', ['value' => $block['id'] ?? '']); ?>
+
+    <div class="home-block-type-row">
+        <?php
+        echo $this->Form->control('Blocks.' . $rowKey . '.type', [
+            'type' => 'select',
+            'class' => 'no-tom-select home-block-type-select',
+            'label' => __('Block_type'),
+            'options' => [
+                Block::TYPE_CONTENT => __('Block_type_content'),
+                Block::TYPE_PRODUCTS => __('Block_type_products'),
+            ],
+            'value' => $blockType,
+        ]);
+        echo '<div class="home-block-product-source-wrapper">';
+            echo $this->Form->control('Blocks.' . $rowKey . '.product_source', [
+                'type' => 'select',
+                'class' => 'no-tom-select',
+                'label' => __('Block_product_source'),
+                'options' => [
+                    Block::PRODUCT_SOURCE_POPULAR => __('Block_product_source_popular'),
+                    Block::PRODUCT_SOURCE_NEW => __('Block_product_source_new'),
+                ],
+                'value' => !empty($block['product_source']) ? (string)$block['product_source'] : Block::PRODUCT_SOURCE_POPULAR,
+            ]);
+            echo '<div class="small home-block-product-source-hint">' . __('Block_products_hint') . '</div>';
+        echo '</div>';
+        if (($productSourceError = $firstError('product_source')) !== false) {
+            echo '<div class="error-message block-error-message">' . h($productSourceError) . '</div>';
+        }
+        ?>
+    </div>
 
     <div class="home-block-row-fields">
         <div class="input home-block-image-input">

@@ -27,6 +27,7 @@ class CronCommandFactory {
 		'DataRetention'               => DataRetentionCommand::class,
 		'EmailOrderReminder'          => EmailOrderReminderCommand::class,
 		'PickupReminder'              => PickupReminderCommand::class,
+		'ProductRecommendations'      => ProductRecommendationsCommand::class,
 		'SendDeliveryNotes'           => SendDeliveryNotesCommand::class,
 		'SendInvoicesToCustomers'     => SendInvoicesToCustomersCommand::class,
 		'SendInvoicesToManufacturers' => SendInvoicesToManufacturersCommand::class,

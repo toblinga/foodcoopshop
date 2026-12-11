@@ -9,6 +9,7 @@ use App\Model\Entity\Block;
 use App\Model\Entity\Page;
 use Cake\Event\EventInterface;
 use App\Services\CatalogService;
+use App\Services\HomeProductBlockService;
 use App\Controller\Component\StringComponent;
 use Cviebrock\DiscoursePHP\SSOHelper as SSOHelper;
 use Cake\Datasource\Exception\RecordNotFoundException;
@@ -74,6 +75,7 @@ class PagesController extends FrontendController
         // Sichtbarkeit pro Block (both / logged_in / logged_out) wird in BlocksTable::getForHome gefiltert
         $blocksTable = $this->getTableLocator()->get('Blocks');
         $blocks = $blocksTable->getForHome($this->identity !== null)->all()->toArray();
+        $blocks = $this->addProductsToProductBlocks($blocks);
         if (!empty($blocks)) {
             $homeBlocks = array_merge($homeBlocks, $blocks);
         }
@@ -88,6 +90,34 @@ class PagesController extends FrontendController
         $this->set('newProducts', $products);
 
         return null;
+    }
+
+    /**
+     * Blockart "Produkte": Produkte je nach Inhalt (Beliebt/Neu) laden. Sieht der Besucher keine Produkte
+     * (Gast und Produkte für Gäste ausgeblendet) oder gibt es keine, entfällt der Block.
+     *
+     * @param list<Block> $blocks
+     * @return list<Block>
+     */
+    private function addProductsToProductBlocks(array $blocks): array
+    {
+        $canSeeProducts = Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $this->identity !== null;
+        $homeProductBlockService = null;
+        $result = [];
+        foreach ($blocks as $block) {
+            if ($block->isProductBlock()) {
+                if (!$canSeeProducts) {
+                    continue;
+                }
+                $homeProductBlockService ??= new HomeProductBlockService();
+                $block->products = $homeProductBlockService->getProducts((string) $block->product_source);
+                if (empty($block->products)) {
+                    continue;
+                }
+            }
+            $result[] = $block;
+        }
+        return $result;
     }
 
     public function detail(): ?Response

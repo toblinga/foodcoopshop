@@ -6820,3 +6820,127 @@ msgstr "If this email address belongs to an active member account, we have just 
 msgid "User logged out and cart was emptied"
 msgstr "User logged out and cart was emptied"
 
+
+
+msgid "Product_recommendation_block_title"
+msgstr "You might also like"
+
+
+
+
+
+
+
+msgid "Product_recommendation_exclude_label"
+msgstr "Exclude from product recommendations"
+
+msgid "Product_recommendation_exclude_hint"
+msgstr "This account (e.g. direct sales, test or collective account) is not counted for \"Goes well with\"."
+
+msgid "Product_recommendations_rebuilt_{0}_{1}"
+msgstr "Goes well with: {0} product pairs and {1} popular products calculated."
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_ENABLED"
+msgstr "Show the \"Goes well with\" block on product pages"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS"
+msgstr "Goes well with: period in months for \"Often bought together\""
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS"
+msgstr "Goes well with: period in weeks for \"Popular right now\""
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS"
+msgstr "Goes well with: minimum number of different customers per suggestion"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS"
+msgstr "Goes well with: minimum number of suggestions (otherwise the block is hidden)"
+
+msgid "Product_recommendation_filter_all"
+msgstr "Goes well with: all accounts"
+
+msgid "Product_recommendation_filter_excluded"
+msgstr "Excluded from recommendations"
+
+msgid "Product_recommendation_filter_not_excluded"
+msgstr "Not excluded"
+
+msgid "Product_slider_price_from"
+msgstr "from"
+
+msgid "Product_slider_show_product"
+msgstr "View product"
+
+msgid "Product_slider_previous"
+msgstr "Previous"
+
+msgid "Product_slider_next"
+msgstr "Next"
+
+msgid "Popular_badge"
+msgstr "Popular"
+
+msgid "Popular_column"
+msgstr "Popular"
+
+msgid "Edit_popular"
+msgstr "Edit popular"
+
+msgid "Edit_popular_for_selected_products"
+msgstr "Popular for selected products"
+
+msgid "Mark_as_popular"
+msgstr "Mark as popular"
+
+msgid "Remove_popular_mark"
+msgstr "Remove mark"
+
+msgid "Popular_dialog_info_text"
+msgstr "Both dates are optional, empty means unlimited. The mark only applies within the period (inclusive). In addition, the products from the \"popular right now\" analysis count as popular; manually marked products always come first in lists."
+
+msgid "Popular_status_active"
+msgstr "Active"
+
+msgid "Popular_status_planned"
+msgstr "Planned"
+
+msgid "Popular_status_expired"
+msgstr "Expired"
+
+msgid "Popular_by_analysis"
+msgstr "by analysis"
+
+msgid "The_popular_end_date_must_not_be_before_the_start_date."
+msgstr "The end date must not be before the start date."
+
+msgid "The_popular_mark_of_{0,plural,=1{1_product} other{#_products}}_was_removed:_{1}"
+msgstr "The popular mark of {0,plural,=1{1 product} other{# products}} was removed: {1}"
+
+msgid "{0,plural,=1{1_product_was} other{#_products_were}}_marked_as_popular:_{1}"
+msgstr "{0,plural,=1{1 product was} other{# products were}} marked as popular: {1}"
+
+msgid "Action_Log_Product_popular_changed"
+msgstr "Product: marked as popular"
+
+msgid "Action_Log_Product_popular_ended"
+msgstr "Product: popular mark removed"
+
+msgid "Block_type"
+msgstr "Block type"
+
+msgid "Block_type_content"
+msgstr "Text/image"
+
+msgid "Block_type_products"
+msgstr "Products"
+
+msgid "Block_product_source"
+msgstr "Content"
+
+msgid "Block_product_source_popular"
+msgstr "Popular"
+
+msgid "Block_product_source_new"
+msgstr "New"
+
+msgid "Block_products_hint"
+msgstr "Shown as a slider with 4 to 6 products. If the content has no products, 6 random products are shown; with 1 to 3, random products fill up to 4."

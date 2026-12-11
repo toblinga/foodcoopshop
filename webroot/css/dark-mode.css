@@ -386,9 +386,16 @@ body.dark .pw del.price-before-discount-per-unit,
 body.dark .home-product-price del.price-before-discount {
     color: #a8a8a8;
 }
-body.dark .pw div.c1 .discount-badge {
+body.dark .image-badges .discount-badge {
     background: #d9473a;
+    border-color: #d9473a;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+/* Beliebt: dunkler Grund, helles Rot für Text und Rand (gut lesbar) */
+body.dark .image-badges .image-badge-popular {
+    background: #262626;
+    color: #ff8a80;
+    border-color: #ff8a80;
 }
 
 body.dark.admin.products.index td.status .online-period-status-planned {
@@ -419,4 +426,30 @@ body.dark .price,
 body.dark .price-asterisk,
 body.dark a[href*="/hersteller/"] {
     color: var(--theme-text-color) !important;
+}
+/* Produkt-Slider */
+body.dark .product-slider-card {
+    background: #1b1b1b;
+    border-color: #3a3a3a;
+}
+body.dark .product-slider-image {
+    background: #2a2a2a;
+}
+body.dark .product-slider-price,
+body.dark .product-slider a.btn-slider-cart {
+    color: #ff8a80;
+}
+body.dark .product-slider a.btn-slider-cart {
+    background: transparent;
+    border-color: #ff8a80;
+}
+body.dark .product-slider a.btn-slider-cart:hover,
+body.dark .product-slider a.btn-slider-cart:focus {
+    background: #ff8a80;
+    color: #1b1b1b;
+}
+body.dark .product-slider-nav {
+    background: #2a2a2a;
+    border-color: var(--dark-mode-main-border-color);
+    color: var(--dark-mode-main-font-color);
 }

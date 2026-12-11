@@ -33,6 +33,15 @@ if (!$identity->termsOfUseAccepted()) {
         Configure::read('app.jsNamespace') . ".Helper.disableButton($('#CartsDetailForm button.btn-success'));"
     ]);
 }
+
+// Vorschläge über der Überschrift, volle Breite, ohne "Beliebt"/"Neu", nur mit Rabatt-Abzeichen
+if (!empty($cartRecommendations)) {
+    echo $this->element('productRecommendations', [
+        'recommendations' => $cartRecommendations,
+        'class' => 'cart-recommendations',
+        'showBadges' => false,
+    ]);
+}
 ?>
 
 <h1><?php echo $title_for_layout; ?></h1>

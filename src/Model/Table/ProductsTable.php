@@ -275,6 +275,43 @@ class ProductsTable extends AppTable
     }
 
     /**
+     * Kennzeichen "Beliebt" für mehrere Produkte manuell setzen ($popular = true) oder entfernen.
+     * Zeitraum optional, jeweils einschließlich (Muster wie changeDiscount). Wirft eine \InvalidArgumentException mit
+     * übersetzter Meldung.
+     *
+     * @param list<int> $productIds
+     */
+    public function changePopular(array $productIds, bool $popular, ?Date $from = null, ?Date $to = null): bool
+    {
+        if (empty($productIds)) {
+            throw new \InvalidArgumentException(__('No_products_selected.'));
+        }
+        foreach ($productIds as $productId) {
+            $ids = $this->getProductIdAndAttributeId($productId);
+            if ($ids['attributeId'] > 0) {
+                throw new \InvalidArgumentException('change popular is not allowed for product attributes');
+            }
+        }
+
+        if ($popular && $from !== null && $to !== null && $from->greaterThan($to)) {
+            throw new \InvalidArgumentException(__('The_popular_end_date_must_not_be_before_the_start_date.'));
+        }
+
+        $products2save = [];
+        foreach ($productIds as $productId) {
+            $products2save[] = [
+                'id_product' => (int) $productId,
+                'popular_manual' => $popular,
+                'popular_from' => $popular ? $from : null,
+                'popular_to' => $popular ? $to : null,
+            ];
+        }
+        $entities = $this->newEntities($products2save);
+        $result = $this->saveMany($entities);
+        return !empty($result);
+    }
+
+    /**
      * @param array<int, array<int|string, mixed>> $products
      */
     public function changeStatus(array $products): bool

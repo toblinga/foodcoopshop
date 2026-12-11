@@ -153,7 +153,9 @@ class PagesController extends AdminAppController
             $secondaryLabel = trim((string)($submittedBlock['secondary_label'] ?? ''));
             $secondaryHref = trim((string)($submittedBlock['secondary_href'] ?? ''));
             $deleteImage = !empty($submittedBlock['delete_image']);
-            $hasUserContent = $tmpImage !== ''
+            $isProductBlock = ($submittedBlock['type'] ?? Block::TYPE_CONTENT) === Block::TYPE_PRODUCTS;
+            $hasUserContent = $isProductBlock
+                || $tmpImage !== ''
                 || $image !== ''
                 || $heading !== ''
                 || $content !== ''

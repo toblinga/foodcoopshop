@@ -31,6 +31,9 @@ use App\Services\ProductDiscountService;
 
     protected array $_virtual = ['is_new', 'gross_price', 'deposit'];
 
+    // Produktempfehlung / Kennzeichen "Beliebt" wird nie über die API (JSON/toArray) ausgegeben
+    protected array $_hidden = ['popular_manual', 'popular_from', 'popular_to', 'is_popular'];
+
     public bool $nameSetterMethodEnabled = true;
 
     protected function _setName(string $value): string

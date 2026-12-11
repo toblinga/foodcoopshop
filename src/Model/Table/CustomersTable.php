@@ -117,6 +117,9 @@ class CustomersTable extends AppTable
         if ($this->getSchema()->hasColumn('send_cancellation_email')) {
             $this->getSchema()->setColumnType('send_cancellation_email', 'boolean');
         }
+        if ($this->getSchema()->hasColumn('exclude_from_recommendations')) {
+            $this->getSchema()->setColumnType('exclude_from_recommendations', 'boolean');
+        }
     }
 
     public function validationEdit(Validator $validator): Validator
