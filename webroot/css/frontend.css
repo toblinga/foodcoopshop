@@ -3016,6 +3016,9 @@ body.pages.home .home-blocks > article.home-block-products {
 .product-slider-image {
     position: relative;
     aspect-ratio: 1 / 1;
+    /* overflow/min-height: hochformatige Bilder dürfen das Quadrat nicht strecken (automatische Mindesthöhe) */
+    overflow: hidden;
+    min-height: 0;
     background: #f3f3f3;
 }
 .product-slider-image > a,
