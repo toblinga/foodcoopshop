@@ -216,7 +216,8 @@ class FavoritesControllerTest extends AppCakeTestCase
         $this->get($productDetailUrl);
         $this->assertResponseOk();
         $this->assertResponseContains('class="favorite-heart" data-product-id="' . self::ARTICHOKE_ID . '"');
-        $this->assertResponseContains($this->Slug->getFavorites());
+        // kein Menülink mehr auf die Favoritenseite, dafür der Filter "Nur Favoriten" in der Seitenleiste
+        $this->assertResponseNotContains('href="' . $this->Slug->getFavorites() . '"');
 
         // nach dem Setzen ist das Herz voll (gecachtes Produkt-Element berücksichtigt den Favoriten)
         $this->addFavoriteDirectly($customerId, self::ARTICHOKE_ID);
