@@ -60,6 +60,26 @@ class HomeProductBlockService
     }
 
     /**
+     * Seite "Beliebt": dieselben Produkte wie der Startseiten-Block "Beliebt" (manuell markierte zuerst, dann die
+     * Auswertung), aber ohne Höchstzahl und ohne Auffüllen mit Zufallsprodukten.
+     *
+     * @return list<\App\Model\Entity\Product> nicht aufbereitet (für Anzahl und Seite)
+     */
+    public function getPopularProductsForPage(): array
+    {
+        $categoryId = Configure::read('app.categoryAllProducts');
+        $products = [];
+        foreach ((new PopularProductService())->getPopularProductIds() as $productId) {
+            // gleiche Abfrage wie auf der Produktseite: nur online, bestellbar und nicht in einer Lieferpause
+            $result = $this->catalogService->getProducts($categoryId, false, '', $productId);
+            if (is_array($result) && $result !== []) {
+                $products[] = $result[0];
+            }
+        }
+        return $products;
+    }
+
+    /**
      * Höchstens MAX_PRODUCTS übernehmen; ohne Treffer MAX_PRODUCTS zufällige, mit weniger als MIN_PRODUCTS auffüllen.
      *
      * @param list<\App\Model\Entity\Product> $products in der Reihenfolge der Quelle

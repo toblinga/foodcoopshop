@@ -7125,6 +7125,12 @@ msgstr "Zurück"
 msgid "Product_slider_next"
 msgstr "Weiter"
 
+msgid "Popular_products"
+msgstr "Beliebt"
+
+msgid "route_popular_products"
+msgstr "beliebt"
+
 msgid "Popular_badge"
 msgstr "Beliebt"
 
