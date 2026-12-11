@@ -2977,6 +2977,25 @@ body.pages.home .home-blocks > article.home-block-products {
 .home-block-products .product-slider {
     margin: 0;
 }
+/* Karten wie im Warenkorb-Slider: Link- und Knopf-Stile der Startseiten-Blöcke (".home-block a", ".home-block .btn",
+   auch aus eigenem CSS der Einstellungen) nicht auf Produktname und Warenkorb-Knopf anwenden */
+body.pages.home .home-blocks .home-block-products a.product-slider-name {
+    color: inherit;
+}
+body.pages.home .home-block-products .product-slider a.btn-slider-cart {
+    padding: 3px 10px;
+    font-weight: 400;
+}
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart {
+    background: #fff;
+    color: var(--theme-color);
+    border-color: var(--theme-color);
+}
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart:hover,
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart:focus {
+    background: var(--theme-color);
+    color: #fff;
+}
 @media (min-width: 1200px) {
     .home-block-products .product-slider {
         --product-slider-visible: 5;
