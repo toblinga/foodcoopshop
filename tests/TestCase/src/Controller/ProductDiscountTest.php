@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  *
  * Aktion mit Rabatt in Prozent: Warenkorb, Bestellung, Bestellpositionen nachträglich ändern,
- * Admin (einzeln / markierte Produkte), Shop-Seite "Aktionen" und REST-API.
+ * Admin (einzeln / markierte Produkte), Shop-Seite "Im Angebot" (/aktionen) und REST-API.
  */
 
 use App\Model\Entity\Customer;
@@ -350,7 +350,7 @@ class ProductDiscountTest extends AppCakeTestCase
         $this->assertResponseContains('href="/aktionen"');
         $this->get('/aktionen');
         $this->assertResponseOk();
-        $this->assertResponseContains('Aktionen');
+        $this->assertResponseContains('Im Angebot');
         $this->assertResponseContains('id="pw-' . ProductsFixture::ID_ARTICHOKE . '"');
         $this->assertResponseNotContains('id="pw-' . self::MILK_PRODUCT_ID . '"');
         $this->assertResponseContains('discount-badge');

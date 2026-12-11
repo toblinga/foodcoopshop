@@ -277,11 +277,6 @@ class SlugHelper extends Helper
         return '/' . __('route_random_products');
     }
 
-    public function getToggleShopFilter(string $filter): string
-    {
-        return '/shop-filter/' . $filter;
-    }
-
     public function getChangeShowOnlyProductsForNextWeek(): string
     {
         return '/admin/customers/changeShowOnlyProductsForNextWeek';
