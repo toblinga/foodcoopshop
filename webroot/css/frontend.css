@@ -3001,13 +3001,15 @@ body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-car
         --product-slider-visible: 5;
     }
 }
-/* Produktdetailseite: Karten höchstens so breit wie eine Blog-Karte in "Passende Beiträge und Rezepte"
+/* Produktdetailseite und Warenkorb: Karten höchstens so breit wie eine Blog-Karte in "Passende Beiträge und Rezepte"
    (a.blog-post-wrapper, 229px), links ausgerichtet; bei mehr Platz stehen mehr Karten nebeneinander.
-   Warenkorb und Startseite behalten die Aufteilung über --product-slider-visible. */
-.product-slider.product-detail-recommendations {
+   Die Startseite behält die Aufteilung über --product-slider-visible. */
+.product-slider.product-detail-recommendations,
+.product-slider.cart-recommendations {
     --product-slider-card-max: 229px;
 }
-.product-slider.product-detail-recommendations .product-slider-card {
+.product-slider.product-detail-recommendations .product-slider-card,
+.product-slider.cart-recommendations .product-slider-card {
     flex-basis: min(var(--product-slider-card-max), calc((100% - (var(--product-slider-visible) - 1) * var(--product-slider-gap)) / var(--product-slider-visible)));
 }
 /* Warenkorb: über der Überschrift "Dein Warenkorb" */
