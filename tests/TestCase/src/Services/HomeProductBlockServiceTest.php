@@ -28,6 +28,8 @@ class HomeProductBlockServiceTest extends AppCakeTestCase
     public function setUp(): void
     {
         parent::setUp();
+        // CatalogService liest die Identität aus dem Request (ohne Request schlägt der Test allein fehl)
+        $this->setDummyRequest();
         // keine Treffer aus der Auswertung, nur manuell markierte Produkte zählen
         $this->getTableLocator()->get('ProductPopularity')->getConnection()->execute('DELETE FROM fcs_product_popularity');
         $this->getTableLocator()->get('Products')->updateAll(['popular_manual' => false], ['1 = 1']);
