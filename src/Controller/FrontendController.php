@@ -6,6 +6,8 @@ namespace App\Controller;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use App\Services\CatalogService;
+use App\Services\HomeProductBlockService;
+use App\Services\PopularProductService;
 use App\Services\OrderCustomerService;
 use App\Services\FavoriteService;
 use App\Services\ProductOnlinePeriodService;
@@ -74,6 +76,8 @@ class FrontendController extends AppController
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'gosp-' . $catalogService->getOnlyStockProductsRespectingConfiguration(false),
+            // Beliebt: Auswertung (Cronjob) ändert sich ohne Produkt-Speichern
+            'pop-' . substr(md5(join(',', (new PopularProductService())->getPopularProductIds())), 0, 10),
         ]);
 
         $categoriesForMenu = Cache::read($cacheKey);
@@ -98,6 +102,17 @@ class FrontendController extends AppController
                         'name' => __('Discounted_products') . ' <span class="additional-info"> (' . $discountedProductsCount . ')</span>',
                         'options' => [
                             'fa-icon' => 'fa-percent discount-menu-icon',
+                        ],
+                    ]);
+                }
+                // Beliebt: Menüpunkt nur, wenn es mindestens ein beliebtes Produkt gibt
+                $popularProductsCount = count((new HomeProductBlockService($catalogService))->getPopularProductsForPage());
+                if ($popularProductsCount > 0) {
+                    array_unshift($categoriesForMenu, [
+                        'slug' => Configure::read('app.slugHelper')->getPopularProducts(),
+                        'name' => __('Popular_products') . ' <span class="additional-info"> (' . $popularProductsCount . ')</span>',
+                        'options' => [
+                            'fa-icon' => 'fa-fire',
                         ],
                     ]);
                 }

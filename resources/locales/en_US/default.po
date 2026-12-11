@@ -6876,6 +6876,12 @@ msgstr "Previous"
 msgid "Product_slider_next"
 msgstr "Next"
 
+msgid "Popular_products"
+msgstr "Popular"
+
+msgid "route_popular_products"
+msgstr "popular"
+
 msgid "Popular_badge"
 msgstr "Popular"
 
