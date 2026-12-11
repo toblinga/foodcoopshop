@@ -93,7 +93,7 @@ class ConfigurationsControllerTest extends AppCakeTestCase
         $configurationsTable = $this->getTableLocator()->get('Configurations');
         foreach ($values as $name => $value) {
             $this->changeConfigurationEditForm($name, $value);
-            $this->assertRedirect($name);
+            $this->assertRedirect(null, $name);
             $saved = $configurationsTable->find('all', conditions: ['Configurations.name' => $name])->first();
             $this->assertSame($value, (string) $saved->value, $name);
         }
