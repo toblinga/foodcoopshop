@@ -62,7 +62,10 @@ if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
 ?>
 <?php
 if (!empty($productRecommendations)) {
-    echo $this->element('productRecommendations', ['recommendations' => $productRecommendations]);
+    echo $this->element('productRecommendations', [
+        'recommendations' => $productRecommendations,
+        'class' => 'product-detail-recommendations',
+    ]);
 }
 ?>
 <?php
