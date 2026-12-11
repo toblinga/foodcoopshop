@@ -7,6 +7,7 @@ use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use App\Services\CatalogService;
 use App\Services\OrderCustomerService;
+use App\Services\FavoriteService;
 use App\Services\ProductOnlinePeriodService;
 use Cake\Routing\Router;
 use Cake\Cache\Cache;
@@ -185,6 +186,9 @@ class FrontendController extends AppController
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
+
+        // Favoriten werden pro Anfrage einmal gelesen
+        FavoriteService::resetCache();
 
 
         /*

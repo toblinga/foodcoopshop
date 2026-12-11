@@ -59,6 +59,8 @@ class CatalogService
     }
 
     /**
+     * @param array<int|string>|null $filterByProductIds nur diese Produkte (z. B. Favoriten), null = kein Filter
+     * @param bool $onlyOrderableProducts nur Produkte, die gerade bestellbar sind (keine Lieferpause, nicht ausverkauft, Bestellschluss nicht vorbei)
      * @return list<\App\Model\Entity\Product>|int
      */
     public function getProducts(
@@ -72,8 +74,19 @@ class CatalogService
         int $page = 1,
         bool $randomize = false,
         bool $filterByDiscountedProducts = false,
+        ?array $filterByProductIds = null,
+        bool $onlyOrderableProducts = false,
         ): array|int
     {
+
+        // Favoriten: leere Liste ergibt keine Produkte (kein "IN ()")
+        if ($filterByProductIds !== null && empty($filterByProductIds)) {
+            return $countMode ? 0 : [];
+        }
+        if ($filterByProductIds !== null) {
+            $filterByProductIds = array_values(array_unique(array_map('intval', $filterByProductIds)));
+            sort($filterByProductIds);
+        }
 
         $cacheKey = join('_', [
             'Catalog_getProducts',
@@ -82,6 +95,8 @@ class CatalogService
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'fbnp-' . $filterByNewProducts,
             'fbdp-' . $filterByDiscountedProducts,
+            'fbpids-' . ($filterByProductIds !== null ? substr(md5(join(',', $filterByProductIds)), 0, 10) : ''),
+            'oop-' . $onlyOrderableProducts,
             'randomize-' . $randomize,
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'keywords-' . substr(md5($keyword), 0, 10),
@@ -100,6 +115,9 @@ class CatalogService
 
         if ($products === null) {
             $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize, $filterByDiscountedProducts);
+            if ($filterByProductIds !== null) {
+                $query->where(['Products.id_product IN' => $filterByProductIds]);
+            }
             $products = $query->toArray();
             $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
             // früherer Bestellschluss: nach dem eigenen Bestellschluss bis zum Beginn der nächsten Bestellrunde
@@ -108,6 +126,9 @@ class CatalogService
             $products = $this->removeProductIfAllAttributesRemovedDueToNoPurchasePrice($products);
             $products = $this->removeProductIfShowOnlyProductsForNextWeekEnabled($products);
             $products = $this->addOrderedProductsTotalAmount($products);
+            if ($onlyOrderableProducts) {
+                $products = array_values(array_filter($products, [FavoriteService::class, 'isOrderable']));
+            }
             if (!$countMode) {
                 $offset = $page * self::MAX_PRODUCTS_PER_PAGE - self::MAX_PRODUCTS_PER_PAGE;
                 $products = array_slice($products, $offset, self::MAX_PRODUCTS_PER_PAGE);

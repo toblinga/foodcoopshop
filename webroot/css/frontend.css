@@ -3129,3 +3129,132 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
         right: 2px;
     }
 }
+
+/* ---------- Favoriten-Herz auf dem Produktbild ----------
+   Abzeichen (Beliebt, Neu, Rabatt) links oben untereinander (siehe oben), das Herz rechts oben: so kommen sie sich nie in die Quere.
+   Das Herz sehen nur eingeloggte Kunden. Trefferflaeche 40 px (Detailseite 48 px, Warenkorb 32 px). */
+.favorite-heart {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+}
+.favorite-heart i {
+    position: absolute;
+    font-size: 22px;
+    line-height: 1;
+    transition: color .15s ease-in-out, transform .15s ease-in-out;
+}
+.favorite-heart .favorite-heart-fill {
+    color: #fff;
+}
+.favorite-heart .favorite-heart-outline {
+    color: #8b0000;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, .9));
+}
+.favorite-heart.is-favorite .favorite-heart-fill {
+    color: #8b0000;
+}
+.favorite-heart:hover i,
+.favorite-heart:focus-visible i {
+    transform: scale(1.12);
+}
+.favorite-heart:focus {
+    outline: none;
+}
+.favorite-heart:focus-visible {
+    outline: 2px solid #8b0000;
+    outline-offset: -4px;
+    border-radius: 50%;
+}
+body.products.detail .pw div.c1 .favorite-heart {
+    width: 48px;
+    height: 48px;
+}
+body.products.detail .pw div.c1 .favorite-heart i {
+    font-size: 28px;
+}
+/* Startseite: Karten "Produkte der Woche" */
+.home-product-card {
+    position: relative;
+}
+.favorite-heart.favorite-heart-home {
+    top: 4px;
+    right: 4px;
+}
+/* Warenkorb: Vorschaubild jeder Position (nur auf der Warenkorb-Seite sichtbar) */
+.cart .cart-image-wrapper {
+    display: none;
+}
+body.carts .cart:not(#cart) .cart-image-wrapper {
+    display: block;
+    position: relative;
+    float: left;
+    width: 110px;
+    margin-right: 10px;
+    margin-top: 0;
+}
+body.carts .cart:not(#cart) .cart-image-wrapper .image {
+    margin: 0;
+    width: 100%;
+}
+.favorite-heart.favorite-heart-slider {
+    width: 36px;
+    height: 36px;
+    top: 0;
+    right: 0;
+}
+.favorite-heart.favorite-heart-slider i {
+    font-size: 20px;
+}
+.favorite-heart.favorite-heart-cart {
+    width: 32px;
+    height: 32px;
+    top: 2px;
+    right: 0;
+}
+.favorite-heart.favorite-heart-cart i {
+    font-size: 18px;
+}
+
+/* Seite "Favoriten" */
+.favorites-empty {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.favorites-empty-heart {
+    color: #8b0000;
+}
+.favorites-intro {
+    margin-bottom: 10px;
+}
+
+/* Warenkorb: Rabatt-Abzeichen links oben am Vorschaubild (gleiche Optik wie in der Produktliste, kleiner) */
+.cart .cart-image-wrapper .cart-discount-badge {
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    z-index: 2;
+    pointer-events: none;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+}

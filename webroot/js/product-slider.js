@@ -135,9 +135,11 @@ foodcoopshop.ProductSlider = {
         } else {
             var image = $('<div />').append($('<img />').attr('src', button.data('image'))).html();
             var productNameHtml = $('<div />').text(productName).html();
+            // Aktion: gleiche Beschriftung wie das Rabatt-Abzeichen der Karte
+            var discountLabel = button.closest('.product-slider-card').find('.discount-badge').first().text().trim();
             foodcoopshop.Cart.addOrAppendProductToPickupDay(
                 productId, 1, price, productNameHtml, String(button.data('unity')), '', image, deposit, tax,
-                undefined, '', 1, '', String(button.data('pickup-day'))
+                undefined, '', 1, '', String(button.data('pickup-day')), discountLabel
             );
             foodcoopshop.Cart.initRemoveFromCartLinks();
         }

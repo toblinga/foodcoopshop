@@ -35,8 +35,12 @@ if ($productImageData['productImageLargeExists']) {
     echo '</a>';
 }
 
-// Abzeichen Beliebt, Neu und Rabatt links oben am Produktbild (Kachel, Liste, Detail)
+// Abzeichen Beliebt, Neu und Rabatt links oben untereinander, das Favoriten-Herz rechts oben
 echo $this->element('catalog/imageBadges', [
     'product' => $product,
     'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
+]);
+
+echo $this->element('catalog/favoriteHeart', [
+    'productId' => $product->id_product,
 ]);

@@ -6944,3 +6944,30 @@ msgstr "New"
 
 msgid "Block_products_hint"
 msgstr "Shown as a slider with 4 to 6 products. If the content has no products, 6 random products are shown; with 1 to 3, random products fill up to 4."
+
+msgid "route_favorites"
+msgstr "favorites"
+
+msgid "Favorites"
+msgstr "Favorites"
+
+msgid "Favorites_add"
+msgstr "Add to favorites"
+
+msgid "Favorites_remove"
+msgstr "Remove from favorites"
+
+msgid "Favorites_please_sign_in"
+msgstr "Please sign in to save favorites."
+
+msgid "Favorites_not_available"
+msgstr "Favorites are not available here."
+
+msgid "Favorites_product_not_found"
+msgstr "The product was not found."
+
+msgid "Favorites_empty_hint_{0}"
+msgstr "You do not have any favorites that can be ordered right now. Tap the heart {0} in the top right corner of a product image to save a product as favorite."
+
+msgid "Favorites_intro"
+msgstr "Here you find your favorites that can be ordered right now."

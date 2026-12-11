@@ -84,6 +84,10 @@ if ($identity !== null) {
 
 if ($identity !== null && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
     $menu[$loginMenuIndex]['children'][] = ['slug' => $this->Slug->getAdminHome(), 'name' => $adminName, 'options' => ['fa-icon' => 'ok fa-fw fa-gear']];
+    // Favoriten: Produkte, die mit dem Herz am Produktbild gemerkt wurden
+    if (\App\Services\FavoriteService::isAvailableForIdentity($identity)) {
+        $menu[$loginMenuIndex]['children'][] = ['slug' => $this->Slug->getFavorites(), 'name' => __('Favorites'), 'options' => ['fa-icon' => 'ok fa-fw fa-heart', 'class' => ['favorites-menu-item']]];
+    }
     if ($identity->isCustomer()) {
         $menu[$loginMenuIndex]['children'] = array_merge($menu[$loginMenuIndex]['children'], $this->Menu->getCustomerMenuElements($identity));
     }

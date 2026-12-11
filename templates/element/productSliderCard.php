@@ -22,6 +22,7 @@ declare(strict_types=1);
  * @var \App\View\AppView $this
  * @var object $product
  * @var bool $showBadges alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen (im Warenkorb)
+ *      Das Favoriten-Herz rechts oben erscheint immer, sobald ein Kunde eingeloggt ist.
  */
 
 use App\Services\OrderCustomerService;
@@ -105,6 +106,10 @@ if (!$hasAttributes) {
             'product' => $product,
             'showIsNewBadgeAsLink' => false,
             'onlyDiscountBadge' => !$showBadges,
+        ]) ?>
+        <?= $this->element('catalog/favoriteHeart', [
+            'productId' => $product->id_product,
+            'variant' => 'slider',
         ]) ?>
     </div>
     <div class="product-slider-body">

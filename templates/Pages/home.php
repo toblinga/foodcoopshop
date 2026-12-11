@@ -195,6 +195,11 @@ if (!empty($newProducts)) {
                         'showIsNewBadgeAsLink' => false,
                     ]);
                 echo '</a>';
+                // Favoriten-Herz rechts oben am Bild (nicht im Link, sonst würde der Klick zur Produktseite führen)
+                echo $this->element('catalog/favoriteHeart', [
+                    'productId' => $product->id_product,
+                    'variant' => 'home',
+                ]);
                 echo '<div class="home-product-body">';
                     echo '<a class="home-product-name" href="' . h($detailUrl) . '">' . h($product->name) . '</a>';
                     $priceValue = (float) ($product->selling_prices['gross_price'] ?? $product->gross_price);
