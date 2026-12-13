@@ -57,6 +57,7 @@ class HomeProductBlockServiceTest extends AppCakeTestCase
     }
 
     /**
+     * @param list<\App\Model\Entity\Product> $products
      * @return list<int>
      */
     private function getIds(array $products): array

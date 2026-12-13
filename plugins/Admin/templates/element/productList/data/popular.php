@@ -33,7 +33,7 @@ if (!empty($product->product_attributes) || isset($product->product_attributes))
     $popularFrom = ProductDiscountService::toDate($product->popular_from ?? null);
     $popularTo = ProductDiscountService::toDate($product->popular_to ?? null);
     $dateFormat = Configure::read('app.timeHelper')->getI18Format('DateLong2');
-    $isAnalysisPopular = in_array((int) $product->id_product, $analysisProductIds ?? [], true);
+    $isAnalysisPopular = in_array((int) $product->id_product, $analysisProductIds, true);
 
     echo '<div class="table-cell-wrapper">';
     echo $this->Html->link(

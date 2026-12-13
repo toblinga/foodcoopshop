@@ -62,6 +62,10 @@ class ProductRecommendationServiceTest extends AppCakeTestCase
         ]);
     }
 
+    /**
+     * @param list<int> $customerIds
+     * @param list<int> $productIds
+     */
     private function addRecentOrder(array $customerIds, array $productIds, string $pickupDay = '2026-12-18'): void
     {
         foreach ($customerIds as $customerId) {

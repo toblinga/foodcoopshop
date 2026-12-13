@@ -16,6 +16,11 @@ namespace App\View;
 
 use Cake\View\View;
 
+/**
+ * @property \App\View\Helper\MyHtmlHelper $Html
+ * @property \App\View\Helper\MyNumberHelper $Number
+ * @property \App\View\Helper\MyTimeHelper $Time
+ */
 class AppView extends View
 {
 

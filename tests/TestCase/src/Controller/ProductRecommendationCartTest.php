@@ -25,7 +25,6 @@ class ProductRecommendationCartTest extends AppCakeTestCase
     use AppIntegrationTestTrait;
     use LoginTrait;
 
-    private const MILK = ProductsFixture::ID_MILK;
     private const CHARD = ProductsFixture::ID_CHARD;
     private const GARLIC = ProductsFixture::ID_GARLIC;
     private const TROUT = ProductsFixture::ID_TROUT;

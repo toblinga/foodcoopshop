@@ -14,8 +14,8 @@ declare(strict_types=1);
  *
  * @var \App\View\AppView $this
  * @var list<array{reason: string, product: object, count: int}> $recommendations
- * @var string $class zusätzliche CSS-Klasse
- * @var bool $showBadges alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen
+ * @var string|null $class optional, zusätzliche CSS-Klasse
+ * @var bool|null $showBadges optional (Standard: true), alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen
  */
 
 if (empty($recommendations)) {

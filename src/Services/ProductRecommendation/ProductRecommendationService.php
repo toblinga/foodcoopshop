@@ -60,7 +60,6 @@ class ProductRecommendationService
     private const CANDIDATE_LIMIT = 20;
     private const MAX_VALIDATIONS = 12;
     private const MAX_CART_VALIDATIONS = 20;
-    private const INSERT_CHUNK_SIZE = 500;
 
     public static function isEnabled(): bool
     {
@@ -172,6 +171,9 @@ class ProductRecommendationService
         return $this->execute($sql, $since, $minCustomers);
     }
 
+    /**
+     * @return list<array<string, int>>
+     */
     private function execute(string $sql, DateTime $since, int $minCustomers): array
     {
         $connection = TableRegistry::getTableLocator()->get('OrderDetails')->getConnection();
@@ -240,7 +242,7 @@ class ProductRecommendationService
                 $validations++;
                 // gleiche Abfrage wie auf der Produktseite: nur online, bestellbar und nicht in einer Lieferpause
                 $products = $catalogService->getProducts($categoryId, false, '', $candidate['id_product']);
-                if ($products === []) {
+                if (!is_array($products) || $products === []) {
                     continue;
                 }
                 $suggestions[] = [
@@ -331,6 +333,7 @@ class ProductRecommendationService
     }
 
     /**
+     * @param iterable<array<string, mixed>> $rows
      * @return list<array{id_product: int, count: int}>
      */
     private function toCandidates(iterable $rows): array

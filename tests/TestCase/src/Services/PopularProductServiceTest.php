@@ -40,6 +40,9 @@ class PopularProductServiceTest extends AppCakeTestCase
         Cache::clearAll();
     }
 
+    /**
+     * @param array<int, int> $customerCountByProductId
+     */
     private function setAnalysis(array $customerCountByProductId): void
     {
         $connection = $this->getTableLocator()->get('ProductPopularity')->getConnection();

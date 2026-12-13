@@ -27,6 +27,9 @@ class PopularBadgeTest extends AppCakeTestCase
 
     private const POPULAR_BADGE = '<span class="image-badge image-badge-popular">Beliebt</span>';
 
+    /**
+     * @param array<string, mixed> $fields
+     */
     private function setProduct(int $productId, array $fields): void
     {
         $this->getTableLocator()->get('Products')->updateAll($fields, ['id_product' => $productId]);

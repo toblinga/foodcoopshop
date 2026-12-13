@@ -16,11 +16,11 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  *
  * @var \App\View\AppView $this
- * @var string $heading
+ * @var string|null $heading optional
  * @var list<object> $products mit CatalogService::prepareProducts() aufbereitet
- * @var string $class zusätzliche CSS-Klasse
- * @var string $headingClass zusätzliche CSS-Klasse für die Überschrift
- * @var bool $showBadges alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen (im Warenkorb)
+ * @var string|null $class optional, zusätzliche CSS-Klasse
+ * @var string|null $headingClass optional, zusätzliche CSS-Klasse für die Überschrift
+ * @var bool|null $showBadges optional (Standard: true), alle Abzeichen am Bild; false: nur das Rabatt-Abzeichen (im Warenkorb)
  */
 
 use Cake\Core\Configure;
