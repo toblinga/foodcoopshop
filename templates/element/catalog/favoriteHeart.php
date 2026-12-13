@@ -20,7 +20,7 @@ use App\Services\FavoriteService;
  * Gegenstück in JavaScript: foodcoopshop.Favorite.getHeartHtml() (Warenkorb).
  *
  * @var int $productId
- * @var string|null $variant z. B. "home" für die Karten auf der Startseite
+ * @var string|null $variant z. B. "slider" für die Karten im Produkt-Slider
  */
 $identity = $this->request->getAttribute('identity');
 if (!FavoriteService::isAvailableForIdentity($identity)) {

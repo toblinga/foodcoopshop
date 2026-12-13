@@ -382,8 +382,7 @@ body.dark .pickup-day-exception-info {
 /* Aktion: alter Preis im Dunkelmodus etwas heller, Overlay bleibt rot mit weisser Schrift */
 body.dark .pw .price-before-discount,
 body.dark .pw .price-before-discount del,
-body.dark .pw del.price-before-discount-per-unit,
-body.dark .home-product-price del.price-before-discount {
+body.dark .pw del.price-before-discount-per-unit {
     color: #a8a8a8;
 }
 body.dark .image-badges .discount-badge {

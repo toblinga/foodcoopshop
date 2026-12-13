@@ -2880,9 +2880,6 @@ body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new)
     font-size: 15px;
     padding: 4px 9px;
 }
-.home-product-card .home-product-image {
-    position: relative;
-}
 
 /* ---------- Aktion (Rabatt in Prozent) ----------
    Alter Preis durchgestrichen neben dem Preis. */
@@ -2894,29 +2891,12 @@ body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new)
     color: #8a8a8a;
 }
 .pw .price-before-discount del,
-.pw del.price-before-discount-per-unit,
-.home-product-price del.price-before-discount {
+.pw del.price-before-discount-per-unit {
     text-decoration: line-through;
     color: #8a8a8a;
 }
 .pw del.price-before-discount-per-unit {
     margin-left: 4px;
-}
-.home-product-price del.price-before-discount {
-    font-weight: 400;
-    font-size: 0.85em;
-    margin-left: 4px;
-}
-.home-product-price .discount-chip {
-    display: inline-block;
-    background: #c0392b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 12px;
-    line-height: 1;
-    padding: 3px 5px;
-    border-radius: 4px;
-    vertical-align: 2px;
 }
 /* Kachel: alter Preis in der Preiszeile, kleiner */
 div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-discount {
@@ -3228,14 +3208,6 @@ body.products.detail .pw div.c1 .favorite-heart {
 }
 body.products.detail .pw div.c1 .favorite-heart i {
     font-size: 28px;
-}
-/* Startseite: Karten "Produkte der Woche" */
-.home-product-card {
-    position: relative;
-}
-.favorite-heart.favorite-heart-home {
-    top: 4px;
-    right: 4px;
 }
 /* Warenkorb: Vorschaubild jeder Position (nur auf der Warenkorb-Seite sichtbar) */
 .cart .cart-image-wrapper {

@@ -8,7 +8,9 @@ use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\AssertPagesForErrorsTrait;
 use App\Test\TestCase\Traits\LoginTrait;
+use Cake\Cache\Cache;
 use Cake\Core\Configure;
+use Cake\I18n\Date;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -262,6 +264,63 @@ class PagesControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $this->get($this->Slug->getHome());
         $this->assertResponseNotContains('Demo block content');
+    }
+
+    /**
+     * Die feste Reihe "Produkte der Woche" gibt es nicht mehr, neue Produkte zeigt nur noch der Produkte-Block
+     */
+    public function testHomeShowsNewProductsOnlyInProductBlock(): void
+    {
+        $this->changeConfiguration('FCS_SHOW_PRODUCTS_FOR_GUESTS', 1);
+        $this->getTableLocator()->get('Products')->updateAll(['new' => Date::now()], ['1 = 1']);
+        // Reihe "Aktuelles" (Blog-Karussell) bleibt
+        $this->getTableLocator()->get('BlogPosts')->updateAll(['show_on_start_page_until' => Date::now()->addDays(7)], ['1 = 1']);
+        Cache::clearAll();
+
+        // ohne Produkte-Block: keine Produkte auf der Startseite
+        $this->assertHomeWithoutFixedProductRow();
+        $this->assertResponseNotContains('product-slider-card');
+
+        $blocksTable = $this->getTableLocator()->get('Blocks');
+        $blocksTable->saveOrFail($blocksTable->newEntity([
+            'type' => Block::TYPE_PRODUCTS,
+            'product_source' => Block::PRODUCT_SOURCE_NEW,
+            'heading' => 'Neu im Sortiment',
+            'image_position' => Block::IMAGE_POSITION_LEFT,
+            'position' => 0,
+            'active' => 1,
+            'visibility' => Block::VISIBILITY_BOTH,
+        ]));
+
+        $this->assertHomeWithoutFixedProductRow();
+        $this->assertHomeProductBlock();
+        $this->assertResponseNotContains('favorite-heart');
+        $this->loginAsCustomer();
+        $this->assertHomeWithoutFixedProductRow();
+        $this->assertHomeProductBlock();
+        $this->assertResponseContains('favorite-heart-slider');
+
+        $blocksTable->deleteAll(['type' => Block::TYPE_PRODUCTS]);
+        $this->assertHomeWithoutFixedProductRow();
+        $this->assertResponseNotContains('product-slider-card');
+    }
+
+    private function assertHomeWithoutFixedProductRow(): void
+    {
+        $this->get($this->Slug->getHome());
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('Produkte der Woche');
+        $this->assertResponseNotContains('products-carousel');
+        $this->assertResponseContains('blog-carousel');
+    }
+
+    private function assertHomeProductBlock(): void
+    {
+        $this->assertResponseContains('home-block-products');
+        $this->assertResponseContains('Neu im Sortiment');
+        $this->assertResponseContains('product-slider-card');
+        $this->assertResponseContains('image-badge-new');
+        $this->assertResponseContains('foodcoopshop.ProductSlider.init();');
     }
 
     private function setHomeBlockVisibility(string $visibility): void

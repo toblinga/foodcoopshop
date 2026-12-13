@@ -8,7 +8,6 @@ use Cake\Core\Configure;
 use App\Model\Entity\Block;
 use App\Model\Entity\Page;
 use Cake\Event\EventInterface;
-use App\Services\CatalogService;
 use App\Services\HomeProductBlockService;
 use App\Controller\Component\StringComponent;
 use Cviebrock\DiscoursePHP\SSOHelper as SSOHelper;
@@ -80,14 +79,6 @@ class PagesController extends FrontendController
             $homeBlocks = array_merge($homeBlocks, $blocks);
         }
         $this->set('homeBlocks', $homeBlocks);
-
-        $products = [];
-        if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $this->identity !== null) {
-            $catalogService = new CatalogService();
-            $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), true);
-            $products = $catalogService->prepareProducts($products);
-        }
-        $this->set('newProducts', $products);
 
         return null;
     }
