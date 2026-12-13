@@ -7319,3 +7319,15 @@ msgstr "Du hast noch keine Favoriten, die gerade bestellbar sind. Tippe in der P
 
 msgid "Favorites_intro"
 msgstr "Hier findest du deine Favoriten, die gerade bestellbar sind."
+
+msgid "Your_favorites"
+msgstr "Deine Favoriten"
+
+msgid "Show_all_favorites_{0}"
+msgstr "Alle Favoriten anzeigen ({0})"
+
+msgid "Show_all_offers_{0}"
+msgstr "Alle Angebote anzeigen ({0})"
+
+msgid "Show_all_products_{0}"
+msgstr "Alle Produkte anzeigen ({0})"

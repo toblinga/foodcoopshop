@@ -53,6 +53,14 @@ if (Configure::read('appDb.FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS') && !empty($blogP
 <?php
 // Kachelansicht ist Standard; nur ein explizit gewaehltes Listen-Cookie schaltet zurueck
 $isTileView = $this->request->getCookie('fcsProductView') !== 'liste';
+
+// nur auf /shop, wenn dort der ganze Katalog gezeigt wird
+if (!empty($favoritesSection)) {
+    echo $this->element('catalog/shopSection', [
+        'section' => $favoritesSection,
+        'isTileView' => $isTileView,
+    ]);
+}
 ?>
 
 <h1 class="middle-line">
@@ -65,6 +73,7 @@ $isTileView = $this->request->getCookie('fcsProductView') !== 'liste';
                 'pagesCount' => $pagesCount,
                 'totalProductCount' => $totalProductCount,
                 'products' => $products,
+                'productsOnPageCount' => $productsOnPageCount ?? null,
             ]);
             echo $this->element('catalog/productViewSwitch', [
                 'isTileView' => $isTileView,
@@ -116,6 +125,7 @@ echo $this->element('catalog/pagination', [
     'page' => $page,
     'pagesCount' => $pagesCount,
     'keyword' => $keyword ?? '',
+    'paginationUrl' => $paginationUrl ?? null,
 ]);
 
 ?>

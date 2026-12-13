@@ -9,6 +9,7 @@ use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Core\Configure;
 use App\Services\CatalogService;
 use App\Services\HomeProductBlockService;
+use App\Services\ShopEntryService;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -238,7 +239,11 @@ class CategoriesController extends FrontendController
         $correctSlug = StringComponent::slugify($category->name);
         $givenSlug = StringComponent::removeIdFromSlug($this->getRequest()->getParam('idAndSlug'));
         // /shop bleibt als Adresse bestehen (kein Redirect auf /kategorie/...)
-        if ($correctSlug != $givenSlug && !$this->getRequest()->getParam('shop')) {
+        $isShopEntry = (bool) $this->getRequest()->getParam('shop');
+        if ($isShopEntry && $page > 1) {
+            return $this->redirectShopPageToAllProducts($page);
+        }
+        if ($correctSlug != $givenSlug && !$isShopEntry) {
             return $this->redirect(Configure::read('app.slugHelper')->getCategoryDetail($categoryId, $category->name));
         }
 
@@ -247,6 +252,22 @@ class CategoriesController extends FrontendController
         $this->set('blogPosts', $blogPosts);
 
         $catalogService = new CatalogService();
+        $shopEntryService = null;
+        if ($isShopEntry) {
+            $page = 1;
+            $shopEntryService = new ShopEntryService($this->identity, $catalogService);
+            $sections = $shopEntryService->getSections();
+            if ($sections !== null) {
+                $this->set('sections', $sections);
+                $this->set('allProductsCount', $catalogService->getProducts($categoryId, false, '', 0, true));
+                $this->set('title_for_layout', __('Shop'));
+                return $this->render('shop');
+            }
+            // Rückfall: zu wenige Angebote und beliebte Produkte, /shop zeigt den ganzen Katalog.
+            // Weiterblättern geht auf "Alle Produkte"
+            $this->set('paginationUrl', Configure::read('app.slugHelper')->getAllProducts());
+        }
+
         $products = $catalogService->getProducts(
             categoryId: $categoryId,
             page: $page,
@@ -257,6 +278,19 @@ class CategoriesController extends FrontendController
 
         $this->throw404IfNoProductsOnPaginatedPageFound($products, $page);
 
+        if ($shopEntryService !== null) {
+            // Favoriten stehen über dem Katalog und dann nicht noch einmal darin (eindeutige HTML-IDs)
+            $favoritesSection = $shopEntryService->getFavoritesSection();
+            if ($favoritesSection !== null) {
+                $remainingProducts = $shopEntryService->withoutProductIds($products, $shopEntryService->getProductIds($favoritesSection['products']));
+                if ($remainingProducts !== []) {
+                    $this->set('favoritesSection', $favoritesSection);
+                    $this->set('productsOnPageCount', count($products));
+                    $products = $remainingProducts;
+                }
+            }
+        }
+
         $this->set('totalProductCount', $totalProductCount);
         $this->set('products', $products);
         $this->set('pagesCount', $pagesCount);
@@ -266,5 +300,16 @@ class CategoriesController extends FrontendController
 
         $this->set('title_for_layout', $category->name);
         return null;
+    }
+
+    /**
+     * Alte Links /shop?page=x: gleiche Seite von "Alle Produkte" (höchstens die letzte vorhandene).
+     */
+    private function redirectShopPageToAllProducts(int $page): ?Response
+    {
+        $catalogService = new CatalogService();
+        $totalProductCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), countMode: true);
+        $page = min($page, $catalogService->getPagesCount($totalProductCount));
+        return $this->redirect(Configure::read('app.slugHelper')->getAllProducts() . ($page > 1 ? '?page=' . $page : ''));
     }
 }
