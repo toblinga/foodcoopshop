@@ -2750,6 +2750,11 @@ body.snow-effect-active #container,
 body.snow-effect-active #content {
     background: #e0e0e0;
 }
+/* Dunkelmodus: Hintergrund bleibt dunkel, dort sind die Flocken ohnehin sichtbar */
+body.dark.snow-effect-active #container,
+body.dark.snow-effect-active #content {
+    background: var(--dark-mode-main-bg-color);
+}
 
 /* Rezeptliste (Blog-Beitraege mit Zutaten) */
 .recipes-grid {
