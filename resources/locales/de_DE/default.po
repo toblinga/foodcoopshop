@@ -6486,6 +6486,9 @@ msgstr "Newsletter"
 msgid "Mail_type_newsletter_confirmation"
 msgstr "Newsletter-Anmeldung bestätigen"
 
+msgid "Mail_type_newsletter_unsubscribe_link"
+msgstr "Newsletter-Abmeldelink"
+
 msgid "Mail_type_order_comment_notification"
 msgstr "Bestellkommentar"
 

@@ -211,8 +211,9 @@ class Application extends BaseApplication
         $apiUrls = $this->getApiUrls();
         $csrf->skipCheckCallback(function ($request) use ($apiUrls) {
             return in_array($request->getUri()->getPath(), $apiUrls) || $this->isRestApiPath($request->getUri()->getPath())
-                // RFC 8058 One-Click-Abmeldung: Mailprogramme schicken POST ohne CSRF-Token (Token in der URL)
-                || ($request->getMethod() === 'POST' && str_starts_with($request->getUri()->getPath(), '/newsletter/abmelden/'))
+                // RFC 8058 One-Click-Abmeldung: Mailprogramme schicken POST ohne CSRF-Token (Token in der URL).
+                // Nur mit Token: das Formular /newsletter/abmelden (auch mit "/" am Ende) bleibt geschützt
+                || ($request->getMethod() === 'POST' && preg_match('#^/newsletter/abmelden/[a-zA-Z0-9]+/?$#D', $request->getUri()->getPath()) === 1)
                 // Amazon SES/SNS schickt POST ohne CSRF-Token; echt ist die Nachricht nur mit gueltiger Signatur (SnsMessageVerifier)
                 || ($request->getMethod() === 'POST' && $request->getUri()->getPath() === '/ses/events');
         });

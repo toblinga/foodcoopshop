@@ -9,7 +9,6 @@ use App\Model\Entity\NewsletterSubscriber;
 use App\Model\Table\NewsletterCampaignRecipientsTable;
 use App\Model\Table\NewsletterCampaignsTable;
 use App\Services\MailTransportService;
-use Cake\Core\Configure;
 use Cake\I18n\DateTime;
 use Cake\Log\Log;
 use Cake\Mailer\Message;
@@ -114,13 +113,13 @@ class NewsletterCampaignService
     }
 
     /**
-     * Testmail an eine beliebige Adresse (Abmeldelink zeigt auf die allgemeine Newsletter-Seite).
+     * Testmail an eine beliebige Adresse (ohne persönlichen Token: der Abmeldelink zeigt auf die allgemeine Abmeldeseite).
      */
     public function sendTest(NewsletterCampaign $campaign, string $email): void
     {
         $html = $this->render($campaign, false);
         $subscriber = new NewsletterSubscriber(['first_name' => 'Test', 'email' => $email]);
-        $unsubscribeUrl = Configure::read('App.fullBaseUrl') . '/newsletter';
+        $unsubscribeUrl = NewsletterSubscriberService::getUnsubscribePageUrl();
         $message = $this->buildMessage($campaign, $html, $subscriber, $unsubscribeUrl, '[Test] ');
         $queuedJobsTable = TableRegistry::getTableLocator()->get('Queue.QueuedJobs');
         $queuedJobsTable->createJob('AppEmail', [

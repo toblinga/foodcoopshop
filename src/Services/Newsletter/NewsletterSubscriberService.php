@@ -14,6 +14,7 @@ use Cake\I18n\DateTime;
 use Cake\Log\Log;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validation;
+use Throwable;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -35,10 +36,17 @@ class NewsletterSubscriberService
     public const CONFIRMATION_VALID_DAYS = 7;
     public const RESEND_CONFIRMATION_AFTER_MINUTES = 60;
 
+    public const UNSUBSCRIBE_LINK_INTERVAL_MINUTES = 10;
+
     public const RESULT_CONFIRMATION_SENT = 'confirmation_sent';
     public const RESULT_CONFIRMATION_THROTTLED = 'confirmation_throttled';
     public const RESULT_ALREADY_ACTIVE = 'already_active';
     public const RESULT_INVALID = 'invalid';
+
+    public const RESULT_UNSUBSCRIBE_LINK_SENT = 'unsubscribe_link_sent';
+    public const RESULT_UNSUBSCRIBE_LINK_THROTTLED = 'unsubscribe_link_throttled';
+    public const RESULT_NOT_ACTIVE = 'not_active';
+    public const RESULT_ERROR = 'error';
 
     public const CONFIRM_CONFIRMED = 'confirmed';
     public const CONFIRM_ALREADY_ACTIVE = 'already_active';
@@ -68,6 +76,14 @@ class NewsletterSubscriberService
     public static function getUnsubscribeUrl(NewsletterSubscriber $subscriber): string
     {
         return Configure::read('App.fullBaseUrl') . '/newsletter/abmelden/' . $subscriber->token;
+    }
+
+    /**
+     * Abmeldeseite ohne Token, für Mails und Ansichten ohne Empfänger:in (Testmail, Webansicht).
+     */
+    public static function getUnsubscribePageUrl(): string
+    {
+        return rtrim((string)Configure::read('App.fullBaseUrl'), '/') . '/newsletter/abmelden';
     }
 
     public static function getConsentText(): string
@@ -234,6 +250,57 @@ class NewsletterSubscriberService
         }
 
         return self::CONFIRM_CONFIRMED;
+    }
+
+    /**
+     * Schickt den persönlichen Abmeldelink an eine aktive Adresse, höchstens einmal in UNSUBSCRIBE_LINK_INTERVAL_MINUTES.
+     * Meldet niemanden ab. Rückgabe ist nur für Tests gedacht, nicht für die öffentliche Anzeige.
+     */
+    public function requestUnsubscribeLink(string $email): string
+    {
+        $email = NewsletterSubscriber::normalizeEmail($email);
+        $subscriber = $email !== '' ? $this->subscribersTable->findByEmail($email) : null;
+        if ($subscriber === null || $subscriber->status !== NewsletterSubscriber::STATUS_ACTIVE) {
+            return self::RESULT_NOT_ACTIVE;
+        }
+
+        // atomar: bei gleichzeitigen Anfragen gewinnt nur eine
+        $now = DateTime::now();
+        $claimed = $this->subscribersTable->updateAll(['unsubscribe_link_sent_at' => $now], [
+            'id' => $subscriber->id,
+            'OR' => [
+                'unsubscribe_link_sent_at IS' => null,
+                'unsubscribe_link_sent_at <=' => $now->subMinutes(self::UNSUBSCRIBE_LINK_INTERVAL_MINUTES),
+            ],
+        ]);
+        if ($claimed === 0) {
+            return self::RESULT_UNSUBSCRIBE_LINK_THROTTLED;
+        }
+
+        try {
+            $this->sendUnsubscribeLinkMail($subscriber);
+        } catch (Throwable $e) {
+            // kein Fehler nach außen: eine Fehlerseite gäbe es nur bei angemeldeten Adressen.
+            // Nur die Fehlerklasse protokollieren, die Meldung könnte den Link mit Token enthalten.
+            $this->subscribersTable->updateAll(['unsubscribe_link_sent_at' => null], ['id' => $subscriber->id]);
+            Log::error('Newsletter-Abmeldelink nicht verschickt: ' . $e::class . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
+            return self::RESULT_ERROR;
+        }
+        return self::RESULT_UNSUBSCRIBE_LINK_SENT;
+    }
+
+    protected function sendUnsubscribeLinkMail(NewsletterSubscriber $subscriber): void
+    {
+        $email = new AppMailer(false);
+        $email->viewBuilder()->setTemplate('newsletter_unsubscribe_link');
+        NewsletterSender::applyToMailer($email);
+        $email->setTo($subscriber->email)
+            ->setSubject('Dein Abmeldelink für den Newsletter von ' . Configure::read('appDb.FCS_APP_NAME'))
+            ->setViewVars([
+                'subscriber' => $subscriber,
+                'unsubscribeUrl' => self::getUnsubscribeUrl($subscriber),
+            ]);
+        $email->addToQueue();
     }
 
     /**

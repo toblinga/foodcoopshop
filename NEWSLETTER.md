@@ -36,6 +36,7 @@ Das ganze Modul schaltet die Einstellung `FCS_NEWSLETTER_ENABLED` (Einstellungen
 | `/newsletter` | Anmeldeseite (GET) und Anmeldung (POST). Der Anmeldeblock auf der Startseite sendet an dieselbe Stelle. |
 | `/newsletter/danke` | Gleiche Rückmeldung für neue, offene und bereits aktive Adressen. Es wird nicht verraten, ob eine Adresse schon existiert. |
 | `/newsletter/bestaetigen/{token}` | Double-Opt-in. GET zeigt nur eine Seite mit Knopf und ändert nichts (Link-Scanner lösen so nichts aus). POST bestätigt. Mögliche Ergebnisse: bestätigt, abgelaufen, ungültig. |
+| `/newsletter/abmelden` | Abmelden ohne persönlichen Link: Adresse eingeben, der Abmeldelink kommt per E-Mail (nur bei aktiver Anmeldung, höchstens einmal in 10 Minuten je Adresse). Die Antwort ist immer gleich, ausgetragen wird erst über den Link. |
 | `/newsletter/abmelden/{token}` | GET zeigt nur das Formular. POST mit CSRF-Token meldet ab. |
 | `/newsletter/online/{kampagne}/{token}` | Webansicht einer versendeten Kampagne (siehe unten). |
 
@@ -186,14 +187,14 @@ Die Prüfung läuft beim Öffnen der Vorschau, über „Erneut prüfen“ und vo
 
 ## Testmail
 
-Im Editor „Testmail“ an eine Adresse. Die Testmail geht über dieselbe Warteschlange und denselben Mailweg wie der Versand, mit dem Betreff-Präfix „[Test] “. Sie enthält keinen Abmeldelink mit Token, weil sie zu keiner Abonnent:in gehört.
+Im Editor „Testmail“ an eine Adresse. Die Testmail geht über dieselbe Warteschlange und denselben Mailweg wie der Versand, mit dem Betreff-Präfix „[Test] “. Sie enthält keinen Abmeldelink mit Token, weil sie zu keiner Abonnent:in gehört. Der Link „Abmelden“ führt auf `/newsletter/abmelden`.
 
 Auf der Seite „Einstellungen“ gibt es einen Testmail-Button. Die Mail zeigt den aktiven Mailweg. Ist ein Mailweg gewählt, der nicht vollständig eingerichtet ist (z. B. SES ohne Zugangsdaten), wird der Standard-Mailweg genommen und die Seite warnt.
 
 ## Webansicht und Abmeldelink
 
 * **Webansicht** (`/newsletter/online/{kampagne}/{token}`): Jede Mail enthält „Diese Mail im Browser ansehen“. Ausgeliefert wird nur eine versendete Kampagne. Das Token ist an Kampagne und Security-Salt gebunden, fremde Kampagnen lassen sich nicht über zählende IDs abrufen.
-* **Abmeldelink** (`/newsletter/abmelden/{token}`): Im Footer jeder Kampagne. Das Token gilt für die Abonnent:in und bleibt bei einer Neuanmeldung nicht erhalten, sondern wird neu erzeugt.
+* **Abmeldelink** (`/newsletter/abmelden/{token}`): Im Footer jeder Kampagne. Das Token gilt für die Abonnent:in und bleibt bei einer Neuanmeldung nicht erhalten, sondern wird neu erzeugt. In der Webansicht steht kein Token, weil ihr Link weitergegeben werden kann: „Abmelden“ führt dort auf `/newsletter/abmelden`.
 
 ## Mailweg und Drosselung
 

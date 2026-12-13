@@ -9,7 +9,6 @@ use App\Services\Newsletter\NewsletterRenderService;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Services\Newsletter\NewsletterWebviewService;
 use Cake\Cache\Cache;
-use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
@@ -24,7 +23,8 @@ use Cake\Validation\Validation;
  * For full copyright and license information, please see LICENSE
  * Redistributions of files must retain the above copyright notice.
  *
- * Öffentliche Newsletter-Seiten: Anmeldung (/newsletter), Danke-Seite, Bestätigung, Abmeldung.
+ * Öffentliche Newsletter-Seiten: Anmeldung (/newsletter), Danke-Seite, Bestätigung, Abmeldung,
+ * Abmeldelink anfordern (/newsletter/abmelden).
  * Keine Auskunft, ob eine Adresse bereits in der Liste steht.
  *
  * @since         FoodCoopShop 4.3.0
@@ -36,6 +36,8 @@ class NewsletterController extends FrontendController
 
     public const RATE_LIMIT_MAX = 10;
     public const RATE_LIMIT_WINDOW_SECONDS = 3600;
+    public const RATE_LIMIT_SUBSCRIBE = 'newsletter_rate_';
+    public const RATE_LIMIT_UNSUBSCRIBE = 'newsletter_unsubscribe_rate_';
     public const HONEYPOT_FIELD = 'website';
 
     public function beforeFilter(EventInterface $event): void
@@ -46,6 +48,7 @@ class NewsletterController extends FrontendController
             'thanks',
             'confirm',
             'unsubscribe',
+            'requestUnsubscribeLink',
             'online',
         ]);
         if ($this->components()->has('FormProtection')) {
@@ -83,7 +86,7 @@ class NewsletterController extends FrontendController
                 $errors['first_name'] = 'Bitte höchstens 100 Zeichen.';
             }
 
-            if (empty($errors) && $this->isRateLimited()) {
+            if (empty($errors) && $this->isRateLimited(self::RATE_LIMIT_SUBSCRIBE)) {
                 $errors['email'] = 'Zu viele Anmeldungen in kurzer Zeit. Bitte versuche es später noch einmal.';
             }
 
@@ -131,11 +134,12 @@ class NewsletterController extends FrontendController
             throw new NotFoundException();
         }
         $renderService = new NewsletterRenderService();
-        // Ohne Empfänger:in: Platzhalter bekommen die Ersatztexte, Abmelden führt zur Newsletter-Seite
+        // Ohne Empfänger:in: Platzhalter bekommen die Ersatztexte. Der Link ist weitergebbar, darum kein
+        // persönlicher Token: Abmelden führt zur Seite, auf der man sich den Abmeldelink zuschicken lässt
         $html = $renderService->personalize(
             $renderService->render($campaign),
             null,
-            rtrim((string)Configure::read('App.fullBaseUrl'), '/') . '/newsletter',
+            NewsletterSubscriberService::getUnsubscribePageUrl(),
             NewsletterWebviewService::url($campaignId),
         );
 
@@ -189,15 +193,54 @@ class NewsletterController extends FrontendController
         return null;
     }
 
+    /**
+     * Abmelden ohne persönlichen Link (Webansicht, Testmail): schickt den Abmeldelink an die eingegebene Adresse.
+     * Trägt niemanden aus, sonst könnte man fremde Adressen abmelden. Antwort immer gleich, egal ob die Adresse
+     * angemeldet ist.
+     */
+    public function requestUnsubscribeLink(): void
+    {
+        $this->set('title_for_layout', 'Vom Newsletter abmelden');
+        $done = false;
+        $error = '';
+        $formEmail = '';
+
+        if ($this->getRequest()->is('post')) {
+            $data = (array)$this->getRequest()->getData('Newsletter');
+            $formEmail = (string)($data['email'] ?? '');
+            $email = NewsletterSubscriber::normalizeEmail($formEmail);
+
+            if (trim((string)($data[self::HONEYPOT_FIELD] ?? '')) !== '') {
+                // Honeypot: Bots füllen das versteckte Feld aus => so tun, als wäre alles gut
+                $done = true;
+            } elseif ($email === '' || !Validation::email($email) || mb_strlen($email) > 255) {
+                $error = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+            } elseif ($this->isRateLimited(self::RATE_LIMIT_UNSUBSCRIBE)) {
+                $error = 'Zu viele Anfragen in kurzer Zeit. Bitte versuche es später noch einmal.';
+            } else {
+                (new NewsletterSubscriberService())->requestUnsubscribeLink($email);
+                $done = true;
+            }
+        }
+
+        $this->set('done', $done);
+        $this->set('error', $error);
+        $this->set('formEmail', $formEmail);
+    }
+
     private function getFormSource(string $form): string
     {
         return $form === 'teaser' ? 'Startseite' : 'Seite /newsletter';
     }
 
-    private function isRateLimited(): bool
+    /**
+     * Höchstens RATE_LIMIT_MAX Formulare je IP und Stunde. Anmeldung und Abmeldung zählen getrennt (eigenes Präfix),
+     * damit viele Anmeldungen aus einem Netz niemanden am Abmelden hindern.
+     */
+    private function isRateLimited(string $cachePrefix): bool
     {
         $ip = (string)$this->getRequest()->clientIp();
-        $key = 'newsletter_rate_' . md5($ip);
+        $key = $cachePrefix . md5($ip);
         $now = time();
         $entry = Cache::read($key);
         if (!is_array($entry) || ($entry['start'] ?? 0) < $now - self::RATE_LIMIT_WINDOW_SECONDS) {
@@ -207,6 +250,9 @@ class NewsletterController extends FrontendController
         Cache::write($key, $entry);
         if ($entry['count'] > self::RATE_LIMIT_MAX) {
             return true;
+        }
+        if ($cachePrefix !== self::RATE_LIMIT_SUBSCRIBE) {
+            return false;
         }
         // zusätzlich unabhängig vom Cache: Anmeldungen dieser IP in der letzten Stunde
         $recent = $this->getTableLocator()->get('NewsletterSubscribers')->find()->where([
