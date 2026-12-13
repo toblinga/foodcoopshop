@@ -144,6 +144,16 @@ class NewsletterCampaignsControllerTest extends AppCakeTestCase
         $this->assertProductPrice(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, 10.0, 'kg');
     }
 
+    public function testProductsImageFallsBackIfLargeImageIsMissing(): void
+    {
+        // im Testbestand fehlen die Bilddateien: Standardbild der kleinen Stufe statt eines toten Links
+        $this->loginAsAdmin();
+        $this->get('/admin/newsletter-campaigns/products?ids=' . ProductsFixture::ID_BEEF);
+        $this->assertResponseOk();
+        $json = json_decode((string)$this->_response->getBody(), true);
+        $this->assertStringNotContainsString('de-default-thickbox', $json['items'][0]['image']);
+    }
+
     private function setDefaultAttribute(int $productId, ?int $attributeId): void
     {
         $table = $this->getTableLocator()->get('ProductAttributes');

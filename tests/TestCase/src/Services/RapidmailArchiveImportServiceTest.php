@@ -86,6 +86,20 @@ class RapidmailArchiveImportServiceTest extends TestCase
         $this->assertSame("\x89PNG\r\n\x1a\n", $mail['parts']['bild1']['data']);
     }
 
+    public function testEmbedImagesIgnoresFragmentOfContentId(): void
+    {
+        $count = 0;
+        $parts = ['img-1' => ['type' => 'image/png', 'data' => 'x']];
+        $args = ['<img src="cid:img-1#rs-inlineimage"><img src="cid:unbekannt#rs-inlineimage">', $parts, true, &$count];
+        $method = new \ReflectionMethod(RapidmailArchiveImportService::class, 'embedImages');
+        $html = $method->invokeArgs(new RapidmailArchiveImportService(), $args);
+
+        $this->assertSame(1, $count);
+        $this->assertStringNotContainsString('cid:img-1', $html);
+        $this->assertStringNotContainsString('.png#', $html);
+        $this->assertStringContainsString('cid:unbekannt#rs-inlineimage', $html);
+    }
+
     public function testParseFileRejectsMailWithoutHtml(): void
     {
         $this->tmpFile = sys_get_temp_dir() . DS . 'rm-test-' . uniqid() . '.eml';

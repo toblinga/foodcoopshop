@@ -266,7 +266,9 @@ class RapidmailArchiveImportService
         if (!preg_match_all('/cid:([^"\'\s>)]+)/', $html, $matches)) {
             return $html;
         }
-        foreach (array_unique($matches[1]) as $cid) {
+        foreach (array_unique($matches[1]) as $reference) {
+            // Rapidmail haengt ein Fragment an (cid:img-123#rs-inlineimage), die Content-ID enthaelt es nicht
+            $cid = explode('#', $reference)[0];
             if (!isset($parts[$cid])) {
                 continue;
             }
@@ -274,7 +276,7 @@ class RapidmailArchiveImportService
             if ($url === null) {
                 continue;
             }
-            $html = str_replace('cid:' . $cid, $url, $html);
+            $html = str_replace('cid:' . $reference, $url, $html);
             $count++;
         }
 
