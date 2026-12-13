@@ -13,6 +13,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 use App\Services\Newsletter\NewsletterEditorService;
+use App\Test\Fixture\ProductsFixture;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
@@ -114,6 +115,55 @@ class NewsletterCampaignsControllerTest extends AppCakeTestCase
         $json = json_decode((string)$this->_response->getBody(), true);
         $this->assertTrue($json['ok']);
         $this->assertStringStartsWith('Heute gibt es Kürbis, Käse und Brot vom Biohof.', $json['autoPreheader']);
+    }
+
+    public function testProductsPricePerUnitOfProduct(): void
+    {
+        $this->assertProductPrice(ProductsFixture::ID_TROUT, 1.5, '100 g');
+    }
+
+    public function testProductsPricePerUnitOfDefaultAttribute(): void
+    {
+        // beide Varianten haben price = 0, der Preis nach Gewicht steht an der Variante
+        $this->assertProductPrice(ProductsFixture::ID_BEEF, 20.0, 'kg');
+
+        $this->setDefaultAttribute(ProductsFixture::ID_BEEF, 12);
+        $this->assertProductPrice(ProductsFixture::ID_BEEF, 20.0, '500 g');
+    }
+
+    public function testProductsPriceWithMixedAttributes(): void
+    {
+        // Standardvariante mit festem Preis
+        $this->assertProductPrice(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, 2.0);
+
+        // ohne Standardvariante zaehlt die guenstigste, nicht die Variante nach Gewicht mit price = 0
+        $this->setDefaultAttribute(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, null);
+        $this->assertProductPrice(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, 2.0);
+
+        $this->setDefaultAttribute(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, 15);
+        $this->assertProductPrice(ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES, 10.0, 'kg');
+    }
+
+    private function setDefaultAttribute(int $productId, ?int $attributeId): void
+    {
+        $table = $this->getTableLocator()->get('ProductAttributes');
+        $table->updateAll(['default_on' => 0], ['id_product' => $productId]);
+        if ($attributeId !== null) {
+            $table->updateAll(['default_on' => 1], ['id_product_attribute' => $attributeId]);
+        }
+    }
+
+    private function assertProductPrice(int $productId, float $price, ?string $unit = null): void
+    {
+        $this->loginAsAdmin();
+        $this->get('/admin/newsletter-campaigns/products?ids=' . $productId);
+        $this->assertResponseOk();
+        $json = json_decode((string)$this->_response->getBody(), true);
+        $this->assertCount(1, $json['items']);
+        $this->assertEqualsWithDelta($price, $json['items'][0]['price'], 0.001);
+        if ($unit !== null) {
+            $this->assertSame($unit, $json['items'][0]['unit']);
+        }
     }
 
 }

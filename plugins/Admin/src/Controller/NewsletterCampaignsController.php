@@ -12,6 +12,7 @@ use App\Services\Newsletter\NewsletterTooLargeException;
 use App\View\Helper\MyHtmlHelper;
 use App\View\Helper\SlugHelper;
 use Cake\Core\Configure;
+use Cake\Datasource\EntityInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Utility\Text;
@@ -307,7 +308,7 @@ class NewsletterCampaignsController extends AdminAppController
         $ids = array_filter(array_map('intval', explode(',', (string)$this->getRequest()->getQuery('ids'))));
         $productsTable = $this->getTableLocator()->get('Products');
         $query = $productsTable->find()
-            ->contain(['Images', 'Taxes', 'Manufacturers', 'ProductAttributes', 'UnitProducts'])
+            ->contain(['Images', 'Taxes', 'Manufacturers', 'ProductAttributes.UnitProductAttributes', 'UnitProducts'])
             ->where(['Products.active' => APP_ON])
             ->orderBy(['Products.name' => 'ASC'])
             ->limit(40);
@@ -325,16 +326,21 @@ class NewsletterCampaignsController extends AdminAppController
             $taxRate = $p->tax->rate ?? 0;
             // Produkte mit Varianten haben den Preis an der Variante: Standardvariante, sonst die guenstigste
             $netPrice = (float)$p->price;
+            $unit = $p->unit_product ?? null;
             if (!empty($p->product_attributes)) {
                 $attrs = $p->product_attributes;
-                usort($attrs, fn($a, $b) => [(int)!$a->default_on, (float)$a->price] <=> [(int)!$b->default_on, (float)$b->price]);
+                // Varianten mit Preis nach Gewicht haben price = 0, daher mit dem Preis fuer das ungefaehre Gewicht vergleichen
+                $comparePrice = fn($a) => $this->hasPricePerUnit($a->unit_product_attribute)
+                    ? (float)$a->unit_product_attribute->price_incl_per_unit / max(1, (float)$a->unit_product_attribute->amount) * (float)$a->unit_product_attribute->quantity_in_units
+                    : $productsTable->getGrossPrice((float)$a->price, $taxRate);
+                usort($attrs, fn($a, $b) => [(int)!$a->default_on, $comparePrice($a)] <=> [(int)!$b->default_on, $comparePrice($b)]);
                 $netPrice = (float)$attrs[0]->price;
+                $unit = $attrs[0]->unit_product_attribute ?? null;
             }
             // Preis nach Gewicht (z. B. € 12,63 / kg): Grundpreis inkl. USt. aus fcs_units
             $unitPrice = null;
             $unitLabel = '';
-            $unit = $p->unit_product ?? null;
-            if ($unit && $unit->price_per_unit_enabled && (float)$unit->price_incl_per_unit > 0) {
+            if ($this->hasPricePerUnit($unit)) {
                 $unitPrice = round((float)$unit->price_incl_per_unit, 2);
                 $unitLabel = ((float)$unit->amount != 1.0 ? rtrim(rtrim(number_format((float)$unit->amount, 3, ',', ''), '0'), ',') . ' ' : '') . $unit->name;
             }
@@ -351,6 +357,11 @@ class NewsletterCampaignsController extends AdminAppController
             ];
         }
         return $this->json(['status' => 1, 'items' => $items]);
+    }
+
+    private function hasPricePerUnit(?EntityInterface $unit): bool
+    {
+        return $unit !== null && $unit->get('price_per_unit_enabled') && (float)$unit->get('price_incl_per_unit') > 0;
     }
 
     public function posts(): Response
