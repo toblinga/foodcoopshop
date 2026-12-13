@@ -87,8 +87,10 @@ class PopularBadgeTest extends AppCakeTestCase
         $this->assertNotFalse($discount);
         $this->assertLessThan($new, $popular);
         $this->assertLessThan($discount, $new);
-        // kein Icon am Abzeichen "Beliebt"
-        $this->assertStringNotContainsString('<i ', substr($body, $popular, 80));
+        // kein Icon an den Abzeichen "Beliebt" und "Neu"
+        $this->assertStringNotContainsString('<i ', substr($body, $popular, $discount - $popular));
+        // Detailseite: "Neu" ist ein Link auf die neuen Produkte, ohne Button-Klassen
+        $this->assertResponseContains('<a href="' . $this->Slug->getNewProducts() . '" class="image-badge image-badge-new" title="Neu">Neu</a>');
     }
 
 }

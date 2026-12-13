@@ -390,8 +390,11 @@ body.dark .image-badges .discount-badge {
     border-color: #d9473a;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-/* Beliebt: dunkler Grund, helles Rot für Text und Rand (gut lesbar) */
-body.dark .image-badges .image-badge-popular {
+/* Beliebt und Neu: dunkler Grund, helles Rot für Text und Rand (gut lesbar) */
+body.dark .image-badges .image-badge-popular,
+body.dark .image-badges .image-badge-new,
+body.dark .image-badges a.image-badge-new:hover,
+body.dark .image-badges a.image-badge-new:focus {
     background: #262626;
     color: #ff8a80;
     border-color: #ff8a80;

@@ -2850,8 +2850,7 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     pointer-events: none;
     text-align: left;
 }
-/* "Neu" behält das frühere Aussehen (Button btn-outline-light mit goldenem Stern), daher hier ausgenommen */
-.image-badges .image-badge:not(.image-badge-new) {
+.image-badges .image-badge {
     display: inline-block;
     font-weight: 700;
     font-size: 12px;
@@ -2866,7 +2865,11 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
 .image-badges a.image-badge {
     pointer-events: auto;
 }
-.image-badges .image-badge-popular {
+/* Beliebt und Neu gleich: weiß, Text und Rand in der Instanzfarbe */
+.image-badges .image-badge-popular,
+.image-badges .image-badge-new,
+.image-badges a.image-badge-new:hover,
+.image-badges a.image-badge-new:focus {
     background: #fff;
     color: var(--theme-color);
     border-color: var(--theme-color);
@@ -2876,7 +2879,7 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     border-color: #c0392b;
     color: #fff;
 }
-body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
+body.products.detail .pw div.c1 .image-badges .image-badge {
     font-size: 15px;
     padding: 4px 9px;
 }
@@ -2911,7 +2914,7 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
         top: 2px;
         gap: 3px;
     }
-    .image-badges .image-badge:not(.image-badge-new) {
+    .image-badges .image-badge {
         font-size: 11px;
         padding: 2px 5px;
     }
@@ -2925,7 +2928,7 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
         transform: translateX(-160px);
         top: 4px;
     }
-    body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
+    body.products.detail .pw div.c1 .image-badges .image-badge {
         font-size: 14px;
         padding: 4px 8px;
     }

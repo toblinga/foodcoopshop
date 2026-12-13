@@ -319,7 +319,7 @@ class PagesControllerTest extends AppCakeTestCase
         $this->assertResponseContains('home-block-products');
         $this->assertResponseContains('Neu im Sortiment');
         $this->assertResponseContains('product-slider-card');
-        $this->assertResponseContains('image-badge-new');
+        $this->assertResponseContains('<span class="image-badge image-badge-new">Neu</span>');
         $this->assertResponseContains('foodcoopshop.ProductSlider.init();');
     }
 
