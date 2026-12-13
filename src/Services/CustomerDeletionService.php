@@ -202,6 +202,7 @@ class CustomerDeletionService
         $locator->get('Customers')->deleteAll(['id_customer' => $customerId]);
         $locator->get('AddressCustomers')->deleteAll(['id_customer' => $customerId]);
         $locator->get('Feedbacks')->deleteAll(['customer_id' => $customerId]);
+        $locator->get('CustomerFavorites')->deleteByCustomerId($customerId);
 
         $actionLogsTable = $locator->get('ActionLogs');
         $actionLogsTable->removeCustomerNameFromAllActionLogs($customer->firstname . ' ' . $customer->lastname);

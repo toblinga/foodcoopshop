@@ -42,6 +42,7 @@ class Customer extends AppEntity implements IdentityInterface
         'share_contact_data_changed',
         'contacts_opt_out',
         'session_version',
+        'exclude_from_recommendations',
     ];
 
     /**

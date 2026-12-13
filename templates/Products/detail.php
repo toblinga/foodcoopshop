@@ -61,6 +61,14 @@ if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
     );
 ?>
 <?php
+if (!empty($productRecommendations)) {
+    echo $this->element('productRecommendations', [
+        'recommendations' => $productRecommendations,
+        'class' => 'product-detail-recommendations',
+    ]);
+}
+?>
+<?php
 if (!empty($productBlogPosts['posts'])) {
     echo '<div class="product-blog-posts">';
     echo '<h2 class="further-news">' . __('Matching_posts_and_recipes') . '</h2>';

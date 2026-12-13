@@ -40,6 +40,7 @@ use Cake\Core\Configure;
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductStatusNewEditBulk.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductDiscountEdit.init();" .
+            Configure::read('app.jsNamespace') . ".ModalProductPopularEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalProductOnlinePeriodEdit.init();" .
             Configure::read('app.jsNamespace') . ".Upload.initImageUpload('#products .add-image-button', foodcoopshop.Upload.saveProductImage);" .
             Configure::read('app.jsNamespace') . ".ModalProductAttributeAdd.init();" .
@@ -238,8 +239,11 @@ use Cake\Core\Configure;
         echo '<th class="center">' . $sortOrLabel('Products.created', __('New?')) . '</th>';
         // Aktion (Rabatt in Prozent): nur Admins und Superadmins
         $showDiscount = $identity->isSuperadmin() || $identity->isAdmin();
+        // Beliebt: Produkte aus der Auswertung "Gerade beliebt" einmal laden, damit die Spalte es anzeigen kann
+        $popularAnalysisProductIds = $showDiscount ? (new \App\Services\PopularProductService())->getAnalysisProductIds() : [];
         if ($showDiscount) {
             echo '<th>' . __('Discount_column') . '</th>';
+            echo '<th>' . __('Popular_column') . '</th>';
         }
         if (Configure::read('app.isDepositEnabled') && $showSellingPriceAndDeposit) {
             echo '<th>'.__('Deposit').'</th>';
@@ -320,6 +324,12 @@ use Cake\Core\Configure;
             'showDiscount' => $showDiscount,
         ]);
 
+        echo $this->element('productList/data/popular', [
+            'product' => $product,
+            'showPopular' => $showDiscount,
+            'analysisProductIds' => $popularAnalysisProductIds,
+        ]);
+
         if ($showSellingPriceAndDeposit) {
             echo $this->element('productList/data/deposit', [
                 'product' => $product
@@ -367,7 +377,7 @@ use Cake\Core\Configure;
     }
 
     if ($showDiscount) {
-        $colspan++;
+        $colspan += 2;
     }
 
     echo '<td colspan="'.$colspan.'"><b>' . $i . '</b> '.__('{0,plural,=1{record} other{records}}', $i).'</td>';

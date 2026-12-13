@@ -129,9 +129,6 @@
     .carts .credit-balance-wrapper .payment {
         float: right ! important;
     }
-    .image-badge {
-        right: -10px ! important;
-    }
     body.pages.home .home-block-text,
     .header-promo-text {
         font-size: 16px;

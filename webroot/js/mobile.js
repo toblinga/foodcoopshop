@@ -223,7 +223,7 @@ foodcoopshop.Mobile = {
         var headCount = menuItems.length;
 
         // Volle Shop-Auswahl (Kategorien, Hersteller, Filter) nur auf Shop-Seiten, sonst nur der Punkt "Shop"
-        var isShopPage = $('body').is('.categories, .products, .manufacturers, .carts');
+        var isShopPage = $('body').is('.categories, .products, .manufacturers, .carts, .favorites');
 
         if (isShopPage) {
             // if all manufacturers are disabled / set to private - do not include menu item

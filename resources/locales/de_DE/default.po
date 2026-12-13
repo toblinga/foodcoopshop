@@ -6562,7 +6562,7 @@ msgid "Configuration_subtext_FCS_SES_FEEDBACK_RETENTION_DAYS"
 msgstr "So lange bleiben Bounces, Beschwerden und Ablehnungen (Reject) von Amazon SES gespeichert (Newsletter → Rückmeldungen, Mail-Protokoll). Meldungen zu Adressen, die noch gesperrt oder unzustellbar sind, bleiben bis nach dem Entsperren erhalten. Zustellmeldungen folgen der Frist des Mail-Protokolls. Standard 30, mindestens 7, höchstens 3650."
 
 msgid "Discounted_products"
-msgstr "Aktionen"
+msgstr "Im Angebot"
 
 msgid "route_discounted_products"
 msgstr "aktionen"
@@ -7162,3 +7162,160 @@ msgstr "Alle anderen Sitzungen wurden beendet."
 
 msgid "Session_overview_ended_all"
 msgstr "Alle Sitzungen wurden beendet."
+
+
+msgid "Product_recommendation_block_title"
+msgstr "Das könnte dir auch schmecken"
+
+
+
+
+
+
+
+msgid "Product_recommendation_exclude_label"
+msgstr "Von Empfehlungen ausschließen"
+
+msgid "Product_recommendation_exclude_hint"
+msgstr "Dieses Konto (z. B. Direktverkauf, Test- oder Sammelkonto) fließt nicht in die Produktempfehlung „Das könnte dir auch schmecken“ ein."
+
+msgid "Product_recommendations_rebuilt_{0}_{1}"
+msgstr "Produktempfehlung: {0} Produktpaare und {1} beliebte Produkte berechnet."
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_ENABLED"
+msgstr "Block „Das könnte dir auch schmecken“ (Produktempfehlung) auf der Produktseite anzeigen"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_COPURCHASE_MONTHS"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Zeitraum für „Oft zusammen gekauft“ in Monaten (1–24)"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_POPULAR_WEEKS"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Zeitraum für „Gerade beliebt“ in Wochen (1–52)"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_CUSTOMERS"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Mindestanzahl verschiedener Kund:innen je Empfehlung (1–1000)"
+
+msgid "Configuration_text_FCS_PRODUCT_RECOMMENDATION_MIN_SUGGESTIONS"
+msgstr "Produktempfehlung „Das könnte dir auch schmecken“: Mindestanzahl Vorschläge, sonst wird der Block ausgeblendet (1–4)"
+
+msgid "Product_recommendation_filter_all"
+msgstr "Produktempfehlung: alle Konten"
+
+msgid "Product_recommendation_filter_excluded"
+msgstr "Von Empfehlungen ausgeschlossen"
+
+msgid "Product_recommendation_filter_not_excluded"
+msgstr "Nicht ausgeschlossen"
+
+msgid "Product_slider_price_from"
+msgstr "ab"
+
+msgid "Product_slider_show_product"
+msgstr "Zum Produkt"
+
+msgid "Product_slider_previous"
+msgstr "Zurück"
+
+msgid "Product_slider_next"
+msgstr "Weiter"
+
+msgid "Popular_products"
+msgstr "Beliebt"
+
+msgid "route_popular_products"
+msgstr "beliebt"
+
+msgid "Popular_badge"
+msgstr "Beliebt"
+
+msgid "Popular_column"
+msgstr "Beliebt"
+
+msgid "Edit_popular"
+msgstr "Beliebt bearbeiten"
+
+msgid "Edit_popular_for_selected_products"
+msgstr "Beliebt für markierte Produkte"
+
+msgid "Mark_as_popular"
+msgstr "Als beliebt markieren"
+
+msgid "Remove_popular_mark"
+msgstr "Markierung entfernen"
+
+msgid "Popular_dialog_info_text"
+msgstr "Beide Daten sind optional, leer bedeutet unbefristet. Die Markierung gilt nur innerhalb des Zeitraums (jeweils einschließlich). Zusätzlich gelten die Produkte aus der Auswertung „Gerade beliebt“ als beliebt; die manuelle Auswahl steht in Listen immer vorne."
+
+msgid "Popular_status_active"
+msgstr "Gilt"
+
+msgid "Popular_status_planned"
+msgstr "Geplant"
+
+msgid "Popular_status_expired"
+msgstr "Abgelaufen"
+
+msgid "Popular_by_analysis"
+msgstr "lt. Auswertung"
+
+msgid "The_popular_end_date_must_not_be_before_the_start_date."
+msgstr "Das Enddatum darf nicht vor dem Startdatum liegen."
+
+msgid "The_popular_mark_of_{0,plural,=1{1_product} other{#_products}}_was_removed:_{1}"
+msgstr "Die Markierung „Beliebt“ wurde bei {0,plural,=1{1 Produkt} other{# Produkten}} entfernt: {1}"
+
+msgid "{0,plural,=1{1_product_was} other{#_products_were}}_marked_as_popular:_{1}"
+msgstr "{0,plural,=1{1 Produkt wurde} other{# Produkte wurden}} als beliebt markiert: {1}"
+
+msgid "Action_Log_Product_popular_changed"
+msgstr "Produkt: als beliebt markiert"
+
+msgid "Action_Log_Product_popular_ended"
+msgstr "Produkt: Markierung beliebt entfernt"
+
+msgid "Block_type"
+msgstr "Blockart"
+
+msgid "Block_type_content"
+msgstr "Text/Bild"
+
+msgid "Block_type_products"
+msgstr "Produkte"
+
+msgid "Block_product_source"
+msgstr "Inhalt"
+
+msgid "Block_product_source_popular"
+msgstr "Beliebt"
+
+msgid "Block_product_source_new"
+msgstr "Neu"
+
+msgid "Block_products_hint"
+msgstr "Wird als Slider mit 4 bis 6 Produkten gezeigt. Liefert der Inhalt keine Produkte, erscheinen 6 zufällige; bei 1 bis 3 wird mit zufälligen auf 4 aufgefüllt."
+
+msgid "route_favorites"
+msgstr "favoriten"
+
+msgid "Favorites"
+msgstr "Favoriten"
+
+msgid "Favorites_add"
+msgstr "Als Favorit merken"
+
+msgid "Favorites_remove"
+msgstr "Aus den Favoriten entfernen"
+
+msgid "Favorites_please_sign_in"
+msgstr "Bitte melde dich an, um Favoriten zu speichern."
+
+msgid "Favorites_not_available"
+msgstr "Favoriten sind hier nicht verfügbar."
+
+msgid "Favorites_product_not_found"
+msgstr "Das Produkt wurde nicht gefunden."
+
+msgid "Favorites_empty_hint_{0}"
+msgstr "Du hast noch keine Favoriten, die gerade bestellbar sind. Tippe in der Produktliste auf das Herz {0} rechts oben am Produktbild, um ein Produkt als Favorit zu merken."
+
+msgid "Favorites_intro"
+msgstr "Hier findest du deine Favoriten, die gerade bestellbar sind."

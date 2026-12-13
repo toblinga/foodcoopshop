@@ -20,6 +20,10 @@ echo $this->element('layout/header');
 
 $identity = $this->request->getAttribute('identity');
 
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace') . ".Favorite.init();"
+]);
+
 ?>
 
 <div id="container">

@@ -40,6 +40,7 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.CronjobLogs',
         'app.Cronjobs',
         'app.Customers',
+        'app.CustomerFavorites',
         'app.Deposits',
         'app.Images',
         'app.InactiveCustomerNotices',

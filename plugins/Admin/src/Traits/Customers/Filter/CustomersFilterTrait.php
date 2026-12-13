@@ -48,7 +48,7 @@ trait CustomersFilterTrait
     /**
     * @return \Cake\Datasource\Paging\PaginatedResultSet<int, \App\Model\Entity\Customer>|\Cake\ORM\Query\SelectQuery<\App\Model\Entity\Customer>|array<int, \App\Model\Entity\Customer>
     */
-    public function getCustomers(int|string $active, int $year, ?bool $newsletter): PaginatedResultSet|SelectQuery|array
+    public function getCustomers(int|string $active, int $year, ?bool $newsletter, ?bool $excludedFromRecommendations = null): PaginatedResultSet|SelectQuery|array
     {
 
         /** @var CustomersTable $customersTable */
@@ -70,6 +70,10 @@ trait CustomersFilterTrait
 
         if ($newsletter !== null) {
             $conditions['Customers.newsletter_enabled'] = $newsletter;
+        }
+
+        if ($excludedFromRecommendations !== null) {
+            $conditions['Customers.exclude_from_recommendations'] = $excludedFromRecommendations;
         }
 
         $conditions[] = $customersTable->getConditionToExcludeHostingUser();

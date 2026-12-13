@@ -8,6 +8,7 @@ use App\Controller\Traits\PaginatedProductsTrait;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Core\Configure;
 use App\Services\CatalogService;
+use App\Services\HomeProductBlockService;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -35,6 +36,7 @@ class CategoriesController extends FrontendController
         $this->Authentication->allowUnauthenticated([
             'newProducts',
             'discountedProducts',
+            'popularProducts',
             'randomProducts',
             'search',
             'detail',
@@ -101,6 +103,40 @@ class CategoriesController extends FrontendController
         $this->set('page', $page);
 
         $this->set('title_for_layout', __('Discounted_products'));
+
+        return $this->render('detail');
+    }
+
+    /**
+     * Seite "Beliebt": wie der Startseiten-Block "Beliebt" (ohne Zufallsprodukte), Darstellung wie "Neue Produkte".
+     */
+    public function popularProducts(): Response
+    {
+        $result = $this->redirectIfPageIsSetTo1();
+        if ($result !== null) {
+            return $result;
+        }
+        $page = (int) $this->getRequest()->getQuery('page', 1);
+
+        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
+        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
+        $this->set('blogPosts', $blogPosts);
+
+        $catalogService = new CatalogService();
+        $allProducts = (new HomeProductBlockService($catalogService))->getPopularProductsForPage();
+        $totalProductCount = count($allProducts);
+        $pagesCount = $catalogService->getPagesCount($totalProductCount);
+        $products = array_slice($allProducts, ($page - 1) * CatalogService::MAX_PRODUCTS_PER_PAGE, CatalogService::MAX_PRODUCTS_PER_PAGE);
+        $products = $catalogService->prepareProducts($products);
+
+        $this->throw404IfNoProductsOnPaginatedPageFound($products, $page);
+
+        $this->set('totalProductCount', $totalProductCount);
+        $this->set('products', $products);
+        $this->set('pagesCount', $pagesCount);
+        $this->set('page', $page);
+
+        $this->set('title_for_layout', __('Popular_products'));
 
         return $this->render('detail');
     }

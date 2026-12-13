@@ -6,7 +6,10 @@ namespace App\Controller;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use App\Services\CatalogService;
+use App\Services\HomeProductBlockService;
+use App\Services\PopularProductService;
 use App\Services\OrderCustomerService;
+use App\Services\FavoriteService;
 use App\Services\ProductOnlinePeriodService;
 use Cake\Routing\Router;
 use Cake\Cache\Cache;
@@ -48,6 +51,47 @@ class FrontendController extends AppController
         $this->getRequest()->getSession()->delete('OriginalIdentity');
     }
 
+    /**
+     * Shop-Menü: "Favoriten (x)" nur für eingeloggte Kunden, direkt nach "Neue Produkte" bzw. "Im Angebot".
+     * Nicht im gemeinsamen Menü-Cache, weil die Anzahl je Kunde verschieden ist. Wird auch bei 0 Favoriten
+     * angezeigt: die Seite erklärt dann, wie man mit dem Herz Favoriten setzt.
+     *
+     * @param array<int, array<string, mixed>> $categoriesForMenu
+     * @return array<int, array<string, mixed>>
+     */
+    protected function addFavoritesToCategoriesForMenu(array $categoriesForMenu, CatalogService $catalogService): array
+    {
+        if (empty($categoriesForMenu) || !FavoriteService::isAvailableForIdentity($this->identity)) {
+            return $categoriesForMenu;
+        }
+
+        $favoritesCount = (int) $catalogService->getProducts(
+            Configure::read('app.categoryAllProducts'),
+            countMode: true,
+            filterByProductIds: FavoriteService::getProductIdsForCustomer($this->identity->getId()),
+            onlyOrderableProducts: true,
+        );
+        $favoritesMenuItem = [
+            'slug' => Configure::read('app.slugHelper')->getFavorites(),
+            'name' => __('Favorites') . ' <span class="additional-info"> (' . $favoritesCount . ')</span>',
+            'options' => [
+                'fa-icon' => 'fa-heart',
+            ],
+        ];
+
+        // vor "Bunt gemischt" einfügen (danach kommen die Kategorien)
+        $position = count($categoriesForMenu);
+        $randomProductsSlug = Configure::read('app.slugHelper')->getRandomProducts();
+        foreach ($categoriesForMenu as $index => $menuItem) {
+            if (($menuItem['slug'] ?? null) === $randomProductsSlug) {
+                $position = $index;
+                break;
+            }
+        }
+        array_splice($categoriesForMenu, $position, 0, [$favoritesMenuItem]);
+        return $categoriesForMenu;
+    }
+
     // is not called on ajax actions!
     public function beforeRender(EventInterface $event): void
     {
@@ -73,6 +117,8 @@ class FrontendController extends AppController
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'gosp-' . $catalogService->getOnlyStockProductsRespectingConfiguration(false),
+            // Beliebt: Auswertung (Cronjob) ändert sich ohne Produkt-Speichern
+            'pop-' . substr(md5(join(',', (new PopularProductService())->getPopularProductIds())), 0, 10),
         ]);
 
         $categoriesForMenu = Cache::read($cacheKey);
@@ -90,13 +136,24 @@ class FrontendController extends AppController
                         'fa-icon' => 'fa-dice',
                     ],
                 ]);
-                // Aktionen: Menüpunkt nur, wenn heute mindestens ein Produkt eine gültige Aktion hat
+                // Im Angebot (Aktionen): Menüpunkt nur, wenn heute mindestens ein Produkt eine gültige Aktion hat
                 if ($discountedProductsCount > 0) {
                     array_unshift($categoriesForMenu, [
                         'slug' => Configure::read('app.slugHelper')->getDiscountedProducts(),
                         'name' => __('Discounted_products') . ' <span class="additional-info"> (' . $discountedProductsCount . ')</span>',
                         'options' => [
                             'fa-icon' => 'fa-percent discount-menu-icon',
+                        ],
+                    ]);
+                }
+                // Beliebt: Menüpunkt nur, wenn es mindestens ein beliebtes Produkt gibt
+                $popularProductsCount = count((new HomeProductBlockService($catalogService))->getPopularProductsForPage());
+                if ($popularProductsCount > 0) {
+                    array_unshift($categoriesForMenu, [
+                        'slug' => Configure::read('app.slugHelper')->getPopularProducts(),
+                        'name' => __('Popular_products') . ' <span class="additional-info"> (' . $popularProductsCount . ')</span>',
+                        'options' => [
+                            'fa-icon' => 'fa-fire',
                         ],
                     ]);
                 }
@@ -118,6 +175,7 @@ class FrontendController extends AppController
             Cache::write($cacheKey, $categoriesForMenu);
         }
         $categoriesForMenu = $categoriesForMenu ?? [];
+        $categoriesForMenu = $this->addFavoritesToCategoriesForMenu($categoriesForMenu, $catalogService);
         $this->set('categoriesForMenu', $categoriesForMenu);
 
         $filtersForMenu = [];
@@ -185,6 +243,9 @@ class FrontendController extends AppController
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
+
+        // Favoriten werden pro Anfrage einmal gelesen
+        FavoriteService::resetCache();
 
 
         /*

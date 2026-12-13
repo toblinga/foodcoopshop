@@ -1579,3 +1579,52 @@ body.products.index td.status .online-period-product-offline {
 #modal-product-online-period-edit .online-period-dialog-info {
     margin-top: 8px;
 }
+
+/* Beliebt: Spalte in der Produktliste */
+#products td.popular .popular-info {
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 16px;
+    margin-left: 4px;
+}
+#products td.popular .popular-label {
+    display: inline-block;
+    background: #fff;
+    color: #8b0000;
+    border: 1.5px solid #8b0000;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+#products td.popular .popular-status-planned .popular-label,
+#products td.popular .popular-status-expired .popular-label {
+    color: #8a8a8a;
+    border-color: #8a8a8a;
+}
+#products td.popular small {
+    white-space: nowrap;
+}
+
+/* Startseiten-Block "Produkte": Bild, Text und Buttons ausblenden, Auswahl Inhalt zeigen */
+.home-block-type-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+.home-block-row:not(.is-products-block) .home-block-product-source-wrapper {
+    display: none;
+}
+.home-block-row.is-products-block .home-block-image-input,
+.home-block-row.is-products-block .home-block-text-inputs > .input.textarea,
+.home-block-row.is-products-block .home-block-actions-editor {
+    display: none;
+}
+.home-block-product-source-hint {
+    max-width: 420px;
+    margin-top: 4px;
+}

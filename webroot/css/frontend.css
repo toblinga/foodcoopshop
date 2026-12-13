@@ -703,11 +703,6 @@ body.products.detail .pw.delivery-break-enabled .descriptions {
     min-height: 148px;
     position: relative;
 }
-.image-badge {
-    position: absolute;
-    right: -10px;
-    top: -10px;
-}
 .pw div.c3,
 .manufacturer-wrapper div.c3 {
     float: left;
@@ -2839,25 +2834,58 @@ body.blog_posts.tag a.blog-post-wrapper span.content {
     padding: 0 16px;
 }
 
-/* ---------- Aktion (Rabatt in Prozent) ----------
-   Overlay auf dem Produktbild (Kachel, Liste, Detail), alter Preis durchgestrichen neben dem Preis.
-   Das Overlay faengt keine Klicks ab, damit das Bild weiter vergroessert werden kann. */
-.pw div.c1 .discount-badge {
+/* ---------- Abzeichen am Produktbild ----------
+   Links oben untereinander: Beliebt, Neu, Rabatt (Kachel, Liste, Detail, Startseite, Slider; nicht im Warenkorb).
+   Rechts oben bleibt frei (Favoriten-Herz). Die Abzeichen fangen keine Klicks ab, damit das Bild weiter
+   vergrößert werden kann; nur "Neu" ist in der Liste ein Link auf die neuen Produkte. */
+.image-badges {
     position: absolute;
     left: 4px;
     top: 4px;
     z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
     pointer-events: none;
-    background: #c0392b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 1;
-    padding: 5px 7px;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    white-space: nowrap;
+    text-align: left;
 }
+/* "Neu" behält das frühere Aussehen (Button btn-outline-light mit goldenem Stern), daher hier ausgenommen */
+.image-badges .image-badge:not(.image-badge-new) {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 3px 7px;
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+    text-decoration: none;
+}
+.image-badges a.image-badge {
+    pointer-events: auto;
+}
+.image-badges .image-badge-popular {
+    background: #fff;
+    color: var(--theme-color);
+    border-color: var(--theme-color);
+}
+.image-badges .discount-badge {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+}
+body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
+    font-size: 15px;
+    padding: 4px 9px;
+}
+.home-product-card .home-product-image {
+    position: relative;
+}
+
+/* ---------- Aktion (Rabatt in Prozent) ----------
+   Alter Preis durchgestrichen neben dem Preis. */
 .pw .price-before-discount {
     float: left;
     margin: 4px 0 0 8px;
@@ -2897,22 +2925,380 @@ div.products-wrapper.kacheln > .pw .ew.active > .line.t-price .price-before-disc
 }
 /* Detailseite am Handy: Preis ist dort ein Block, alter Preis darunter */
 @media (max-width: 767px) {
-    .pw div.c1 .discount-badge {
-        font-size: 13px;
-        padding: 4px 5px;
+    /* Handy: Abzeichen kleiner, damit sie das schmale Listenbild nicht ganz verdecken */
+    .image-badges {
         left: 2px;
         top: 2px;
+        gap: 3px;
+    }
+    .image-badges .image-badge:not(.image-badge-new) {
+        font-size: 11px;
+        padding: 2px 5px;
     }
     body.products.detail .pw .price-before-discount {
         float: none;
         margin: 2px 0 0 0;
         font-size: 16px;
     }
-    body.products.detail .pw div.c1 .discount-badge {
-        font-size: 18px;
-        padding: 6px 9px;
+    body.products.detail .pw div.c1 .image-badges {
         left: 50%;
         transform: translateX(-160px);
         top: 4px;
     }
+    body.products.detail .pw div.c1 .image-badges .image-badge:not(.image-badge-new) {
+        font-size: 14px;
+        padding: 4px 8px;
+    }
+}
+
+/* ---------- Produkt-Slider ----------
+   Produktdetailseite ("Das könnte dir auch schmecken"), Warenkorb und Produkt-Blöcke der Startseite.
+   Desktop 4 Karten sichtbar, Handy 2; wischen (scroll-snap) und Pfeile (product-slider.js). */
+.product-slider {
+    --product-slider-gap: 14px;
+    --product-slider-visible: 4;
+    clear: both;
+    margin: 32px 0 8px;
+}
+.product-slider-title {
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+/* Startseite: Blockart "Produkte" - immer eine eigene Zeile über die volle Breite, auch wenn die übrigen
+   Blöcke (z. B. per eigenem CSS in den Einstellungen) als Raster mit mehreren Spalten dargestellt werden */
+.home-block.home-block-products {
+    display: block;
+}
+body.pages.home .home-blocks > article.home-block-products {
+    grid-column: 1 / -1 !important;
+    min-width: 0;
+    max-width: 100%;
+}
+.home-block-products .product-slider {
+    margin: 0;
+}
+/* Karten wie im Warenkorb-Slider: Link- und Knopf-Stile der Startseiten-Blöcke (".home-block a", ".home-block .btn",
+   auch aus eigenem CSS der Einstellungen) nicht auf Produktname und Warenkorb-Knopf anwenden */
+body.pages.home .home-blocks .home-block-products a.product-slider-name {
+    color: inherit;
+}
+body.pages.home .home-block-products .product-slider a.btn-slider-cart {
+    padding: 3px 10px;
+    font-weight: 400;
+}
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart {
+    background: #fff;
+    color: var(--theme-color);
+    border-color: var(--theme-color);
+}
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart:hover,
+body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-cart:focus {
+    background: var(--theme-color);
+    color: #fff;
+}
+@media (min-width: 1200px) {
+    .home-block-products .product-slider {
+        --product-slider-visible: 5;
+    }
+}
+/* Produktdetailseite und Warenkorb: Karten höchstens so breit wie eine Blog-Karte in "Passende Beiträge und Rezepte"
+   (a.blog-post-wrapper, 229px), links ausgerichtet; bei mehr Platz stehen mehr Karten nebeneinander.
+   Die Startseite behält die Aufteilung über --product-slider-visible. */
+.product-slider.product-detail-recommendations,
+.product-slider.cart-recommendations {
+    --product-slider-card-max: 229px;
+}
+.product-slider.product-detail-recommendations .product-slider-card,
+.product-slider.cart-recommendations .product-slider-card {
+    flex-basis: min(var(--product-slider-card-max), calc((100% - (var(--product-slider-visible) - 1) * var(--product-slider-gap)) / var(--product-slider-visible)));
+}
+/* Warenkorb: über der Überschrift "Dein Warenkorb" */
+.product-slider.cart-recommendations {
+    margin: 0 0 24px;
+}
+.product-slider-viewport {
+    position: relative;
+}
+.product-slider-track {
+    display: flex;
+    column-gap: var(--product-slider-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 6px;
+}
+.product-slider-track::-webkit-scrollbar {
+    display: none;
+}
+.product-slider-card {
+    flex: 0 0 calc((100% - (var(--product-slider-visible) - 1) * var(--product-slider-gap)) / var(--product-slider-visible));
+    min-width: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e4e4e4;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+.product-slider-image {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    /* overflow/min-height: hochformatige Bilder dürfen das Quadrat nicht strecken (automatische Mindesthöhe) */
+    overflow: hidden;
+    min-height: 0;
+    background: #f3f3f3;
+}
+.product-slider-image > a,
+.product-slider-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.product-slider-image img {
+    object-fit: cover;
+}
+.product-slider-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 8px 10px 10px;
+}
+.product-slider-name {
+    font-size: 14px;
+    line-height: 1.3;
+    height: 2.6em;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+}
+.product-slider-name:hover {
+    text-decoration: underline;
+}
+.product-slider-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+.product-slider-price {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--theme-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.product-slider-price .price {
+    display: inline;
+}
+.product-slider-price-before-discount {
+    font-weight: 400;
+    font-size: 12px;
+    color: #8a8a8a;
+    margin-left: 3px;
+}
+.product-slider a.btn-slider-cart {
+    flex: 0 0 auto;
+    background: #fff;
+    color: var(--theme-color);
+    border: 1.5px solid var(--theme-color);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.product-slider a.btn-slider-cart:hover,
+.product-slider a.btn-slider-cart:focus {
+    background: var(--theme-color);
+    color: #fff;
+}
+.product-slider-nav {
+    display: none;
+    position: absolute;
+    top: 38%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #d6d4d4;
+    background: #fff;
+    color: #555;
+    font-size: 22px;
+    line-height: 30px;
+    padding: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+.product-slider-prev {
+    left: -12px;
+}
+.product-slider-next {
+    right: -12px;
+}
+.product-slider.is-scrollable .product-slider-nav {
+    display: block;
+}
+.product-slider-nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+@media (max-width: 767px) {
+    .product-slider {
+        --product-slider-gap: 10px;
+        --product-slider-visible: 2;
+    }
+    .product-slider-title {
+        font-size: 18px;
+    }
+    .product-slider-name {
+        font-size: 13px;
+    }
+    /* Handy: wischen, Pfeile kleiner und innerhalb der Karten */
+    .product-slider-nav {
+        width: 30px;
+        height: 30px;
+        font-size: 20px;
+        line-height: 26px;
+    }
+    .product-slider-prev {
+        left: 2px;
+    }
+    .product-slider-next {
+        right: 2px;
+    }
+}
+
+/* ---------- Favoriten-Herz auf dem Produktbild ----------
+   Abzeichen (Beliebt, Neu, Rabatt) links oben untereinander (siehe oben), das Herz rechts oben: so kommen sie sich nie in die Quere.
+   Das Herz sehen nur eingeloggte Kunden. Trefferflaeche 40 px (Detailseite 48 px, Warenkorb 32 px). */
+.favorite-heart {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+}
+.favorite-heart i {
+    position: absolute;
+    font-size: 22px;
+    line-height: 1;
+    transition: color .15s ease-in-out, transform .15s ease-in-out;
+}
+.favorite-heart .favorite-heart-fill {
+    color: #fff;
+}
+.favorite-heart .favorite-heart-outline {
+    color: #8b0000;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, .9));
+}
+.favorite-heart.is-favorite .favorite-heart-fill {
+    color: #8b0000;
+}
+.favorite-heart:hover i,
+.favorite-heart:focus-visible i {
+    transform: scale(1.12);
+}
+.favorite-heart:focus {
+    outline: none;
+}
+.favorite-heart:focus-visible {
+    outline: 2px solid #8b0000;
+    outline-offset: -4px;
+    border-radius: 50%;
+}
+body.products.detail .pw div.c1 .favorite-heart {
+    width: 48px;
+    height: 48px;
+}
+body.products.detail .pw div.c1 .favorite-heart i {
+    font-size: 28px;
+}
+/* Startseite: Karten "Produkte der Woche" */
+.home-product-card {
+    position: relative;
+}
+.favorite-heart.favorite-heart-home {
+    top: 4px;
+    right: 4px;
+}
+/* Warenkorb: Vorschaubild jeder Position (nur auf der Warenkorb-Seite sichtbar) */
+.cart .cart-image-wrapper {
+    display: none;
+}
+body.carts .cart:not(#cart) .cart-image-wrapper {
+    display: block;
+    position: relative;
+    float: left;
+    width: 110px;
+    margin-right: 10px;
+    margin-top: 0;
+}
+body.carts .cart:not(#cart) .cart-image-wrapper .image {
+    margin: 0;
+    width: 100%;
+}
+.favorite-heart.favorite-heart-slider {
+    width: 36px;
+    height: 36px;
+    top: 0;
+    right: 0;
+}
+.favorite-heart.favorite-heart-slider i {
+    font-size: 20px;
+}
+.favorite-heart.favorite-heart-cart {
+    width: 32px;
+    height: 32px;
+    top: 2px;
+    right: 0;
+}
+.favorite-heart.favorite-heart-cart i {
+    font-size: 18px;
+}
+
+/* Seite "Favoriten" */
+.favorites-empty {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.favorites-empty-heart {
+    color: #8b0000;
+}
+.favorites-intro {
+    margin-bottom: 10px;
+}
+
+/* Warenkorb: Rabatt-Abzeichen links oben am Vorschaubild (gleiche Optik wie in der Produktliste, kleiner) */
+.cart .cart-image-wrapper .cart-discount-badge {
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    z-index: 2;
+    pointer-events: none;
+    background: #c0392b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
 }

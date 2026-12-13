@@ -38,6 +38,14 @@ if (! defined('PHPUNIT_COMPOSER_INSTALL') && ! defined('__PHPUNIT_PHAR__')) {
     <meta name="theme-color" content="<?php echo Configure::read('app.customThemeMainColor'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrfToken" content="<?php echo $this->request->getAttribute('csrfToken'); ?>">
+    <?php
+    // Favoriten-Herz: Daten für foodcoopshop.Favorite (nur für eingeloggte Kunden, Gäste sehen kein Herz)
+    $favoritesIdentity = $this->request->getAttribute('identity');
+    if (\App\Services\FavoriteService::isAvailableForIdentity($favoritesIdentity)) {
+        echo '<meta name="fcsFavorites" data-url="' . h($this->Slug->getFavoritesToggle()) . '" content="'
+            . join(',', \App\Services\FavoriteService::getProductIdsForCustomer((int) $favoritesIdentity->getId())) . '">';
+    }
+    ?>
 
     <title><?php echo $title_for_layout; ?> - <?php echo Configure::read('appDb.FCS_APP_NAME'); ?></title>
 

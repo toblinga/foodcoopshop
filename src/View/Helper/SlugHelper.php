@@ -252,9 +252,24 @@ class SlugHelper extends Helper
         return '/';
     }
 
+    public function getPopularProducts(): string
+    {
+        return '/' . __('route_popular_products');
+    }
+
     public function getNewProducts(): string
     {
         return '/' . __('route_new_products');
+    }
+
+    public function getFavorites(): string
+    {
+        return '/' . __('route_favorites');
+    }
+
+    public function getFavoritesToggle(): string
+    {
+        return '/' . __('route_favorites') . '/ajaxToggle';
     }
 
     public function getDiscountedProducts(): string

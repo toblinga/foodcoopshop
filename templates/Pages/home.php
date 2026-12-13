@@ -58,6 +58,18 @@ $blockHeadingFontClass = 'font-' . $blockHeadingFont;
 if (!empty($homeBlocks)) {
     echo '<section class="home-blocks">';
         foreach ($homeBlocks as $block) {
+            // Blockart "Produkte": immer als Slider (4 bis 6 Produkte), Überschrift frei
+            if ($block instanceof Block && $block->isProductBlock()) {
+                echo '<article class="home-block home-block-products">';
+                    echo $this->element('productSlider', [
+                        'heading' => trim((string) ($block->heading ?? '')),
+                        'headingClass' => $blockHeadingFontClass,
+                        'products' => $block->products ?? [],
+                        'class' => 'home-product-slider',
+                    ]);
+                echo '</article>';
+                continue;
+            }
             $imagePosition = (int)($block->image_position ?? Block::IMAGE_POSITION_LEFT);
             $blockClass = $imagePosition === Block::IMAGE_POSITION_RIGHT ? 'home-block image-right' : 'home-block image-left';
             if (empty($block->image)) {
@@ -178,7 +190,16 @@ if (!empty($newProducts)) {
                         'sizes' => 'auto',
                         'alt' => (string) $product->name,
                     ]);
+                    echo $this->element('catalog/imageBadges', [
+                        'product' => $product,
+                        'showIsNewBadgeAsLink' => false,
+                    ]);
                 echo '</a>';
+                // Favoriten-Herz rechts oben am Bild (nicht im Link, sonst würde der Klick zur Produktseite führen)
+                echo $this->element('catalog/favoriteHeart', [
+                    'productId' => $product->id_product,
+                    'variant' => 'home',
+                ]);
                 echo '<div class="home-product-body">';
                     echo '<a class="home-product-name" href="' . h($detailUrl) . '">' . h($product->name) . '</a>';
                     $priceValue = (float) ($product->selling_prices['gross_price'] ?? $product->gross_price);
