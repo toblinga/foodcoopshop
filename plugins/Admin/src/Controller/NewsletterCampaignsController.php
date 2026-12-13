@@ -345,7 +345,11 @@ class NewsletterCampaignsController extends AdminAppController
                 $unitLabel = ((float)$unit->amount != 1.0 ? rtrim(rtrim(number_format((float)$unit->amount, 3, ',', ''), '0'), ',') . ' ' : '') . $unit->name;
             }
             $imageId = $p->image->id_image ?? 0;
-            $image = $imageId ? $html->getProductImageSrc((int)$imageId, 'home') : '';
+            // grosse Bildstufe, damit das Bild auf hochaufloesenden Displays scharf ist; sonst die kleine (dort gibt es auch ein Standardbild)
+            $image = $imageId ? $html->getProductImageSrc((int)$imageId, 'thickbox') : '';
+            if (str_contains($image, 'de-default')) {
+                $image = $html->getProductImageSrc((int)$imageId, 'home');
+            }
             $items[] = [
                 'productId' => $p->id_product,
                 'name' => html_entity_decode(strip_tags((string)$p->name)),
