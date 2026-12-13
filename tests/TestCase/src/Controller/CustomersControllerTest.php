@@ -20,6 +20,7 @@ use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
 use App\Model\Entity\Customer;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class CustomersControllerTest extends AppCakeTestCase
 {
@@ -181,6 +182,145 @@ class CustomersControllerTest extends AppCakeTestCase
         $this->post($this->Slug->getCustomerEdit($customerId), $data);
         $customer = $customersTable->get($customerId);
         $this->assertFalse((bool) $customer->is_api_user);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getProfileData(int $customerId): array
+    {
+        $customer = $this->getTableLocator()->get('Customers')->get($customerId, contain: ['AddressCustomers']);
+        return [
+            'Customers' => [
+                'firstname' => $customer->firstname,
+                'lastname' => $customer->lastname,
+                'address_customer' => [
+                    'email' => $customer->email,
+                    'postcode' => '5555',
+                    'city' => 'Demo City',
+                    'phone_mobile' => '06604343434',
+                    'phone' => '06604343434',
+                    'address2' => 'Top 2',
+                ],
+            ],
+            'referer' => '/',
+        ];
+    }
+
+    private function isExcludedFromRecommendations(int $customerId): bool
+    {
+        return (bool) $this->getTableLocator()->get('Customers')->get($customerId)->exclude_from_recommendations;
+    }
+
+    private function assertProfileSaved(int $customerId): void
+    {
+        $customer = $this->getTableLocator()->get('Customers')->get($customerId, contain: ['AddressCustomers']);
+        $this->assertSame('Demo City', $customer->address_customer->city);
+    }
+
+    public function testExcludeFromRecommendationsIsHiddenInProfileOfCustomer(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getCustomerProfile());
+        $this->assertResponseOk();
+        $this->assertResponseContains('Customers[send_cancellation_email]');
+        $this->assertResponseNotContains('exclude_from_recommendations');
+    }
+
+    /**
+     * @return array<string, array{bool}>
+     */
+    public static function excludeFromRecommendationsProvider(): array
+    {
+        return [
+            'excluded' => [true],
+            'not excluded' => [false],
+        ];
+    }
+
+    #[DataProvider('excludeFromRecommendationsProvider')]
+    public function testExcludeFromRecommendationsCannotBeChangedByCustomer(bool $excluded): void
+    {
+        $customerId = Configure::read('test.customerId');
+        $this->changeCustomer($customerId, 'exclude_from_recommendations', $excluded);
+        $this->loginAsCustomer();
+
+        // regular request without the field
+        $this->post($this->Slug->getCustomerProfile(), $this->getProfileData($customerId));
+        $this->assertFlashMessage('Dein Profil wurde geändert.');
+        $this->assertProfileSaved($customerId);
+        $this->assertSame($excluded, $this->isExcludedFromRecommendations($customerId));
+
+        // manipulated requests, the marshaller also accepts fields outside of "Customers"
+        $manipulatedValue = $excluded ? '0' : '1';
+        $data = $this->getProfileData($customerId);
+        $data['Customers']['exclude_from_recommendations'] = $manipulatedValue;
+        $this->post($this->Slug->getCustomerProfile(), $data);
+        $this->assertFlashMessage('Dein Profil wurde geändert.');
+        $this->assertSame($excluded, $this->isExcludedFromRecommendations($customerId));
+
+        $data = $this->getProfileData($customerId);
+        $data['exclude_from_recommendations'] = $manipulatedValue;
+        $this->post($this->Slug->getCustomerProfile(), $data);
+        $this->assertFlashMessage('Dein Profil wurde geändert.');
+        $this->assertSame($excluded, $this->isExcludedFromRecommendations($customerId));
+
+        // admin form is not accessible for customers
+        $data = $this->getProfileData($customerId);
+        $data['Customers']['exclude_from_recommendations'] = $manipulatedValue;
+        $this->post($this->Slug->getCustomerEdit($customerId), $data);
+        $this->assertSame($excluded, $this->isExcludedFromRecommendations($customerId));
+    }
+
+    #[DataProvider('excludeFromRecommendationsProvider')]
+    public function testExcludeFromRecommendationsCannotBeChangedByChangePassword(bool $excluded): void
+    {
+        $customerId = Configure::read('test.customerId');
+        $this->changeCustomer($customerId, 'exclude_from_recommendations', $excluded);
+        $this->loginAsCustomer();
+        $this->post($this->Slug->getChangePassword(), [
+            'Customers' => [
+                'passwd_old' => 'foodcoopshop',
+                'passwd_1' => '12345678',
+                'passwd_2' => '12345678',
+                'exclude_from_recommendations' => $excluded ? '0' : '1',
+            ],
+        ]);
+        $this->assertFlashMessage('Dein neues Passwort wurde erfolgreich gespeichert.');
+        $this->assertSame($excluded, $this->isExcludedFromRecommendations($customerId));
+    }
+
+    /**
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function excludeFromRecommendationsAdminProvider(): array
+    {
+        return [
+            'admin changes other member' => ['adminId', 'customerId', false],
+            'admin changes own profile' => ['adminId', 'adminId', true],
+            'superadmin changes other member' => ['superadminId', 'customerId', false],
+            'superadmin changes own profile' => ['superadminId', 'superadminId', true],
+        ];
+    }
+
+    #[DataProvider('excludeFromRecommendationsAdminProvider')]
+    public function testExcludeFromRecommendationsCanBeChangedByAdmins(string $loginKey, string $customerKey, bool $ownProfile): void
+    {
+        $customerId = Configure::read('test.' . $customerKey);
+        $loginKey == 'adminId' ? $this->loginAsAdmin() : $this->loginAsSuperadmin();
+        $url = $ownProfile ? $this->Slug->getCustomerProfile() : $this->Slug->getCustomerEdit($customerId);
+
+        $this->get($url);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Customers[exclude_from_recommendations]');
+
+        foreach (['1' => true, '0' => false] as $value => $expected) {
+            $data = $this->getProfileData($customerId);
+            $data['Customers']['exclude_from_recommendations'] = (string) $value;
+            $this->post($url, $data);
+            $this->assertProfileSaved($customerId);
+            $this->assertSame($expected, $this->isExcludedFromRecommendations($customerId));
+        }
     }
 
     public function testChangePasswordNotOk(): void

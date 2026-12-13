@@ -70,6 +70,7 @@ class ApiCustomersContactsTest extends AppCakeTestCase
         $customer = $this->api('get', '/api/v1/customers/' . Configure::read('test.customerId'));
         $this->assertResponseOk();
         $this->assertArrayNotHasKey('passwd', $customer);
+        $this->assertArrayNotHasKey('exclude_from_recommendations', $customer);
         $this->assertArrayHasKey('address', $customer);
     }
 
@@ -83,7 +84,7 @@ class ApiCustomersContactsTest extends AppCakeTestCase
         $address = $this->getTableLocator()->get('AddressCustomers')->find()->where(['id_customer' => $id])->firstOrFail();
         $this->assertSame('Maria', $address->firstname);
 
-        foreach (['passwd', 'id_default_group', 'share_contact_data'] as $field) {
+        foreach (['passwd', 'id_default_group', 'share_contact_data', 'exclude_from_recommendations'] as $field) {
             $this->api('patch', '/api/v1/customers/' . $id, [$field => 'x']);
             $this->assertResponseCode(422);
         }
