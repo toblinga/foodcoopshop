@@ -2,8 +2,12 @@
 declare(strict_types=1);
 
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\MailLog\MailLogService;
+use App\Services\Newsletter\NewsletterCampaignService;
+use App\Services\Newsletter\NewsletterWebviewService;
 use App\Test\TestCase\AppCakeTestCase;
 use Cake\Cache\Cache;
+use Cake\Core\Configure;
 use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 
@@ -14,7 +18,7 @@ use Cake\TestSuite\EmailTrait;
  * For full copyright and license information, please see LICENSE
  * Redistributions of files must retain the above copyright notice.
  *
- * Öffentliche Newsletter-Seiten: Anmeldung mit Double-Opt-in, Bestätigung, Abmeldung.
+ * Öffentliche Newsletter-Seiten: Anmeldung mit Double-Opt-in, Bestätigung, Abmeldung, Abmeldelink anfordern.
  *
  * @since         FoodCoopShop 4.3.0
  * @license       https://opensource.org/licenses/AGPL-3.0
@@ -242,6 +246,206 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->post('/newsletter/abmelden/' . str_repeat('b', 64));
         $this->assertResponseOk();
         $this->assertResponseContains('Du bist abgemeldet</h1>');
+    }
+
+    private const UNSUBSCRIBE_ANSWER = 'Falls diese Adresse angemeldet ist, bekommst du gleich eine E-Mail mit deinem Abmeldelink.';
+
+    private function createSubscriber(string $email, string $status): NewsletterSubscriber
+    {
+        $table = $this->getTableLocator()->get('NewsletterSubscribers');
+        /** @var NewsletterSubscriber $subscriber */
+        $subscriber = $table->newEntity([
+            'email' => $email,
+            'status' => $status,
+            'token' => NewsletterSubscriber::generateToken(),
+            'source' => NewsletterSubscriber::SOURCE_IMPORT,
+        ]);
+        $table->saveOrFail($subscriber);
+        return $subscriber;
+    }
+
+    private function postUnsubscribeRequest(string $email, string $website = ''): void
+    {
+        $this->post('/newsletter/abmelden', ['Newsletter' => ['email' => $email, 'website' => $website]]);
+    }
+
+    /**
+     * Inhalt der Seite ohne Werte, die sich bei jedem Aufruf ändern (CSRF-Token, Zeitstempel).
+     */
+    private function getAnswerHtml(): string
+    {
+        $this->assertSame(1, preg_match('#<div class="newsletter-page.*?</div>#s', $this->_getBodyAsString(), $matches));
+        return $matches[0] ?? '';
+    }
+
+    public function testUnsubscribePageShowsForm(): void
+    {
+        $this->get('/newsletter/abmelden');
+        $this->assertResponseOk();
+        $this->assertResponseContains('<h1>Vom Newsletter abmelden</h1>');
+        $this->assertResponseContains('Abmeldelink zuschicken</button>');
+        $this->assertResponseContains('Helper.init()');
+
+        $this->changeConfiguration('FCS_NEWSLETTER_ENABLED', 0);
+        $this->get('/newsletter/abmelden');
+        $this->assertResponseCode(404);
+    }
+
+    public function testUnsubscribeRequestAnswersAlwaysTheSameAndMailsOnlyActive(): void
+    {
+        $addresses = [
+            'aktiv@example.test' => NewsletterSubscriber::STATUS_ACTIVE,
+            'offen@example.test' => NewsletterSubscriber::STATUS_PENDING,
+            'weg@example.test' => NewsletterSubscriber::STATUS_UNSUBSCRIBED,
+            'unzustellbar@example.test' => NewsletterSubscriber::STATUS_BOUNCED,
+        ];
+        $tokens = [];
+        foreach ($addresses as $email => $status) {
+            $tokens[$email] = $this->createSubscriber($email, $status)->token;
+        }
+
+        $answers = [];
+        foreach (['unbekannt@example.test', 'weg@example.test', 'offen@example.test', 'unzustellbar@example.test', '  AKTIV@Example.TEST '] as $email) {
+            $this->postUnsubscribeRequest($email);
+            $this->assertResponseCode(200);
+            $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+            foreach ($tokens as $token) {
+                $this->assertResponseNotContains($token);
+            }
+            $answers[] = $this->getAnswerHtml();
+        }
+        $this->assertCount(1, array_unique($answers));
+
+        // niemand wird durch die Eingabe abgemeldet
+        foreach ($addresses as $email => $status) {
+            $this->assertEquals($status, $this->getSubscriber($email)->status);
+        }
+
+        // Mail-Protokoll: eigener Typ, Token geschwärzt
+        $mailLogs = $this->getTableLocator()->get('MailLogs')->find()->where(['mail_type' => 'newsletter_unsubscribe_link'])->all()->toList();
+        $this->assertCount(1, $mailLogs);
+        $content = $mailLogs[0]->subject . $mailLogs[0]->body_html . $mailLogs[0]->body_text;
+        $this->assertStringContainsString('/newsletter/abmelden/' . MailLogService::MASK, $content);
+        $this->assertStringNotContainsString($tokens['aktiv@example.test'], $content);
+
+        $this->runAndAssertQueue();
+        $this->assertMailCount(1);
+        $this->assertMailSentTo('aktiv@example.test');
+        $this->assertMailSubjectContainsAt(0, 'Dein Abmeldelink');
+        $this->assertMailContains('/newsletter/abmelden/' . $tokens['aktiv@example.test']);
+
+        // erst die Tokenseite aus der Mail meldet ab
+        $this->post('/newsletter/abmelden/' . $tokens['aktiv@example.test']);
+        $this->assertResponseContains('Du bist abgemeldet</h1>');
+        $this->assertEquals(NewsletterSubscriber::STATUS_UNSUBSCRIBED, $this->getSubscriber('aktiv@example.test')->status);
+    }
+
+    public function testUnsubscribeRequestMailsSameAddressOnlyOnceInTenMinutes(): void
+    {
+        $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $countMails = fn(): int => $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count();
+
+        $this->postUnsubscribeRequest('aktiv@example.test');
+        $this->postUnsubscribeRequest('AKTIV@example.test');
+        $this->assertResponseCode(200);
+        $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+        $this->assertEquals(1, $countMails());
+
+        $now = DateTime::now();
+        try {
+            DateTime::setTestNow($now->addMinutes(9));
+            $this->postUnsubscribeRequest('aktiv@example.test');
+            $this->assertEquals(1, $countMails());
+            DateTime::setTestNow($now->addMinutes(11));
+            $this->postUnsubscribeRequest('aktiv@example.test');
+            $this->assertEquals(2, $countMails());
+        } finally {
+            DateTime::setTestNow(null);
+        }
+    }
+
+    public function testUnsubscribeRequestRateLimitPerIp(): void
+    {
+        $cacheWasEnabled = Cache::enabled();
+        Cache::enable(); // im Debug-Modus ist der Cache aus
+        Cache::clear();
+        try {
+            $this->assertUnsubscribeRequestRateLimitPerIp();
+        } finally {
+            Cache::clear();
+            if (!$cacheWasEnabled) {
+                Cache::disable();
+            }
+        }
+    }
+
+    private function assertUnsubscribeRequestRateLimitPerIp(): void
+    {
+        $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        for ($i = 0; $i < 10; $i++) {
+            $this->postUnsubscribeRequest('rate' . $i . '@example.test');
+            $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+        }
+        foreach (['aktiv@example.test', 'unbekannt@example.test'] as $email) {
+            $this->postUnsubscribeRequest($email);
+            $this->assertResponseCode(200);
+            $this->assertResponseContains('Zu viele Anfragen');
+            $this->assertResponseNotContains(self::UNSUBSCRIBE_ANSWER);
+        }
+        $this->assertEquals(0, $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count());
+
+        // Anmeldung zählt getrennt
+        $this->postSubscribe();
+        $this->assertRedirect('/newsletter/danke');
+    }
+
+    public function testUnsubscribeRequestHoneypotAndInvalidEmail(): void
+    {
+        $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $this->postUnsubscribeRequest('aktiv@example.test', 'http://spam.example.com');
+        $this->assertResponseCode(200);
+        $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+        $this->postUnsubscribeRequest('kein-at-zeichen');
+        $this->assertResponseCode(200);
+        $this->assertResponseContains('Bitte gib eine gültige E-Mail-Adresse ein.');
+        $this->assertEquals(0, $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count());
+    }
+
+    /**
+     * Die CSRF-Ausnahme gilt nur für One-Click-POSTs mit Token, nicht für das Formular.
+     */
+    public function testUnsubscribeRequestNeedsCsrfToken(): void
+    {
+        $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $this->_csrfToken = false;
+        $this->_securityToken = false;
+        foreach (['/newsletter/abmelden', '/newsletter/abmelden/', '/newsletter/abmelden//'] as $url) {
+            $this->post($url, ['Newsletter' => ['email' => 'aktiv@example.test', 'website' => '']]);
+            $this->assertResponseCode(403, $url);
+        }
+        $this->assertEquals(0, $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count());
+
+        // mit CSRF-, aber ohne Formular-Token greift FormProtection
+        $this->enableCsrfToken();
+        $this->postUnsubscribeRequest('aktiv@example.test');
+        $this->assertResponseCode(400);
+        $this->assertEquals(0, $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count());
+    }
+
+    public function testWebviewLinksToUnsubscribePageWithoutToken(): void
+    {
+        $subscriber = $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $service = new NewsletterCampaignService();
+        $campaign = $service->create(['subject' => 'Webansicht', 'blocks' => [['type' => 'text', 'html' => '<p>Inhalt</p>']]]);
+        $service->start($campaign);
+        $service->processBatch($campaign->id, false);
+
+        $this->get('/newsletter/online/' . $campaign->id . '/' . NewsletterWebviewService::token($campaign->id));
+        $this->assertResponseOk();
+        $baseUrl = rtrim((string)Configure::read('App.fullBaseUrl'), '/');
+        $this->assertResponseContains('href="' . $baseUrl . '/newsletter/abmelden"');
+        $this->assertResponseNotContains('href="' . $baseUrl . '/newsletter"');
+        $this->assertResponseNotContains($subscriber->token);
     }
 
 }

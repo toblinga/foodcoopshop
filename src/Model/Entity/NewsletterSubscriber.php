@@ -27,6 +27,7 @@ namespace App\Model\Entity;
  * @property string|null $consent_text
  * @property \Cake\I18n\DateTime|null $confirmation_sent_at
  * @property \Cake\I18n\DateTime|null $confirmed_at
+ * @property \Cake\I18n\DateTime|null $unsubscribe_link_sent_at
  * @property \Cake\I18n\DateTime|null $unsubscribed_at
  * @property \Cake\I18n\DateTime $created
  * @property \Cake\I18n\DateTime $modified

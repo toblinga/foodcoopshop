@@ -10,6 +10,7 @@ use App\Services\Newsletter\NewsletterCampaignService;
 use App\Services\Newsletter\NewsletterEditorService;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Test\TestCase\AppCakeTestCase;
+use Cake\Core\Configure;
 use Cake\I18n\DateTime;
 use Cake\Mailer\TransportFactory;
 use Cake\TestSuite\EmailTrait;
@@ -279,6 +280,43 @@ class NewsletterServicesTest extends AppCakeTestCase
         $this->assertMailCount(1);
         $this->assertMailSentTo('probe@example.test');
         $this->assertMailSubjectContainsAt(0, '[Test] Probe');
+
+        // Testmail: allgemeine Abmeldeseite ohne Token in HTML, Text und Header, kein One-Click
+        $pageUrl = rtrim((string)Configure::read('App.fullBaseUrl'), '/') . '/newsletter/abmelden';
+        $message = TestEmailTransport::getMessages()[0];
+        $headers = $message->getHeaders(['List-Unsubscribe', 'List-Unsubscribe-Post']);
+        $this->assertSame('<' . $pageUrl . '>', $headers['List-Unsubscribe']);
+        $this->assertArrayNotHasKey('List-Unsubscribe-Post', $headers);
+        $this->assertStringContainsString('href="' . $pageUrl . '"', $message->getBodyHtml());
+        $this->assertStringContainsString('(' . $pageUrl . ')', $message->getBodyText());
+        foreach ([$message->getBodyHtml(), $message->getBodyText()] as $body) {
+            $this->assertStringNotContainsString('/newsletter/abmelden/', $body);
+            $this->assertDoesNotMatchRegularExpression('#/newsletter(?![/\w])#', $body);
+        }
+    }
+
+    public function testCampaignMailContainsPersonalUnsubscribeLink(): void
+    {
+        $subscribers = [];
+        foreach (['a@example.test', 'b@example.test'] as $email) {
+            $subscribers[$email] = $this->createSubscriber($email);
+        }
+        $service = new NewsletterCampaignService();
+        $campaign = $service->create(['subject' => 'Ausgabe', 'blocks' => [['type' => 'text', 'html' => '<p>Inhalt</p>']]]);
+        $service->start($campaign);
+        $service->processBatch($campaign->id, false);
+
+        $messages = TestEmailTransport::getMessages();
+        $this->assertCount(2, $messages);
+        foreach ($messages as $message) {
+            $subscriber = $subscribers[(string)array_key_first($message->getTo())];
+            $url = Configure::read('App.fullBaseUrl') . '/newsletter/abmelden/' . $subscriber->token;
+            $headers = $message->getHeaders(['List-Unsubscribe', 'List-Unsubscribe-Post']);
+            $this->assertSame('<' . $url . '>', $headers['List-Unsubscribe']);
+            $this->assertSame('List-Unsubscribe=One-Click', $headers['List-Unsubscribe-Post']);
+            $this->assertStringContainsString('href="' . $url . '"', $message->getBodyHtml());
+            $this->assertStringContainsString($url, $message->getBodyText());
+        }
     }
 
     public function testAutoPreheaderIsTheSameInTestMailAndSending(): void

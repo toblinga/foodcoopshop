@@ -6137,6 +6137,9 @@ msgstr "Newsletter"
 msgid "Mail_type_newsletter_confirmation"
 msgstr "Newsletter confirmation"
 
+msgid "Mail_type_newsletter_unsubscribe_link"
+msgstr "Newsletter unsubscribe link"
+
 msgid "Mail_type_order_comment_notification"
 msgstr "Order comment"
 

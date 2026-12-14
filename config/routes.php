@@ -65,6 +65,7 @@ return function (RouteBuilder $routes) {
         $routes->connect('/newsletter/danke', ['controller' => 'Newsletter', 'action' => 'thanks']);
         $routes->connect('/newsletter/bestaetigen/{token}', ['controller' => 'Newsletter', 'action' => 'confirm'])
             ->setPatterns(['token' => '[a-zA-Z0-9]+']);
+        $routes->connect('/newsletter/abmelden', ['controller' => 'Newsletter', 'action' => 'requestUnsubscribeLink']);
         $routes->connect('/newsletter/abmelden/{token}', ['controller' => 'Newsletter', 'action' => 'unsubscribe'])
             ->setPatterns(['token' => '[a-zA-Z0-9]+']);
         $routes->connect('/newsletter/online/{campaignId}/{token}', ['controller' => 'Newsletter', 'action' => 'online'])
