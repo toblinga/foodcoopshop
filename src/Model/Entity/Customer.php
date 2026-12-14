@@ -62,6 +62,8 @@ class Customer extends AppEntity implements IdentityInterface
         'user_id_registrierkasse' => false,
         // Fork: technische API-Benutzer nur ueber Admin > API-Zugang
         'is_api_user' => false,
+        // Fork: nur Admins und Superadmins, siehe Admin\Traits\Customers\EditTrait
+        'exclude_from_recommendations' => false,
     ];
 
     const GROUP_SELF_SERVICE_CUSTOMER = 2;

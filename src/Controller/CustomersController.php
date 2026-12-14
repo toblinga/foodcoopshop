@@ -360,7 +360,6 @@ class CustomersController extends FrontendController
             if ($this->getRequest()->is('post')) {
                 $result = $this->Authentication->getResult();
                 if ($result->isValid()) {
-                    $this->getRequest()->getSession()->write(CustomerSessionService::SESSION_KEY_PENDING_LOGIN, CustomerSessionService::METHOD_PASSWORD);
                     $target =$this->Authentication->getLoginRedirect() ?? Configure::read('app.slugHelper')->getHome();
                     return $this->redirect($target);
                 } else {

@@ -163,11 +163,13 @@ echo $this->Form->control('Customers.send_cancellation_email', [
     'type' => 'checkbox',
     'escape' => false,
 ]);
-echo $this->Form->control('Customers.exclude_from_recommendations', [
-    'label' => __('Product_recommendation_exclude_label').'<span class="after small">'.__('Product_recommendation_exclude_hint').'</span>',
-    'type' => 'checkbox',
-    'escape' => false,
-]);
+if ($identity->isSuperadmin() || $identity->isAdmin()) {
+    echo $this->Form->control('Customers.exclude_from_recommendations', [
+        'label' => __('Product_recommendation_exclude_label').'<span class="after small">'.__('Product_recommendation_exclude_hint').'</span>',
+        'type' => 'checkbox',
+        'escape' => false,
+    ]);
+}
 
 if ($this->Html->paymentIsCashless()) {
     echo $this->Form->control('Customers.check_credit_reminder_enabled', [

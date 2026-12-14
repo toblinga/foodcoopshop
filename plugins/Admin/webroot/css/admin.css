@@ -700,6 +700,27 @@ body.customers .delete-customer-button {
     margin-bottom: 15px;
     margin-top: 15px;
 }
+/* steht nach dem Profil-Formular: Einzug und Breite wie form.fcs-form */
+.customer-sessions {
+    clear: both;
+    padding: 10px;
+    max-width: var(--content-small-max-width);
+}
+.customer-sessions h2 {
+    margin-top: 15px;
+}
+.customer-sessions table {
+    --bs-table-bg: transparent;
+    --bs-table-color: currentColor;
+    --bs-table-border-color: rgba(128, 128, 128, 0.4);
+    margin-bottom: 15px;
+}
+.customer-sessions td {
+    vertical-align: middle;
+}
+.customer-sessions td.action {
+    text-align: right;
+}
 body.customers .generate-my-member-card-button {
     float: left;
     clear: both;

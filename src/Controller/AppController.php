@@ -8,9 +8,11 @@ use App\Services\OrderCustomerService;
 use App\Authenticator\AppCookieAuthenticator;
 use ArrayAccess;
 use Authentication\AuthenticationService;
+use Authentication\Authenticator\FormAuthenticator;
 use App\Services\CustomerSessionService;
 use Cake\Http\Cookie\Cookie;
 use Cake\I18n\DateTime;
+use App\Controller\Component\StringComponent;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
@@ -18,6 +20,7 @@ use Cake\Log\Log;
 use Cake\Event\EventInterface;
 use hisorange\BrowserDetect\Parser as Browser;
 use Cake\Http\Response;
+use Cake\Routing\Router;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -62,10 +65,12 @@ class AppController extends Controller
         $identity = $this->getRequest()->getAttribute('identity');
         $this->identity = $identity;
         $this->set('identity', $identity);
-        $this->checkLoginState();
+        if ($this->checkLoginState()) {
+            $this->redirectAfterForcedLogout($event);
+        }
 
-        if ($identity !== null) {
-            $this->registerInactiveCustomerLogin((int)$identity->getId());
+        if ($this->identity !== null) {
+            $this->registerInactiveCustomerLogin((int)$this->identity->getId());
         }
 
         if ($this->formProtectionEnabled && !$this->getRequest()->is('json') && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
@@ -114,15 +119,20 @@ class AppController extends Controller
      *   (Passwortwechsel), wird abgemeldet. Fehlt der Eintrag (z. B. Cookie-Anmeldung in neuer Session),
      *   wird die aktuelle Version uebernommen. Die Cookie-Anmeldung wird zusaetzlich durch den
      *   Passwort-Hash im Cookie-Token ungueltig (AppCookieAuthenticator).
+     * - Neue Anmeldung (Formular, Einmal-Code): ein noch gueltiger Eintrag dieses Browsers wird weiterverwendet,
+     *   damit je Browser nur ein Eintrag entsteht.
      * - Cookie abgelaufen: War die Sitzung angemeldet (FCS.loggedIn) und ist jetzt keine Identitaet
      *   mehr, erscheint ein Hinweis im aktuellen Request. Es gibt keine Weiterleitung.
      * - Gleitende Verlaengerung: Bei jedem Request mit Cookie wird der Cookie neu gesetzt.
-     * API-Requests mit Authorization-Header sind ausgenommen.
+     * Ausgenommen sind nur API-Requests (siehe isBrowserLoginRequest). Ein Authorization-Header allein zaehlt nicht:
+     * webroot/.htaccess setzt ihn auf Apache immer (auch leer), und er kaeme auch vom Client.
+     *
+     * @return bool true, wenn die Anmeldung dieses Browsers beendet wurde (Sitzung beendet oder Passwort geaendert)
      */
-    protected function checkLoginState(): void
+    protected function checkLoginState(): bool
     {
-        if ($this->getRequest()->hasHeader('Authorization')) {
-            return;
+        if (!$this->isBrowserLoginRequest()) {
+            return false;
         }
 
         $session = $this->getRequest()->getSession();
@@ -131,9 +141,18 @@ class AppController extends Controller
             if ($session->read('FCS.loggedIn') === true) {
                 $session->delete('FCS.loggedIn');
                 $session->delete('FCS.sessionVersion');
+                // sonst meldet FrontendController::beforeFilter die Sitzung als dieses Mitglied an
+                $session->delete('OrderIdentity');
+                $session->delete('OriginalIdentity');
                 $this->Flash->error(__('You_have_been_signed_out.'));
             }
-            return;
+            return false;
+        }
+
+        if (!$this->restoreOriginalIdentity()) {
+            $this->endCurrentLogin((int) $this->identity->getId(), null);
+            $this->Flash->error(__('You_have_been_signed_out.'));
+            return true;
         }
 
         $customerId = (int) $this->identity->getId();
@@ -141,34 +160,48 @@ class AppController extends Controller
         $userAgent = $this->getRequest()->getHeaderLine('User-Agent');
         $token = CustomerSessionService::getCurrentToken($this->getRequest());
 
+        // Anmeldedaten wurden in genau diesem Request geprueft (Passwort, Barcode)
+        $isFormLogin = $this->Authentication->getAuthenticationService()->getAuthenticationProvider() instanceof FormAuthenticator;
+
         // 1. Sitzungsversion (Passwortwechsel, "alle beenden")
         $currentVersion = (int) $this->identity->get('session_version');
         $sessionVersion = $session->read(CustomerSessionService::SESSION_KEY_VERSION);
-        if ($sessionVersion === null) {
+        if ($sessionVersion === null || $isFormLogin) {
             $session->write(CustomerSessionService::SESSION_KEY_VERSION, $currentVersion);
         } elseif ((int) $sessionVersion !== $currentVersion) {
             $this->endCurrentLogin($customerId, $token);
             $this->Flash->error(__('You_have_been_signed_out.'));
-            return;
+            return true;
         }
 
         // 2. Sitzungseintrag: neue Anmeldung anlegen, sonst pruefen ob der Eintrag noch gilt
         $pendingMethod = $session->read(CustomerSessionService::SESSION_KEY_PENDING_LOGIN);
         $session->delete(CustomerSessionService::SESSION_KEY_PENDING_LOGIN);
+        if ($isFormLogin) {
+            $pendingMethod = CustomerSessionService::METHOD_PASSWORD;
+        }
+        $row = $token !== null ? $sessionService->findOwnSession($customerId, $token) : null;
         if (is_string($pendingMethod) && $pendingMethod !== '') {
-            $token = $sessionService->createSession($customerId, $pendingMethod, $userAgent);
-            $row = $sessionService->findOwnSession($customerId, $token);
+            if ($row !== null && !(bool) $row->get('revoked')) {
+                $sessionService->renewSession($row, $pendingMethod, $userAgent);
+            } else {
+                $token = $sessionService->createSession($customerId, $pendingMethod, $userAgent);
+                $row = $sessionService->findOwnSession($customerId, $token);
+            }
         } else {
-            $row = $token !== null ? $sessionService->findOwnSession($customerId, $token) : null;
+            if ($row === null) {
+                // Anmeldung ohne Eintrag (z. B. Altbestand oder Cookie-Anmeldung): Eintrag nachtragen
+                $token = $sessionService->createSessionForExistingLogin(
+                    $customerId,
+                    $userAgent,
+                    $this->getRequest()->getCookieParams()[AppCookieAuthenticator::COOKIE_NAME] ?? null,
+                );
+                $row = $sessionService->findOwnSession($customerId, $token);
+            }
             if ($row !== null && (bool) $row->get('revoked')) {
                 $this->endCurrentLogin($customerId, $token);
                 $this->Flash->error(__('You_have_been_signed_out.'));
-                return;
-            }
-            if ($row === null) {
-                // Anmeldung ohne Eintrag (z. B. Altbestand oder Cookie-Anmeldung): Eintrag nachtragen
-                $token = $sessionService->createSession($customerId, CustomerSessionService::METHOD_PASSWORD, $userAgent);
-                $row = $sessionService->findOwnSession($customerId, $token);
+                return true;
             }
         }
         if ($row !== null) {
@@ -193,6 +226,68 @@ class AppController extends Controller
         if (isset($this->getRequest()->getCookieParams()[AppCookieAuthenticator::COOKIE_NAME])) {
             $this->refreshRememberMeCookie();
         }
+
+        return false;
+    }
+
+    /**
+     * Browser-Anmeldung (Session, Formular, Remember-me-Cookie) oder API?
+     * Application::getAuthenticationService entscheidet das anhand der URL: API-Pfade kennen nur Bearer-Token bzw.
+     * Basic-Auth und keine Session, alle anderen Pfade beachten den Authorization-Header gar nicht.
+     */
+    protected function isBrowserLoginRequest(): bool
+    {
+        $service = $this->getRequest()->getAttribute('authentication');
+        return !$service instanceof AuthenticationService || $service->authenticators()->has('AppPrimaryKeySession');
+    }
+
+    /**
+     * Bestellung fuer ein anderes Mitglied: Innerhalb eines Requests ist dieses Mitglied die Identitaet (siehe
+     * FrontendController::beforeFilter). Bricht der Request vor dem Zuruecksetzen ab (Weiterleitung, Fehler), steht es
+     * noch in der Session. Geprueft und protokolliert wird aber immer die Anmeldung des urspruenglichen Kontos.
+     *
+     * @return bool false, wenn es das urspruengliche Konto nicht mehr (aktiv) gibt
+     */
+    protected function restoreOriginalIdentity(): bool
+    {
+        $session = $this->getRequest()->getSession();
+        $originalIdentity = $session->read('OriginalIdentity');
+        if (!$session->check('OrderIdentity') || empty($originalIdentity)
+            || (int) $originalIdentity['id_customer'] === (int) $this->identity->getId()) {
+            return true;
+        }
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customer = $customersTable->find('auth')
+            ->where([$customersTable->aliasField('id_customer') => (int) $originalIdentity['id_customer']])
+            ->first();
+        if ($customer === null) {
+            return false;
+        }
+        $this->Authentication->setIdentity($customer);
+        Router::setRequest($this->getRequest());
+        $this->identity = $this->getRequest()->getAttribute('identity');
+        $this->set('identity', $this->identity);
+        return true;
+    }
+
+    /**
+     * Nach dem Abmelden durch checkLoginState() nicht mit der angefragten Aktion weitermachen: Seiten, die eine
+     * Anmeldung brauchen, wuerden sonst nur eine Fehlerseite (401) zeigen und die geloeschten Cookies nicht mitschicken.
+     * Ajax-Requests erhalten wie Gaeste ihre Fehlermeldung.
+     *
+     * @param EventInterface<Controller> $event
+     */
+    protected function redirectAfterForcedLogout(EventInterface $event): void
+    {
+        $request = $this->getRequest();
+        if ($request->is('ajax') || $request->is('json')) {
+            return;
+        }
+        $target = $request->getRequestTarget();
+        if (!$request->is('get') || !StringComponent::isLocalRedirectPath($target)) {
+            $target = Configure::read('app.slugHelper')->getLogin();
+        }
+        $event->setResult($this->redirect($target));
     }
 
     /**
@@ -235,6 +330,9 @@ class AppController extends Controller
         $session->delete('FCS.loggedIn');
         $session->delete(CustomerSessionService::SESSION_KEY_VERSION);
         $session->delete(CustomerSessionService::SESSION_KEY_TOKEN);
+        // sonst meldet FrontendController::beforeFilter die Sitzung als dieses Mitglied an
+        $session->delete('OrderIdentity');
+        $session->delete('OriginalIdentity');
         $this->setResponse($this->getResponse()->withCookie(
             Cookie::create(CustomerSessionService::COOKIE_NAME, '')->withExpired(),
         ));

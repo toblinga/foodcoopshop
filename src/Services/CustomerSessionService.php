@@ -71,9 +71,9 @@ class CustomerSessionService
     /**
      * Legt einen Eintrag an und gibt das Klartext-Token zurueck (nur fuer Cookie und Session).
      */
-    public function createSession(int $customerId, string $method, ?string $userAgent): string
+    public function createSession(int $customerId, string $method, ?string $userAgent, ?string $token = null): string
     {
-        $token = bin2hex(random_bytes(32));
+        $token ??= bin2hex(random_bytes(32));
         $table = TableRegistry::getTableLocator()->get('CustomerSessions');
         $now = DateTime::now();
         $entity = $table->newEntity([
@@ -87,6 +87,49 @@ class CustomerSessionService
         ]);
         $table->saveOrFail($entity);
         return $token;
+    }
+
+    /**
+     * Eintrag fuer eine bestehende Anmeldung nachtragen (Altbestand, Anmeldung ueber den Remember-me-Cookie).
+     * Ohne gemeinsame PHP-Session (z. B. mehrere wiederhergestellte Tabs) kommen mehrere Requests gleichzeitig an.
+     * Alle schicken denselben Remember-me-Cookie: daraus wird das Token abgeleitet, damit nur ein Eintrag entsteht.
+     */
+    public function createSessionForExistingLogin(int $customerId, ?string $userAgent, mixed $rememberMeCookie): string
+    {
+        if (empty($rememberMeCookie)) {
+            return $this->createSession($customerId, self::METHOD_PASSWORD, $userAgent);
+        }
+
+        $cookieValue = is_string($rememberMeCookie) ? $rememberMeCookie : json_encode($rememberMeCookie);
+        $token = self::hashToken('rememberMe|' . $userAgent . '|' . $cookieValue);
+        $connection = TableRegistry::getTableLocator()->get('CustomerSessions')->getConnection();
+        $lockName = 'fcs_session_' . substr(self::hashToken($token), 0, 40);
+        $connection->execute('SELECT GET_LOCK(?, 5)', [$lockName])->fetchAll();
+        try {
+            if ($this->findOwnSession($customerId, $token) === null) {
+                $this->createSession($customerId, self::METHOD_PASSWORD, $userAgent, $token);
+            }
+        } finally {
+            $connection->execute('SELECT RELEASE_LOCK(?)', [$lockName])->fetchAll();
+        }
+        return $token;
+    }
+
+    /**
+     * Neue Anmeldung in einem Browser, dessen Eintrag noch gilt: Eintrag aktualisieren statt einen zweiten anzulegen.
+     */
+    public function renewSession(EntityInterface $session, string $method, ?string $userAgent): void
+    {
+        $now = DateTime::now();
+        TableRegistry::getTableLocator()->get('CustomerSessions')->updateAll(
+            [
+                'login_method' => $method,
+                'created' => $now,
+                'last_seen' => $now,
+                'user_agent_short' => self::shortUserAgent($userAgent),
+            ],
+            ['id' => $session->get('id')],
+        );
     }
 
     public function findOwnSession(int $customerId, string $token): ?EntityInterface
@@ -146,7 +189,7 @@ class CustomerSessionService
         $customersTable->getConnection()->transactional(function () use ($customerId, $customersTable) {
             $this->revokeOtherSessions($customerId, null);
             $customersTable->updateAll(
-                ['session_version' => $customersTable->query()->newExpr('session_version + 1')],
+                ['session_version' => $customersTable->query()->expr('session_version + 1')],
                 ['id_customer' => $customerId],
             );
         });

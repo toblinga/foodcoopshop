@@ -382,10 +382,13 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->registrationDataEmpty['id_default_group'] = Customer::GROUP_SUPERADMIN;
         $this->registrationDataEmpty['active'] = APP_ON;
         $this->registrationDataEmpty['shopping_price'] = Customer::ZERO_PRICE;
+        $this->registrationDataEmpty['exclude_from_recommendations'] = '1';
+        $this->registrationDataEmpty['Customers']['exclude_from_recommendations'] = '1';
 
         $email = 'new-foodcoopshop-member-3@mailinator.com';
         $customer = $this->saveAndCheckValidCustomer($this->registrationDataEmpty, $email);
         $this->assertEquals(Customer::SELLING_PRICE, $customer->shopping_price);
+        $this->assertFalse((bool) $customer->exclude_from_recommendations);
     }
 
     public function testLoginPageEscapesRedirectWhenSignedIn(): void

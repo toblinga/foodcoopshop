@@ -27,7 +27,7 @@ foreach ($sessions as $item) {
 }
 ?>
 <div class="customer-sessions">
-    <h2 style="margin-top:20px;"><?php echo __('Session_overview_title'); ?></h2>
+    <h2><?php echo __('Session_overview_title'); ?></h2>
 
     <?php if (empty($sessions)) { ?>
         <p><?php echo __('Session_overview_none'); ?></p>
@@ -55,16 +55,18 @@ foreach ($sessions as $item) {
                             : __('Session_overview_method_password');
                         ?>
                         <tr<?php echo $item['current'] ? ' class="current-session"' : ''; ?>>
-                            <td><?php echo $session->get('created')->i18nFormat('dd.MM.yyyy HH:mm'); ?></td>
-                            <td><?php echo $session->get('last_seen')->i18nFormat('dd.MM.yyyy HH:mm'); ?></td>
-                            <td><?php echo h($methodText); ?></td>
-                            <td>
-                                <?php echo h($deviceText); ?>
-                                <?php if ($item['current']) { ?>
-                                    <strong>(<?php echo __('Session_overview_current'); ?>)</strong>
-                                <?php } ?>
+                            <td data-label="<?php echo h(__('Session_overview_created')); ?>"><?php echo $session->get('created')->i18nFormat('dd.MM.yyyy HH:mm'); ?></td>
+                            <td data-label="<?php echo h(__('Session_overview_last_seen')); ?>"><?php echo $session->get('last_seen')->i18nFormat('dd.MM.yyyy HH:mm'); ?></td>
+                            <td data-label="<?php echo h(__('Session_overview_method')); ?>"><?php echo h($methodText); ?></td>
+                            <td data-label="<?php echo h(__('Session_overview_device')); ?>">
+                                <div>
+                                    <?php echo h($deviceText); ?>
+                                    <?php if ($item['current']) { ?>
+                                        <strong>(<?php echo __('Session_overview_current'); ?>)</strong>
+                                    <?php } ?>
+                                </div>
                             </td>
-                            <td>
+                            <td class="action">
                                 <?php
                                     echo $this->Form->postLink(
                                         __('Session_overview_end'),

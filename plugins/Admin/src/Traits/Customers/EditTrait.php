@@ -90,6 +90,14 @@ trait EditTrait
             $this->setRequest($this->getRequest()->withoutData('Customers.contacts_opt_out'));
         }
 
+        // Ausschluss von Empfehlungen: nur Admins und Superadmins, auch im eigenen Profil.
+        // Ohne "Customers."-Praefix gesendete Werte uebernimmt der Marshaller ebenfalls.
+        $mayExcludeFromRecommendations = $this->identity->isSuperadmin() || $this->identity->isAdmin();
+        if (!$mayExcludeFromRecommendations) {
+            $this->setRequest($this->getRequest()->withoutData('Customers.exclude_from_recommendations'));
+            $this->setRequest($this->getRequest()->withoutData('exclude_from_recommendations'));
+        }
+
         $customer = $customersTable->patchEntity(
             $customer,
             $this->getRequest()->getData(),
@@ -98,7 +106,10 @@ trait EditTrait
                 'associated' => [
                     'AddressCustomers'
                 ],
-                'accessibleFields' => ['shopping_price' => $this->identity->isSuperadmin()],
+                'accessibleFields' => [
+                    'shopping_price' => $this->identity->isSuperadmin(),
+                    'exclude_from_recommendations' => $mayExcludeFromRecommendations,
+                ],
             ]
             );
 
