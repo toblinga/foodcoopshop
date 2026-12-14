@@ -45,7 +45,8 @@
   margin-top: 8px;
   margin-bottom: 3px;
 }
-form h2 {
+form h2,
+.customer-sessions h2 {
   letter-spacing: 0;
   font-size: 16px;
 }
@@ -132,6 +133,37 @@ form.fcs-form input[type="checkbox"] {
 }
 form.fcs-form .description {
     margin-left: 0px;
+}
+/* Aktive Sitzungen: jede Zeile als Block mit Beschriftung statt seitlich scrollbarer Tabelle */
+.customer-sessions thead {
+    display: none;
+}
+.customer-sessions table,
+.customer-sessions tbody,
+.customer-sessions tr,
+.customer-sessions td {
+    display: block;
+    width: 100%;
+}
+.customer-sessions tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bs-table-border-color);
+}
+.customer-sessions td {
+    display: flex;
+    padding: 2px 0;
+    border: 0;
+}
+.customer-sessions td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 130px;
+    padding-right: 10px;
+}
+.customer-sessions td.action {
+    padding-top: 6px;
+}
+.customer-sessions > a.btn {
+    margin-bottom: 8px;
 }
 .jodit-container {
     float: left;
