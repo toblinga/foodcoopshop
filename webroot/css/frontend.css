@@ -3277,3 +3277,40 @@ body.carts .cart:not(#cart) .cart-image-wrapper .image {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     white-space: nowrap;
 }
+
+/* ---------- Einstieg in den Shop (/shop): Abschnitte Favoriten, Im Angebot, Beliebt ---------- */
+.shop-section {
+    float: left;
+    clear: both;
+    width: 100%;
+    margin-bottom: 30px;
+}
+#inner-content .shop-section-heading {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+.shop-section-link {
+    clear: both;
+    padding-top: 14px;
+    text-align: center;
+}
+.shop-all-products {
+    float: left;
+    clear: both;
+    width: 100%;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.shop-all-products .btn {
+    padding: 12px 30px;
+    font-size: 18px;
+}
+@media (max-width: 767px) {
+    .shop-section-link .btn,
+    .shop-all-products .btn {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 10px;
+    }
+}

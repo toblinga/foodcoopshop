@@ -6980,3 +6980,15 @@ msgstr "You do not have any favorites that can be ordered right now. Tap the hea
 
 msgid "Favorites_intro"
 msgstr "Here you find your favorites that can be ordered right now."
+
+msgid "Your_favorites"
+msgstr "Your favorites"
+
+msgid "Show_all_favorites_{0}"
+msgstr "Show all favorites ({0})"
+
+msgid "Show_all_offers_{0}"
+msgstr "Show all special offers ({0})"
+
+msgid "Show_all_products_{0}"
+msgstr "Show all products ({0})"

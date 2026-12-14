@@ -25,7 +25,7 @@ echo '<span>' . __('Page') . ':</span>';
 
 for ($i = 1; $i <= $pagesCount; $i++) {
 
-    $paginationLink = $this->getRequest()->getAttribute('here') . '?page=' . $i;
+    $paginationLink = ($paginationUrl ?? $this->getRequest()->getAttribute('here')) . '?page=' . $i;
     if (isset($keyword) && $keyword != '') {
         $paginationLink .= '&keyword=' . $keyword;
     }

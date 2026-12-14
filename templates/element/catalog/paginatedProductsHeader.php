@@ -23,7 +23,7 @@ use App\Services\CatalogService;
         $pagesCount,
     ]) . ': ' . $totalProductCount . ' ' . ($totalProductCount == 1 ?  __('Product') : __('Products'));
 } else {
-    $productCount = count($products);
+    $productCount = $productsOnPageCount ?? count($products);
     echo $productCount . ' ' . ($productCount == 1 ?  __('Product') : __('Products'));
 }
 
