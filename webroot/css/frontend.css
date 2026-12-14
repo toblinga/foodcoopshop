@@ -2708,6 +2708,11 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
         border-radius: 8px;
         float: none;
     }
+    /* der Knopf ist auch im Dunkelmodus weiss: Symbol nicht mit der hellen --theme-text-color */
+    body.products.detail .pw .ew .btn-cart:not(.btn-danger) i.fa-cart-plus,
+    body.products.detail .pw .ew .btn-cart:not(.btn-danger) i.fa-shopping-bag {
+        color: var(--theme-color);
+    }
 
     /* Kurzbeschreibung, Info-Zeilen und aufklappbare Zutaten */
     body.products.detail .pw .description-short {
