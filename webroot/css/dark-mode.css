@@ -18,6 +18,18 @@ body.dark {
 body.dark img {
     filter: brightness(.8) contrast(1.2);
 }
+/* Das Logo ist eine dunkle Zeichnung auf transparentem Grund: im Dunkelmodus hell darstellen
+   (Kopfbereich, mobiler Kopf, Selbstbedienung, Admin-Menü, Admin-Startseite) */
+body.dark .logo-wrapper img.logo,
+body.dark .vertical.menu img.logo,
+body.dark .sb-left img.logo,
+body.dark #installation-logo {
+    filter: invert(1);
+}
+/* Kopfbereich über Foto: Schatten für die Lesbarkeit behalten */
+body.dark.has-page-hero #header .logo-wrapper a img.logo {
+    filter: invert(1) drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+}
 body.dark #header,
 body.admin.dark #content,
 body.dark:not(.admin) #container,
@@ -428,6 +440,22 @@ body.dark .price,
 body.dark .price-asterisk,
 body.dark a[href*="/hersteller/"] {
     color: var(--theme-text-color) !important;
+}
+/* Eigenes CSS aus den Einstellungen (#fcs-custom-css) wird nach dieser Datei geladen und kann feste dunkle Farben
+   enthalten: Überschriften der Startseite, Blog-Titel und "Weiterlesen" deshalb mit höherer Spezifität (#inner-content) */
+body.dark.pages.home #inner-content h1,
+body.dark.pages.home #inner-content .home-block:not(:first-child) .home-block-body h2,
+body.dark.pages.home #inner-content .home-block.no-image .home-block-body h2,
+body.dark.pages.home #inner-content .blog-post-wrapper .content::after,
+body.dark.blog_posts.detail #inner-content h1,
+body.dark.blog_posts.detail #inner-content .blog-post-wrapper .content::after,
+body.dark #inner-content .blog-post-wrapper .blog-card-categories i,
+body.dark #inner-content .blog-post-wrapper .blog-card-more {
+    color: var(--theme-text-color);
+}
+/* Kategorie-Chips am Beitrag: Farbe des Chips übernehmen (heller Chip aus dem eigenen CSS bleibt lesbar) */
+body.dark ul.blog-category-tree a {
+    color: inherit;
 }
 /* Produkt-Slider */
 body.dark .product-slider-card {

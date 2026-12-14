@@ -92,9 +92,6 @@ foodcoopshop.ProductSlider = {
 
         var productId = button.data('product-id');
         var productName = String(button.data('product-name'));
-        var price = parseFloat(button.data('price')) || 0;
-        var tax = parseFloat(button.data('tax')) || 0;
-        var deposit = parseFloat(button.data('deposit')) || 0;
 
         foodcoopshop.Helper.ajaxCall(
             '/' + __('route_cart') + '/ajaxAdd/',
@@ -104,14 +101,14 @@ foodcoopshop.ProductSlider = {
                 orderedQuantityInUnits: -1
             },
             {
-                onOk: function () {
+                onOk: function (data) {
                     // Warenkorb-Seite: Positionen und Summen kommen vom Server, daher neu laden
                     if ($('body').hasClass('carts')) {
                         document.location.reload();
                         return;
                     }
-                    self.addToSidebarCart(button, productId, productName, price, tax, deposit);
-                    foodcoopshop.Cart.showMovedIntoCartSuccessMessage($('<div />').text(productName).html());
+                    foodcoopshop.Cart.refreshCartProducts(data.cartProducts);
+                    foodcoopshop.Cart.showMovedIntoCartSuccessMessage(productName);
                     self.removeCard(button);
                 },
                 onError: function (data) {
@@ -121,33 +118,6 @@ foodcoopshop.ProductSlider = {
                 }
             }
         );
-    },
-
-    addToSidebarCart: function (button, productId, productName, price, tax, deposit) {
-        if ($('#cart').length === 0) {
-            return;
-        }
-        $('#cart p.no-products').hide();
-        $('#cart .products').show();
-        var productContainer = $('#cart .products .product.' + productId);
-        if (productContainer.length > 0) {
-            foodcoopshop.Cart.updateExistingProduct(productContainer, 1, price, deposit, tax);
-        } else {
-            var image = $('<div />').append($('<img />').attr('src', button.data('image'))).html();
-            var productNameHtml = $('<div />').text(productName).html();
-            // Aktion: gleiche Beschriftung wie das Rabatt-Abzeichen der Karte
-            var discountLabel = button.closest('.product-slider-card').find('.discount-badge').first().text().trim();
-            foodcoopshop.Cart.addOrAppendProductToPickupDay(
-                productId, 1, price, productNameHtml, String(button.data('unity')), '', image, deposit, tax,
-                undefined, '', 1, '', String(button.data('pickup-day')), discountLabel
-            );
-            foodcoopshop.Cart.initRemoveFromCartLinks();
-        }
-        foodcoopshop.Cart.updateCartProductSum(price);
-        foodcoopshop.Cart.updateCartDepositSum(deposit);
-        foodcoopshop.Cart.updateCartTaxSum(tax);
-        foodcoopshop.Cart.updateCartAmountSum(1);
-        foodcoopshop.Cart.updateCartTotalSum(price + deposit);
     },
 
     /**

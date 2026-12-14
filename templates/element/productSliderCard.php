@@ -75,23 +75,6 @@ $canAddDirectly = $identity !== null
     && empty($product->early_order_deadline_over)
     && !OrderCustomerService::isOrderForDifferentCustomerMode()
     && !OrderCustomerService::isSelfServiceModeByUrl();
-
-$pickupDay = '';
-if (!empty($product->next_delivery_day) && $product->next_delivery_day != 'delivery-rhythm-triggered-delivery-break') {
-    $pickupDay = $this->Time->getDateFormattedWithWeekday(strtotime((string) $product->next_delivery_day));
-}
-
-$unity = (string) ($product->unity ?? '');
-if (!$hasAttributes) {
-    $unitString = $this->PricePerUnit->getQuantityInUnits(
-        $product->unit_product->price_per_unit_enabled,
-        $product->unit_product->quantity_in_units,
-        $product->unit_product->name,
-    );
-    if ($unitString != '') {
-        $unity = trim($unity . ($unity !== '' ? ', ' : '') . $unitString);
-    }
-}
 ?>
 <div class="product-slider-card" data-product-id="<?= (int) $product->id_product ?>">
     <div class="product-slider-image">
@@ -128,13 +111,7 @@ if (!$hasAttributes) {
             <?php if ($canAddDirectly) { ?>
                 <a href="javascript:void(0);" class="btn btn-slider-cart" title="<?= h(__('Move_in_cart')) ?>" aria-label="<?= h(__('Move_in_cart')) ?>"
                     data-product-id="<?= (int) $product->id_product ?>"
-                    data-product-name="<?= h($product->name) ?>"
-                    data-price="<?= h((string) $price) ?>"
-                    data-tax="<?= h((string) ($product->calculated_tax ?? 0)) ?>"
-                    data-deposit="<?= h((string) ($product->deposit_product->deposit ?? 0)) ?>"
-                    data-unity="<?= h($unity) ?>"
-                    data-pickup-day="<?= h($pickupDay) ?>"
-                    data-image="<?= h($imageData['productImageSrc']) ?>"><i class="fas fa-fw fa-cart-plus"></i></a>
+                    data-product-name="<?= h($product->name) ?>"><i class="fas fa-fw fa-cart-plus"></i></a>
             <?php } else { ?>
                 <a href="<?= h($detailUrl) ?>" class="btn btn-slider-cart btn-slider-cart-link" title="<?= h(__('Product_slider_show_product')) ?>" aria-label="<?= h(__('Product_slider_show_product')) ?>"><i class="fas fa-fw fa-cart-plus"></i></a>
             <?php } ?>

@@ -355,6 +355,9 @@ class CartsController extends FrontendController
         $cartProductTable = $this->getTableLocator()->get('CartProducts');
         $result = $cartProductTable->add($ids['productId'], $ids['attributeId'], $amount, $orderedQuantityInUnits);
 
+        // aktueller Warenkorb wie in templates/element/cart.php, damit er ohne Neuladen gleich aussieht
+        $cartProducts = is_array($result) ? [] : $this->identity->getCart()['CartProducts'];
+
         // ajax calls do not call beforeRender
         $this->resetOriginalLoggedCustomer();
 
@@ -362,7 +365,8 @@ class CartsController extends FrontendController
         if (!is_array($result)) {
             $result = [
                 'status' => 1,
-                'msg' => 'ok'
+                'msg' => 'ok',
+                'cartProducts' => $cartProducts,
             ];
         }
 

@@ -64,7 +64,7 @@ foodcoopshop.ModalImage = {
             }
         }
         $(modalSelector + ' .modal-body').append(image);
-        $(modalSelector + ' .modal-title').html(button.data('modal-title'));
+        $(modalSelector + ' .modal-title').html(foodcoopshop.Helper.escapeHtml(button.data('modal-title') || ''));
         $(modalSelector + ' .modal-dialog').addClass('modal-dialog-centered');
 
     }

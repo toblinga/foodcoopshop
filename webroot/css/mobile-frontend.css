@@ -105,6 +105,10 @@
     #right {
         display: none ! important;
     }
+    /* Fenster "Dein Warenkorb" (Link in der Meldung nach "In den Warenkorb") */
+    #modal-cart #cart {
+        display: block ! important;
+    }
     #footer .c2 {
         border-left: none ! important;
         float: left ! important;
