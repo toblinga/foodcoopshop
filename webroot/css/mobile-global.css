@@ -139,7 +139,7 @@
         background-color: transparent ! important;
     }
     .sb-left li a.color-mode-toggle i {
-        color: var(--theme-color) ! important;
+        color: var(--theme-text-color, var(--theme-color)) ! important;
     }
     .sb-left li.header, .sb-left a:hover, .sb-left a.active {
         color: #fff ! important;

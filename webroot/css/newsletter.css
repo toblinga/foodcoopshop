@@ -30,7 +30,7 @@
 }
 .newsletter-signup-intro h2 {
     margin: 0 0 8px 0;
-    color: var(--theme-color);
+    color: var(--theme-text-color, var(--theme-color));
 }
 .newsletter-signup-intro p {
     margin: 0 0 10px 0;

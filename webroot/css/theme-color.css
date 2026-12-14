@@ -54,12 +54,11 @@ h2.info,
     background-color: var(--theme-color);
 }
 
+/* --theme-text-color gibt es nur im Dunkelmodus (dark-mode.css): dort ist die Instanzfarbe als Text aufgehellt */
 h1,
 h2,
 a.blog-post-wrapper h3,
 .pw .price,
-#scroll-to-top a,
-#scroll-to-top a i,
 .vertical.menu a i.fas,
 .vertical.menu span.additional-info,
 a:not(.btn), a:not(.btn):visited, a:not(.btn):active,
@@ -71,16 +70,23 @@ body.carts .cart:not(#cart) span.amount .btn,
 #full-page-loader i,
 .btn-cart i.fa-cart-plus,
 .btn-cart i.fa-shopping-bag {
+    color: var(--theme-text-color, var(--theme-color));
+}
+
+#scroll-to-top a,
+#scroll-to-top a i {
     color: var(--theme-color);
 }
 
 .blog-wrapper .swiper-button-prev,
-.blog-wrapper .swiper-button-next,
+.blog-wrapper .swiper-button-next {
+    color: var(--theme-color) ! important;
+}
 body.blog_posts.detail #inner-content h2.further-news,
 body.manufacturers.detail #inner-content h2.further-news,
 body.customers.registration_successful #inner-content h2.further-news,
 a.btn-arrow:hover {
-    color: var(--theme-color) ! important;
+    color: var(--theme-text-color, var(--theme-color)) ! important;
 }
 
 .btn-success,
