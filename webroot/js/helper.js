@@ -742,6 +742,18 @@ foodcoopshop.Helper = {
         button.addClass('disabled'); // :enabled selector does not work in chrome, bootstrap adds pointer-events: none;
     },
 
+    /**
+     * maskiert Text für HTML-Inhalt und Attribute, bereits maskierte Zeichen (z. B. &amp; oder &nbsp;) bleiben erhalten
+     */
+    escapeHtml: function (text) {
+        return String(text)
+            .replace(/&(?!(#\d+|#x[\da-f]+|[a-z][\da-z]*);)/gi, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    },
+
     applyBlinkEffect: function (container, callback) {
         container.fadeTo(150, 1, function () {
             $(this).fadeTo(150, 0, function () {

@@ -66,6 +66,46 @@ class CartsControllerTest extends AppCakeTestCase
         $this->assertJsonError();
     }
 
+    public function testAddProductReturnsCartProductsForAjaxUpdate(): void
+    {
+        $this->loginAsSuperadmin();
+
+        $this->addProductToCart(ProductsFixture::ID_MILK_0_5L, 2);
+        $response = $this->addProductToCart(ProductsFixture::ID_ARTICHOKE, 3);
+        $this->assertJsonOk();
+
+        $cartProducts = [];
+        foreach ($response->cartProducts as $cartProduct) {
+            $cartProducts[$cartProduct->productId] = $cartProduct;
+        }
+        $this->assertSame(
+            [ProductsFixture::ID_ARTICHOKE, ProductsFixture::ID_MILK_0_5L],
+            array_keys($cartProducts),
+        );
+
+        $artichoke = $cartProducts[ProductsFixture::ID_ARTICHOKE];
+        $this->assertSame('Artischocke', $artichoke->productName);
+        $this->assertSame(3, $artichoke->amount);
+        $this->assertEqualsWithDelta(5.46, $artichoke->price, 0.001);
+        $this->assertEqualsWithDelta(1.5, $artichoke->deposit, 0.001);
+        $this->assertEqualsWithDelta(0.51, $artichoke->tax, 0.001);
+        $this->assertStringStartsWith('<img src="', $artichoke->image);
+        $this->assertStringContainsString('/hersteller/', $artichoke->manufacturerLink);
+        $this->assertNotEmpty($artichoke->nextDeliveryDay);
+
+        // gleicher Stand wie nach dem Neuladen der Seite
+        $this->get('/');
+        $this->assertResponseContains(addslashes((string) json_encode($response->cartProducts)));
+    }
+
+    public function testAddProductWithErrorDoesNotReturnCartProducts(): void
+    {
+        $this->loginAsSuperadmin();
+        $response = $this->addProductToCart(ProductsFixture::ID_ARTICHOKE, 251);
+        $this->assertJsonError();
+        $this->assertObjectNotHasProperty('cartProducts', $response);
+    }
+
     public function testAddProductAmountInvalid(): void
     {
         $this->loginAsCustomer();
