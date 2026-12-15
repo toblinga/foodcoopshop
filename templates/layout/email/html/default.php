@@ -47,10 +47,12 @@ use Cake\Core\Configure;
             </tr>
             <tr>
                 <td style="padding-top:20px;font-size:12px;">
-                    <?php echo __('This_email_was_created_automatically.'); ?>
+                    <?php if (empty($hideAutomaticallyCreatedInfo)) { ?>
+                        <?php echo __('This_email_was_created_automatically.'); ?>
                         <?php if (isset($showManufacturerUnsubscribeLink) && $showManufacturerUnsubscribeLink) { ?>
                            <?php echo __('You_can_unsubscribe_it_<a href="{0}">in_your_settings</a>.', [Configure::read('App.fullBaseUrl') . $this->Slug->getManufacturerMyOptions()]); ?>
                         <?php } ?><br /><br />
+                    <?php } ?>
                         <?php
                         if (Configure::read('appDb.FCS_NEWSLETTER_ENABLED') && isset($newsletterCustomer->newsletter_enabled) && !$newsletterCustomer->newsletter_enabled) {
                                 echo __('You_can_subscribe_our_newsletter_<a href="{0}">in_the_admin_areas_menu_point_my_data</a>.', [Configure::read('App.fullBaseUrl') . $this->Slug->getCustomerProfile()]);

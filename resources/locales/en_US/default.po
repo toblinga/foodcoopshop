@@ -6992,3 +6992,18 @@ msgstr "Show all special offers ({0})"
 
 msgid "Show_all_products_{0}"
 msgstr "Show all products ({0})"
+
+msgid "Configuration_text_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Name(s) below the order email to the manufacturers"
+
+msgid "Configuration_subtext_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Shown after \"Thank you and kind regards\", e.g. first names. Empty = name of the foodcoop. Replies of the manufacturers go to the email address of the foodcoop."
+
+msgid "Please_find_attached_our_order_for_{0}"
+msgstr "Please find attached our order for {0}"
+
+msgid "Please_confirm_the_order_briefly."
+msgstr "Please confirm the order briefly."
+
+msgid "Thank_you_and_kind_regards"
+msgstr "Thank you and kind regards"

@@ -7334,3 +7334,18 @@ msgstr "Alle Angebote anzeigen ({0})"
 
 msgid "Show_all_products_{0}"
 msgstr "Alle Produkte anzeigen ({0})"
+
+msgid "Configuration_text_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Name(n) unter der Bestell-Mail an die Hersteller"
+
+msgid "Configuration_subtext_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Steht nach „Besten Dank und liebe Grüße“, z. B. Vornamen. Leer = Name der Foodcoop. Antworten der Hersteller gehen an die E-Mail-Adresse der Foodcoop."
+
+msgid "Please_find_attached_our_order_for_{0}"
+msgstr "Anbei unsere Bestellung für {0}"
+
+msgid "Please_confirm_the_order_briefly."
+msgstr "Bitte um kurze Rückbestätigung der Bestellung."
+
+msgid "Thank_you_and_kind_regards"
+msgstr "Besten Dank und liebe Grüße"

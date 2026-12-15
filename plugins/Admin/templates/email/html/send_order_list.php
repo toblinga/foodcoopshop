@@ -21,48 +21,18 @@ use Cake\Core\Configure;
 <tbody>
 
     <tr>
-        <td style="font-weight: bold; font-size: 18px; padding-bottom: 20px;">
-                <?php echo __('Hello'); ?> <?php echo $manufacturer->address_manufacturer->firstname; ?>,
-            </td>
-    </tr>
-
-    <tr>
         <td>
 
-            <?php if ($manufacturer->order_list_without_customer_info) { ?>
-                <p><?php echo __('please_find_the_order_list_attached_for_the_next_delivery_(grouped_by_product).'); ?></p>
-            <?php } else { ?>
-                <p><?php echo __('please_find_two_order_lists_attached_for_the_next_delivery_(grouped_by_product_and_member).'); ?></p>
-            <?php } ?>
+            <p><?php echo __('Hello'); ?>,</p>
+
+            <p><?php echo __('Please_find_attached_our_order_for_{0}', [$pickupDayFormatted]); ?></p>
+
+            <p><?php echo __('Please_confirm_the_order_briefly.'); ?></p>
 
             <p>
-                <b><?php echo __('Your_personal_manufacturer_panel'); ?>: </b> <a href="<?php echo Configure::read('App.fullBaseUrl'); ?>/admin"><?php echo Configure::read('App.fullBaseUrl'); ?>/admin</a>
+                <?php echo __('Thank_you_and_kind_regards'); ?><br />
+                <?php echo h(Configure::read('appDb.FCS_ORDER_LIST_EMAIL_SENDER_NAME') ?: Configure::read('appDb.FCS_APP_NAME')); ?>
             </p>
-
-            <p>
-                <?php echo __('Help_pages'); ?>: <br />
-                <a href="<?php echo $this->MyHtml->getDocsUrl(__('docs_route_manufacturers'));?>"><?php echo $this->MyHtml->getDocsUrl(__('docs_route_manufacturers')); ?></a><br />
-                <a href="<?php echo $this->MyHtml->getDocsUrl(__('docs_route_order_handling'));?>"><?php echo $this->MyHtml->getDocsUrl(__('docs_route_order_handling')); ?></a><br />
-                <a href="<?php echo $this->MyHtml->getDocsUrl(__('docs_route_products'));?>"><?php echo $this->MyHtml->getDocsUrl(__('docs_route_products')); ?></a>
-            </p>
-
-            <p>
-                <?php echo __('You_can_change_your_imprint_by_yourself.'); ?>
-            </p>
-
-            <?php if (!Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS')) { ?>
-            <p>
-                <?php echo __('Your_products_are_only_visible_for_members._To_view_your_products_as_the_member_sees_them_you_need_to_be_logged_in.'); ?>
-            </p>
-            <?php } ?>
-
-            <p>
-                <?php echo __('For_signing_in_please_use_the_email_address_of_this_message._If_you_want_to_order_products_from_other_manufacturers_please_sign_on_with_a_different_email_address.'); ?>
-            </p>
-
-            <?php if (!empty($manufacturer->customer)) { ?>
-                <p><b><?php echo __('Your_contact_person'); ?>: </b><?php echo $manufacturer->customer->name . ', ' . $manufacturer->customer->email . ', ' . $manufacturer->customer->address_customer->phone_mobile; ?></p>
-            <?php } ?>
 
         </td>
 

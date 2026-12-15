@@ -108,9 +108,14 @@ class GenerateOrderListTask extends Task {
             ->setAttachments($attachments)
             ->setSubject(__('Order_lists_for_the_day') . ' ' . $pickupDayFormatted)
             ->setViewVars([
-                'manufacturer' => $manufacturer,
-                'showManufacturerUnsubscribeLink' => true,
+                'pickupDayFormatted' => $pickupDayFormatted,
+                'hideAutomaticallyCreatedInfo' => true,
             ]);
+            // the manufacturer is asked to confirm the order: the answer has to reach the shop
+            $replyTo = (string) Configure::read('appDb.FCS_APP_EMAIL');
+            if ($replyTo !== '') {
+                $email->setReplyTo($replyTo);
+            }
             if (!empty($ccRecipients)) {
                 $email->setCc($ccRecipients);
             }
@@ -122,7 +127,7 @@ class GenerateOrderListTask extends Task {
                 'orderDetailIds' => $orderDetailIds,
             ];
 
-            $email->customerAnonymizationForManufacturers = false; // always show contact person in email body
+            $email->customerAnonymizationForManufacturers = false; // the email body does not contain any customer data
             $email->addToQueue();
 
         }

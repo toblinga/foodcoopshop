@@ -5349,3 +5349,18 @@ msgstr "izbrannoe"
 
 msgid "Favorites"
 msgstr "Избранное"
+
+msgid "Configuration_text_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Имя (имена) в подписи письма с заказом производителям"
+
+msgid "Configuration_subtext_FCS_ORDER_LIST_EMAIL_SENDER_NAME"
+msgstr "Указывается после «Большое спасибо и с наилучшими пожеланиями». Пусто = название фудкоопа. Ответы производителей приходят на адрес электронной почты фудкоопа."
+
+msgid "Please_find_attached_our_order_for_{0}"
+msgstr "Во вложении наш заказ на {0}"
+
+msgid "Please_confirm_the_order_briefly."
+msgstr "Пожалуйста, кратко подтвердите заказ."
+
+msgid "Thank_you_and_kind_regards"
+msgstr "Большое спасибо и с наилучшими пожеланиями"

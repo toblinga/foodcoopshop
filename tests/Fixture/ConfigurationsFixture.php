@@ -167,6 +167,13 @@ class ConfigurationsFixture extends AppFixture
         ],
         [
             'active' => 1,
+            'name' => 'FCS_ORDER_LIST_EMAIL_SENDER_NAME',
+            'value' => '',
+            'type' => 'text',
+            'position' => 1210,
+        ],
+        [
+            'active' => 1,
             'name' => 'FCS_PLATFORM_OWNER',
             'value' => '',
             'type' => 'textarea',

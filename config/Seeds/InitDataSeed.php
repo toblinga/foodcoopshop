@@ -40,6 +40,7 @@ class InitDataSeed extends BaseSeed
             (1,'FCS_MINIMAL_CREDIT_BALANCE','0','number',1250),
             (1,'FCS_BANK_ACCOUNT_DATA','Guthaben-Konto Testbank / IBAN: AT65 5645 4154 8748 8999 / BIC: ABC87878','text',1300),
             (1,'FCS_DELIVERY_DETAILS_FOR_MANUFACTURERS',', 15:00 bis 17:00 Uhr','text',1200),
+            (1,'FCS_ORDER_LIST_EMAIL_SENDER_NAME','','text',1210),
             (1,'FCS_BACKUP_EMAIL_ADDRESS_BCC','','text',1900),
             (1,'FCS_SHOW_FOODCOOPSHOP_BACKLINK','1','boolean',930),
             (1,'FCS_APP_NAME','','text',50),

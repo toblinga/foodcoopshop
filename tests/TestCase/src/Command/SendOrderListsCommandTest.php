@@ -89,7 +89,7 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         );
 
         $this->assertMailSubjectContainsAt(1, 'Bestellungen für den ' . $pickupDayFormatted);
-        $this->assertMailContainsAt(1, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(1, 'Anbei unsere Bestellung für ' . $pickupDayFormatted);
 
         $pickupDayFormatted = new Date($pickupDay);
         $pickupDayFormatted = $pickupDayFormatted->i18nFormat(
@@ -100,6 +100,39 @@ class SendOrderListsCommandTest extends AppCakeTestCase
 
         $this->assertGenerationOfOrderLists('2019'.DS.'03', [0,1], [2,3]);
 
+    }
+
+    public function testContentOfEmail(): void
+    {
+        $this->changeConfiguration('FCS_APP_NAME', 'Demo & Foodcoop');
+        $this->exec('send_order_lists 2018-01-31');
+        $this->runAndAssertQueue();
+
+        $messages = TestEmailTransport::getMessages();
+        $this->assertNotEmpty($messages);
+        $appEmail = Configure::read('appDb.FCS_APP_EMAIL');
+        foreach ($messages as $message) {
+            $this->assertEquals([$appEmail => $appEmail], $message->getReplyTo());
+            $body = $message->getBodyHtml();
+            $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($body)));
+            $this->assertStringContainsString(
+                'Hallo, Anbei unsere Bestellung für 02.02.2018 Bitte um kurze Rückbestätigung der Bestellung. '
+                    . 'Besten Dank und liebe Grüße Demo &amp; Foodcoop -- ',
+                $text,
+            );
+            foreach (['automatisch erstellt', 'abbestellen', '/admin', 'Online-Hilfe', 'Impressum', 'Einloggen'] as $notExpected) {
+                $this->assertStringNotContainsString($notExpected, $body);
+            }
+            $this->assertStringContainsString('mailto:' . $appEmail, $body);
+        }
+    }
+
+    public function testSenderNameOfEmail(): void
+    {
+        $this->changeConfiguration('FCS_ORDER_LIST_EMAIL_SENDER_NAME', 'Anna und <b>Bernd</b>');
+        $this->exec('send_order_lists 2018-01-31');
+        $this->runAndAssertQueue();
+        $this->assertMailContainsAt(0, 'Anna und &lt;b&gt;Bernd&lt;/b&gt;');
     }
 
     public function testSendOrderListsWithoutCustomerInfo(): void
@@ -121,8 +154,7 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         $this->assertNotNull($meatManufacturerMessage);
 
         $body = $meatManufacturerMessage->getBodyHtml();
-        $this->assertStringContainsString('im Anhang findest du die Bestellliste (gruppiert nach Produkt)', $body);
-        $this->assertStringNotContainsString('zwei Bestelllisten', $body);
+        $this->assertStringContainsString('Anbei unsere Bestellung für 02.02.2018', $body);
 
         // only one attachment, the list grouped by member is not sent
         $attachments = $meatManufacturerMessage->getAttachments();
@@ -192,7 +224,7 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         );
 
         $this->assertMailSubjectContainsAt(1, 'Bestellungen für den ' . $pickupDayFormatted);
-        $this->assertMailContainsAt(1, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(1, 'Anbei unsere Bestellung für ' . $pickupDayFormatted);
 
         $this->assertEquals(2, count(TestEmailTransport::getMessages()[1]->getAttachments()));
         $this->assertMailSentToAt(1, Configure::read('test.loginEmailVegetableManufacturer'));
@@ -224,7 +256,7 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         );
 
         $this->assertMailSubjectContainsAt(1, 'Bestellungen für den ' . $pickupDayFormatted);
-        $this->assertMailContainsAt(1, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(1, 'Anbei unsere Bestellung für ' . $pickupDayFormatted);
 
         $this->assertEquals(2, count(TestEmailTransport::getMessages()[1]->getAttachments()));
         $this->assertMailSentToAt(0, Configure::read('test.loginEmailVegetableManufacturer'));
@@ -377,12 +409,12 @@ class SendOrderListsCommandTest extends AppCakeTestCase
         $this->assertMailCount(3);
 
         $this->assertMailSubjectContainsAt(1, 'Bestellungen für den 04.10.2019');
-        $this->assertMailContainsAt(1, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(1, 'Anbei unsere Bestellung für 04.10.2019');
         $this->assertEquals(2, count(TestEmailTransport::getMessages()[1]->getAttachments()));
         $this->assertMailSentToAt(1, Configure::read('test.loginEmailVegetableManufacturer'));
 
         $this->assertMailSubjectContainsAt(2, 'Bestellungen für den 11.10.2019');
-        $this->assertMailContainsAt(2, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(2, 'Anbei unsere Bestellung für 11.10.2019');
         $this->assertEquals(2, count(TestEmailTransport::getMessages()[2]->getAttachments()));
         $this->assertMailSentToAt(2, Configure::read('test.loginEmailVegetableManufacturer'));
 
@@ -548,7 +580,7 @@ class SendOrderListsCommandTest extends AppCakeTestCase
 
         $this->assertMailCount(1);
         $this->assertMailSubjectContainsAt(0, 'Bestellungen für den 05.08.2020');
-        $this->assertMailContainsAt(0, 'im Anhang findest du zwei Bestelllisten');
+        $this->assertMailContainsAt(0, 'Anbei unsere Bestellung für 05.08.2020');
         $this->assertEquals(2, count(TestEmailTransport::getMessages()[0]->getAttachments()));
         $this->assertMailSentToAt(0, Configure::read('test.loginEmailVegetableManufacturer'));
 

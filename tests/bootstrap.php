@@ -70,6 +70,8 @@ $markAsMigratedMigrations = [
     '20261221100300_AddCronjobProductRecommendations',
     // Empfaenger Produkt-Feedback: Einstellung steht im ConfigurationsFixture
     '20261222100000_AddConfigurationFeedbackRecipient',
+    // Name unter der Bestell-Mail an die Hersteller: Einstellung steht im ConfigurationsFixture
+    '20261224100000_AddConfigurationOrderListEmailSenderName',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);
