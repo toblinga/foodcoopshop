@@ -166,7 +166,7 @@
         finishEditing();
         S.selectedId = id;
         $$('.blk').forEach(function (el) { el.classList.toggle('sel', el.getAttribute('data-id') === id); });
-        renderPanel();
+        renderPanel(opts.fromText);
         if (opts.scroll && id) {
             var el = $('.blk[data-id="' + id + '"]');
             if (el) {
@@ -260,45 +260,126 @@
         };
     }
 
-    function startRich(el) {
-        var blkEl = el.closest('.blk');
-        var id = blkEl.getAttribute('data-id');
-        var path = el.getAttribute('data-edit-rich');
+    /*
+     * Cursor bzw. Markierung aus der Ansicht in den Editor uebernehmen. Der Editor bekommt den Inhalt aus dem Modell
+     * (andere DOM-Knoten als die Ansicht), darum wird die Stelle als Zahl gemerkt: Zeichen davor plus Absaetze,
+     * Listenpunkte und Zeilenumbrueche davor.
+     */
+    var MARKS = 'p,li,br,div,h1,h2,h3,h4,blockquote';
+
+    function textPos(root, node, offset) {
+        var r = document.createRange();
+        r.selectNodeContents(root);
+        // Stellen ausserhalb des Textes auf dessen Anfang bzw. Ende begrenzen
+        var side = r.comparePoint(node, offset);
+        if (side < 0) return 0;
+        if (side === 0) r.setEnd(node, offset);
+        var part = r.cloneContents();
+        return part.textContent.length + part.querySelectorAll(MARKS).length;
+    }
+
+    function rangeAt(root, pos) {
+        var r = document.createRange();
+        r.setStart(root, 0);
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n;
+        while ((n = walker.nextNode())) {
+            if (n.nodeType === 3) {
+                if (pos <= n.length) { r.setStart(n, pos); break; }
+                pos -= n.length;
+            } else if (n.matches(MARKS)) {
+                if (pos === 0) break;
+                pos--;
+                if (n.tagName === 'BR') r.setStartAfter(n); else r.setStart(n, 0);
+            }
+        }
+        r.collapse(true);
+        return r;
+    }
+
+    function wasDragged(press, e) { return Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 5; }
+
+    function pointPos(el, x, y) {
+        var c = null;
+        if (document.caretPositionFromPoint) { c = document.caretPositionFromPoint(x, y); if (c) c = { node: c.offsetNode, offset: c.offset }; }
+        else if (document.caretRangeFromPoint) { c = document.caretRangeFromPoint(x, y); if (c) c = { node: c.startContainer, offset: c.startOffset }; }
+        return c && el.contains(c.node) ? textPos(el, c.node, c.offset) : null;
+    }
+
+    /** Markierung im Textfeld der Ansicht als [von, bis]; ohne Markierung zweimal die Klickstelle. a, z: Maustaste gedrueckt/losgelassen */
+    function readSelection(el, a, z) {
+        var sel = window.getSelection();
+        if (!sel.isCollapsed && sel.containsNode(el, true)) {
+            var r = sel.getRangeAt(0);
+            return [textPos(el, r.startContainer, r.startOffset), textPos(el, r.endContainer, r.endOffset)];
+        }
+        var from = pointPos(el, a.x, a.y);
+        if (from === null) from = textPos(el, el, el.childNodes.length);
+        // auf einem Link begonnen markiert der Browser nicht selbst: dann zaehlt die Stelle des Loslassens
+        var to = wasDragged(a, z) ? pointPos(el, z.clientX, z.clientY) : null;
+        return to === null ? [from, from] : [Math.min(from, to), Math.max(from, to)];
+    }
+
+    function fieldEl(id, attr, path) {
+        return $$('.blk[data-id="' + id + '"] [' + attr + ']').filter(function (x) { return x.getAttribute(attr) === path; })[0];
+    }
+
+    function startRich(id, path, range) {
         var b = blockById(id);
-        if (!b || el.classList.contains('jodit-wysiwyg')) return;
-        finishEditing();
+        if (!b) return;
+        finishEditing(); // zeichnet den Baustein evtl. neu, darum das Feld erst danach suchen
+        var el = fieldEl(id, 'data-edit-rich', path);
+        if (!el) return;
+        var blkEl = el.closest('.blk');
         var tb = $('.rt-toolbar', blkEl);
         tb.innerHTML = '';
         // Inhalt aus dem Modell (nicht die gestylte Darstellung)
         el.innerHTML = R.get(b.data, path) || '<p></p>';
+        // Jodit uebernimmt die Markierung ueber seine eigenen Marker (auch wenn es losen Text in Absaetze packt)
+        var from = rangeAt(el, range[0]), to = rangeAt(el, range[1]);
+        if (range[1] > range[0]) to.insertNode(h('span', { 'data-jodit-selection_marker': 'end' }));
+        from.insertNode(h('span', { 'data-jodit-selection_marker': 'start' }));
         var ed = root.Jodit.make(el, joditOptions(tb));
         blkEl.classList.add('editing');
+        // Die Leiste schwebt ueber dem Baustein; beim Scrollen bleibt sie in ganzer Hoehe sichtbar.
+        // Scrollt die Mitte selbst (breite Bildschirme), zaehlt "top" erst ab ihrem Innenabstand.
+        var stage = getComputedStyle($('#paper-wrap'));
+        tb.style.top = tb.firstElementChild.offsetHeight - (stage.overflowY === 'visible' ? 0 : parseFloat(stage.paddingTop)) + 'px';
+        ed.editor.focus({ preventScroll: true });
+        ed.s.restore();
         ed.events.on('change', function (v) { R.set(b.data, path, R.cleanLists(v)); S.dirty = true; commitSoon(); });
         S.editors.push({ ed: ed, id: id, path: path, block: b });
-        setTimeout(function () { try { ed.s.focus(); } catch (e) { el.focus(); } }, 0);
     }
 
-    function startPlain(el) {
-        var blkEl = el.closest('.blk');
-        var id = blkEl.getAttribute('data-id');
-        var path = el.getAttribute('data-edit-plain');
+    function startPlain(id, path, range) {
         var b = blockById(id);
-        if (!b || el.isContentEditable) return;
+        if (!b) return;
         finishEditing();
-        el.textContent = R.get(b.data, path) || '';
+        var el = fieldEl(id, 'data-edit-plain', path);
+        if (!el) return;
+        var text = R.get(b.data, path) || '';
+        var prefix = el.textContent.slice(0, Math.max(0, el.textContent.length - text.length)); // nur in der Ansicht, z. B. "– " vor dem Namen
+        el.textContent = text;
         try { el.contentEditable = 'plaintext-only'; } catch (e) { el.contentEditable = 'true'; }
         if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
         el.classList.add('plain-editing');
-        el.focus();
-        var range = document.createRange(); range.selectNodeContents(el); range.collapse(false);
-        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        function onInput() { R.set(b.data, path, el.textContent.replace(/\s+/g, ' ')); commitSoon(); }
+        el.focus({ preventScroll: true });
+        var from = rangeAt(el, Math.max(0, range[0] - prefix.length)), to = rangeAt(el, Math.max(0, range[1] - prefix.length));
+        window.getSelection().setBaseAndExtent(from.startContainer, from.startOffset, to.startContainer, to.startOffset);
+        function onInput() {
+            R.set(b.data, path, el.textContent.replace(/\s+/g, ' ')); commitSoon();
+            // Seitenleiste gleich mitziehen, nicht erst beim Verlassen: sonst ginge der Klick in ein Feld dort verloren
+            if (S.selectedId === id) renderPanel();
+        }
         function onKey(e) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); el.blur(); } }
         function onBlur() {
             el.removeEventListener('input', onInput); el.removeEventListener('keydown', onKey); el.removeEventListener('blur', onBlur);
             el.contentEditable = 'false';
-            R.set(b.data, path, el.textContent.replace(/\s+/g, ' ').trim());
-            rerenderBlock(id); commit(); if (S.selectedId === id) renderPanel();
+            el.classList.remove('plain-editing');
+            var value = el.textContent.replace(/\s+/g, ' ').trim();
+            R.set(b.data, path, value);
+            // Baustein nicht neu zeichnen: das naehme einem Klick in ein anderes Feld des Bausteins das Ziel weg
+            if (value) el.textContent = prefix + value; else rerenderBlock(id);
+            commit();
         }
         el.addEventListener('input', onInput); el.addEventListener('keydown', onKey); el.addEventListener('blur', onBlur);
     }
@@ -321,20 +402,48 @@
     function bindCanvas() {
         var paper = $('#paper');
 
-        paper.addEventListener('click', function (e) {
-            var a = e.target.closest('a');
-            if (a) e.preventDefault(); // Links in der Leinwand nicht oeffnen
+        // Wo die Maustaste gedrueckt wurde: beim Markieren endet der Klick oft ausserhalb des Textes
+        var press = null;
+        function pressAt(field, e) {
+            var p = { x: e.clientX, y: e.clientY, field: field };
+            if (field) {
+                p.id = field.closest('.blk').getAttribute('data-id');
+                p.attr = field.hasAttribute('data-edit-rich') ? 'data-edit-rich' : 'data-edit-plain';
+                p.path = field.getAttribute(p.attr);
+            }
+            return p;
+        }
+        document.addEventListener('mousedown', function (e) {
+            press = pressAt(paper.contains(e.target) ? e.target.closest('[data-edit-rich], [data-edit-plain]') : null, e);
+        }, true);
+
+        document.addEventListener('click', function (e) {
+            var p = press || {};
+            press = null;
+            var inPaper = paper.contains(e.target);
+            if (inPaper && e.target.closest('a')) e.preventDefault(); // Links in der Leinwand nicht oeffnen
+            if (p.field) { openField(p, e); return; }
+            if (!inPaper) return;
+            // Markierung neben dem Text begonnen: kein Klick, sondern den Text bearbeiten, in dem sie endet
+            if (wasDragged(p, e) && !window.getSelection().isCollapsed) {
+                var end = (document.elementFromPoint(e.clientX, e.clientY) || paper).closest('#paper [data-edit-rich], #paper [data-edit-plain]');
+                if (end) openField(pressAt(end, e), e);
+                return;
+            }
             var actBtn = e.target.closest('[data-act]');
             var blk = e.target.closest('.blk');
             if (actBtn && blk) { act(blk.getAttribute('data-id'), actBtn.getAttribute('data-act')); return; }
-            if (!blk) { select(null); return; }
-            var id = blk.getAttribute('data-id');
-            if (S.selectedId !== id) select(id);
-            var rich = e.target.closest('[data-edit-rich]');
-            var plain = e.target.closest('[data-edit-plain]');
-            if (rich && !rich.classList.contains('jodit-wysiwyg')) startRich(rich);
-            else if (plain && !rich) startPlain(plain);
+            select(blk ? blk.getAttribute('data-id') : null);
         });
+
+        function openField(p, e) {
+            var el = p.field.isConnected ? p.field : fieldEl(p.id, p.attr, p.path);
+            // schon in Bearbeitung: Cursor und Markierung macht der Browser selbst
+            if (!el || el.isContentEditable || $('.jodit-wysiwyg', el)) return;
+            var range = readSelection(el, p, e);
+            select(p.id, { fromText: true });
+            (p.attr === 'data-edit-rich' ? startRich : startPlain)(p.id, p.path, range);
+        }
 
         paper.addEventListener('dragstart', function (e) {
             var handle = e.target.closest && e.target.closest('.blk-handle');
@@ -518,11 +627,12 @@
 
     // -------------------------------------------------------- Eigenschaften-Panel
 
-    function renderPanel() {
+    /** later: Leiste erst nach der Zeit fuer einen Doppelklick auf-/zuklappen, damit der Text nicht unter der Maus wegrutscht */
+    function renderPanel(later) {
         var panel = $('#props');
         panel.innerHTML = '';
         var b = S.selectedId ? blockById(S.selectedId) : null;
-        syncPanels();
+        if (later) setTimeout(syncPanels, 400); else syncPanels();
         // Schliessen-Knopf fuer das schwebende Panel (nur auf schmalen Bildschirmen sichtbar, siehe CSS)
         var closeProp = h('button', { type: 'button', class: 'icon-btn props-close', title: 'Einstellungen schließen', 'aria-label': 'Einstellungen schließen' }, '&times;');
         closeProp.addEventListener('click', closeProps);
@@ -1198,8 +1308,13 @@
         UI.scrolledFor = S.selectedId;
         var el = $('.blk[data-id="' + S.selectedId + '"]');
         if (!el) return;
-        var top = el.getBoundingClientRect().top;
-        if (top > window.innerHeight * 0.3 || top < 0) window.scrollBy({ top: top - 70, behavior: 'smooth' });
+        var sel = window.getSelection();
+        // beim Bearbeiten zaehlt die Zeile mit dem Cursor, sonst spraenge ein langer Text an seinen Anfang
+        var editing = el.classList.contains('editing') && sel.rangeCount && el.contains(sel.anchorNode);
+        var top = (editing && sel.getRangeAt(0).getClientRects()[0] || el.getBoundingClientRect()).top;
+        if (top <= window.innerHeight * 0.3 && top >= (editing ? 80 : 0)) return;
+        // im Admin-Layout fuers Handy (slidebars) scrollt der Body, sonst das Fenster; der jeweils andere Aufruf bleibt ohne Wirkung
+        [window, document.body].forEach(function (x) { x.scrollBy({ top: top - (editing ? 110 : 70), behavior: 'smooth' }); });
     }
     function syncPanels() {
         var app = $('.nl-app');
@@ -1287,6 +1402,8 @@
         window.addEventListener('beforeunload', function () { finishEditing(true); });
         // Klick ausserhalb der Mail beendet die Textbearbeitung
         $('#paper-wrap').addEventListener('mousedown', function (e) { if (!e.target.closest('#paper')) { finishEditing(); } });
+        // Klick auf eine freie Stelle der Einstellungen laesst Cursor und Markierung im Text stehen
+        $('#props').addEventListener('mousedown', function (e) { if (S.editors.length && !e.target.closest('input, select, textarea, button, label, a')) e.preventDefault(); });
     }
 
     function load(state) {

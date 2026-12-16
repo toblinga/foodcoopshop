@@ -129,6 +129,7 @@
 .blk-tools .blk-handle { cursor: grab; padding: 6px; display: flex; border-radius: 6px; color: var(--muted); }
 .blk-tools .blk-handle svg { pointer-events: none; }
 .blk-tools .blk-handle:hover { background: var(--brand-soft); color: var(--brand); }
+.blk.editing { z-index: 6; } /* Formatleiste vor den Plus-Knoepfen (.ins) */
 .blk.editing .blk-name { display: none; }
 .blk-name {
     position: absolute; right: 100%; top: 0; margin-right: 10px; white-space: nowrap;
@@ -140,11 +141,16 @@
 .stage { padding-left: 130px; }
 .blk-body [data-edit-rich], .blk-body [data-edit-plain] { cursor: text; }
 .blk.sel .blk-body [data-edit-rich]:hover, .blk.sel .blk-body [data-edit-plain]:hover { outline: 1px dashed rgba(128, 0, 0, .5); outline-offset: 2px; }
+/* leere Texte anklickbar halten; Links und Bilder nicht ziehen, sondern markieren */
+.blk-body div[data-edit-rich], .blk-body div[data-edit-plain], .blk-body td[data-edit-plain] { min-height: 1.5em; }
+.blk-body a, .blk-body img { -webkit-user-drag: none; }
 .blk-body [data-locked] { cursor: not-allowed; }
 .plain-editing { outline: 2px solid #f0b400 !important; outline-offset: 2px; background: rgba(255, 240, 200, .35); }
-.rt-toolbar { position: sticky; top: 0; z-index: 6; }
+/* Formatleiste schwebt ueber dem Baustein (Hoehe 0), damit der Text beim Anklicken nicht nach unten springt.
+   top setzt nl-editor.js auf die Hoehe der Leiste. */
+.rt-toolbar { position: sticky; top: 0; z-index: 6; height: 0; }
+.rt-toolbar > * { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -4px 14px rgba(0, 0, 0, .12); }
 .rt-toolbar:empty { display: none; }
-.blk.editing .rt-toolbar { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
 .blk.editing [data-edit-rich] { outline: 2px solid #f0b400; outline-offset: 2px; min-height: 1.5em; }
 .rt-toolbar .jodit-toolbar__box { border-radius: 0 !important; background: #fff !important; }
 /* Editor-Textfeld voll breit und ohne Einrueckung wie in der Vorschau. admin.css (float:right) und mobile.css (float:left)
@@ -307,8 +313,10 @@ button.check-item:hover { border-color: var(--brand); }
     .pal-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
     .stage { padding: 20px 8px 60px; overflow: visible; }
     .paper { max-width: 100%; }
-    .blk-tools { left: auto; right: 4px; top: 4px; margin: 0; flex-direction: row; }
-    .blk-name { right: auto; left: 4px; top: 4px; margin: 0; }
+    /* unter dem ausgewaehlten Baustein statt ueber dem Text und der Formatleiste */
+    .blk-tools { left: auto; right: 4px; top: 100%; margin: 0; flex-direction: row; }
+    .blk:hover:not(.sel) .blk-tools { display: none; }
+    .blk-name { margin-right: 6px; }
     .props { border-left: 0; border-top: 1px solid var(--line); }
     /* Handy/Tablet hochkant: Einstellungen als Blatt von unten (statt ganz unten unter der Mail) */
     .props {
@@ -322,7 +330,9 @@ button.check-item:hover { border-color: var(--brand); }
     .save-status { min-width: 0; }
 }
 @media (max-width: 640px) {
-    html, body { overflow-x: hidden; }
+    html { overflow-x: hidden; }
+    /* Body darf kein eigener Scrollbereich sein, sonst bleibt die Formatleiste beim Scrollen nicht stehen */
+    body.nl-editor-fullscreen { overflow: visible; overflow-x: clip; }
     .topbar { gap: 8px; padding: 8px 10px; }
     #device, .logo-dot { display: none; }
     .brand { margin-right: 0; }
@@ -365,6 +375,9 @@ button.check-item:hover { border-color: var(--brand); }
 }
 
 /* Edit-Modus im Textbaustein: gleiche Schrift und Zeilenhoehe wie in der gerenderten Mail (textStyle in nl-render.js) */
+.blk .jodit-wysiwyg p, .blk .jodit-wysiwyg ul, .blk .jodit-wysiwyg ol { margin: 0 0 12px; }
+.blk .jodit-wysiwyg li { margin: 0 0 6px; }
+.blk .jodit-wysiwyg > :last-child { margin-bottom: 0; }
 .blk .rt, .blk .rt .jodit-wysiwyg { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; }
 
 /* Listen im Ansicht-Modus (Textbaustein nicht in Bearbeitung): webroot/css/reset.css setzt global

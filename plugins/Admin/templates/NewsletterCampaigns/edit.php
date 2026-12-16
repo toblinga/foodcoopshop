@@ -129,11 +129,11 @@ $config = [
     /* Vollbild: Admin-Menue ausblenden, Editor fuellt das ganze Fenster */
     body.nl-editor-fullscreen #menu, body.nl-editor-fullscreen .sb-slidebar, body.nl-editor-fullscreen #scroll-to-top { display: none !important; }
     body.nl-editor-fullscreen #content { margin: 0 !important; width: 100% !important; min-height: 0 !important; border: 0 !important; float: none; }
-    #newsletter-editor-page .app { --nl-height: 100vh; min-height: 520px; overflow: hidden; }
+    #newsletter-editor-page .app { --nl-height: 100vh; min-height: 520px; }
     #newsletter-editor-page .brand a { color: inherit; text-decoration: none; font-weight: 600; }
     #newsletter-editor-page .brand a:hover { color: var(--brand); text-decoration: underline; }
     @media (min-width: 981px) {
-        body.nl-editor-fullscreen { overflow: hidden; }
+        body.nl-editor-fullscreen, #newsletter-editor-page .app { overflow: hidden; }
     }
 </style>
 <div id="newsletter-editor-page">
