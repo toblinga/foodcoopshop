@@ -6274,7 +6274,7 @@ msgid "Configuration_text_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
 msgstr "Blog-Beiträge über den Produktlisten anzeigen"
 
 msgid "Configuration_subtext_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
-msgstr "Zeigt aktuelle Blog-Beiträge über den Produkten im Shop, in den Kategorien und in der Suche. Produktseite, Herstellerseite und Startseite zeigen ihre Beiträge unabhängig davon an."
+msgstr "Zeigt aktuelle Blog-Beiträge über den Produkten im Shop und in den Kategorien. Produktseite, Herstellerseite und Startseite zeigen ihre Beiträge unabhängig davon an."
 
 msgid "Posts_about_manufacturer_or_its_products"
 msgstr "Beiträge zum Produzenten oder zu dessen Produkten"
@@ -7349,3 +7349,15 @@ msgstr "Bitte um kurze Rückbestätigung der Bestellung."
 
 msgid "Thank_you_and_kind_regards"
 msgstr "Besten Dank und liebe Grüße"
+
+msgid "Search_blog_posts"
+msgstr "Blogeinträge"
+
+msgid "Search_nothing_found_for_{0}"
+msgstr "Zu „{0}“ wurde nichts gefunden."
+
+msgid "Search_jump_to_section"
+msgstr "Zu den Suchergebnissen springen"
+
+msgid "Search_show_{0}_more_results"
+msgstr "{0} weitere anzeigen"

@@ -124,7 +124,6 @@ echo '</div>';
 echo $this->element('catalog/pagination', [
     'page' => $page,
     'pagesCount' => $pagesCount,
-    'keyword' => $keyword ?? '',
     'paginationUrl' => $paginationUrl ?? null,
 ]);
 

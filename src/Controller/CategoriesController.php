@@ -9,6 +9,7 @@ use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Core\Configure;
 use App\Services\CatalogService;
 use App\Services\HomeProductBlockService;
+use App\Services\Search\ShopSearchService;
 use App\Services\ShopEntryService;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
@@ -179,42 +180,63 @@ class CategoriesController extends FrontendController
         return $this->render('detail');
     }
     
+    /**
+     * Suche, gegliedert in Hersteller, Produkte, Rezepte und Blogeinträge (ShopSearchService).
+     * Geblättert werden nur die Produkte, auf den Folgeseiten stehen deshalb nur sie.
+     */
     public function search(): Response
     {
-        $result = $this->redirectIfPageIsSetTo1();
-        if ($result !== null) {
-            return $result;
-        }
-        $page = (int) $this->getRequest()->getQuery('page', 1);
-        $keyword = h(trim($this->getRequest()->getQuery('keyword', '')));
-
+        $keyword = $this->getRequest()->getQuery('keyword', '');
+        $keyword = is_string($keyword) ? trim(mb_scrub($keyword, 'UTF-8')) : '';
         if ($keyword == '') {
             throw new RecordNotFoundException('no keyword');
         }
 
-        $this->set('keyword', $keyword);
+        $page = $this->getRequest()->getQuery('page');
+        if ($page == 1) {
+            return $this->redirect('/' . __('route_search') . '?' . http_build_query(['keyword' => $keyword]));
+        }
+        $page = max(1, (int) $page);
 
-        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
-        $this->set('blogPosts', $blogPosts);
-
+        $shopSearchService = new ShopSearchService($keyword, $this->identity);
         $catalogService = new CatalogService();
-        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, page: $page);
-        $totalProductCount = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, countMode: true);
-        $pagesCount = $catalogService->getPagesCount($totalProductCount);
-        $products = $catalogService->prepareProducts($products);
 
+        $productIds = $shopSearchService->getProductIds();
+        $getProducts = fn (bool $countMode) => $catalogService->getProducts(
+            Configure::read('app.categoryAllProducts'),
+            countMode: $countMode,
+            page: $page,
+            filterByProductIds: $productIds,
+            keepOrderOfProductIds: true,
+        );
+        $products = $catalogService->prepareProducts($getProducts(false));
+        $totalProductCount = $getProducts(true);
         $this->throw404IfNoProductsOnPaginatedPageFound($products, $page);
 
+        $manufacturers = [];
+        $recipesAndBlogPosts = ['recipes' => [], 'blogPosts' => []];
+        if ($page == 1) {
+            $manufacturers = $shopSearchService->getManufacturers();
+            foreach ($manufacturers as $manufacturer) {
+                $manufacturer->product_count = $catalogService->getProductsByManufacturerId($manufacturer->id_manufacturer, true);
+            }
+            $recipesAndBlogPosts = $shopSearchService->getRecipesAndBlogPosts();
+        }
+
+        $this->set('manufacturers', $manufacturers);
         $this->set('products', $products);
         $this->set('totalProductCount', $totalProductCount);
-        $this->set('products', $products);
-        $this->set('pagesCount', $pagesCount);
+        $this->set('pagesCount', $catalogService->getPagesCount($totalProductCount));
         $this->set('page', $page);
+        $this->set('recipes', $recipesAndBlogPosts['recipes']);
+        $this->set('blogPosts', $recipesAndBlogPosts['blogPosts']);
 
-        $this->set('title_for_layout', __('Search') . ' "' . $keyword . '"');
+        // "keyword" ist wie in der Selbstbedienung schon HTML-kodiert (Element productSearch), "searchTerm" nicht
+        $this->set('keyword', h($keyword));
+        $this->set('searchTerm', $keyword);
+        $this->set('title_for_layout', __('Search') . ' "' . h($keyword) . '"');
 
-        return $this->render('detail');
+        return $this->render('search');
     }
 
     public function detail(): ?Response
