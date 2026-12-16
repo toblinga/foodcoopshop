@@ -19,6 +19,9 @@ if ($pagesCount <= 1)  {
     return;
 }
 
+// $paginationQuery: weitere Parameter der Adresse (unkodiert), bleiben beim Blättern erhalten, auch auf Seite 1 (Suche)
+$paginationQuery = $paginationQuery ?? [];
+
 echo '<div class="pagination-wrapper">';
 
 echo '<span>' . __('Page') . ':</span>';
@@ -33,9 +36,15 @@ for ($i = 1; $i <= $pagesCount; $i++) {
         $paginationLink .= '&categoryId=' . $categoryId;
     }
 
+    $firstPageLink = $this->getRequest()->getAttribute('here');
+    if ($paginationQuery !== []) {
+        $firstPageLink .= '?' . http_build_query($paginationQuery);
+        $paginationLink .= '&' . http_build_query($paginationQuery);
+    }
+
     echo $this->Html->link(
         (string) $i,
-        $i > 1 ? $paginationLink : $this->getRequest()->getAttribute('here'),
+        $i > 1 ? $paginationLink : $firstPageLink,
         [
             'class' => 'btn btn-outline-light' . ($page == $i ? ' active' : ''),
             'title' => __('Page') . ' ' . $i,

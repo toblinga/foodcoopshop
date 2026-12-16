@@ -5364,3 +5364,15 @@ msgstr "Пожалуйста, кратко подтвердите заказ."
 
 msgid "Thank_you_and_kind_regards"
 msgstr "Большое спасибо и с наилучшими пожеланиями"
+
+msgid "Search_blog_posts"
+msgstr "Записи в блоге"
+
+msgid "Search_nothing_found_for_{0}"
+msgstr "По запросу «{0}» ничего не найдено."
+
+msgid "Search_jump_to_section"
+msgstr "Перейти к результатам поиска"
+
+msgid "Search_show_{0}_more_results"
+msgstr "Показать ещё {0}"

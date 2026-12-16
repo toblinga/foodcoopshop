@@ -60,6 +60,7 @@ class CatalogService
 
     /**
      * @param array<int|string>|null $filterByProductIds nur diese Produkte (z. B. Favoriten), null = kein Filter
+     * @param bool $keepOrderOfProductIds Reihenfolge von $filterByProductIds übernehmen statt nach Name (z. B. Rangfolge der Suche)
      * @param bool $onlyOrderableProducts nur Produkte, die gerade bestellbar sind (keine Lieferpause, nicht ausverkauft, Bestellschluss nicht vorbei)
      * @return list<\App\Model\Entity\Product>|int
      */
@@ -76,6 +77,7 @@ class CatalogService
         bool $filterByDiscountedProducts = false,
         ?array $filterByProductIds = null,
         bool $onlyOrderableProducts = false,
+        bool $keepOrderOfProductIds = false,
         ): array|int
     {
 
@@ -85,7 +87,9 @@ class CatalogService
         }
         if ($filterByProductIds !== null) {
             $filterByProductIds = array_values(array_unique(array_map('intval', $filterByProductIds)));
-            sort($filterByProductIds);
+            if (!$keepOrderOfProductIds) {
+                sort($filterByProductIds);
+            }
         }
 
         $cacheKey = join('_', [
@@ -97,6 +101,7 @@ class CatalogService
             'fbdp-' . $filterByDiscountedProducts,
             'fbpids-' . ($filterByProductIds !== null ? substr(md5(join(',', $filterByProductIds)), 0, 10) : ''),
             'oop-' . $onlyOrderableProducts,
+            'koop-' . $keepOrderOfProductIds,
             'randomize-' . $randomize,
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'keywords-' . substr(md5($keyword), 0, 10),
@@ -119,6 +124,10 @@ class CatalogService
                 $query->where(['Products.id_product IN' => $filterByProductIds]);
             }
             $products = $query->toArray();
+            if ($filterByProductIds !== null && $keepOrderOfProductIds) {
+                $positions = array_flip($filterByProductIds);
+                usort($products, fn ($a, $b) => $positions[$a->id_product] <=> $positions[$b->id_product]);
+            }
             $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
             // früherer Bestellschluss: nach dem eigenen Bestellschluss bis zum Beginn der nächsten Bestellrunde
             // ausblenden bzw. als nicht bestellbar markieren (Einstellung des Herstellers)
