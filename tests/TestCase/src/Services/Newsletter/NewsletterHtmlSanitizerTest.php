@@ -336,4 +336,15 @@ class NewsletterHtmlSanitizerTest extends TestCase
         return $out;
     }
 
+    public function testTextColorInsideBoldTextIsKept(): void
+    {
+        // So schreibt nl-render.js (cleanRich) farbigen fetten Text
+        $html = '<p style="margin:0 0 12px 0;color:rgb(77, 122, 47);"><strong><span style="color:rgb(77, 122, 47);">fett</span></strong>'
+            . '<a href="https://example.org"><span style="color:#4d7a2f;">Link</span></a></p>';
+        $result = (new NewsletterHtmlSanitizer())->sanitizeMail($html);
+        $this->assertMatchesRegularExpression('~<p style="[^"]*color:\s*(?:#4d7a2f|rgb\(77, ?122, ?47\))~i', $result);
+        $this->assertMatchesRegularExpression('~<strong><span style="color:\s*(?:#4d7a2f|rgb\(77, ?122, ?47\));?">fett</span></strong>~i', $result);
+        $this->assertMatchesRegularExpression('~<span style="color:\s*#4d7a2f;?">Link</span></a>~i', $result);
+    }
+
 }

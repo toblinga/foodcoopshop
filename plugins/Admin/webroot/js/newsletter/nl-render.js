@@ -112,6 +112,8 @@
 
     var ALLOWED = { P: 1, BR: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, SPAN: 1 };
 
+    var BLOCK_TAGS = { P: 1, UL: 1, OL: 1, LI: 1 };
+
     /**
      * Rich-Text aus dem Editor auf eine kleine, mailtaugliche Teilmenge reduzieren
      * und Inline-Styles setzen. Braucht DOM (Browser); auf dem Server wird nicht neu gerendert.
@@ -144,8 +146,9 @@
                     el.setAttribute('target', '_blank');
                     el.setAttribute('style', 'color:' + link + ';text-decoration:underline;');
                 }
+                var c = (n.style && n.style.color) || '';
+                var inner = el;
                 if (tag === 'SPAN') {
-                    var c = (n.style && n.style.color) || '';
                     var fw = (n.style && n.style.fontWeight) || '';
                     var st = '';
                     if (c) st += 'color:' + c + ';';
@@ -156,7 +159,15 @@
                 if (tag === 'P') el.setAttribute('style', 'margin:0 0 12px 0;');
                 if (tag === 'UL' || tag === 'OL') el.setAttribute('style', 'margin:0 0 12px 0;padding:0 0 0 22px;');
                 if (tag === 'LI') el.setAttribute('style', 'margin:0 0 6px 0;');
-                walk(n, el);
+                // Farbe steht nicht immer an einem SPAN: bei fettem Text schreibt Jodit <strong style="color:...">
+                if (c && BLOCK_TAGS[tag]) {
+                    el.style.color = c;
+                } else if (c && tag !== 'SPAN' && tag !== 'BR') {
+                    inner = document.createElement('SPAN');
+                    inner.setAttribute('style', 'color:' + c + ';');
+                    el.appendChild(inner);
+                }
+                walk(n, inner);
                 dst.appendChild(el);
             });
         }
