@@ -176,4 +176,28 @@ class NewsletterCampaignsControllerTest extends AppCakeTestCase
         }
     }
 
+    public function testDuplicateFromCampaignList(): void
+    {
+        $id = $this->createCampaign();
+        $this->loginAsSuperadmin();
+        $this->get('/admin/newsletter-campaigns');
+        $this->assertResponseOk();
+        // Knopf "Kopieren": verstecktes POST-Formular, kein einfacher Link
+        $this->assertResponseRegExp('~<form[^>]*method="post"[^>]*action="/admin/newsletter-campaigns/duplicate/' . $id . '"~');
+
+        $this->post('/admin/newsletter-campaigns/duplicate/' . $id);
+        $copy = $this->getTableLocator()->get('NewsletterCampaigns')->find()->orderByDesc('id')->firstOrFail();
+        $this->assertNotSame($id, (int)$copy->id);
+        $this->assertStringStartsWith('Kopie: ', $copy->subject);
+        $this->assertRedirectContains('/admin/newsletter-campaigns/edit/' . $copy->id);
+    }
+
+    public function testDuplicateWithExpiredSessionDoesNotReturnToPostUrl(): void
+    {
+        // Nach dem Anmelden wuerde die Adresse per GET aufgerufen: "Method Not Allowed"
+        $this->post('/admin/newsletter-campaigns/duplicate/' . $this->createCampaign());
+        $this->assertRedirectContains($this->Slug->getLogin());
+        $this->assertStringNotContainsString('duplicate', $this->_response->getHeaderLine('Location'));
+    }
+
 }
