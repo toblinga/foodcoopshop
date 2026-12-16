@@ -78,6 +78,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Seite „Rückmeldungen“: Meldungen ohne Mailtyp (SES-Tag fehlt) erscheinen als „nicht markiert“, ohne PHP-8.5-Deprecation.
 - Kampagnen-Editor im Vollbild (ohne Admin-Menü und Newsletter-Reiter). Bausteine-Leiste und Einstellungen lassen sich ein- und ausklappen, damit die Mail ganz zu sehen ist; beim Klick auf einen Baustein gehen die Einstellungen von selbst auf. Auf kleineren Bildschirmen schweben die Einstellungen über der Mail (am Handy als Blatt von unten), damit die Mail nicht schmäler wird.
 - Textfarbe auf fettem, kursivem oder unterstrichenem Text bleibt in Ansicht, Vorschau und verschickter Mail erhalten (vorher nur im Editor sichtbar). Bestehende Entwürfe einmal im Editor öffnen, er speichert die Mail dann neu.
+- Fenster „Versand läuft“: Hinweis, dass man es schließen kann und der Versand im Hintergrund weiterläuft. Auch „x“ und ein Klick daneben führen jetzt zur Versandseite der Kampagne (vorher blieb der Editor eines schon gestarteten Newsletters offen).
 
 ### E-Mail
 - Amazon SES als wählbarer Mailweg (über SMTP, Zugangsdaten in den Einstellungen, Passwort verschlüsselt gespeichert und im Admin verborgen). Fehlen Angaben, wird auf den Standard-Mailweg zurückgefallen.

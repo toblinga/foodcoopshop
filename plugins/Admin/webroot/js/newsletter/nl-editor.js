@@ -738,7 +738,9 @@
         var m = h('div', { class: 'nl-modal ' + (opts.cls || ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': opts.title });
         var head = h('div', { class: 'nl-modal-head' }, '<h2>' + esc(opts.title) + '</h2>');
         var x = h('button', { type: 'button', class: 'icon-btn', title: 'Schließen', 'aria-label': 'Schließen' }, '&times;');
-        x.addEventListener('click', closeModal);
+        // schliessen ohne Knopf unten (x, Klick daneben)
+        function dismiss() { closeModal(); if (opts.onDismiss) opts.onDismiss(); }
+        x.addEventListener('click', dismiss);
         head.appendChild(x);
         m.appendChild(head);
         var body = h('div', { class: 'nl-modal-body' });
@@ -754,7 +756,7 @@
             m.appendChild(foot);
         }
         back.appendChild(m);
-        back.addEventListener('mousedown', function (e) { if (e.target === back) closeModal(); });
+        back.addEventListener('mousedown', function (e) { if (e.target === back) dismiss(); });
         document.body.appendChild(back);
         var first = m.querySelector('input, .nl-modal-foot .primary, button');
         if (first) setTimeout(function () { first.focus(); }, 30);
@@ -1139,8 +1141,11 @@
     }
 
     function showProgress() {
-        var box = h('div', {}, '<div class="nl-progress"><div class="bar" style="width:0"></div></div><p class="progress-txt">Startet …</p>');
-        modal({ title: 'Versand läuft', body: box, actions: [{ label: 'Schließen', fn: function () { if (NLMail.onSendFinished) NLMail.onSendFinished(); } }] });
+        var box = h('div', {}, '<div class="nl-progress"><div class="bar" style="width:0"></div></div><p class="progress-txt">Startet …</p>' +
+            '<p class="hint">Du kannst dieses Fenster schließen, der Versand läuft im Hintergrund weiter.</p>');
+        // die Kampagne ist kein Entwurf mehr: auf jedem Schliessweg den Editor verlassen
+        function leave() { if (NLMail.onSendFinished) NLMail.onSendFinished(); }
+        modal({ title: 'Versand läuft', body: box, onDismiss: leave, actions: [{ label: 'Schließen', fn: leave }] });
         (function poll() {
             NLMail.progress().then(function (p) {
                 var pct = p.total ? Math.round(p.sent / p.total * 100) : 0;
