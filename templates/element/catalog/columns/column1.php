@@ -33,7 +33,7 @@ if ($productImageData['productImageLargeExists']) {
 // Liste 150 px, Kacheln ganze Kachelbreite, Handy anteilig: sizes=auto (lazysizes misst die echte Breite)
 echo $this->Html->responsiveImage($productImageData['productImageSrc'], $productImageData['srcsetData'], [
     'lazy' => 'lazysizes',
-    'sizes' => 'auto',
+    'sizes' => !empty($showImageCredit) ? '(min-width: 992px) 800px, 100vw' : 'auto',
     'alt' => html_entity_decode((string) $product->name),
 ]);
 

@@ -1077,7 +1077,7 @@ class MyHtmlHelper extends HtmlHelper
         if (!empty($srcsetData['srcset'])) {
             $imgAttributes[] = $prefix . 'srcset="' . h($srcsetData['srcset']) . '"';
             // lazysizes: sizes="auto" wird beim Laden aus der echten Breite gesetzt
-            $imgAttributes[] = ($sizes == 'auto' ? 'data-' : '') . 'sizes="' . h($sizes) . '"';
+            $imgAttributes[] = $prefix . 'sizes="' . h($sizes) . '"';
         }
         $imgAttributes[] = 'alt="' . h((string) ($options['alt'] ?? '')) . '"';
         if ($lazy === 'native') {
@@ -1092,7 +1092,7 @@ class MyHtmlHelper extends HtmlHelper
         $source = '';
         if (!empty($srcsetData['webpSrcset'])) {
             $source = '<source type="image/webp" ' . $prefix . 'srcset="' . h($srcsetData['webpSrcset']) . '"'
-                . ($sizes == 'auto' ? '' : ' sizes="' . h($sizes) . '"') . ' />';
+                . ($sizes == 'auto' ? '' : ' ' . $prefix . 'sizes="' . h($sizes) . '"') . ' />';
         }
         return '<picture class="responsive-picture">' . $source . $img . '</picture>';
     }
