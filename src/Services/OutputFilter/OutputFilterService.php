@@ -41,6 +41,25 @@ class OutputFilterService
             return $text;
         }
 
+        // Nur sichtbarer Text wird ersetzt. Tags bleiben unveraendert (damit Attribute wie value, title, alt,
+        // href und die Ziele von Links), ebenso der Inhalt von textarea (Eingabewert).
+        return (string) preg_replace_callback(
+            '#(<textarea\b.*?</textarea\s*>)|(<[^>]*>)|([^<]+|<)#is',
+            function (array $matches) use ($searchAndReplace): string {
+                if (($matches[1] ?? '') !== '' || ($matches[2] ?? '') !== '') {
+                    return $matches[0];
+                }
+                return self::replaceInText($matches[0], $searchAndReplace);
+            },
+            $text,
+        );
+    }
+
+    /**
+     * @param array<string, string> $searchAndReplace
+     */
+    protected static function replaceInText(string $text, array $searchAndReplace): string
+    {
         $delimiter = '`';
 
         foreach($searchAndReplace as $search => $replace) {

@@ -22,6 +22,22 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class OutputFilterServiceTest extends AppCakeTestCase
 {
 
+    public function testReplaceOnlyChangesVisibleText(): void
+    {
+        $replacements = ['Mitglied' => 'Kunde'];
+        $cases = [
+            'plain text' => ['Ein Mitglied', 'Ein Kunde'],
+            'text in link keeps href' => ['<a href=/mitglied title=Mitglied>Mitglied</a>', '<a href=/mitglied title=Mitglied>Kunde</a>'],
+            'input value stays' => ['<input type=text name=x value=Mitglied /> Mitglied', '<input type=text name=x value=Mitglied /> Kunde'],
+            'textarea content stays' => ['<textarea name=t>Mitglied</textarea> Mitglied', '<textarea name=t>Mitglied</textarea> Kunde'],
+            'option text is replaced, value stays' => ['<option value=Mitglied>ein Mitglied</option>', '<option value=Mitglied>ein Kunde</option>'],
+            'lone angle bracket' => ['a < b Mitglied', 'a < b Kunde'],
+        ];
+        foreach ($cases as $name => [$input, $expected]) {
+            $this->assertSame($expected, OutputFilterService::replace($input, $replacements), $name);
+        }
+    }
+
     #[DataProvider('protectEmailAdressesDataProvider')]
     public function testProtectEmailAdresses(string $input, int $count): void
     {
