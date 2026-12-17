@@ -153,7 +153,8 @@ foodcoopshop.Upload = {
             ,
             {
                 objectId : $(modalSelector + ' form').data('objectId'),
-                filename: filename
+                filename: filename,
+                credit : $(modalSelector + ' input[name="credit"]').val()
             }
             ,
             { onOk : function (data) {

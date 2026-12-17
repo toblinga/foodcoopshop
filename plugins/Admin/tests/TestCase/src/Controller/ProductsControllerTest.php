@@ -1369,10 +1369,13 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->ajaxPost('/admin/products/saveUploadedImageProduct', [
             'objectId' => ProductsFixture::ID_LUNG_STEW,
             'filename' => $filename,
+            'credit' => '  Foto: Testfotograf  ',
         ]);
 
         $this->assertJsonOk();
         $imageId = $this->getJsonDecodedResponse()->imageId;
+        // Bildnachweis wird getrimmt und gespeichert
+        $this->assertSame('Foto: Testfotograf', $imagesTable->get($imageId)->credit);
 
         $imageIdAsPath = $this->Html->getProductImageIdAsPath($imageId);
         $thumbsPath = $this->Html->getProductThumbsPath($imageIdAsPath);

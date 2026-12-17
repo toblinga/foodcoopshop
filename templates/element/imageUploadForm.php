@@ -26,6 +26,12 @@ use Cake\Core\Configure;
             <?php echo __('Upload_new_image'); ?>
         <?php } ?>
     </p>
+    <?php if (!empty($withCredit)) { ?>
+        <div class="image-credit-wrapper">
+            <label for="image-credit-<?php echo $id; ?>"><?php echo __('Image_credit'); ?></label>
+            <input type="text" name="credit" id="image-credit-<?php echo $id; ?>" maxlength="255" value="<?php echo h($imageCredit ?? ''); ?>" placeholder="<?php echo __('Image_credit_placeholder'); ?>" />
+        </div>
+    <?php } ?>
     <div class="drop">
         <?php if ($imageExists) { ?>
             <?php echo '<img class="existingImage loading" src="/img/ajax-loader.gif" data-src="' . $existingImageSrc . '" />'; ?>

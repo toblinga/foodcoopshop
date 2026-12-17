@@ -32,7 +32,9 @@ if ((! empty($product->product_attributes) || isset($product->product_attributes
         'id' => $product->id_product,
         'action' => '/admin/tools/doTmpImageUpload/' . $product->id_product,
         'imageExists' => $imageExists,
-        'existingImageSrc' => $imageExists ? $this->Html->getProductImageSrc($product->image->id_image, 'thickbox') : ''
+        'existingImageSrc' => $imageExists ? $this->Html->getProductImageSrc($product->image->id_image, 'thickbox') : '',
+        'withCredit' => true,
+        'imageCredit' => $imageExists ? (string) ($product->image->credit ?? '') : ''
     ]);
 }
 echo '</td>';
