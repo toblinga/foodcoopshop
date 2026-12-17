@@ -291,7 +291,7 @@ class CatalogService
             ->select('Products.id_product')->distinct()
             ->select($productsTable)
             ->select($depositProductsTable)
-            ->select('Images.id_image')
+            ->select(['Images.id_image', 'Images.credit'])
             ->select($taxesTable)
             ->select($manufacturersTable)
             ->select($unitProductsTable)
