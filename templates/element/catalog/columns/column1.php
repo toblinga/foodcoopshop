@@ -20,8 +20,14 @@ $productImageData = $this->Html->getProductImageSrcWithManufacturerImageFallback
     $product->id_manufacturer,
 );
 
+// Bildnachweis auch in der großen Ansicht (Lightbox), nur Produktdetailseite
+$modalCreditAttribute = '';
+if (!empty($showImageCredit) && trim((string) ($product->image->credit ?? '')) !== '') {
+    $modalCreditAttribute = ' data-modal-credit="' . h(trim((string) $product->image->credit)) . '"';
+}
+
 if ($productImageData['productImageLargeExists']) {
-    echo '<a class="open-with-modal" href=javascript:void(0); data-modal-title="' . h($product->name) . ', ' . $product->manufacturer->name . '" data-modal-image="'.$productImageData['productImageLargeSrc'].'"' . $this->Html->getModalImageSrcsetAttributes($productImageData['srcsetData']) . '>';
+    echo '<a class="open-with-modal" href=javascript:void(0); data-modal-title="' . h($product->name) . ', ' . $product->manufacturer->name . '" data-modal-image="'.$productImageData['productImageLargeSrc'].'"' . $this->Html->getModalImageSrcsetAttributes($productImageData['srcsetData']) . $modalCreditAttribute . '>';
 }
 
 // Liste 150 px, Kacheln ganze Kachelbreite, Handy anteilig: sizes=auto (lazysizes misst die echte Breite)
