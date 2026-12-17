@@ -46,7 +46,7 @@ class OutputFilterService
         return (string) preg_replace_callback(
             '#(<textarea\b.*?</textarea\s*>)|(<[^>]*>)|([^<]+|<)#is',
             function (array $matches) use ($searchAndReplace): string {
-                if (($matches[1] ?? '') !== '' || ($matches[2] ?? '') !== '') {
+                if ($matches[1] !== '' || $matches[2] !== '') {
                     return $matches[0];
                 }
                 return self::replaceInText($matches[0], $searchAndReplace);
