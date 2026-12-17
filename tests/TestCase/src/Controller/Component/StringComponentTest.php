@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controller\Component\StringComponent;
+use App\Services\OutputFilter\OutputFilterService;
 use App\Test\TestCase\AppCakeTestCase;
 
 /**
@@ -189,5 +190,15 @@ class StringComponentTest extends AppCakeTestCase
         $second = StringComponent::createRandomString(12);
         mt_srand();
         $this->assertNotEquals($first, $second);
+    }
+
+    public function testHideEmailOutputIsNotChangedByEmailProtection(): void
+    {
+        // Der versteckte Text darf nie wie eine E-Mail-Adresse aussehen, sonst wuerde der Output-Filter ihn
+        // ein zweites Mal verschluesseln (Zeichensalat in der Fusszeile)
+        for ($i = 0; $i < 2000; $i++) {
+            $hidden = StringComponent::hideEmail('info@example.com');
+            $this->assertSame($hidden, OutputFilterService::protectEmailAdresses($hidden));
+        }
     }
 }
