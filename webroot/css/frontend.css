@@ -3450,3 +3450,13 @@ body.carts .cart:not(#cart) .cart-image-wrapper .image {
         border-color: #666;
     }
 }
+
+/* Kacheln: Aufzaehlungspunkte der Listenpunkte entfernen (nur Handy) */
+@media (max-width: 767px) {
+    body .shop-categories .shop-category-tiles li {
+        list-style: none;
+        display: block;
+        margin: 0;
+        padding: 0;
+    }
+}
