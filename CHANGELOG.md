@@ -51,7 +51,6 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Blog-Kurztext unter einem Bild wird auf allen Bildschirmbreiten ausgeblendet, damit er nicht doppelt erscheint.
 - Dunkelmodus und Handy-Ansicht: besserer Kontrast bei Rezepttexten (Text heller, Grau bei Produktinfos dunkler).
 - Bildnachweis (Credit) pro Produktfoto: Beim Hochladen oder Ersetzen eines Bildes im Admin lässt sich ein Credit eintragen, auch ohne neues Bild speicherbar. Er steht unter dem Foto auf der Produktseite und im Vergrößerungsfenster. Bestehende Bilder haben zunächst keinen Credit (Migration `20261224110000_AddImageCreditToImages`).
-- Bezeichnung „Mitglied“ wird in den Shop-Seiten und in den PDFs (z. B. Bestell-PDFs) durch „Kunde“ ersetzt; Attribute, Links und Eingabefelder bleiben unverändert. Zusätzlich korrigierte Endungen, z. B. „eines Kunden“, „einem Kunden“, „des Kunden“, „an den Kunden“.
 - Sofort-Bestellung (Bestell-Typ) ist nur noch für Admins und Superadmins möglich, nicht mehr für Kunden, unabhängig von der Einstellung „Kunden dürfen eigene Bestellungen ändern“.
 - E-Mail-Adressen im Shop sind gegen Zeichensalat abgesichert: Die Verschleierung wird wiederholt, bis sie wieder eine lesbare Adresse ergibt.
 - Grundpreis (Preis pro Einheit) wird mit bis zu vier Nachkommastellen gespeichert, damit z. B. 90,23 €/kg bei Preisen pro Gramm exakt übernommen werden.
