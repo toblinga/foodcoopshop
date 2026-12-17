@@ -27,14 +27,14 @@ if (!empty($showImageCredit) && trim((string) ($product->image->credit ?? '')) !
 }
 
 if ($productImageData['productImageLargeExists']) {
-    echo '<a class="open-with-modal" href=javascript:void(0); data-modal-title="' . h($product->name) . ', ' . $product->manufacturer->name . '" data-modal-image="'.$productImageData['productImageLargeSrc'].'"' . $this->Html->getModalImageSrcsetAttributes($productImageData['srcsetData']) . $modalCreditAttribute . '>';
+    echo '<a class="open-with-modal" href=javascript:void(0); data-modal-title="' . h($product->name . ', ' . $product->manufacturer->name, false) . '" data-modal-image="'.$productImageData['productImageLargeSrc'].'"' . $this->Html->getModalImageSrcsetAttributes($productImageData['srcsetData']) . $modalCreditAttribute . '>';
 }
 
 // Liste 150 px, Kacheln ganze Kachelbreite, Handy anteilig: sizes=auto (lazysizes misst die echte Breite)
 echo $this->Html->responsiveImage($productImageData['productImageSrc'], $productImageData['srcsetData'], [
     'lazy' => 'lazysizes',
     'sizes' => 'auto',
-    'alt' => (string) $product->name,
+    'alt' => html_entity_decode((string) $product->name),
 ]);
 
 if ($productImageData['productImageLargeExists']) {

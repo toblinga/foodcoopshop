@@ -562,23 +562,26 @@
     }
 }
 
-/* Blog-Uebersicht am Handy: eine Spalte wie die Rezeptliste */
+/* Blog-Uebersicht und Suche am Handy: eine Spalte wie die Rezeptliste */
 @media only screen and (max-device-width: 850px) {
     body.blog_posts.index .blog-wrapper,
     body.blog_posts.category .blog-wrapper,
-    body.blog_posts.tag .blog-wrapper {
+    body.blog_posts.tag .blog-wrapper,
+    body.categories.search .blog-wrapper {
         grid-template-columns: minmax(0, 1fr);
     }
     body.blog_posts.index a.blog-post-wrapper,
     body.blog_posts.category a.blog-post-wrapper,
-    body.blog_posts.tag a.blog-post-wrapper {
+    body.blog_posts.tag a.blog-post-wrapper,
+    body.categories.search a.blog-post-wrapper {
         width: auto !important;
         margin: 0 !important;
         padding: 0 0 36px 0 !important;
     }
     body.blog_posts.index a.blog-post-wrapper span.img-wrapper,
     body.blog_posts.category a.blog-post-wrapper span.img-wrapper,
-    body.blog_posts.tag a.blog-post-wrapper span.img-wrapper {
+    body.blog_posts.tag a.blog-post-wrapper span.img-wrapper,
+    body.categories.search a.blog-post-wrapper span.img-wrapper {
         height: 200px !important;
     }
 }

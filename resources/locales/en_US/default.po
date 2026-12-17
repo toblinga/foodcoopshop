@@ -5925,7 +5925,7 @@ msgid "Configuration_text_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
 msgstr "Show blog posts above product lists"
 
 msgid "Configuration_subtext_FCS_SHOW_BLOG_POSTS_ABOVE_PRODUCTS"
-msgstr "Shows current blog posts above the products in the shop, categories and search. Product pages, manufacturer pages and the start page show their posts regardless of this setting."
+msgstr "Shows current blog posts above the products in the shop and categories. Product pages, manufacturer pages and the start page show their posts regardless of this setting."
 
 msgid "Posts_about_manufacturer_or_its_products"
 msgstr "Posts about the producer or their products"
@@ -7007,3 +7007,15 @@ msgstr "Please confirm the order briefly."
 
 msgid "Thank_you_and_kind_regards"
 msgstr "Thank you and kind regards"
+
+msgid "Search_blog_posts"
+msgstr "Blog posts"
+
+msgid "Search_nothing_found_for_{0}"
+msgstr "Nothing was found for \"{0}\"."
+
+msgid "Search_jump_to_section"
+msgstr "Jump to search results"
+
+msgid "Search_show_{0}_more_results"
+msgstr "Show {0} more"
