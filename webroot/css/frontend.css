@@ -1565,6 +1565,10 @@ body.blog_posts.detail #inner-content ul {
 body.blog_posts.detail .blog-wrapper {
     margin-top: 10px;
 }
+/* Kurztext (short_description) unter dem Titel am Desktop ausblenden, am Handy bleibt er ausgeblendet */
+body.blog_posts.detail #inner-content > .img-wrapper + p {
+    display: none;
+}
 @media only screen and (max-width: 767px) {
     body.blog_posts.detail #inner-content {
         display: flex;
@@ -1578,7 +1582,6 @@ body.blog_posts.detail .blog-wrapper {
     }
     body.blog_posts.detail #inner-content > .img-wrapper + p {
         order: 2;
-        display: none;
     }
     body.blog_posts.detail #inner-content > .img-wrapper {
         order: 3;
