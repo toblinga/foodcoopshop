@@ -48,6 +48,18 @@ trait SaveUploadedImageTrait
             ]
         )->first();
 
+        // nur der Credit wurde geaendert (Bild unveraendert): nur speichern
+        if ($filename === null || $filename === '') {
+            if (!empty($product->image)) {
+                $imagesTable = $this->getTableLocator()->get('Images');
+                $imagesTable->save($imagesTable->patchEntity($product->image, ['credit' => $credit]));
+                $productsTable->clearProductCache();
+            }
+            $this->set(['status' => 1, 'msg' => 'success', 'imageId' => $product->image->id_image ?? 0]);
+            $this->viewBuilder()->setOption('serialize', ['status', 'msg', 'imageId']);
+            return;
+        }
+
         if (empty($product->image)) {
             $imagesTable = $this->getTableLocator()->get('Images');
             // product does not yet have image => create the necessary record

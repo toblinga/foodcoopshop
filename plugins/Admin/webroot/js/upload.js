@@ -143,7 +143,24 @@ foodcoopshop.Upload = {
             return;
         }
         if (image.hasClass('existingImage')) {
-            foodcoopshop.Modal.destroy(modalSelector);
+            // Bild unveraendert: nur den Credit speichern
+            foodcoopshop.Helper.ajaxCall(
+                '/admin/products/saveUploadedImageProduct'
+                ,
+                {
+                    objectId : $(modalSelector + ' form').data('objectId'),
+                    filename: '',
+                    credit : $(modalSelector + ' input[name="credit"]').val()
+                }
+                ,
+                { onOk : function (data) {
+                    document.location.reload();
+                }
+                ,onError : function (data) {
+                    console.log(data);
+                }
+                }
+            );
             return;
         }
         var filename = foodcoopshop.Helper.cutRandomStringOffImageSrc(image.attr('src'));
