@@ -2632,7 +2632,7 @@ msgid "MayShort"
 msgstr "Mai"
 
 msgid "Member"
-msgstr "Kunde"
+msgstr "Mitglied"
 
 msgid "member"
 msgstr "Mitglied"
@@ -2653,10 +2653,10 @@ msgid "Member_fee_products_are_excluded_from_statistics."
 msgstr "Mitgliedsbeiträge werden in dieser Statistik nicht angezeigt."
 
 msgid "Members"
-msgstr "Kunden"
+msgstr "Mitglieder"
 
 msgid "Members:_active"
-msgstr "Kunden: aktiv"
+msgstr "Mitglieder: aktiv"
 
 msgid "Members:_inactive"
 msgstr "Mitglieder: inaktiv"
