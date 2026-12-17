@@ -38,6 +38,21 @@ class OutputFilterServiceTest extends AppCakeTestCase
         }
     }
 
+    public function testMemberToCustomerGrammar(): void
+    {
+        $replacements = include(APP . 'Services' . DS . 'OutputFilter' . DS . 'config' . DS . 'de_DE' . DS . 'memberClientConfig.php');
+        $cases = [
+            'einem Mitglied' => ['Hilfe für einem Mitglied', 'Hilfe für einem Kunden'],
+            'eines Mitglieds' => ['Name eines Mitglieds', 'Name eines Kunden'],
+            'des Mitglieds' => ['Daten des Mitglieds', 'Daten des Kunden'],
+            'an das Mitglied' => ['Mail an das Mitglied', 'Mail an den Kunden'],
+            'Mitgliedsbeitrag bleibt' => ['Der Mitgliedsbeitrag', 'Der Mitgliedsbeitrag'],
+        ];
+        foreach ($cases as $name => [$input, $expected]) {
+            $this->assertSame($expected, OutputFilterService::replace($input, $replacements), $name);
+        }
+    }
+
     #[DataProvider('protectEmailAdressesDataProvider')]
     public function testProtectEmailAdresses(string $input, int $count): void
     {

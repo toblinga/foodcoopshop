@@ -20,6 +20,12 @@ return [
     'Mitgliedsbeitrag' => 'DO_NOT_REPLACE_A',
     'Mitgliedschaft' => 'DO_NOT_REPLACE_B',
 
+    'an das Mitglied' => 'an den Kunden',
+    'auf das Mitglied' => 'auf den Kunden',
+    'einem neuen Mitglied' => 'einem neuen Kunden',
+    'einem Mitglied' => 'einem Kunden',
+    'eines Mitglieds' => 'eines Kunden',
+
     'Ist nur für andere Mitglieder in der Mitglieder-Liste sichtbar\.' => '',
     'wähle ein Mitglied aus.' => 'wähle einen Kunden aus.',
     'wähle links oben das Mitglied aus' => 'wähle links oben den Kunden aus',
@@ -41,7 +47,7 @@ return [
     'chtest du das Mitglied' => 'chtest du den Kunden',
     'Das Mitglied' => 'Der Kunde',
     'das Mitglied' => 'der Kunde',
-    'des Mitglieds' => 'des Kundens',
+    'des Mitglieds' => 'des Kunden',
     's Mitglied' => 'r Kunde',
     'Mitglieder' => 'Kunden',
     'Mitglieds' => 'Kunden',

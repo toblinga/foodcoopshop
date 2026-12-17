@@ -38,15 +38,17 @@ class OrderDetailsPolicy implements RequestPolicyInterface
             case 'editPurchasePrice':
                 return Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') && $identity->isSuperadmin();
             case 'initInstantOrder':
-            case 'initSelfServiceOrder':
             case 'iframeInstantOrder':
+                // Sofort-Bestellung nur fuer Admins/Superadmins, Kunden nie (unabhaengig von isCustomerAllowedToModifyOwnOrders)
+                return $identity->isSuperadmin() || $identity->isAdmin();
+            case 'initSelfServiceOrder':
             case 'iframeSelfServiceOrder':
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
                 if ($identity->isCustomer() && Configure::read('app.isCustomerAllowedToModifyOwnOrders')) {
                     // iframe actions only render the empty container and do not receive a customer id
-                    if (in_array($request->getParam('action'), ['iframeInstantOrder', 'iframeSelfServiceOrder'])) {
+                    if ($request->getParam('action') === 'iframeSelfServiceOrder') {
                         return true;
                     }
                     $customerId = $request->getParam('pass')[0] ?? null;
