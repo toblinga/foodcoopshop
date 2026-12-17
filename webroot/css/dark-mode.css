@@ -465,6 +465,18 @@ body.dark .product-slider-card {
 body.dark .product-slider-image {
     background: #2a2a2a;
 }
+/* Rezept-Inhalt (Zutaten, Schritte aus dem Editor): helle Schrift auf dem dunklen Hintergrund, keine hellen Flaechen.
+   Kontrast #CDCDCD auf #0f0f0f ca. 11,8:1. */
+body.dark .content,
+body.dark .content p,
+body.dark .content li,
+body.dark .content td,
+body.dark .content th {
+    color: var(--dark-mode-main-font-color);
+}
+body.dark .content [style*="background"] {
+    background-color: transparent !important;
+}
 body.dark .product-slider-price,
 body.dark .product-slider a.btn-slider-cart {
     color: #ff8a80;
