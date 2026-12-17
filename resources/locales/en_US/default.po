@@ -7007,3 +7007,9 @@ msgstr "Please confirm the order briefly."
 
 msgid "Thank_you_and_kind_regards"
 msgstr "Thank you and kind regards"
+
+msgid "Popular_period_differs_info_text"
+msgstr "The selected products have different periods. Fields left empty keep the period of each product."
+
+msgid "Popular_period_kept_per_product"
+msgstr "Period kept for each product."
