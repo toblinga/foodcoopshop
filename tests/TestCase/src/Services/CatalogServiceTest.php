@@ -93,26 +93,6 @@ class CatalogServiceTest extends AppCakeTestCase
         ], $productIds);
     }
 
-    public function testGetProductsByKeywordFindsManufacturerName(): void
-    {
-        $manufacturersTable = TableRegistry::getTableLocator()->get('Manufacturers');
-        $manufacturersTable->updateAll(['name' => 'Zaubermuehle'], ['name' => 'Demo Gemüse-Hersteller']);
-        $manufacturerId = (int) $manufacturersTable->find()->select(['id_manufacturer'])->where(['name' => 'Zaubermuehle'])->firstOrFail()->id_manufacturer;
-
-        $this->setDummyRequest();
-        $catalogService = new CatalogService();
-        $allProductIds = array_map(fn($product) => $product->id_product, $catalogService->getProducts(Configure::read('app.categoryAllProducts')));
-        $manufacturerProductIds = array_values(array_intersect(
-            $allProductIds,
-            TableRegistry::getTableLocator()->get('Products')->find()->select(['id_product'])->where(['id_manufacturer' => $manufacturerId])->all()->extract('id_product')->toArray(),
-        ));
-        $this->assertNotEmpty($manufacturerProductIds);
-
-        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, 'zaubermuehle');
-        $productIds = array_map(fn($product) => $product->id_product, $products);
-        $this->assertEqualsCanonicalizing($manufacturerProductIds, $productIds);
-    }
-
     public function testGetProductsByKeywordWithoutVariantMatch(): void
     {
         $this->setDummyRequest();

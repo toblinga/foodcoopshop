@@ -529,7 +529,6 @@ class CatalogService
                 $q->expr()->like('Products.description_short', $searchValue),
                 $q->expr()->eq('Products.id_product', (int) $keyword),
                 $q->expr()->in('Products.id_product', $this->getProductIdsByAttributeNameQuery($q, $keyword)),
-                $q->expr()->in('Products.id_manufacturer', $this->getManufacturerIdsByNameQuery($q, $keyword)),
             ];
             if (Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED')) {
                 $or = array_merge($or, [
@@ -580,23 +579,6 @@ class CatalogService
             )
             ->where(function (QueryExpression $exp) use ($searchValue) {
                 return $exp->like('KeywordAttributes.name', $searchValue);
-            });
-    }
-
-    /**
-     * Subquery: ids of manufacturers whose name contains the keyword, so that searching for a manufacturer finds its products.
-     */
-    protected function getManufacturerIdsByNameQuery(Query $query, string $keyword): Query
-    {
-        $searchValue = '%' . $keyword . '%';
-        if (I18n::getLocale() == 'de_DE') {
-            $searchValue = new StringExpression('%'.$keyword.'%', 'utf8mb4_german2_ci');
-        }
-        $locator = TableRegistry::getTableLocator();
-        return $query->getConnection()->selectQuery(['KeywordManufacturers.id_manufacturer'])
-            ->from(['KeywordManufacturers' => $locator->get('Manufacturers')->getTable()])
-            ->where(function (QueryExpression $exp) use ($searchValue) {
-                return $exp->like('KeywordManufacturers.name', $searchValue);
             });
     }
 
