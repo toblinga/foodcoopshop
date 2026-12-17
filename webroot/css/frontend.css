@@ -2601,6 +2601,10 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
         color: #8B1A1A;
     }
 
+    /* Grauer Grundpreis-Hinweis: Kontrast auf Weiss 5,33:1 (vorher #969696 mit 2,96:1) */
+    body.products.detail .pw .p-info {
+        color: #6b6b6b;
+    }
     /* Preis (Zeile 3, links) und Einheit daneben (rechts) */
     body.products.detail .pw .ew.active > .line:has(> .price) {
         grid-column: 1 / span 2;
