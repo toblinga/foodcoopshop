@@ -556,7 +556,7 @@ msgid "all_manufacturers"
 msgstr "alle Hersteller"
 
 msgid "all_members"
-msgstr "alle Kunden"
+msgstr "alle Mitglieder"
 
 msgid "All_products"
 msgstr "Alle Produkte"
@@ -1000,10 +1000,10 @@ msgid "chose_manufacturer..."
 msgstr "Hersteller auswählen..."
 
 msgid "Chose_member"
-msgstr "Kunde auswählen..."
+msgstr "Mitglied auswählen..."
 
 msgid "chose_member..."
-msgstr "Kunde auswählen..."
+msgstr "Mitglied auswählen..."
 
 msgid "Chose_parent_menu_item"
 msgstr "Übergeordneten Menüpunkt auswählen..."
@@ -2221,7 +2221,7 @@ msgid "Group_by_manufacturer"
 msgstr "Gruppieren nach Hersteller"
 
 msgid "Group_by_member"
-msgstr "Gruppieren nach Kunde"
+msgstr "Gruppieren nach Mitglied"
 
 msgid "Group_by_product"
 msgstr "Gruppieren nach Produkt"
