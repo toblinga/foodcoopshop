@@ -33,6 +33,9 @@ trait SaveUploadedImageTrait
         $productId = (int) $this->getRequest()->getData('objectId');
         $filename = $this->getRequest()->getData('filename');
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        // optionaler Bildnachweis; leer = kein Credit (wird beim Ersetzen des Bildes ebenfalls geleert)
+        $credit = mb_substr(trim((string) $this->getRequest()->getData('credit')), 0, 255);
+        $credit = $credit === '' ? null : $credit;
 
         $productsTable = $this->getTableLocator()->get('Products');
         $product = $productsTable->find('all',
@@ -50,11 +53,12 @@ trait SaveUploadedImageTrait
             // product does not yet have image => create the necessary record
             $image = $imagesTable->save(
                 $imagesTable->newEntity(
-                    ['id_product' => $productId]
+                    ['id_product' => $productId, 'credit' => $credit]
                 )
             );
         } else {
-            $image = $product->image;
+            $imagesTable = $this->getTableLocator()->get('Images');
+            $image = $imagesTable->save($imagesTable->patchEntity($product->image, ['credit' => $credit]));
             // cache needs to be cleared manually because neither image nor product record is changed
             $productsTable->clearProductCache();
         }

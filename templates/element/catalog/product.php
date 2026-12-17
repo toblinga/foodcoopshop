@@ -35,6 +35,7 @@ echo '<div class="' . join(' ', $classes) . '" id="pw-' . $product->id_product .
         echo $this->element('catalog/columns/column1', [
             'product' => $product,
             'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
+            'showImageCredit' => !empty($showImageCredit),
         ]);
     echo '</div>';
 
