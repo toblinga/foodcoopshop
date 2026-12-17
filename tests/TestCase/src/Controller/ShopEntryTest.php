@@ -17,6 +17,7 @@ declare(strict_types=1);
  */
 
 use App\Services\CatalogService;
+use App\Services\ShopEntryService;
 use App\Test\Fixture\ProductsFixture;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
@@ -482,6 +483,21 @@ class ShopEntryTest extends AppCakeTestCase
         $this->getTableLocator()->get('Configurations')->loadConfigurations();
         $this->getShop();
         $this->assertResponseContains('blog-wrapper');
+    }
+
+    public function testCategoryTilesOnlyContainCategoriesNotSpecialMenuItems(): void
+    {
+        $menuItems = [
+            ['name' => 'Alle Produkte', 'slug' => '/shop/alle', 'options' => ['fa-icon' => 'fa-tags']],
+            ['name' => 'Gemüse', 'slug' => '/kategorie/gemuese-1', 'children' => []],
+            ['name' => 'Obst', 'slug' => '/kategorie/obst-2', 'children' => [['name' => 'Beeren', 'slug' => '/kategorie/beeren-3', 'children' => []]]],
+            ['name' => 'Favoriten', 'slug' => '/favoriten'],
+        ];
+        $this->assertSame([
+            ['name' => 'Gemüse', 'slug' => '/kategorie/gemuese-1'],
+            ['name' => 'Obst', 'slug' => '/kategorie/obst-2'],
+        ], ShopEntryService::getCategoryTiles($menuItems));
+        $this->assertSame([], ShopEntryService::getCategoryTiles([]));
     }
 
 }

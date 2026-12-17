@@ -144,4 +144,26 @@ class ShopEntryService
         return array_map(fn($product) => (int) $product->id_product, $products);
     }
 
+    /**
+     * Kategorien als Kacheln auf /shop (nur Handy). Aus dem Menü werden nur echte Kategorien übernommen,
+     * Sonderpunkte (Alle Produkte, Im Angebot, Favoriten, ...) haben keinen Schlüssel "children".
+     *
+     * @param array<int, array<string, mixed>> $menuItems
+     * @return list<array{name: string, slug: string}>
+     */
+    public static function getCategoryTiles(array $menuItems): array
+    {
+        $tiles = [];
+        foreach ($menuItems as $menuItem) {
+            if (!array_key_exists('children', $menuItem)) {
+                continue;
+            }
+            $tiles[] = [
+                'name' => (string) $menuItem['name'],
+                'slug' => (string) $menuItem['slug'],
+            ];
+        }
+        return $tiles;
+    }
+
 }

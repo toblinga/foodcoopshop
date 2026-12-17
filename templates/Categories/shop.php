@@ -13,6 +13,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 
+use App\Services\ShopEntryService;
 use Cake\Core\Configure;
 
 /**
@@ -78,6 +79,19 @@ foreach ($sections as $section) {
         'section' => $section,
         'isTileView' => $isTileView,
     ]);
+}
+
+// Nur Handy (CSS): Kategorien als Kacheln oberhalb von "Alle Produkte"
+$categoryTiles = ShopEntryService::getCategoryTiles($categoriesForMenu ?? []);
+if ($categoryTiles !== []) {
+    echo '<section class="shop-categories">';
+        echo '<h2 class="shop-section-heading">' . __('Categories') . '</h2>';
+        echo '<ul class="shop-category-tiles">';
+        foreach ($categoryTiles as $categoryTile) {
+            echo '<li>' . $this->Html->link(h($categoryTile['name']), $categoryTile['slug'], ['escape' => false]) . '</li>';
+        }
+        echo '</ul>';
+    echo '</section>';
 }
 
 echo '<div class="shop-all-products">';

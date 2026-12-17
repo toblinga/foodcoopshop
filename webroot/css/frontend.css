@@ -3324,3 +3324,39 @@ body.carts .cart:not(#cart) .cart-image-wrapper .image {
         padding: 12px 10px;
     }
 }
+/* Kategorien als Kacheln (nur Handy, am Desktop ausgeblendet) */
+.shop-categories {
+    display: none;
+}
+@media (max-width: 767px) {
+    .shop-categories {
+        display: block;
+        float: left;
+        clear: both;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    .shop-category-tiles {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .shop-category-tiles a {
+        display: block;
+        box-sizing: border-box;
+        height: 100%;
+        padding: 14px 8px;
+        border: 1px solid #bbb;
+        border-radius: 6px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    body.dark .shop-category-tiles a {
+        border-color: #666;
+    }
+}
