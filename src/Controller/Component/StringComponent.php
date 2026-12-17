@@ -131,25 +131,30 @@ class StringComponent extends Component
     {
         $character_set = '+-.0123456789@ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
 
-        // assure that $key never matches the email regexp
-        $dotPos = 1;
-        $atPos = 0;
-        while($dotPos > $atPos) {
-            $key = str_shuffle($character_set);
-            $atPos = strpos($key, '@');
-            $dotPos = strpos($key, '.');
-        }
-        
-        $cipher_text = '';
-        $id = 'e' . rand(1, 999999999);
-        for ($i = 0; $i < strlen($email); $i += 1) {
-            $keyIndex = strpos($character_set, $email[$i]);
-            if ($keyIndex === false) {
-                continue;
+        // Schlüssel und Chiffretext duerfen selbst nicht wie eine E-Mail-Adresse aussehen,
+        // sonst ersetzt OutputFilterService::protectEmailAdresses() den Skript-Text nochmals (Zeichensalat).
+        do {
+            // assure that $key never matches the email regexp
+            $dotPos = 1;
+            $atPos = 0;
+            while($dotPos > $atPos) {
+                $key = str_shuffle($character_set);
+                $atPos = strpos($key, '@');
+                $dotPos = strpos($key, '.');
             }
 
-            $cipher_text .= $key[$keyIndex];
-        }
+            $cipher_text = '';
+            for ($i = 0; $i < strlen($email); $i += 1) {
+                $keyIndex = strpos($character_set, $email[$i]);
+                if ($keyIndex === false) {
+                    continue;
+                }
+
+                $cipher_text .= $key[$keyIndex];
+            }
+        } while (preg_match(EMAIL_REGEX, $key) || preg_match(EMAIL_REGEX, $cipher_text));
+
+        $id = 'e' . rand(1, 999999999);
 
         $script = 'var a="' . $key . '";var b=a.split("").sort().join("");var c="' . $cipher_text . '";var d="";';
         $script .= 'for(var e=0;e<c.length;e++)d+=b.charAt(a.indexOf(c.charAt(e)));';
