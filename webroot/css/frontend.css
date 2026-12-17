@@ -2601,6 +2601,12 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
         margin: 0 !important;
         float: none !important;
     }
+    /* Preis und Stern (price-asterisk) in einer Zeile, nicht der Stern unter dem Preis */
+    body.products.detail .pw .ew.active > .line:has(> .price) .price,
+    body.products.detail .pw .ew.active > .line:has(> .price) .price-asterisk {
+        display: inline-block;
+        vertical-align: baseline;
+    }
     body.products.detail .pw .ew .deposit {
         float: none !important;
         margin: 0 !important;
