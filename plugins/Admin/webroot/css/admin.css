@@ -1649,3 +1649,11 @@ body.products.index td.status .online-period-product-offline {
     max-width: 420px;
     margin-top: 4px;
 }
+
+/* Bildnachweis / Credit im Upload-Fenster: Eingabefeld so breit wie das Bild */
+.image-credit-wrapper input[type="text"] {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    margin-left: 6px;
+}
