@@ -95,10 +95,8 @@ class MailLogsTable extends AppTable
      * Liste für die Superadmin-Seite: nur Einträge innerhalb der Aufbewahrungsfrist
      * (auch wenn die Löschung einmal nicht gelaufen ist).
      *
-     * @return SelectQuery<\App\Model\Entity\MailLog>
-     */
-    /**
      * @param string $sesEventType SES-Meldungstyp (fcs_ses_events.type), z. B. bounce_permanent; nur Mails mit einer solchen Meldung
+     * @return SelectQuery<\App\Model\Entity\MailLog>
      */
     public function findForOverview(string $search = '', string $status = '', string $type = '', string $sesEventType = ''): SelectQuery
     {
