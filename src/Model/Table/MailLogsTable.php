@@ -139,10 +139,19 @@ class MailLogsTable extends AppTable
         }
 
         if (array_key_exists($sesEventType, MailLog::getSesEventLabels())) {
-            $sesMessageIdsWithEventType = TableRegistry::getTableLocator()->get('SesEvents')->find()
+            // IDs getrennt laden: ein Unterselect über zwei Tabellen scheitert an unterschiedlichen Collations
+            $sesMessageIds = TableRegistry::getTableLocator()->get('SesEvents')->find()
                 ->select(['SesEvents.ses_message_id'])
-                ->where(['SesEvents.type' => $sesEventType]);
-            $query->where(['MailLogs.transport_message_id IN' => $sesMessageIdsWithEventType]);
+                ->where(['SesEvents.type' => $sesEventType])
+                ->disableHydration()
+                ->all()
+                ->extract('ses_message_id')
+                ->toArray();
+            if ($sesMessageIds === []) {
+                $query->where(['1 = 0']);
+            } else {
+                $query->where(['MailLogs.transport_message_id IN' => array_values(array_unique($sesMessageIds))]);
+            }
         }
 
         return $query;
