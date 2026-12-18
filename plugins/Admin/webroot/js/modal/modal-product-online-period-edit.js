@@ -50,13 +50,18 @@ foodcoopshop.ModalProductOnlinePeriodEdit = {
 
     },
 
+    // nur das Datum (Y-m-d) übernehmen, vorhandene Uhrzeiten entfallen
+    onlinePeriodDay : function(value) {
+        return (value || '').substr(0, 10);
+    },
+
     getHtml : function(infoText, from, to) {
         var html = '<p>' + infoText + '</p>';
         html += '<div class="online-period-fields">';
         html += '<div><label for="dialogOnlinePeriodFrom">' + __('Online_from') + '</label><br />';
-        html += '<input type="datetime-local" name="dialogOnlinePeriodFrom" id="dialogOnlinePeriodFrom" value="' + (from || '') + '" /></div>';
+        html += '<input type="date" name="dialogOnlinePeriodFrom" id="dialogOnlinePeriodFrom" value="' + this.onlinePeriodDay(from) + '" /></div>';
         html += '<div><label for="dialogOnlinePeriodTo">' + __('Online_until') + '</label><br />';
-        html += '<input type="datetime-local" name="dialogOnlinePeriodTo" id="dialogOnlinePeriodTo" value="' + (to || '') + '" /></div>';
+        html += '<input type="date" name="dialogOnlinePeriodTo" id="dialogOnlinePeriodTo" value="' + this.onlinePeriodDay(to) + '" /></div>';
         html += '</div>';
         html += '<p class="small online-period-dialog-info">' + __('Online_period_dialog_info_text') + '</p>';
         html += '<button type="button" class="btn btn-outline-light online-period-next-order-day-button"><i class="fa-fw fas fa-calendar-day"></i> ' + __('Online_only_for_the_next_order_day') + '</button>';
