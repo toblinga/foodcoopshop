@@ -3304,6 +3304,44 @@ body.carts .cart:not(#cart) .cart-image-wrapper .image {
     padding-top: 14px;
     text-align: center;
 }
+/* Handy: Kategorien als Kacheln über "Alle Produkte anzeigen", zwei je Zeile. Am Computer nicht (Kategorienmenü links). */
+.shop-category-tiles {
+    display: none;
+}
+@media (max-width: 767px) {
+    .shop-category-tiles {
+        display: block;
+        float: left;
+        clear: both;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    #inner-content .shop-category-tiles h2 {
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+    .shop-category-tile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .shop-category-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 64px;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 1px solid #d6d4d4;
+        border-radius: 10px;
+        background: #fff;
+        color: #8B1A1A;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        word-break: break-word;
+    }
+}
 .shop-all-products {
     float: left;
     clear: both;

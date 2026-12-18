@@ -80,6 +80,18 @@ foreach ($sections as $section) {
     ]);
 }
 
+// Handy: Kategorien als Kacheln, damit man Gezieltes schnell findet (am Computer gibt es das Kategorienmenü links)
+if (!empty($categoryTiles)) {
+    echo '<div class="shop-category-tiles">';
+        echo '<h2>' . __('Categories') . '</h2>';
+        echo '<div class="shop-category-tile-grid">';
+        foreach ($categoryTiles as $categoryTile) {
+            echo '<a class="shop-category-tile" href="' . h($categoryTile['url']) . '">' . h($categoryTile['name']) . '</a>';
+        }
+        echo '</div>';
+    echo '</div>';
+}
+
 echo '<div class="shop-all-products">';
     echo $this->Html->link(
         '<i class="fas fa-tags"></i> ' . __('Show_all_products_{0}', [$allProductsCount]),

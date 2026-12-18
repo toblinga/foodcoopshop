@@ -259,6 +259,7 @@ class CategoriesController extends FrontendController
             $sections = $shopEntryService->getSections();
             if ($sections !== null) {
                 $this->set('sections', $sections);
+                $this->set('categoryTiles', $shopEntryService->getCategoryTiles());
                 $this->set('allProductsCount', $catalogService->getProducts($categoryId, false, '', 0, true));
                 $this->set('title_for_layout', __('Shop'));
                 return $this->render('shop');
