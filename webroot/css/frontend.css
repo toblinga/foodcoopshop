@@ -3602,6 +3602,56 @@ body.categories.search .blog-wrapper {
     z-index: 2;
 }
 
+/* Hersteller-Treffer der Suche als Kacheln (wie Produkt-Kacheln): Foto oben, Name, Button unten */
+.search-results .manufacturers-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+.search-results .manufacturers-wrapper::after {
+    display: none;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper {
+    display: flex;
+    flex-direction: column;
+    float: none;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #d6d4d4;
+    border-radius: 8px;
+    background: #fff;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c1 {
+    width: 100%;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c1 img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c2 {
+    flex: 1 1 auto;
+    width: auto;
+    margin: 8px 0 0;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c2 h4 {
+    margin: 0;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c3 {
+    width: 100%;
+    margin-top: 8px;
+}
+.search-results .manufacturers-wrapper > .manufacturer-wrapper .c3 a.btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 /* Bildnachweis (Credit) unter dem Produktfoto, nur auf der Produktdetailseite */
 .pw .c1 .product-image-credit {
     margin: 4px 0 0;
