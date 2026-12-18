@@ -36,6 +36,7 @@ echo '<div class="' . join(' ', $classes) . '" id="pw-' . $product->id_product .
             'product' => $product,
             'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
             'showImageCredit' => !empty($showImageCredit),
+            'productLinksToAdmin' => $productLinksToAdmin ?? false,
         ]);
     echo '</div>';
 

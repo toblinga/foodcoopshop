@@ -69,7 +69,8 @@ echo $this->element('catalog/favoriteHeart', [
 
 // Bearbeiten-Stift unten rechts im Bild (Herz oben rechts, Abzeichen oben links)
 if (!OrderCustomerService::isOrderForDifferentCustomerMode() && $identity !== null) {
-    if ($identity->isSuperadmin() || ($identity->isManufacturer() && $product->id_manufacturer == $identity->getManufacturerId())) {
+    $showAdminEditInSearch = !empty($productLinksToAdmin) && $identity->isAdmin();
+    if ($identity->isSuperadmin() || $showAdminEditInSearch || ($identity->isManufacturer() && $product->id_manufacturer == $identity->getManufacturerId())) {
         echo $this->Html->link(
             '<i class="fas fa-pencil-alt"></i>',
             $this->Slug->getProductAdmin(($identity->isSuperadmin() ? $product->id_manufacturer : null), $product->id_product),

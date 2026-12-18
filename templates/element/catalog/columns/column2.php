@@ -26,10 +26,8 @@ $isTile = (bool) ($isTile ?? false);
 echo '<div class="heading">';
     echo '<h4>';
     if ($showProductDetailLink) {
+        // Produktname führt immer zur Shop-Detailseite; die Admin-Ansicht öffnet der Stift auf dem Produktbild
         $productNameUrl = $this->Slug->getProductDetail($product->id_product, $product->name);
-        if (!empty($productLinksToAdmin) && $identity !== null) {
-            $productNameUrl = $this->Slug->getProductAdmin($identity->isSuperadmin() ? $product->id_manufacturer : null, $product->id_product);
-        }
         echo '<a class="product-name" href="'.$productNameUrl.'">'.$product->name.'</a>';
     } else {
         echo $product->name;

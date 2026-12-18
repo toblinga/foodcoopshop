@@ -207,12 +207,12 @@ class ProductOnlinePeriodTest extends AppCakeTestCase
         $this->get($this->Slug->getProductSearch('Artischocke'));
         $this->assertResponseNotContains($adminProductUrl);
 
-        // admin: finds the offline product, link leads to the product administration
+        // admin: finds the offline product; the name stays a shop link, only the pencil leads to the product administration
         $this->loginAsAdmin();
         $this->get($this->Slug->getProductSearch('Artischocke'));
         $this->assertResponseOk();
         $this->assertResponseContains($adminProductUrl);
-        $this->assertResponseNotContains($this->getArtichokeDetailUrl());
+        $this->assertResponseContains($this->getArtichokeDetailUrl());
 
         // expired product: admin still finds it, customer still does not
         $this->setPeriod(ProductsFixture::ID_ARTICHOKE, null, DateTime::now()->subMinutes(1));
