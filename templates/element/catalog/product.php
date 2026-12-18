@@ -43,6 +43,7 @@ echo '<div class="' . join(' ', $classes) . '" id="pw-' . $product->id_product .
             'product' => $product,
             'showProductDetailLink' => $showProductDetailLink,
             'showManufacturerDetailLink' => $showManufacturerDetailLink,
+            'productLinksToAdmin' => $productLinksToAdmin ?? false,
             'isTile' => $isTile,
         ]);
     echo '</div>';

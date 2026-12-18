@@ -45,6 +45,14 @@ class CatalogService
         $this->identity = Router::getRequest()->getAttribute('identity');
     }
 
+    /**
+     * Admin oder Superadmin eingeloggt (nicht Hersteller, nicht Kunde)
+     */
+    public function isAdminIdentity(): bool
+    {
+        return $this->identity !== null && ($this->identity->isAdmin() || $this->identity->isSuperadmin());
+    }
+
     public function showOnlyProductsForNextWeekFilterEnabled(): bool
     {
         return $this->identity !== null
@@ -61,6 +69,7 @@ class CatalogService
     /**
      * @param array<int|string>|null $filterByProductIds nur diese Produkte (z. B. Favoriten), null = kein Filter
      * @param bool $onlyOrderableProducts nur Produkte, die gerade bestellbar sind (keine Lieferpause, nicht ausverkauft, Bestellschluss nicht vorbei)
+     * @param bool $includeOfflineProductsForAdmin Admin/Superadmin sehen auch offline Produkte (inaktiv oder außerhalb des Online-Zeitraums), sonst ohne Wirkung
      * @return list<\App\Model\Entity\Product>|int
      */
     public function getProducts(
@@ -76,8 +85,10 @@ class CatalogService
         bool $filterByDiscountedProducts = false,
         ?array $filterByProductIds = null,
         bool $onlyOrderableProducts = false,
+        bool $includeOfflineProductsForAdmin = false,
         ): array|int
     {
+        $includeOfflineProducts = $includeOfflineProductsForAdmin && $this->isAdminIdentity();
 
         // Favoriten: leere Liste ergibt keine Produkte (kein "IN ()")
         if ($filterByProductIds !== null && empty($filterByProductIds)) {
@@ -97,6 +108,7 @@ class CatalogService
             'fbdp-' . $filterByDiscountedProducts,
             'fbpids-' . ($filterByProductIds !== null ? substr(md5(join(',', $filterByProductIds)), 0, 10) : ''),
             'oop-' . $onlyOrderableProducts,
+            'offl-' . (int) $includeOfflineProducts,
             'randomize-' . $randomize,
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'keywords-' . substr(md5($keyword), 0, 10),
@@ -114,7 +126,7 @@ class CatalogService
         $products = Cache::read($cacheKey);
 
         if ($products === null) {
-            $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize, $filterByDiscountedProducts);
+            $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize, $filterByDiscountedProducts, $includeOfflineProducts);
             if ($filterByProductIds !== null) {
                 $query->where(['Products.id_product IN' => $filterByProductIds]);
             }
@@ -177,6 +189,7 @@ class CatalogService
         int $manufacturerId,
         bool $randomize=false,
         bool $filterByDiscountedProducts = false,
+        bool $includeOfflineProducts = false,
         ): SelectQuery
     {
 
@@ -194,7 +207,7 @@ class CatalogService
         if ($keyword != '') {
             $query = $this->addOrderKeyword($query, $keyword);
         }
-        $query = $this->addDefaultConditions($query);
+        $query = $this->addDefaultConditions($query, $includeOfflineProducts);
         $query = $this->addSelectFields($query);
         $query = $this->addPurchasePriceIsSetFilter($query);
         $query = $this->addProductIdFilter($query, $productId);
@@ -327,7 +340,7 @@ class CatalogService
      * @param SelectQuery<T> $query
      * @return SelectQuery<T>
      */
-    protected function addDefaultConditions(SelectQuery $query): SelectQuery
+    protected function addDefaultConditions(SelectQuery $query, bool $includeOfflineProducts = false): SelectQuery
     {
         if ($this->identity === null) {
             $query->where([
@@ -336,8 +349,16 @@ class CatalogService
         }
 
         $query->where([
-            'Products.active' => APP_ON,
             'Manufacturers.active' => APP_ON,
+        ]);
+
+        // nur Admin/Superadmin in der Suche: offline Produkte (inaktiv oder außerhalb des Online-Zeitraums) anzeigen
+        if ($includeOfflineProducts) {
+            return $query;
+        }
+
+        $query->where([
+            'Products.active' => APP_ON,
         ]);
 
         // Online-Zeitraum (online von / online bis): gilt für Katalog, Suche, Kategorien, Hersteller, Neue Produkte,

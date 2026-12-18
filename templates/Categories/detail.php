@@ -103,6 +103,7 @@ if (!empty($category)) {
 
 echo $this->element('stockProductInListInfo');
 
+$productLinksToAdmin = (bool) ($productLinksToAdmin ?? false); // Suche für Admin/Superadmin: Produktname führt zur Produktverwaltung
 echo '<div class="products-wrapper' . ($isTileView ? ' kacheln' : '') . '">';
     foreach ($products as $product) {
         echo $this->element('catalog/product', [
@@ -111,10 +112,11 @@ echo '<div class="products-wrapper' . ($isTileView ? ' kacheln' : '') . '">';
             'showManufacturerDetailLink' => true,
             'showIsNewBadgeAsLink' => true,
             'isTile' => $isTileView,
+            'productLinksToAdmin' => $productLinksToAdmin,
         ],
         [
             'cache' => [
-                'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request) . ($isTileView ? '_tile' : ''),
+                'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request) . ($isTileView ? '_tile' : '') . ($productLinksToAdmin ? '_adminlinks' : ''),
             ],
         ]
         );
