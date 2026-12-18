@@ -3391,3 +3391,12 @@ body.categories.search .blog-wrapper {
     position: relative;
     z-index: 2;
 }
+
+/* Bildnachweis (Credit) unter dem Produktfoto, nur auf der Produktdetailseite */
+.pw .c1 .product-image-credit {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.3;
+    color: #777;
+    text-align: left;
+}

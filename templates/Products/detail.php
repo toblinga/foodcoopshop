@@ -51,11 +51,12 @@ if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
         'product' => $product,
         'showProductDetailLink' => true,
         'showManufacturerDetailLink' => true,
-        'showIsNewBadgeAsLink' => true
+        'showIsNewBadgeAsLink' => true,
+        'showImageCredit' => true,
     ],
     [
         'cache' => [
-            'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request),
+            'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request) . '_credit',
         ],
     ]
     );

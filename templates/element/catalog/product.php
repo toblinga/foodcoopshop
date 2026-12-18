@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 $isTile = (bool) ($isTile ?? false);
+$showImageCredit = (bool) ($showImageCredit ?? false);
 $classes = [
     'pw'
 ];
@@ -35,6 +36,7 @@ echo '<div class="' . join(' ', $classes) . '" id="pw-' . $product->id_product .
         echo $this->element('catalog/columns/column1', [
             'product' => $product,
             'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
+            'showImageCredit' => $showImageCredit,
         ]);
     echo '</div>';
 

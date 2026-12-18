@@ -35,6 +35,14 @@ if ($productImageData['productImageLargeExists']) {
     echo '</a>';
 }
 
+// Bildnachweis (Credit) nur auf der Produktdetailseite, klein unter dem Foto
+if (!empty($showImageCredit)) {
+    $imageCredit = trim((string) ($product->image->credit ?? ''));
+    if ($imageCredit !== '') {
+        echo '<p class="product-image-credit">' . h($imageCredit) . '</p>';
+    }
+}
+
 // Abzeichen Beliebt, Neu und Rabatt links oben untereinander, das Favoriten-Herz rechts oben
 echo $this->element('catalog/imageBadges', [
     'product' => $product,
