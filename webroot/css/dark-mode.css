@@ -527,3 +527,14 @@ body.dark .recipe-card-body h3 a {
 body.dark .recipe-card-body p {
     color: var(--dark-mode-main-font-color);
 }
+
+/* Rezept-Schritte (Anleitungen) im Dunkelmodus: dunkle Karten, helle Schrift, rosa Nummern */
+body.dark.blog_posts.detail .content.is-recipe ol li {
+    background: #2e2e2e;
+    color: #ececec;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+body.dark.blog_posts.detail .content.is-recipe ol li::before {
+    background: #e0609a;
+    color: #fff;
+}
