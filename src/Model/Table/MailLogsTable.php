@@ -7,6 +7,7 @@ use App\Model\Entity\MailLog;
 use App\Services\MailTransportService;
 use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\TableRegistry;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -138,7 +139,7 @@ class MailLogsTable extends AppTable
         }
 
         if (array_key_exists($sesEventType, MailLog::getSesEventLabels())) {
-            $sesMessageIdsWithEventType = $this->getTableLocator()->get('SesEvents')->find()
+            $sesMessageIdsWithEventType = TableRegistry::getTableLocator()->get('SesEvents')->find()
                 ->select(['SesEvents.ses_message_id'])
                 ->where(['SesEvents.type' => $sesEventType]);
             $query->where(['MailLogs.transport_message_id IN' => $sesMessageIdsWithEventType]);
