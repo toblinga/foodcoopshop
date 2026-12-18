@@ -131,6 +131,9 @@ class StringComponent extends Component
     {
         $character_set = '+-.0123456789@ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
 
+        // regenerate until the rendered output does not look like an email address,
+        // otherwise OutputFilterService::protectEmailAdresses() rewrites the script and it breaks
+        do {
         // assure that $key never matches the email regexp
         $dotPos = 1;
         $atPos = 0;
@@ -163,6 +166,9 @@ class StringComponent extends Component
         ], $script) . "\")";
         $script = '<script type="text/javascript">/*<![CDATA[*/' . $script . '/*]]>*/</script>';
 
-        return '<span id="' . $id . '">[javascript protected email address]</span>' . $script;
+        $output = '<span id="' . $id . '">[javascript protected email address]</span>' . $script;
+        } while (preg_match(EMAIL_REGEX, $output) === 1);
+
+        return $output;
     }
 }

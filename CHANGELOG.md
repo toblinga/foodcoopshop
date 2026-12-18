@@ -124,6 +124,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
   - Einträge im Aktionsprotokoll werden nach 24 Monaten gelöscht, in Stapeln, einstellbar („Aktionsprotokoll: Aufbewahrung in Monaten“, 0 = aus).
 
 ### Technik
+- Footer: Die verschlüsselte E-Mail-Adresse wird neu gemischt, bis sie nicht mehr wie eine E-Mail-Adresse aussieht. Vorher erschien gelegentlich Zeichensalat und ein JavaScript-Fehler.
 - Die Migrationen wählen die Kollation je nach Datenbank, damit das Update von 3.5 auf 4.3 auch auf MariaDB 10.11 funktioniert.
 - Warteschlange: Spalte `attempts` wird sichergestellt.
 - Abhängigkeiten mit bekannten Sicherheitslücken aktualisiert (u. a. league/csv, twig, phpunit, quagga2, sharp). `composer audit` und `npm audit` melden keine Hinweise mehr. Beim Deploy `composer install` und in `webroot` `npm ci` ausführen.
