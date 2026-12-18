@@ -27,6 +27,7 @@ $dateFormat = $this->Time->getI18Format('DateNTimeLongWithSecs');
             echo $this->Form->control('q', ['label' => '', 'placeholder' => __('Mail_log_search_placeholder'), 'value' => $q, 'type' => 'search']);
             echo $this->Form->control('status', ['label' => '', 'empty' => __('Mail_log_all_states'), 'options' => $statusLabels, 'value' => $status]);
             echo $this->Form->control('type', ['label' => '', 'empty' => __('Mail_log_all_types'), 'options' => $typeOptions, 'value' => $type]);
+            echo $this->Form->control('sesEvent', ['label' => '', 'empty' => __('Mail_log_ses_feedback'), 'options' => $sesEventLabels, 'value' => $sesEvent]);
             echo $this->Form->button(__('Search'), ['class' => 'btn btn-outline-light']);
             ?>
         <?php echo $this->Form->end(); ?>
