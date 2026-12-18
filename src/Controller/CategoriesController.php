@@ -200,7 +200,7 @@ class CategoriesController extends FrontendController
 
         $shopSearchService = new ShopSearchService($keyword, $this->identity);
         $catalogService = new CatalogService();
-
+        // Admin/Superadmin finden auch offline Produkte und landen direkt in der Produktverwaltung
         $productIds = $shopSearchService->getProductIds();
         $getProducts = fn (bool $countMode) => $catalogService->getProducts(
             Configure::read('app.categoryAllProducts'),
@@ -208,6 +208,7 @@ class CategoriesController extends FrontendController
             page: $page,
             filterByProductIds: $productIds,
             keepOrderOfProductIds: true,
+            includeOfflineProductsForAdmin: true,
         );
         $products = $catalogService->prepareProducts($getProducts(false));
         $totalProductCount = $getProducts(true);
@@ -230,6 +231,7 @@ class CategoriesController extends FrontendController
         $this->set('page', $page);
         $this->set('recipes', $recipesAndBlogPosts['recipes']);
         $this->set('blogPosts', $recipesAndBlogPosts['blogPosts']);
+        $this->set('productLinksToAdmin', $catalogService->isAdminIdentity());
 
         // "keyword" ist wie in der Selbstbedienung schon HTML-kodiert (Element productSearch), "searchTerm" nicht
         $this->set('keyword', h($keyword));

@@ -38,8 +38,9 @@ class MailLogsController extends AdminAppController
         $search = trim((string)$request->getQuery('q'));
         $status = (string)$request->getQuery('status');
         $type = (string)$request->getQuery('type');
+        $sesEvent = (string)$request->getQuery('sesEvent');
 
-        $mailLogs = $this->paginate($mailLogsTable->findForOverview($search, $status, $type), [
+        $mailLogs = $this->paginate($mailLogsTable->findForOverview($search, $status, $type, $sesEvent), [
             'limit' => 50,
             'maxLimit' => 200,
             'order' => ['MailLogs.created' => 'DESC', 'MailLogs.id' => 'DESC'],
@@ -74,6 +75,10 @@ class MailLogsController extends AdminAppController
         $this->set('q', $search);
         $this->set('status', $status);
         $this->set('type', $type);
+        $this->set('sesEvent', $sesEvent);
+        $this->set('sesEventLabels', MailLog::getSesEventLabels());
+        $this->set('sesEvent', $sesEvent);
+        $this->set('sesEventLabels', MailLog::getSesEventLabels());
         $this->set('statusLabels', MailLog::getStatusLabels());
         $this->set('typeOptions', $typeOptions);
         $this->set('retentionHours', MailLogsTable::getRetentionHours());

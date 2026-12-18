@@ -7019,3 +7019,9 @@ msgstr "Jump to search results"
 
 msgid "Search_show_{0}_more_results"
 msgstr "Show {0} more"
+
+msgid "Popular_period_differs_info_text"
+msgstr "The selected products have different periods. Fields left empty keep the period of each product."
+
+msgid "Popular_period_kept_per_product"
+msgstr "Period kept for each product."

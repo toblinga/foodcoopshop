@@ -1568,10 +1568,13 @@ body.manufacturers.detail .manufacturer-infos a.edit-shortcut-button {
 body.manufacturers.detail .manufacturer-infos a.edit-shortcut-button {
     top: -16px;
 }
-.pw .c2 a.edit-shortcut-button {
+/* Bearbeiten-Stift unten rechts im Produktbild (Abzeichen oben links, Herz oben rechts) */
+.pw div.c1 a.product-image-edit-button {
   position: absolute;
-  top: 0;
-  right: 5px;
+  right: 4px;
+  bottom: 4px;
+  z-index: 3;
+  padding: 0 4px;
 }
 
 body.blog_posts.detail #inner-content ul {

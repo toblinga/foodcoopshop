@@ -192,6 +192,44 @@ class PopularProductServiceTest extends AppCakeTestCase
         $this->assertNotNull($this->getTableLocator()->get('ActionLogs')->find()->where(['type' => 'product_popular_ended'])->first());
     }
 
+    public function testEditPopularKeepsPeriodsForMixedSelection(): void
+    {
+        $this->loginAsAdmin();
+        $this->setManual(self::ARTICHOKE, true, '2026-12-10', '2026-12-20');
+        $this->setManual(self::TROUT, true, '2026-12-01', '2026-12-05');
+        $productsTable = $this->getTableLocator()->get('Products');
+
+        // leere Felder: jeder Zeitraum bleibt
+        $this->ajaxPost('/admin/products/editPopular/', [
+            'productIds' => [self::ARTICHOKE, self::TROUT],
+            'popularFrom' => '',
+            'popularTo' => '',
+            'keepPeriods' => 1,
+        ]);
+        $this->assertJsonOk();
+        $artichoke = $productsTable->get(self::ARTICHOKE);
+        $this->assertSame('2026-12-10', $artichoke->popular_from->format('Y-m-d'));
+        $this->assertSame('2026-12-20', $artichoke->popular_to->format('Y-m-d'));
+        $trout = $productsTable->get(self::TROUT);
+        $this->assertSame('2026-12-01', $trout->popular_from->format('Y-m-d'));
+        $this->assertSame('2026-12-05', $trout->popular_to->format('Y-m-d'));
+
+        // ausgefülltes Feld gilt für alle, das leere bleibt beim jeweiligen Produkt
+        $this->ajaxPost('/admin/products/editPopular/', [
+            'productIds' => [self::ARTICHOKE, self::TROUT],
+            'popularFrom' => '',
+            'popularTo' => '24.12.2026',
+            'keepPeriods' => 1,
+        ]);
+        $this->assertJsonOk();
+        $artichoke = $productsTable->get(self::ARTICHOKE);
+        $this->assertSame('2026-12-10', $artichoke->popular_from->format('Y-m-d'));
+        $this->assertSame('2026-12-24', $artichoke->popular_to->format('Y-m-d'));
+        $trout = $productsTable->get(self::TROUT);
+        $this->assertSame('2026-12-01', $trout->popular_from->format('Y-m-d'));
+        $this->assertSame('2026-12-24', $trout->popular_to->format('Y-m-d'));
+    }
+
     public function testEditPopularValidation(): void
     {
         $this->loginAsSuperadmin();

@@ -45,6 +45,11 @@ class ShopSearchService
         $this->matcher = new SearchTextMatcher($term);
     }
 
+    private function isAdminIdentity(): bool
+    {
+        return $this->identity !== null && ($this->identity->isAdmin() || $this->identity->isSuperadmin());
+    }
+
     /**
      * Hersteller, deren Name den Begriff enthält (Sichtbarkeit wie auf der Herstellerseite).
      *
@@ -99,7 +104,8 @@ class ShopSearchService
                 'Products.description_short',
                 'Products.description',
             ],
-            conditions: [
+            // Admin/Superadmin sehen auch inaktive Produkte in der Suche (CatalogService::getProducts() filtert dann nicht)
+            conditions: $this->isAdminIdentity() ? [] : [
                 'Products.active' => APP_ON,
             ],
             order: [

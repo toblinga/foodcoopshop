@@ -96,7 +96,10 @@ class MailLogsTable extends AppTable
      *
      * @return SelectQuery<\App\Model\Entity\MailLog>
      */
-    public function findForOverview(string $search = '', string $status = '', string $type = ''): SelectQuery
+    /**
+     * @param string $sesEventType SES-Meldungstyp (fcs_ses_events.type), z. B. bounce_permanent; nur Mails mit einer solchen Meldung
+     */
+    public function findForOverview(string $search = '', string $status = '', string $type = '', string $sesEventType = ''): SelectQuery
     {
         $query = $this->find()
             ->select([
@@ -132,6 +135,13 @@ class MailLogsTable extends AppTable
             } else {
                 $query->where(['MailLogs.mail_type' => $type]);
             }
+        }
+
+        if (array_key_exists($sesEventType, MailLog::getSesEventLabels())) {
+            $sesMessageIdsWithEventType = $this->getTableLocator()->get('SesEvents')->find()
+                ->select(['SesEvents.ses_message_id'])
+                ->where(['SesEvents.type' => $sesEventType]);
+            $query->where(['MailLogs.transport_message_id IN' => $sesMessageIdsWithEventType]);
         }
 
         return $query;

@@ -26,7 +26,11 @@ $isTile = (bool) ($isTile ?? false);
 echo '<div class="heading">';
     echo '<h4>';
     if ($showProductDetailLink) {
-        echo '<a class="product-name" href="'.$this->Slug->getProductDetail($product->id_product, $product->name).'">'.$product->name.'</a>';
+        $productNameUrl = $this->Slug->getProductDetail($product->id_product, $product->name);
+        if (!empty($productLinksToAdmin) && $identity !== null) {
+            $productNameUrl = $this->Slug->getProductAdmin($identity->isSuperadmin() ? $product->id_manufacturer : null, $product->id_product);
+        }
+        echo '<a class="product-name" href="'.$productNameUrl.'">'.$product->name.'</a>';
     } else {
         echo $product->name;
     }
@@ -201,22 +205,6 @@ if (Configure::read('app.showManufacturerListAndDetailPage')) {
             );
     } else {
         echo $product->manufacturer->name;
-    }
-}
-
-if (!OrderCustomerService::isOrderForDifferentCustomerMode()) {
-    if ($identity !== null) {
-        if ($identity->isSuperadmin() || ($identity->isManufacturer() && $product->id_manufacturer == $identity->getManufacturerId())) {
-            echo $this->Html->link(
-                '<i class="fas fa-pencil-alt"></i>',
-                $this->Slug->getProductAdmin(($identity->isSuperadmin() ? $product->id_manufacturer : null), $product->id_product),
-                [
-                    'class' => 'btn btn-outline-light edit-shortcut-button',
-                    'title' => __('Edit'),
-                    'escape' => false
-                ]
-                );
-        }
     }
 }
 

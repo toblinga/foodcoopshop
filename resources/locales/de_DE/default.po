@@ -7361,3 +7361,9 @@ msgstr "Zu den Suchergebnissen springen"
 
 msgid "Search_show_{0}_more_results"
 msgstr "{0} weitere anzeigen"
+
+msgid "Popular_period_differs_info_text"
+msgstr "Die ausgewählten Produkte haben unterschiedliche Zeiträume. Leer gelassene Felder lassen den Zeitraum jedes Produkts unverändert."
+
+msgid "Popular_period_kept_per_product"
+msgstr "Zeitraum je Produkt beibehalten."
