@@ -30,6 +30,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - `bin/cake images_regenerate --clean-public` bzw. `--clean-originals` entfernt die Metadaten aus bereits vorhandenen Bildern bzw. Originalen (ohne `--execute` nur Trockenlauf); `--force` bereinigt die öffentlichen Bilder mit.
 
 ### Blog und Rezepte
+- Blog- und Rezept-Detailseite: Der Kurztext unter dem Titelbild wird auch am Computer ausgeblendet, weil er direkt im Fließtext noch einmal steht (am Handy war das schon so).
 - Blog-Beiträge können mehreren Herstellern und Produkten zugeordnet werden (Eingabe als Chips mit Live-Suche). Wird ein Produkt gewählt, gilt der Beitrag automatisch auch für dessen Hersteller.
 - Blog-Kategorien wie auf lieblingsspeis.at, mehrere Kategorien pro Beitrag, Anzeige mit Symbolen auf Teaser und Detailseite. Eigene Kategorie-Seiten mit den neuesten Beiträgen zuerst.
 - Stichwörter für Blog-Beiträge mit eigenen Stichwort-Seiten.
