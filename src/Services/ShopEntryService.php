@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Cake\Core\Configure;
+use Cake\ORM\TableRegistry;
 
 /**
  * Einstieg in den Shop (/shop): "Deine Favoriten" (nur eingeloggt), "Im Angebot" und "Beliebt" statt aller Produkte.
@@ -126,6 +127,38 @@ class ShopEntryService
     }
 
     /**
+     * Kategorien als Kacheln für das Handy (unter den Produkten, über "Alle Produkte anzeigen").
+     * Nur Hauptkategorien mit gerade sichtbaren Produkten.
+     *
+     * @return list<array{name: string, url: string}>
+     */
+    public function getCategoryTiles(): array
+    {
+        $categoriesTable = TableRegistry::getTableLocator()->get('Categories');
+        $tiles = [];
+        /** @var \App\Model\Entity\Category $category */
+        foreach ($categoriesTable->getThreaded(['Categories.active' => APP_ON]) as $category) {
+            $productCount = (int) $this->catalogService->getProducts((int) $category->id_category, countMode: true);
+            if ($productCount === 0) {
+                continue;
+            }
+            $tiles[] = [
+                'name' => self::removeSortNumber((string) $category->name),
+                'url' => Configure::read('app.slugHelper')->getCategoryDetail((int) $category->id_category, (string) $category->name),
+            ];
+        }
+        return $tiles;
+    }
+
+    /**
+     * Entfernt die Sortiernummer am Anfang eines Kategorienamens, z. B. "02. Gemüse" => "Gemüse".
+     */
+    public static function removeSortNumber(string $name): string
+    {
+        return trim((string) preg_replace('/^\d+\.\s*/', '', $name));
+    }
+
+    /**
      * @param list<\App\Model\Entity\Product> $products
      * @param list<int> $productIds
      * @return list<\App\Model\Entity\Product>
@@ -143,27 +176,4 @@ class ShopEntryService
     {
         return array_map(fn($product) => (int) $product->id_product, $products);
     }
-
-    /**
-     * Kategorien als Kacheln auf /shop (nur Handy). Aus dem Menü werden nur echte Kategorien übernommen,
-     * Sonderpunkte (Alle Produkte, Im Angebot, Favoriten, ...) haben keinen Schlüssel "children".
-     *
-     * @param array<int, array<string, mixed>> $menuItems
-     * @return list<array{name: string, slug: string}>
-     */
-    public static function getCategoryTiles(array $menuItems): array
-    {
-        $tiles = [];
-        foreach ($menuItems as $menuItem) {
-            if (!array_key_exists('children', $menuItem)) {
-                continue;
-            }
-            $tiles[] = [
-                'name' => (string) $menuItem['name'],
-                'slug' => (string) $menuItem['slug'],
-            ];
-        }
-        return $tiles;
-    }
-
 }

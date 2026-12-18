@@ -42,6 +42,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 
 ### Shop und Produktdarstellung
 - Bearbeiten-Stift (Admin) und Favoriten-Herz auf den Produktkacheln überlagern sich nicht mehr: der Stift steht links neben dem Herz.
+- Produktbilder im Produkt-Slider („Das könnte dir auch schmecken“) sind ganz sichtbar und mittig in der Bildfläche, Quer- und Hochformat werden nicht mehr abgeschnitten.
 - Neue Kachelansicht für alle Produktlisten (Standard), umschaltbar auf die bisherige Listenansicht. Feste Reihenfolge der Infos, kurze Abholzeile mit Chip, Hinweis „nach Gewicht“ unter dem Preis, Varianten als Auswahlfeld, 2 Spalten am Handy.
 - Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
 - Die Shop-Suche zeigt ihre Ergebnisse gegliedert: Hersteller (Name), Produkte (Name, Variante, Kurz- und Langbeschreibung), Rezepte und Blogeinträge (Titel, Kurztext, Inhalt), jeweils mit Trefferzahl und als Kacheln wie sonst im Shop; ein Klick auf die Kachel öffnet die Detailansicht. Sprungmarken oben, leere Abschnitte entfallen, alle Treffer stehen direkt als Kacheln (kein Aufklappen). Geblättert werden nur die Produkte, der Suchbegriff bleibt dabei erhalten (bisher führte der Link auf Seite 1 zu Fehler 404). Gesucht wird nur im sichtbaren Text, `%` und `_` sind keine Platzhalter mehr. Die Suche in der Selbstbedienung ist unverändert.

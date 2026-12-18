@@ -201,4 +201,13 @@ class StringComponentTest extends AppCakeTestCase
             $this->assertSame($hidden, OutputFilterService::protectEmailAdresses($hidden));
         }
     }
+
+    public function testHideEmailNeverLooksLikeAnEmailAddress(): void
+    {
+        // the random key used to be able to contain an email-like string (about 1-2 % of the calls)
+        for ($i = 0; $i < 3000; $i++) {
+            $output = StringComponent::hideEmail('info@lieblingsspeis.at');
+            $this->assertSame(0, preg_match(EMAIL_REGEX, $output), $output);
+        }
+    }
 }

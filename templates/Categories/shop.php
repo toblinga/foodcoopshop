@@ -81,17 +81,16 @@ foreach ($sections as $section) {
     ]);
 }
 
-// Nur Handy (CSS): Kategorien als Kacheln oberhalb von "Alle Produkte"
-$categoryTiles = ShopEntryService::getCategoryTiles($categoriesForMenu ?? []);
-if ($categoryTiles !== []) {
-    echo '<section class="shop-categories">';
-        echo '<h2 class="shop-section-heading">' . __('Categories') . '</h2>';
-        echo '<ul class="shop-category-tiles">';
+// Handy: Kategorien als Kacheln, damit man Gezieltes schnell findet (am Computer gibt es das Kategorienmenü links)
+if (!empty($categoryTiles)) {
+    echo '<div class="shop-category-tiles">';
+        echo '<h2>' . __('Categories') . '</h2>';
+        echo '<div class="shop-category-tile-grid">';
         foreach ($categoryTiles as $categoryTile) {
-            echo '<li>' . $this->Html->link(h($categoryTile['name']), $categoryTile['slug'], ['escape' => false]) . '</li>';
+            echo '<a class="shop-category-tile" href="' . h($categoryTile['url']) . '">' . h($categoryTile['name']) . '</a>';
         }
-        echo '</ul>';
-    echo '</section>';
+        echo '</div>';
+    echo '</div>';
 }
 
 echo '<div class="shop-all-products">';
