@@ -231,6 +231,26 @@ class ProductOnlinePeriodTest extends AppCakeTestCase
         $this->assertArtichokeInSearch(false);
     }
 
+    public function testSearchOfflineBadgeOnlyForAdmin(): void
+    {
+        $this->setPeriod(ProductsFixture::ID_ARTICHOKE, DateTime::now()->addHours(2), null);
+        $searchUrl = $this->Slug->getProductSearch('Artischocke');
+
+        // guest and customer: no offline badge
+        $this->get($searchUrl);
+        $this->assertResponseNotContains('image-badge-offline');
+
+        $this->loginAsCustomer();
+        $this->get($searchUrl);
+        $this->assertResponseNotContains('image-badge-offline');
+
+        // admin: offline product is shown with the badge
+        $this->loginAsAdmin();
+        $this->get($searchUrl);
+        $this->assertResponseOk();
+        $this->assertResponseContains('image-badge-offline');
+    }
+
     // ---------------------------------------------------------------- cart
 
     public function testAddToCartOutsidePeriodIsRefused(): void

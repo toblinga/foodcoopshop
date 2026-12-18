@@ -2926,6 +2926,12 @@ body.categories.search a.blog-post-wrapper span.content {
     border-color: #c0392b;
     color: #fff;
 }
+/* Admin in der Suche: offline Produkt */
+.image-badges .image-badge-offline {
+    background: #555;
+    border-color: #555;
+    color: #fff;
+}
 body.products.detail .pw div.c1 .image-badges .image-badge {
     font-size: 15px;
     padding: 4px 9px;

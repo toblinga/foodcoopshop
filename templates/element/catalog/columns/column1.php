@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 use App\Services\OrderCustomerService;
+use App\Services\ProductOnlinePeriodService;
 
 $productImageData = $this->Html->getProductImageSrcWithManufacturerImageFallback(
     !empty($product->image) ? $product->image->id_image : 0,
@@ -52,9 +53,14 @@ if (!empty($showImageCredit)) {
 }
 
 // Abzeichen Beliebt, Neu und Rabatt links oben untereinander, das Favoriten-Herz rechts oben
+// Admin/Superadmin sehen in der Suche auch offline Produkte: Abzeichen "offline" (Kunden und Gäste unverändert)
+$showOfflineBadge = $identity !== null
+    && ($identity->isAdmin() || $identity->isSuperadmin())
+    && ProductOnlinePeriodService::getEffectiveActive($product) !== APP_ON;
 echo $this->element('catalog/imageBadges', [
     'product' => $product,
     'showIsNewBadgeAsLink' => $showIsNewBadgeAsLink,
+    'showOfflineBadge' => $showOfflineBadge,
 ]);
 
 echo $this->element('catalog/favoriteHeart', [

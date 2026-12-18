@@ -20,12 +20,17 @@ declare(strict_types=1);
  * @var object $product mit CatalogService::prepareProducts() aufbereitet
  * @var bool $showIsNewBadgeAsLink
  * @var bool $onlyDiscountBadge ohne "Beliebt" und "Neu"
+ * @var bool $showOfflineBadge nur für Admin/Superadmin in der Suche, wenn das Produkt offline ist
  */
 
 use App\Services\ProductDiscountService;
 
 $badges = [];
 $onlyDiscountBadge = !empty($onlyDiscountBadge);
+
+if (!empty($showOfflineBadge)) {
+    $badges[] = '<span class="image-badge image-badge-offline">offline</span>';
+}
 
 if (!$onlyDiscountBadge && !empty($product->is_popular)) {
     $badges[] = '<span class="image-badge image-badge-popular">' . __('Popular_badge') . '</span>';
