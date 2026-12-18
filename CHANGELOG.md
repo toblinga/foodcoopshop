@@ -44,6 +44,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Shop-Einstieg am Handy: Die Produktkategorien erscheinen als Kacheln (zwei je Zeile) über dem Knopf „Alle Produkte anzeigen“. Gezeigt werden nur Kategorien mit gerade sichtbaren Produkten, Sortiernummern wie „02.“ entfallen.
 - Produktseite am Computer (ab 992 px): Produktbild größer links, Beschreibung, Preis und Warenkorb rechts. Die vorgeschlagenen Produkte („Das könnte dir auch schmecken“) sind etwas kleiner. Handy und Tablet bleiben wie bisher.
 - Produktseite am Handy: Der Stern hinter dem Preis (bei Verrechnung nach Gewicht) steht wieder in derselben Zeile wie der Preis. Die Zeile mit dem Grundpreis nutzt die volle Breite und bricht nicht mehr schmal um.
+- Produktbilder im Produkt-Slider („Das könnte dir auch schmecken“) sind ganz sichtbar und mittig in der Bildfläche, Quer- und Hochformat werden nicht mehr abgeschnitten.
 - Neue Kachelansicht für alle Produktlisten (Standard), umschaltbar auf die bisherige Listenansicht. Feste Reihenfolge der Infos, kurze Abholzeile mit Chip, Hinweis „nach Gewicht“ unter dem Preis, Varianten als Auswahlfeld, 2 Spalten am Handy.
 - Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
 - Die Shop-Suche findet Produkte auch über den Namen ihrer Varianten (z. B. „Vanille“ findet den Joghurt mit der Variante „Vanille“). Jedes Produkt erscheint nur einmal; Treffer nur über die Variante stehen hinter Treffern im Produktnamen.

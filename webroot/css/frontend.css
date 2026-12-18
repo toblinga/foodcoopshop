@@ -3121,8 +3121,10 @@ body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-car
     width: 100%;
     height: 100%;
 }
+/* Bild ganz sichtbar und mittig in der quadratischen Fläche (Quer- und Hochformat), kein Abschneiden unten */
 .product-slider-image img {
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center center;
 }
 .product-slider-body {
     display: flex;
