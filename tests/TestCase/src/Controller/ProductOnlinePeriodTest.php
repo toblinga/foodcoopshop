@@ -195,6 +195,42 @@ class ProductOnlinePeriodTest extends AppCakeTestCase
         $this->assertArtichokeInSearch(false);
     }
 
+    public function testSearchShowsOfflineProductOnlyToAdminWithAdminLink(): void
+    {
+        $adminProductUrl = '/admin/products?productId=' . ProductsFixture::ID_ARTICHOKE;
+
+        // planned: not visible in the shop
+        $this->setPeriod(ProductsFixture::ID_ARTICHOKE, DateTime::now()->addHours(2), null);
+
+        $this->loginAsCustomer();
+        $this->assertArtichokeInSearch(false);
+        $this->get($this->Slug->getProductSearch('Artischocke'));
+        $this->assertResponseNotContains($adminProductUrl);
+
+        // admin: finds the offline product, link leads to the product administration
+        $this->loginAsAdmin();
+        $this->get($this->Slug->getProductSearch('Artischocke'));
+        $this->assertResponseOk();
+        $this->assertResponseContains($adminProductUrl);
+        $this->assertResponseNotContains($this->getArtichokeDetailUrl());
+
+        // expired product: admin still finds it, customer still does not
+        $this->setPeriod(ProductsFixture::ID_ARTICHOKE, null, DateTime::now()->subMinutes(1));
+        $this->get($this->Slug->getProductSearch('Artischocke'));
+        $this->assertResponseContains($adminProductUrl);
+
+        // inactive product (active = 0): admin finds it as well
+        $this->setPeriod(ProductsFixture::ID_ARTICHOKE, null, null);
+        $this->getTableLocator()->get('Products')->updateAll(['active' => APP_OFF], ['id_product' => ProductsFixture::ID_ARTICHOKE]);
+        Cache::clearAll();
+        $this->get($this->Slug->getProductSearch('Artischocke'));
+        $this->assertResponseContains($adminProductUrl);
+
+        // customer: the search result is the same as before (no offline products)
+        $this->loginAsCustomer();
+        $this->assertArtichokeInSearch(false);
+    }
+
     // ---------------------------------------------------------------- cart
 
     public function testAddToCartOutsidePeriodIsRefused(): void

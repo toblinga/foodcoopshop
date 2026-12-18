@@ -199,8 +199,9 @@ class CategoriesController extends FrontendController
         $this->set('blogPosts', $blogPosts);
 
         $catalogService = new CatalogService();
-        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, page: $page);
-        $totalProductCount = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, countMode: true);
+        // Admin/Superadmin finden auch offline Produkte und landen direkt in der Produktverwaltung
+        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, page: $page, includeOfflineProductsForAdmin: true);
+        $totalProductCount = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, countMode: true, includeOfflineProductsForAdmin: true);
         $pagesCount = $catalogService->getPagesCount($totalProductCount);
         $products = $catalogService->prepareProducts($products);
 
@@ -211,6 +212,7 @@ class CategoriesController extends FrontendController
         $this->set('products', $products);
         $this->set('pagesCount', $pagesCount);
         $this->set('page', $page);
+        $this->set('productLinksToAdmin', $catalogService->isAdminIdentity());
 
         $this->set('title_for_layout', __('Search') . ' "' . $keyword . '"');
 
