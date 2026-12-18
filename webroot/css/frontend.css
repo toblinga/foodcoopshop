@@ -3009,6 +3009,68 @@ body:not(.dark).pages.home .home-block-products .product-slider a.btn-slider-car
 .product-slider.cart-recommendations {
     margin: 0 0 24px;
 }
+
+/* Produktdetailseite am Computer (ab 992 px): großes Produktbild links, Beschreibung, Preis und Warenkorb rechts;
+   Vorschläge etwas kleiner. Bleibt auf body.products.detail; Listen, Handy und Tablet bleiben unverändert. */
+@media (min-width: 992px) {
+    body.products.detail #inner-content > .pw {
+        display: grid;
+        grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 28px;
+    }
+    body.products.detail #inner-content > .pw .c1 {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        width: auto !important;
+        float: none !important;
+        margin: 0 !important;
+        position: relative;
+        max-width: none !important;
+    }
+    body.products.detail #inner-content > .pw .c1 a.open-with-modal,
+    body.products.detail #inner-content > .pw .c1 picture {
+        display: block;
+        width: 100%;
+    }
+    body.products.detail #inner-content > .pw .c1 a img {
+        width: 100% !important;
+        height: clamp(260px, 26vw, 340px) !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: contain;
+        object-position: center;
+        background: #f4f4f4;
+        border-radius: 10px;
+    }
+    body.products.detail #inner-content > .pw .c2 {
+        grid-column: 2;
+        grid-row: 1;
+        width: auto !important;
+        float: none !important;
+        margin: 0 !important;
+        border: 0 !important;
+        padding: 0 !important;
+    }
+    /* Der Produktname steht als h1 über dem Block; der Name im Block (h4) entfällt. Der Bearbeiten-Stift bleibt sichtbar. */
+    body.products.detail #inner-content > .pw .c2 .heading h4 {
+        display: none;
+    }
+    body.products.detail #inner-content > .pw .c3 {
+        grid-column: 2;
+        grid-row: 2;
+        width: auto !important;
+        float: none !important;
+        margin: 18px 0 0 !important;
+        border-left: 0 !important;
+        border-top: 1px solid #ddd;
+        padding: 16px 0 0 !important;
+    }
+    /* Vorschläge "Das könnte dir auch schmecken" etwas kleiner (170 px statt ca. 229 px) */
+    body.products.detail .product-slider.product-detail-recommendations {
+        --product-slider-card-max: 170px;
+    }
+}
 .product-slider-viewport {
     position: relative;
 }
