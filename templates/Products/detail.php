@@ -56,7 +56,7 @@ if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
     ],
     [
         'cache' => [
-            'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request),
+            'key' => $this->Html->buildElementProductCacheKey($product, $identity, $this->request) . '_credit',
         ],
     ]
     );

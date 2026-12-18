@@ -14,10 +14,19 @@ declare(strict_types=1);
  */
 
 /**
- * Trefferliste der Suche: die ersten $limit Treffer sofort, der Rest auf derselben Seite zum Aufklappen.
+ * Trefferliste der Suche als Kacheln. Ohne $limit (null) werden alle Treffer angezeigt.
+ * Mit $limit: die ersten $limit Treffer sofort, der Rest auf derselben Seite zum Aufklappen.
  *
  * $type: manufacturers, recipes oder blog-posts
  */
+if ($limit === null) {
+    echo $this->element('searchResultCards', [
+        'type' => $type,
+        'items' => $items,
+    ]);
+    return;
+}
+
 echo $this->element('searchResultCards', [
     'type' => $type,
     'items' => array_slice($items, 0, $limit),

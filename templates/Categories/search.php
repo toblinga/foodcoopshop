@@ -48,10 +48,10 @@ if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
 $isTileView = $this->request->getCookie('fcsProductView') !== 'liste';
 
 $sections = array_filter([
-    'manufacturers' => ['title' => __('Manufacturers'), 'count' => count($manufacturers), 'items' => $manufacturers, 'limit' => 5],
+    'manufacturers' => ['title' => __('Manufacturers'), 'count' => count($manufacturers), 'items' => $manufacturers, 'limit' => null],
     'products' => ['title' => __('Products'), 'count' => $totalProductCount, 'items' => $products, 'limit' => null],
-    'recipes' => ['title' => __('Recipes'), 'count' => count($recipes), 'items' => $recipes, 'limit' => 8],
-    'blog-posts' => ['title' => __('Search_blog_posts'), 'count' => count($blogPosts), 'items' => $blogPosts, 'limit' => 8],
+    'recipes' => ['title' => __('Recipes'), 'count' => count($recipes), 'items' => $recipes, 'limit' => null],
+    'blog-posts' => ['title' => __('Search_blog_posts'), 'count' => count($blogPosts), 'items' => $blogPosts, 'limit' => null],
 ], fn ($section) => $section['count'] > 0);
 
 echo '<div class="search-results">';

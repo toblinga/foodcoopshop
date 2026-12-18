@@ -47,6 +47,14 @@ class ProductsController extends FrontendController
             throw new RecordNotFoundException('product not found');
         }
 
+        // Bildnachweis (Credit) nur auf der Detailseite: die Produktlisten laden das Feld nicht
+        if (!empty($product[0]->image)) {
+            $product[0]->image->credit = $this->getTableLocator()->get('Images')->find()
+                ->select(['credit'])
+                ->where(['Images.id_image' => $product[0]->image->id_image])
+                ->first()?->credit;
+        }
+
         $this->set('product', $product[0]);
 
         $blogPostsTable = $this->getTableLocator()->get('BlogPosts');

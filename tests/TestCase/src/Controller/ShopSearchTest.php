@@ -305,17 +305,16 @@ class ShopSearchTest extends AppCakeTestCase
         $this->assertSame([], $this->search("\xFF"));
     }
 
-    public function testManyHitsAreExpandable(): void
+    public function testAllHitsAreShownWithoutCollapsing(): void
     {
         for ($i = 1; $i <= 12; $i++) {
             $this->addBlogPost('Sonnentag ' . $i, '<p>Text</p>');
         }
         $this->assertCount(12, $this->search('Sonnentag')['blog-posts']);
         $this->assertResponseContains('Blogeinträge (12)');
-        $this->assertResponseContains('4 weitere anzeigen');
-        [$visible, $hidden] = explode('<details class="search-more">', $this->_getBodyAsString());
-        $this->assertSame(8, substr_count($visible, '<a class="blog-post-wrapper'));
-        $this->assertSame(4, substr_count($hidden, '<a class="blog-post-wrapper'));
+        $this->assertResponseNotContains('<details class="search-more">');
+        $this->assertResponseNotContains('weitere anzeigen');
+        $this->assertSame(12, substr_count($this->_getBodyAsString(), '<a class="blog-post-wrapper'));
     }
 
     public function testPagination(): void
