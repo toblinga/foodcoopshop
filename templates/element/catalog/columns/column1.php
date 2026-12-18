@@ -15,6 +15,8 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 
+use App\Services\OrderCustomerService;
+
 $productImageData = $this->Html->getProductImageSrcWithManufacturerImageFallback(
     !empty($product->image) ? $product->image->id_image : 0,
     $product->id_manufacturer,
@@ -44,3 +46,18 @@ echo $this->element('catalog/imageBadges', [
 echo $this->element('catalog/favoriteHeart', [
     'productId' => $product->id_product,
 ]);
+
+// Bearbeiten-Stift unten rechts im Bild (Herz oben rechts, Abzeichen oben links)
+if (!OrderCustomerService::isOrderForDifferentCustomerMode() && $identity !== null) {
+    if ($identity->isSuperadmin() || ($identity->isManufacturer() && $product->id_manufacturer == $identity->getManufacturerId())) {
+        echo $this->Html->link(
+            '<i class="fas fa-pencil-alt"></i>',
+            $this->Slug->getProductAdmin(($identity->isSuperadmin() ? $product->id_manufacturer : null), $product->id_product),
+            [
+                'class' => 'btn btn-outline-light edit-shortcut-button product-image-edit-button',
+                'title' => __('Edit'),
+                'escape' => false
+            ]
+        );
+    }
+}

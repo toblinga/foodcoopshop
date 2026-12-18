@@ -41,6 +41,7 @@ Eigene Weiterentwicklung für LieblingsSpeis im Fork [toblinga/foodcoopshop](htt
 - Blog-Karussell lässt sich am Handy überscrollen.
 
 ### Shop und Produktdarstellung
+- Bearbeiten-Stift (Admin) und Favoriten-Herz auf den Produktkacheln überlagern sich nicht mehr: der Stift steht links neben dem Herz.
 - Neue Kachelansicht für alle Produktlisten (Standard), umschaltbar auf die bisherige Listenansicht. Feste Reihenfolge der Infos, kurze Abholzeile mit Chip, Hinweis „nach Gewicht“ unter dem Preis, Varianten als Auswahlfeld, 2 Spalten am Handy.
 - Produkt-Detailseite und Warenkorb am Handy: gestapelte Ansicht, größere Plus-/Minus-Knöpfe (mindestens 44 px).
 - Die Shop-Suche findet Produkte auch über den Namen ihrer Varianten (z. B. „Vanille“ findet den Joghurt mit der Variante „Vanille“). Jedes Produkt erscheint nur einmal; Treffer nur über die Variante stehen hinter Treffern im Produktnamen.
