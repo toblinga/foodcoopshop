@@ -2584,13 +2584,22 @@ div.products-wrapper.kacheln > .pw .c2 > .t-mfr {
     }
 
     /* Preis (Zeile 3, links) und Einheit daneben (rechts) */
+    /* Preis und Stern (price-asterisk) in einer Zeile, nicht untereinander */
     body.products.detail .pw .ew.active > .line:has(> .price) {
         grid-column: 1 / span 2;
         grid-row: 3;
         order: -10;
         float: none !important;
         width: auto !important;
-        display: block;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+    }
+    /* Grundpreis-Zeile ("Grundpreis: ... Preis wird angepasst.") nutzt die volle Breite */
+    body.products.detail .pw .ew.active > .line:not(:has(> .price)) {
+        grid-column: 1 / -1;
+        float: none !important;
+        width: auto !important;
     }
     body.products.detail .pw .price,
     body.products.detail .pw .price-asterisk {
