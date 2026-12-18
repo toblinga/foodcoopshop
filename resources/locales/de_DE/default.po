@@ -7349,3 +7349,9 @@ msgstr "Bitte um kurze Rückbestätigung der Bestellung."
 
 msgid "Thank_you_and_kind_regards"
 msgstr "Besten Dank und liebe Grüße"
+
+msgid "Popular_period_differs_info_text"
+msgstr "Die ausgewählten Produkte haben unterschiedliche Zeiträume. Leer gelassene Felder lassen den Zeitraum jedes Produkts unverändert."
+
+msgid "Popular_period_kept_per_product"
+msgstr "Zeitraum je Produkt beibehalten."

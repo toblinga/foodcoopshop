@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Traits\Products;
 
+use App\Services\ProductDiscountService;
 use App\Services\SanitizeService;
 use Cake\Core\Configure;
 use Cake\Http\Response;
@@ -36,6 +37,7 @@ trait EditPopularTrait
         $productIds = array_values(array_unique(array_map('intval', (array) $this->getRequest()->getData('productIds'))));
         $productIds = array_values(array_filter($productIds, fn($id) => $id > 0));
         $end = (bool) $this->getRequest()->getData('end');
+        $keepPeriods = !$end && (bool) $this->getRequest()->getData('keepPeriods');
 
         try {
             $from = null;
@@ -61,7 +63,23 @@ trait EditPopularTrait
                 throw new \InvalidArgumentException(__('No_products_selected.'));
             }
 
-            $productsTable->changePopular($productIds, !$end, $from, $to);
+            if ($keepPeriods) {
+                // leere Felder: der bisherige Zeitraum des jeweiligen Produkts bleibt erhalten
+                $periods = [];
+                foreach ($products as $product) {
+                    $periodFrom = $from ?? ProductDiscountService::toDate($product->popular_from ?? null);
+                    $periodTo = $to ?? ProductDiscountService::toDate($product->popular_to ?? null);
+                    if ($periodFrom !== null && $periodTo !== null && $periodFrom->greaterThan($periodTo)) {
+                        throw new \InvalidArgumentException(__('The_popular_end_date_must_not_be_before_the_start_date.'));
+                    }
+                    $periods[] = [(int) $product->id_product, $periodFrom, $periodTo];
+                }
+                foreach ($periods as [$productId, $periodFrom, $periodTo]) {
+                    $productsTable->changePopular([$productId], true, $periodFrom, $periodTo);
+                }
+            } else {
+                $productsTable->changePopular($productIds, !$end, $from, $to);
+            }
 
         } catch (\InvalidArgumentException $e) {
             $this->set([
@@ -91,7 +109,7 @@ trait EditPopularTrait
                 count($productIds),
                 join(', ', $productNames),
             ]);
-            $message .= ' ' . $this->getPopularPeriodText($from, $to);
+            $message .= ' ' . ($keepPeriods ? __('Popular_period_kept_per_product') : $this->getPopularPeriodText($from, $to));
         }
 
         $actionLogsTable = $this->getTableLocator()->get('ActionLogs');

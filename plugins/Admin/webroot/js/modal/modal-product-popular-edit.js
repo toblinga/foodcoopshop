@@ -27,12 +27,23 @@ foodcoopshop.ModalProductPopularEdit = {
         bulkButton.on('click', function () {
             var productIds = foodcoopshop.Admin.getSelectedProductIds();
             var products = [];
+            var periods = [];
             for (var i in productIds) {
                 products.push($('tr#product-' + productIds[i] + ' span.product-name').html());
+                var periodButton = $('tr#product-' + productIds[i] + ' a.product-popular-edit-button');
+                periods.push((periodButton.data('from') || '') + '|' + (periodButton.data('to') || ''));
             }
             var infoText = productIds.length == 1 ? __('You_selected_1_product.') : __('You_selected_{0}_products.', '<b>' + productIds.length + '</b>');
             infoText += '<ul><li>' + products.join('</li><li>') + '</li></ul>';
-            foodcoopshop.ModalProductPopularEdit.open(productIds, infoText, '', '');
+            // gleicher Zeitraum: vorausfüllen; unterschiedlich: leere Felder lassen den Zeitraum jedes Produkts unverändert
+            var samePeriod = periods.every(function (period) { return period === periods[0]; });
+            if (samePeriod) {
+                var parts = periods[0].split('|');
+                foodcoopshop.ModalProductPopularEdit.open(productIds, infoText, parts[0], parts[1], false);
+            } else {
+                infoText += '<div class="small" style="margin-top:10px;">' + __('Popular_period_differs_info_text') + '</div>';
+                foodcoopshop.ModalProductPopularEdit.open(productIds, infoText, '', '', true);
+            }
         });
 
         $('a.product-popular-edit-button').on('click', function () {
@@ -43,7 +54,8 @@ foodcoopshop.ModalProductPopularEdit = {
                 [productId],
                 label,
                 $(this).data('from'),
-                $(this).data('to')
+                $(this).data('to'),
+                false
             );
         });
 
@@ -63,7 +75,7 @@ foodcoopshop.ModalProductPopularEdit = {
         return html;
     },
 
-    open : function(productIds, infoText, from, to) {
+    open : function(productIds, infoText, from, to, keepPeriods) {
 
         var modalSelector = this.modalSelector;
 
@@ -81,13 +93,13 @@ foodcoopshop.ModalProductPopularEdit = {
         );
 
         foodcoopshop.Modal.bindSuccessButton(modalSelector, function() {
-            foodcoopshop.ModalProductPopularEdit.save(productIds, false);
+            foodcoopshop.ModalProductPopularEdit.save(productIds, false, keepPeriods);
         });
 
         $(modalSelector + ' .modal-footer .btn-danger').on('click', function() {
             foodcoopshop.Helper.addSpinnerToButton($(this), 'fa-minus-circle');
             foodcoopshop.Helper.disableButton($(this));
-            foodcoopshop.ModalProductPopularEdit.save(productIds, true);
+            foodcoopshop.ModalProductPopularEdit.save(productIds, true, keepPeriods);
         });
 
         $(modalSelector).on('hidden.bs.modal', function () {
@@ -97,7 +109,7 @@ foodcoopshop.ModalProductPopularEdit = {
         new bootstrap.Modal(document.getElementById(modalSelector.replace(/#/, ''))).show();
     },
 
-    save : function(productIds, end) {
+    save : function(productIds, end, keepPeriods) {
 
         var modalSelector = this.modalSelector;
 
@@ -107,7 +119,8 @@ foodcoopshop.ModalProductPopularEdit = {
                 productIds: productIds,
                 popularFrom: $('#dialogPopularFrom').val(),
                 popularTo: $('#dialogPopularTo').val(),
-                end: end ? 1 : 0
+                end: end ? 1 : 0,
+                keepPeriods: keepPeriods ? 1 : 0
             },
             {
                 onOk: function () {
