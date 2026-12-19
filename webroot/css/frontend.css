@@ -3653,6 +3653,53 @@ body.categories.search .blog-wrapper {
     box-sizing: border-box;
 }
 
+/* Einfache Hersteller-Kachel der Suche, Aufbau wie Produkt-Kacheln: Bild oben, Name, Anzahl Produkte; ganze Kachel ist ein Link */
+.search-results .manufacturers-wrapper > .manufacturer-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+}
+.search-results .manufacturer-tile .manufacturer-tile-link {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    color: inherit;
+    text-decoration: none;
+}
+.search-results .manufacturers-wrapper > .manufacturer-tile .c1 {
+    width: 100%;
+    margin: 0 0 10px 0;
+}
+.search-results .manufacturers-wrapper > .manufacturer-tile .c1 img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 170px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 5px;
+    margin: 0 auto;
+}
+.search-results .manufacturers-wrapper > .manufacturer-tile .c2 {
+    margin: 0;
+}
+.search-results .manufacturer-tile-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 23px;
+    margin: 0 0 6px 0;
+    font-weight: bold;
+    word-break: break-word;
+}
+.search-results .manufacturer-tile-count {
+    display: block;
+    font-size: 0.875rem;
+    opacity: 0.75;
+}
+
 /* Bildnachweis (Credit) unter dem Produktfoto, nur auf der Produktdetailseite */
 .pw .c1 .product-image-credit {
     margin: 4px 0 0;
