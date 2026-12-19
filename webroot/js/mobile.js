@@ -229,8 +229,11 @@ foodcoopshop.Mobile = {
             event.preventDefault();
             event.stopPropagation();
             bar.addClass('is-open');
+            updateClearButton();
             input.trigger('focus');
         });
+        input.on('focus', updateClearButton);
+        updateClearButton();
         closeButton.on('click', function () {
             bar.removeClass('is-open');
             input.val('');
