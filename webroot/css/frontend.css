@@ -3680,6 +3680,11 @@ body.categories.search .blog-wrapper {
     width: 100% !important;
     margin: 0 0 10px 0 !important;
 }
+/* Handy: div.c2 bekommt dort 44 % Breite (mobile-frontend.css); Text volle Kachelbreite */
+#inner-content .search-results .manufacturers-wrapper > .manufacturer-tile .c2 {
+    width: 100% !important;
+    min-height: 0 !important;
+}
 #inner-content .search-results .manufacturers-wrapper > .manufacturer-tile .c1 img {
     width: 100% !important;
     height: 170px !important;
