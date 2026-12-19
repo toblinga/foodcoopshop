@@ -593,7 +593,7 @@
         margin: 9px 6px 5px 0 ! important;
         width: 32px;
         text-align: center;
-        color: inherit;
+        color: var(--theme-color, #ff6600);
     }
     #responsive-search {
         display: none;
