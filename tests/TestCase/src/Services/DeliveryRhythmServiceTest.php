@@ -320,6 +320,21 @@ class DeliveryRhythmServiceTest extends AppCakeTestCase
         $this->assertGetFormattedNextDeliveryDay('30.08.2022', '01.09.2022'); // tuesday
     }
 
+    public function testGetUpcomingDeliveryDayThursdayFriday(): void
+    {
+        $this->prepareThursdayFridayConfig();
+        $this->assertGetUpcomingDeliveryDay('12.10.2018', '12.10.2018'); // friday, delivery day is today
+        $this->assertGetUpcomingDeliveryDay('13.10.2018', '19.10.2018'); // saturday, passed delivery day is skipped
+        $this->assertGetUpcomingDeliveryDay('14.10.2018', '19.10.2018'); // sunday
+        $this->assertGetUpcomingDeliveryDay('15.10.2018', '19.10.2018'); // monday
+    }
+
+    private function assertGetUpcomingDeliveryDay(string $currentDay, string $expected): void
+    {
+        $result = (new DeliveryRhythmService())->getUpcomingDeliveryDay(strtotime($currentDay));
+        $this->assertEquals(date('Y-m-d', strtotime($expected)), $result);
+    }
+
     public function testGetLastOrderDayWeeklySendOrderListsDayNormal(): void
     {
         $product = [

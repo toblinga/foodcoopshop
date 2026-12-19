@@ -73,7 +73,8 @@ trait OrderDetailsFilterTrait
                 if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
                     $pickupDay[0] = Configure::read('app.timeHelper')->formatToDateShort(Configure::read('app.timeHelper')->getCurrentDateForDatabase());
                 } else {
-                    $pickupDay[0] = (new DeliveryRhythmService())->getFormattedNextDeliveryDay(Configure::read('app.timeHelper')->getCurrentDay());
+                    $upcomingDeliveryDay = (new DeliveryRhythmService())->getUpcomingDeliveryDay(Configure::read('app.timeHelper')->getCurrentDay());
+                    $pickupDay[0] = date(Configure::read('DateFormat.DateShortAlt'), strtotime($upcomingDeliveryDay));
                 }
             }
         }

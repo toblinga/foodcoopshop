@@ -177,6 +177,26 @@ class DeliveryRhythmService
         return date($this->Time->getI18Format('DateShortAlt'), strtotime($this->getNextDeliveryDay($day)));
     }
 
+    /**
+     * returns the first delivery day (Y-m-d) that is today or later, starting from the given day
+     * (getFormattedNextDeliveryDay keeps the already passed delivery day until the next order period starts)
+     */
+    public function getUpcomingDeliveryDay(int $day): string
+    {
+        $today = date('Y-m-d', $day);
+        for ($i = 0; $i < 14; $i++) {
+            $checkDay = strtotime('+' . $i . ' days', strtotime($today));
+            if (!$this->hasSaturdayToWednesdayOrThursdayConfig()) {
+                $checkDay = strtotime('-2 days', $checkDay);
+            }
+            $deliveryDay = $this->getNextDeliveryDay($checkDay);
+            if ($deliveryDay >= $today) {
+                return $deliveryDay;
+            }
+        }
+        return $this->getNextDeliveryDay($day);
+    }
+
     public function getOrderPeriodFirstDayByDeliveryDay(int $deliveryDay): string
     {
         if ($this->hasSaturdayToWednesdayOrThursdayConfig()) {
