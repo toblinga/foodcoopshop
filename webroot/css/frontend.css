@@ -3605,7 +3605,8 @@ body.categories.search .blog-wrapper {
 /* Hersteller-Treffer der Suche als Kacheln (wie Produkt-Kacheln): Foto oben, Name, Button unten */
 .search-results .manufacturers-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 200px));
+    justify-content: start;
     gap: 16px;
 }
 .search-results .manufacturers-wrapper::after {
