@@ -645,6 +645,26 @@
         border: 1px solid #8a8a8a;
         border-radius: 8px;
     }
+    #responsive-search input[type="text"] {
+        padding-right: 34px;
+    }
+    #responsive-search .responsive-search-clear {
+        display: none;
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: 0;
+        padding: 4px 6px;
+        font-size: 16px;
+        line-height: 1;
+        color: #6b6b6b;
+        cursor: pointer;
+    }
+    #responsive-search.has-text .responsive-search-clear {
+        display: block;
+    }
     #responsive-search a.reset {
         display: none;
     }

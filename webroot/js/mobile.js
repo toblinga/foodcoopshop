@@ -207,9 +207,23 @@ foodcoopshop.Mobile = {
         var closeButton = $('<button/>').attr({ type: 'button', 'class': 'responsive-search-close', 'aria-label': 'Suche schließen' });
         closeButton.html('<i class="fas fa-times"></i>');
 
+        var clearButton = $('<button/>').attr({ type: 'button', 'class': 'responsive-search-clear', 'aria-label': 'Eingabe löschen' });
+        clearButton.html('<i class="fas fa-times"></i>');
+        searchForm.find('.product-search-input-wrapper').append(clearButton);
+
         searchForm.addClass('responsive-search-form');
         bar.append(searchForm).append(closeButton);
         header.append(openButton).append(bar);
+
+        var updateClearButton = function () {
+            bar.toggleClass('has-text', input.val() !== '');
+        };
+        input.on('input', updateClearButton);
+        clearButton.on('click', function () {
+            input.val('');
+            updateClearButton();
+            input.trigger('focus');
+        });
 
         openButton.on('click', function (event) {
             event.preventDefault();
@@ -220,6 +234,7 @@ foodcoopshop.Mobile = {
         closeButton.on('click', function () {
             bar.removeClass('is-open');
             input.val('');
+            updateClearButton();
         });
     },
 
