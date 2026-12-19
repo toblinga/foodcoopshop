@@ -70,6 +70,13 @@ if (count($sections) > 1) {
     echo '</nav>';
 }
 
+// Nur Admin/Superadmin: offline Produkte in der Suche ein- und ausblenden
+if ($productLinksToAdmin) {
+    $toggleParams = ['keyword' => $searchTerm] + ($onlyOnline ? [] : ['nurOnline' => '1']);
+    $toggleLabel = $onlyOnline ? 'Offline-Produkte wieder anzeigen' : 'Nur online Produkte anzeigen';
+    echo '<p class="search-online-filter"><a class="btn btn-outline-light" href="/' . h(__('route_search')) . '?' . h(http_build_query($toggleParams)) . '">' . h($toggleLabel) . '</a></p>';
+}
+
 foreach ($sections as $id => $section) {
 
     $heading = '<h2 class="shop-section-heading">' . h($section['title']) . ' (' . $section['count'] . ')</h2>';
@@ -122,7 +129,7 @@ foreach ($sections as $id => $section) {
         'page' => $page,
         'pagesCount' => $pagesCount,
         'keyword' => '',
-        'paginationQuery' => ['keyword' => $searchTerm],
+        'paginationQuery' => ['keyword' => $searchTerm] + ($onlyOnline ? ['nurOnline' => '1'] : []),
     ]);
     echo '</section>';
 }
