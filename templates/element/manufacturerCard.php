@@ -29,7 +29,11 @@ $imageLinksToDetail = $imageLinksToDetail ?? false;
  */
 $compactTile = $compactTile ?? false;
 if ($compactTile) {
-    $compactSrc = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium');
+    // großes Herstellerbild, wenn vorhanden; sonst das mittlere
+    $compactSrc = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'large');
+    if (!$this->Html->largeImageExists($compactSrc)) {
+        $compactSrc = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium');
+    }
     $compactProductCount = (int) ($manufacturer->product_count ?? 0);
     $compactCountLabel = $compactProductCount . ($compactProductCount === 1 ? ' Produkt' : ' Produkte');
     echo '<div class="manufacturer-wrapper manufacturer-tile">';
