@@ -546,3 +546,9 @@ body.dark.blog_posts.detail .content.is-recipe ol li::before {
     background: var(--theme-text-color);
     color: #fff;
 }
+
+/* Hersteller-Kacheln der Suche im Dunkelmodus: dunkler Hintergrund statt Weiß */
+body.dark .search-results .manufacturers-wrapper > .manufacturer-wrapper {
+    background: #1c1c1c;
+    border-color: var(--dark-mode-main-border-color);
+}
