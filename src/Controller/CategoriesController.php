@@ -192,14 +192,18 @@ class CategoriesController extends FrontendController
             throw new RecordNotFoundException('no keyword');
         }
 
+        $catalogService = new CatalogService();
+        // Nur fuer Admin/Superadmin: offline Produkte ausblenden (Schalter in der Suche)
+        $onlyOnline = $catalogService->isAdminIdentity() && $this->getRequest()->getQuery('nurOnline') === '1';
+        $searchParams = ['keyword' => $keyword] + ($onlyOnline ? ['nurOnline' => '1'] : []);
+
         $page = $this->getRequest()->getQuery('page');
         if ($page == 1) {
-            return $this->redirect('/' . __('route_search') . '?' . http_build_query(['keyword' => $keyword]));
+            return $this->redirect('/' . __('route_search') . '?' . http_build_query($searchParams));
         }
         $page = max(1, (int) $page);
 
         $shopSearchService = new ShopSearchService($keyword, $this->identity);
-        $catalogService = new CatalogService();
         // Admin/Superadmin finden auch offline Produkte und landen direkt in der Produktverwaltung
         $productIds = $shopSearchService->getProductIds();
         $getProducts = fn (bool $countMode) => $catalogService->getProducts(
@@ -208,7 +212,7 @@ class CategoriesController extends FrontendController
             page: $page,
             filterByProductIds: $productIds,
             keepOrderOfProductIds: true,
-            includeOfflineProductsForAdmin: true,
+            includeOfflineProductsForAdmin: !$onlyOnline,
         );
         $products = $catalogService->prepareProducts($getProducts(false));
         $totalProductCount = $getProducts(true);
@@ -232,6 +236,7 @@ class CategoriesController extends FrontendController
         $this->set('recipes', $recipesAndBlogPosts['recipes']);
         $this->set('blogPosts', $recipesAndBlogPosts['blogPosts']);
         $this->set('productLinksToAdmin', $catalogService->isAdminIdentity());
+        $this->set('onlyOnline', $onlyOnline);
 
         // "keyword" ist wie in der Selbstbedienung schon HTML-kodiert (Element productSearch), "searchTerm" nicht
         $this->set('keyword', h($keyword));
