@@ -3675,6 +3675,16 @@ body.categories.search .blog-wrapper {
     width: 100%;
     margin: 0 0 10px 0;
 }
+/* Handy (max-device-width 850px): div.c1 bekommt dort 23 % Breite und 3 % Rand; Bild volle Breite wie bei Produkt-Kacheln */
+#inner-content .search-results .manufacturers-wrapper > .manufacturer-tile .c1 {
+    width: 100% !important;
+    margin: 0 0 10px 0 !important;
+}
+#inner-content .search-results .manufacturers-wrapper > .manufacturer-tile .c1 img {
+    width: 100% !important;
+    height: 170px !important;
+    object-fit: contain;
+}
 .search-results .manufacturers-wrapper > .manufacturer-tile .c2 {
     float: none;
     width: auto;
