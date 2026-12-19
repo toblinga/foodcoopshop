@@ -24,6 +24,7 @@ if ($type == 'manufacturers') {
         echo $this->element('manufacturerCard', [
             'manufacturer' => $manufacturer,
             'imageLinksToDetail' => true,
+            'compactTile' => true,
         ]);
     }
     echo '</div>';

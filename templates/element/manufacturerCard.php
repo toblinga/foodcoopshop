@@ -24,6 +24,36 @@ use App\Services\OrderCustomerService;
  */
 $imageLinksToDetail = $imageLinksToDetail ?? false;
 
+/**
+ * $compactTile: einfache Kachel für die Suche (Bild, Name, Anzahl Produkte); ganze Kachel ist ein Link
+ */
+$compactTile = $compactTile ?? false;
+if ($compactTile) {
+    // großes Herstellerbild, wenn vorhanden; sonst das mittlere
+    $compactSrc = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'large');
+    if (!$this->Html->largeImageExists($compactSrc)) {
+        $compactSrc = $this->Html->getManufacturerImageSrc($manufacturer->id_manufacturer, 'medium');
+    }
+    $compactProductCount = (int) ($manufacturer->product_count ?? 0);
+    $compactCountLabel = $compactProductCount . ($compactProductCount === 1 ? ' Produkt' : ' Produkte');
+    echo '<div class="manufacturer-wrapper manufacturer-tile">';
+        echo '<a class="manufacturer-tile-link" href="' . h($this->Slug->getManufacturerDetail($manufacturer->id_manufacturer, $manufacturer->name)) . '">';
+            echo '<div class="c1">';
+                echo $this->Html->responsiveImage($compactSrc, $this->Html->getResponsiveImageData(\App\Services\ResponsiveImageService::TYPE_MANUFACTURER, (int) $manufacturer->id_manufacturer), [
+                    'lazy' => 'lazysizes',
+                    'sizes' => 'auto',
+                    'alt' => html_entity_decode(strip_tags((string) $manufacturer->name)),
+                ]);
+            echo '</div>';
+            echo '<div class="c2">';
+                echo '<span class="manufacturer-tile-name">' . h(html_entity_decode(strip_tags((string) $manufacturer->name))) . '</span>';
+                echo '<span class="manufacturer-tile-count">' . h($compactCountLabel) . '</span>';
+            echo '</div>';
+        echo '</a>';
+    echo '</div>';
+    return;
+}
+
 echo '<div class="manufacturer-wrapper">';
 
     echo '<div class="c1">';
