@@ -193,14 +193,64 @@ foodcoopshop.Mobile = {
 
     },
 
+    initHeaderSearch: function (searchItem, headerId) {
+        var searchForm = searchItem.find('.product-search-form-wrapper');
+        if (searchForm.length == 0) {
+            return;
+        }
+        var header = $('#' + headerId);
+        var bar = $('<div/>').attr('id', 'responsive-search');
+        var input = searchForm.find('input[name="keyword"]');
+
+        var openButton = $('<a/>').attr({ href: 'javascript:void(0);', 'class': 'responsive-search-open', 'aria-label': 'Suche öffnen' });
+        openButton.html('<i class="fas fa-search fa-2x"></i>');
+        var closeButton = $('<button/>').attr({ type: 'button', 'class': 'responsive-search-close', 'aria-label': 'Suche schließen' });
+        closeButton.html('<i class="fas fa-times"></i>');
+
+        var clearButton = $('<button/>').attr({ type: 'button', 'class': 'responsive-search-clear', 'aria-label': 'Eingabe löschen' });
+        clearButton.html('<i class="fas fa-times"></i>');
+        searchForm.find('.product-search-input-wrapper').append(clearButton);
+
+        searchForm.addClass('responsive-search-form');
+        bar.append(searchForm).append(closeButton);
+        header.append(openButton).append(bar);
+
+        var updateClearButton = function () {
+            bar.toggleClass('has-text', input.val() !== '');
+        };
+        input.on('input', updateClearButton);
+        clearButton.on('click', function () {
+            input.val('');
+            updateClearButton();
+            input.trigger('focus');
+        });
+
+        openButton.on('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            bar.addClass('is-open');
+            updateClearButton();
+            input.trigger('focus');
+        });
+        input.on('focus', updateClearButton);
+        updateClearButton();
+        closeButton.on('click', function () {
+            bar.removeClass('is-open');
+            input.val('');
+            updateClearButton();
+        });
+    },
+
     initMenusFrontend: function () {
 
         $('#container').after(this.getSlidebarMenu('left')).attr('canvas', '');
 
         var menuItems = [];
 
+        // Schmale Handys (unter 768 px): Suche wandert aus dem Menue in den Kopf (Lupe), sonst bleibt sie im Menue
         var ps = $('#user-menu > li.user-menu-search');
-        if (ps.length > 0) {
+        var isNarrowHeader = window.matchMedia('(max-width: 767px)').matches;
+        if (ps.length > 0 && !isNarrowHeader) {
             menuItems.push(ps);
         }
 
@@ -303,6 +353,10 @@ foodcoopshop.Mobile = {
                 $('#' + headerId).append(modifiedCartButton);
             }
         });
+
+        if (ps.length > 0 && isNarrowHeader) {
+            this.initHeaderSearch(ps, headerId);
+        }
 
         $('#' + headerId).append($('#header .logo-wrapper'));
 

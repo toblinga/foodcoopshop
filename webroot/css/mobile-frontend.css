@@ -585,3 +585,104 @@
         height: 200px !important;
     }
 }
+
+/* Suche im Handy-Kopf (unter 768 px): Lupe neben dem Warenkorb, Leiste ueber Logo und Warenkorb */
+@media only screen and (max-width: 767px) {
+    #responsive-header .responsive-search-open {
+        float: right ! important;
+        margin: 9px 6px 5px 0 ! important;
+        width: 32px;
+        text-align: center;
+        color: var(--theme-color, #ff6600);
+    }
+    #responsive-search {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 55px;
+        box-sizing: border-box;
+        padding: 0 10px;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        z-index: 2;
+    }
+    #responsive-search.is-open {
+        display: flex;
+    }
+    #responsive-search .product-search-form-wrapper {
+        position: static;
+        top: auto;
+        left: auto;
+        flex: 1;
+        display: flex;
+    }
+    #responsive-search form.responsive-search-form {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        float: none;
+        background: none;
+        border: 0;
+    }
+    #responsive-search .product-search-input-wrapper {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    #responsive-search input[type="text"] {
+        width: 100%;
+        height: 40px;
+        box-sizing: border-box;
+        padding: 0 10px;
+        font-size: 16px;
+        color: #1f1f1e;
+        background: #fff;
+        border: 1px solid #8a8a8a;
+        border-radius: 8px;
+    }
+    #responsive-search input[type="text"] {
+        padding-right: 34px;
+    }
+    #responsive-search .responsive-search-clear {
+        display: none;
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: 0;
+        padding: 4px 6px;
+        font-size: 16px;
+        line-height: 1;
+        color: #6b6b6b;
+        cursor: pointer;
+    }
+    #responsive-search.has-text .responsive-search-clear {
+        display: block;
+    }
+    #responsive-search a.reset {
+        display: none;
+    }
+    #responsive-search button.submit {
+        margin-left: 6px;
+        padding: 8px 12px;
+        float: none;
+    }
+    #responsive-search .responsive-search-close {
+        background: none;
+        border: 0;
+        padding: 6px 8px;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    #responsive-header #responsive-search i,
+    #responsive-header #responsive-search .responsive-search-close {
+        color: #1f1f1e ! important;
+    }
+}
