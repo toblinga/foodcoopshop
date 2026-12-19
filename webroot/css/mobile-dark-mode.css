@@ -43,3 +43,20 @@
     }
 
 }
+@media only screen and (max-width: 767px) {
+    body.dark #responsive-search {
+        background: var(--dark-mode-main-bg-color) ! important;
+    }
+    body.dark #responsive-search input[type="text"] {
+        background: #1c1c1c;
+        color: var(--dark-mode-main-font-color);
+        border-color: #5e5e5e;
+    }
+    body.dark #responsive-search input::placeholder {
+        color: #8a8a8a;
+    }
+    body.dark #responsive-header #responsive-search i,
+    body.dark #responsive-header #responsive-search .responsive-search-close {
+        color: var(--dark-mode-main-font-color) ! important;
+    }
+}
