@@ -3595,7 +3595,12 @@ body.categories.search .blog-wrapper {
 }
 .search-results .manufacturer-wrapper .c2 a:not(h4 a),
 .search-results .manufacturer-wrapper .c3 a,
-.search-results .products-wrapper.kacheln > .pw .c3 :is(a, .amount-wrapper, .quantity-in-units-input-field-wrapper, .t-variants, .price, .is-stock-product),
+.search-results .products-wrapper.kacheln > .pw .c3 a,
+.search-results .products-wrapper.kacheln > .pw .c3 .amount-wrapper,
+.search-results .products-wrapper.kacheln > .pw .c3 .quantity-in-units-input-field-wrapper,
+.search-results .products-wrapper.kacheln > .pw .c3 .t-variants,
+.search-results .products-wrapper.kacheln > .pw .c3 .price,
+.search-results .products-wrapper.kacheln > .pw .c3 .is-stock-product,
 .search-results .products-wrapper.kacheln > .pw .t-short a,
 .search-results .products-wrapper.kacheln > .pw .t-mfr a {
     position: relative;
