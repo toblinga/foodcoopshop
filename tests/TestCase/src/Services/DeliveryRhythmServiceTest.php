@@ -323,10 +323,22 @@ class DeliveryRhythmServiceTest extends AppCakeTestCase
     public function testGetUpcomingDeliveryDayThursdayFriday(): void
     {
         $this->prepareThursdayFridayConfig();
-        $this->assertGetUpcomingDeliveryDay('12.10.2018', '12.10.2018'); // friday, delivery day is today
+        $this->assertGetUpcomingDeliveryDay('12.10.2018', '19.10.2018'); // friday, orders of today go to the next pickup day like in the shop
         $this->assertGetUpcomingDeliveryDay('13.10.2018', '19.10.2018'); // saturday, passed delivery day is skipped
         $this->assertGetUpcomingDeliveryDay('14.10.2018', '19.10.2018'); // sunday
         $this->assertGetUpcomingDeliveryDay('15.10.2018', '19.10.2018'); // monday
+    }
+
+    public function testGetUpcomingDeliveryDayWithMovedPickupDay(): void
+    {
+        $this->changeConfiguration('FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY', 0);
+        $this->changeConfiguration('FCS_WEEKLY_PICKUP_DAY', 5);
+        $this->changeConfiguration('FCS_DEFAULT_SEND_ORDER_LISTS_DAY_DELTA', 1);
+        // regular pickup day 25.12. is moved to 23.12., order possible until 20.12.
+        $this->changeConfiguration('FCS_PICKUP_DAY_EXCEPTIONS', '[{"original_pickup_day":"2026-12-25","pickup_day":"2026-12-23","order_possible_until":"2026-12-20"}]');
+        $this->assertGetUpcomingDeliveryDay('19.12.2026', '23.12.2026'); // saturday, moved pickup day still upcoming
+        $this->assertGetUpcomingDeliveryDay('20.12.2026', '23.12.2026'); // sunday, order deadline of moved pickup day is today
+        $this->assertGetUpcomingDeliveryDay('21.12.2026', '01.01.2027'); // monday, moved pickup day is over
     }
 
     private function assertGetUpcomingDeliveryDay(string $currentDay, string $expected): void

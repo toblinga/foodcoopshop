@@ -178,23 +178,20 @@ class DeliveryRhythmService
     }
 
     /**
-     * returns the first delivery day (Y-m-d) that is today or later, starting from the given day
-     * (getFormattedNextDeliveryDay keeps the already passed delivery day until the next order period starts)
+     * returns the first pickup day (Y-m-d) that is today or later, starting from the given day
+     * uses the same pickup days as the shop (moved pickup days via PickupDayExceptionService are respected)
      */
     public function getUpcomingDeliveryDay(int $day): string
     {
         $today = date('Y-m-d', $day);
         for ($i = 0; $i < 14; $i++) {
             $checkDay = strtotime('+' . $i . ' days', strtotime($today));
-            if (!$this->hasSaturdayToWednesdayOrThursdayConfig()) {
-                $checkDay = strtotime('-2 days', $checkDay);
-            }
-            $deliveryDay = $this->getNextDeliveryDay($checkDay);
-            if ($deliveryDay >= $today) {
-                return $deliveryDay;
+            $pickupDay = date('Y-m-d', $this->getDeliveryDayWithPickupDayExceptions($checkDay));
+            if ($pickupDay >= $today) {
+                return $pickupDay;
             }
         }
-        return $this->getNextDeliveryDay($day);
+        return date('Y-m-d', $this->getDeliveryDayWithPickupDayExceptions($day));
     }
 
     public function getOrderPeriodFirstDayByDeliveryDay(int $deliveryDay): string
