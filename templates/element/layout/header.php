@@ -39,6 +39,27 @@ if (! defined('PHPUNIT_COMPOSER_INSTALL') && ! defined('__PHPUNIT_PHAR__')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrfToken" content="<?php echo $this->request->getAttribute('csrfToken'); ?>">
     <?php
+    // Matomo-Web-Analyse: nur wenn URL und Seiten-ID in custom_config gesetzt sind
+    $matomoUrl = (string) (Configure::read('app.matomoUrl') ?? '');
+    $matomoSiteId = (string) (Configure::read('app.matomoSiteId') ?? '');
+    if ($matomoUrl !== '' && $matomoSiteId !== '') {
+    ?>
+    <!-- Matomo -->
+    <script>
+      var _paq = window._paq = window._paq || [];
+      _paq.push(['trackPageView']);
+      _paq.push(['enableLinkTracking']);
+      (function() {
+        var u = <?php echo json_encode($matomoUrl); ?>;
+        _paq.push(['setTrackerUrl', u + 'matomo.php']);
+        _paq.push(['setSiteId', <?php echo json_encode($matomoSiteId); ?>]);
+        var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+        g.async = true; g.src = u + 'matomo.js'; s.parentNode.insertBefore(g, s);
+      })();
+    </script>
+    <!-- End Matomo Code -->
+    <?php
+    }
     // Favoriten-Herz: Daten für foodcoopshop.Favorite (nur für eingeloggte Kunden, Gäste sehen kein Herz)
     $favoritesIdentity = $this->request->getAttribute('identity');
     if (\App\Services\FavoriteService::isAvailableForIdentity($favoritesIdentity)) {

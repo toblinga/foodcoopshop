@@ -76,6 +76,10 @@ return [
 
     'app' => [
 
+        // Matomo-Web-Analyse: leer lassen = kein Tracking (z. B. auf test2)
+        'matomoUrl' => '',
+        'matomoSiteId' => '',
+
         'discourseSsoEnabled' => false,
 
         /**
