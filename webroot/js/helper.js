@@ -19,6 +19,7 @@ foodcoopshop.Helper = {
         foodcoopshop.ModalLogout.init();
         this.changeOutgoingLinksTargetToBlank();
         this.initCookieBanner();
+        this.initMatomo();
         foodcoopshop.ColorMode.init();
         if (!this.isMobile()) {
             this.initFixedHeaderOffset();
@@ -236,6 +237,7 @@ foodcoopshop.Helper = {
         // laeuft nach dem Klick-Handler der Bibliothek, die Auswahl ist dann schon gespeichert
         $(document).on('click', '#cookies-eu-accept, #cookies-eu-reject', function() {
             foodcoopshop.Helper.refreshProductViewCookie();
+            foodcoopshop.Helper.initMatomo();
         });
         // direkt binden: im mobilen Menue wird das Klick-Event nicht bis document weitergereicht
         $('a.cookie-settings').on('click', function(event) {
@@ -258,6 +260,30 @@ foodcoopshop.Helper = {
      */
     hasCookieConsent: function() {
         return /(^|;\s*)hasConsent=true(;|$)/.test(document.cookie);
+    },
+
+    /**
+     * Matomo-Web-Analyse: nur mit Zustimmung im Cookie-Banner. URL und Seiten-ID kommen aus meta[name=fcsMatomo]
+     */
+    initMatomo: function() {
+        if (this.matomoStarted || !this.hasCookieConsent()) {
+            return;
+        }
+        var meta = document.querySelector('meta[name="fcsMatomo"]');
+        if (!meta) {
+            return;
+        }
+        this.matomoStarted = true;
+        var u = meta.getAttribute('data-url');
+        window._paq = window._paq || [];
+        window._paq.push(['setTrackerUrl', u + 'matomo.php']);
+        window._paq.push(['setSiteId', meta.getAttribute('data-site-id')]);
+        window._paq.push(['trackPageView']);
+        window._paq.push(['enableLinkTracking']);
+        var g = document.createElement('script');
+        g.async = true;
+        g.src = u + 'matomo.js';
+        document.head.appendChild(g);
     },
 
     /**
