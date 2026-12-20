@@ -49,12 +49,24 @@ $hasAttributes = !empty($product->product_attributes);
 $pricePrefix = '';
 if ($hasAttributes) {
     $prices = [];
+    // only variants that can be ordered count for the "ab" price (same rule as in the catalog)
+    $availablePrices = [];
+    $allPrices = [];
     foreach ($product->product_attributes as $attribute) {
         if (empty($attribute->unit_product_attribute)) {
             continue;
         }
-        $prices[] = $getDisplayPrice($attribute, $attribute->unit_product_attribute);
+        $attributePrice = $getDisplayPrice($attribute, $attribute->unit_product_attribute);
+        $allPrices[] = $attributePrice;
+        $attributeStock = $attribute->stock_available ?? null;
+        $attributeAvailable = $attributeStock === null || !empty($attributeStock->always_available)
+            || ((float) $attributeStock->quantity - (float) ($attributeStock->quantity_limit ?? 0)) > 0;
+        if ($attributeAvailable) {
+            $availablePrices[] = $attributePrice;
+        }
     }
+    // if no variant is available, fall back to all variants instead of showing 0 €
+    $prices = $availablePrices !== [] ? $availablePrices : $allPrices;
     $price = $prices === [] ? 0.0 : min($prices);
     if (count(array_unique($prices)) > 1) {
         $pricePrefix = __('Product_slider_price_from') . ' ';
