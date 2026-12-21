@@ -74,15 +74,18 @@ class NewsletterSignupGuardTest extends TestCase
         $this->assertSame(3, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
         $this->assertSame(20, NewsletterSignupGuard::getMaxMailsPerDay());
         $this->assertSame(24, NewsletterSignupGuard::getResendPendingAfterHours());
+        $this->assertSame(3, NewsletterSignupGuard::getMaxUnsubscribeLinkMailsPerIpPerHour());
 
         Configure::write('app.newsletterSignupProtection', [
             'minSeconds' => 5,
             'maxConfirmationMailsPerDay' => '50',
             'maxConfirmationMailsPerIpPerHour' => 'kein Wert',
+            'maxUnsubscribeLinkMailsPerIpPerHour' => 1,
         ]);
         $this->assertSame(5, NewsletterSignupGuard::getMinSeconds());
         $this->assertSame(50, NewsletterSignupGuard::getMaxMailsPerDay());
         $this->assertSame(3, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
+        $this->assertSame(1, NewsletterSignupGuard::getMaxUnsubscribeLinkMailsPerIpPerHour());
 
         $now = 1_800_000_000;
         $this->assertSame(NewsletterSignupGuard::TIMESTAMP_TOO_FAST, NewsletterSignupGuard::checkTimestampToken(NewsletterSignupGuard::createTimestampToken($now - 4), $now));

@@ -36,7 +36,7 @@ Das ganze Modul schaltet die Einstellung `FCS_NEWSLETTER_ENABLED` (Einstellungen
 | `/newsletter` | Anmeldeseite (GET) und Anmeldung (POST). Der Anmeldeblock auf der Startseite sendet an dieselbe Stelle. |
 | `/newsletter/danke` | Gleiche Rückmeldung für neue, offene und bereits aktive Adressen. Es wird nicht verraten, ob eine Adresse schon existiert. |
 | `/newsletter/bestaetigen/{token}` | Double-Opt-in. GET zeigt nur eine Seite mit Knopf und ändert nichts (Link-Scanner lösen so nichts aus). POST bestätigt. Mögliche Ergebnisse: bestätigt, abgelaufen, ungültig. |
-| `/newsletter/abmelden` | Abmelden ohne persönlichen Link: Adresse eingeben, der Abmeldelink kommt per E-Mail (nur bei aktiver Anmeldung, höchstens einmal in 10 Minuten je Adresse). Die Antwort ist immer gleich, ausgetragen wird erst über den Link. |
+| `/newsletter/abmelden` | Abmelden ohne persönlichen Link: Adresse eingeben, der Abmeldelink kommt per E-Mail (nur bei aktiver Anmeldung, höchstens einmal in 10 Minuten je Adresse und still höchstens 3 Links je IP und Stunde). Die Antwort ist immer gleich, ausgetragen wird erst über den Link. |
 | `/newsletter/abmelden/{token}` | GET zeigt nur das Formular. POST mit CSRF-Token meldet ab. |
 | `/newsletter/online/{kampagne}/{token}` | Webansicht einer versendeten Kampagne (siehe unten). |
 
@@ -50,12 +50,13 @@ Schutz gegen Missbrauch (Bots tragen fremde Adressen ein, „Subscription Bombin
 
 - Honeypot-Feld (per CSS versteckt): ausgefüllt => still verworfen, Antwort wie bei echter Anmeldung.
 - Signierter Zeitstempel (HMAC mit dem Security-Salt) im Formular: fehlt, manipuliert oder schneller als 3 Sekunden abgeschickt => still verworfen. Länger als 2 Stunden offen => Hinweis „Bitte schicke es noch einmal ab“, die Eingaben bleiben stehen.
-- Höchstens 10 Formulare pro Stunde und IP (sichtbare Meldung).
 - Bestätigungsmails über die Website: höchstens 3 pro IP und Stunde und 20 in 24 Stunden insgesamt; darüber hinaus still verworfen. Beim Erreichen des Tageslimits steht einmal am Tag eine Warnung im Fehlerprotokoll. Anmeldungen aus dem Kundenkonto zählen nicht mit.
 - Eine unbestätigte (`pending`) Adresse bekommt über das Formular frühestens nach 24 Stunden wieder eine Bestätigungsmail.
+- Ein bereits aktiver Eintrag bekommt bei erneuter Anmeldung keine Mail, die Antwort ist trotzdem dieselbe.
+- Bewusst ohne sichtbare Meldung „zu viele Anmeldungen“: Abgewiesene sehen dieselbe Danke-Seite, Bots merken nichts von der Bremse.
 - Verworfene Versuche stehen knapp im `debug.log` („Newsletter-Anmeldung verworfen: <Grund> (Formular: …)“), ohne Adresse und IP, und lösen keine Fehler-Mail aus.
 
-Die Grenzwerte stehen in `config/app_config.php` unter `app.newsletterSignupProtection` und lassen sich in `config/custom_config.php` überschreiben, z. B. `'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]` (Schlüssel: `minSeconds`, `maxSeconds`, `maxConfirmationMailsPerIpPerHour`, `maxConfirmationMailsPerDay`, `resendPendingAfterHours`).
+Die Grenzwerte stehen in `config/app_config.php` unter `app.newsletterSignupProtection` und lassen sich in `config/custom_config.php` überschreiben, z. B. `'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]` (Schlüssel: `minSeconds`, `maxSeconds`, `maxConfirmationMailsPerIpPerHour`, `maxConfirmationMailsPerDay`, `resendPendingAfterHours`, `maxUnsubscribeLinkMailsPerIpPerHour`).
 
 Abmeldung: Jede Newsletter-Mail enthält einen Abmeldelink im Footer. Mail-Programme, die den Header `List-Unsubscribe-Post` auswerten, melden ohne Seitenaufruf ab (RFC 8058, One-Click). Das Ergebnis ist der Text „Du bist abgemeldet.“
 

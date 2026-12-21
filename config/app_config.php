@@ -149,6 +149,7 @@ return [
             'maxConfirmationMailsPerIpPerHour' => 3, // Bestätigungsmails über die Website je IP und Stunde
             'maxConfirmationMailsPerDay' => 20,      // Bestätigungsmails über die Website in 24 Stunden insgesamt
             'resendPendingAfterHours' => 24,         // unbestätigte Adresse frühestens dann erneut anschreiben
+            'maxUnsubscribeLinkMailsPerIpPerHour' => 3, // Abmeldelinks (/newsletter/abmelden) je IP und Stunde
         ],
 
         'logoFileName' => 'logo.png',

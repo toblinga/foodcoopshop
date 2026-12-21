@@ -25,6 +25,9 @@ use Cake\Utility\Security;
  * - Zeitstempel im Formular, mit HMAC signiert: zu schnell abgeschickt, fehlend oder manipuliert => verwerfen
  * - Höchstzahl Bestätigungsmails je IP und Stunde sowie insgesamt je Tag (nur Anmeldungen über die Website)
  * - eine schon unbestätigt eingetragene Adresse wird nicht innerhalb kurzer Zeit erneut angeschrieben
+ * - Abmeldelink anfordern (/newsletter/abmelden): Höchstzahl verschickter Abmeldelinks je IP und Stunde
+ *
+ * Alles still: Abgewiesene bekommen dieselbe Antwort wie bei Erfolg, damit Bots nicht merken, dass sie gebremst werden.
  *
  * Grenzwerte: app.newsletterSignupProtection in config/app_config.php, überschreibbar in config/custom_config.php.
  * Verworfene Versuche landen knapp im Log (nur Grund, keine Adresse, keine IP).
@@ -41,6 +44,7 @@ class NewsletterSignupGuard
     public const DEFAULT_MAX_MAILS_PER_IP_PER_HOUR = 3;
     public const DEFAULT_MAX_MAILS_PER_DAY = 20;
     public const DEFAULT_RESEND_PENDING_AFTER_HOURS = 24;
+    public const DEFAULT_MAX_UNSUBSCRIBE_LINK_MAILS_PER_IP_PER_HOUR = 3;
 
     public const TIMESTAMP_OK = 'ok';
     public const TIMESTAMP_MISSING = 'timestamp_missing';
@@ -52,6 +56,7 @@ class NewsletterSignupGuard
     public const REASON_IP_LIMIT = 'ip_limit';
     public const REASON_DAILY_LIMIT = 'daily_limit';
     public const REASON_RECENTLY_MAILED = 'recently_mailed';
+    public const REASON_UNSUBSCRIBE_LINK_IP_LIMIT = 'unsubscribe_link_ip_limit';
 
     /**
      * Beginn jeder Log-Zeile. Steht in FileAndEmailLog in der Ignorierliste, damit Bot-Wellen keine Fehler-Mails auslösen.
@@ -60,6 +65,8 @@ class NewsletterSignupGuard
 
     private const HMAC_CONTEXT = 'newsletter-signup-ts|';
     private const DAILY_LIMIT_NOTICE_CACHE_KEY = 'newsletter_signup_daily_limit_notice_';
+    private const UNSUBSCRIBE_LINK_IP_CACHE_KEY = 'newsletter_unsubscribe_link_ip_';
+    private const UNSUBSCRIBE_LINK_IP_WINDOW_SECONDS = 3600;
 
     protected NewsletterSubscribersTable $subscribersTable;
 
@@ -102,6 +109,11 @@ class NewsletterSignupGuard
     public static function getResendPendingAfterHours(): int
     {
         return self::getSetting('resendPendingAfterHours', self::DEFAULT_RESEND_PENDING_AFTER_HOURS);
+    }
+
+    public static function getMaxUnsubscribeLinkMailsPerIpPerHour(): int
+    {
+        return self::getSetting('maxUnsubscribeLinkMailsPerIpPerHour', self::DEFAULT_MAX_UNSUBSCRIBE_LINK_MAILS_PER_IP_PER_HOUR);
     }
 
     /**
@@ -199,6 +211,47 @@ class NewsletterSignupGuard
         Cache::write($key, 1);
         Log::warning('Newsletter-Anmeldung: Tageslimit von ' . self::getMaxMailsPerDay()
             . ' Bestätigungsmails über die Website erreicht, weitere Anmeldungen werden bis morgen verworfen.');
+    }
+
+    /**
+     * Abmeldelink anfordern: hat diese IP in der laufenden Stunde schon die Höchstzahl an Abmeldelinks verschickt?
+     * Zählt im Cache (für diese Anfragen wird keine IP gespeichert). Ist der Cache aus (Debug-Modus), greift die
+     * Grenze nicht; je Adresse geht ohnehin höchstens alle 10 Minuten ein Link raus.
+     */
+    public static function isUnsubscribeLinkIpLimitReached(?string $ip): bool
+    {
+        $entry = self::readUnsubscribeLinkIpEntry($ip);
+        return $entry !== null && $entry['count'] >= self::getMaxUnsubscribeLinkMailsPerIpPerHour();
+    }
+
+    /**
+     * Einen verschickten Abmeldelink für diese IP zählen.
+     */
+    public static function countUnsubscribeLinkMail(?string $ip): void
+    {
+        $ip = (string)$ip;
+        if ($ip === '') {
+            return;
+        }
+        $entry = self::readUnsubscribeLinkIpEntry($ip) ?? ['start' => time(), 'count' => 0];
+        $entry['count']++;
+        Cache::write(self::UNSUBSCRIBE_LINK_IP_CACHE_KEY . md5($ip), $entry);
+    }
+
+    /**
+     * @return array{start: int, count: int}|null
+     */
+    private static function readUnsubscribeLinkIpEntry(?string $ip): ?array
+    {
+        $ip = (string)$ip;
+        if ($ip === '') {
+            return null;
+        }
+        $entry = Cache::read(self::UNSUBSCRIBE_LINK_IP_CACHE_KEY . md5($ip));
+        if (!is_array($entry) || (int)($entry['start'] ?? 0) < time() - self::UNSUBSCRIBE_LINK_IP_WINDOW_SECONDS) {
+            return null;
+        }
+        return ['start' => (int)$entry['start'], 'count' => (int)($entry['count'] ?? 0)];
     }
 
 }
