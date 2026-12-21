@@ -46,7 +46,16 @@ Ablauf der Anmeldung:
 2. Der Eintrag ist `pending`, eine Bestätigungsmail mit Link geht raus. Der Link ist 7 Tage gültig.
 3. Nach Klick auf „Bestätigen“ ist der Eintrag `active`.
 
-Schutz gegen Missbrauch: Honeypot-Feld, höchstens 10 Anmeldungen pro Stunde und IP, und eine erneute Bestätigungsmail bei `pending` höchstens einmal pro Stunde.
+Schutz gegen Missbrauch (Bots tragen fremde Adressen ein, „Subscription Bombing“), für Besucher:innen unsichtbar und ohne externen Dienst, siehe `NewsletterSignupGuard`:
+
+- Honeypot-Feld (per CSS versteckt): ausgefüllt => still verworfen, Antwort wie bei echter Anmeldung.
+- Signierter Zeitstempel (HMAC mit dem Security-Salt) im Formular: fehlt, manipuliert oder schneller als 3 Sekunden abgeschickt => still verworfen. Länger als 2 Stunden offen => Hinweis „Bitte schicke es noch einmal ab“, die Eingaben bleiben stehen.
+- Höchstens 10 Formulare pro Stunde und IP (sichtbare Meldung).
+- Bestätigungsmails über die Website: höchstens 3 pro IP und Stunde und 20 in 24 Stunden insgesamt; darüber hinaus still verworfen. Beim Erreichen des Tageslimits steht einmal am Tag eine Warnung im Fehlerprotokoll. Anmeldungen aus dem Kundenkonto zählen nicht mit.
+- Eine unbestätigte (`pending`) Adresse bekommt über das Formular frühestens nach 24 Stunden wieder eine Bestätigungsmail.
+- Verworfene Versuche stehen knapp im `debug.log` („Newsletter-Anmeldung verworfen: <Grund> (Formular: …)“), ohne Adresse und IP, und lösen keine Fehler-Mail aus.
+
+Die Grenzwerte stehen in `config/app_config.php` unter `app.newsletterSignupProtection` und lassen sich in `config/custom_config.php` überschreiben, z. B. `'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]` (Schlüssel: `minSeconds`, `maxSeconds`, `maxConfirmationMailsPerIpPerHour`, `maxConfirmationMailsPerDay`, `resendPendingAfterHours`).
 
 Abmeldung: Jede Newsletter-Mail enthält einen Abmeldelink im Footer. Mail-Programme, die den Header `List-Unsubscribe-Post` auswerten, melden ohne Seitenaufruf ab (RFC 8058, One-Click). Das Ergebnis ist der Text „Du bist abgemeldet.“
 
