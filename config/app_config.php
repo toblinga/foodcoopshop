@@ -139,6 +139,18 @@ return [
          */
         'categoryAllProducts' => 20,
 
+        /**
+         * Öffentliche Newsletter-Anmeldung: Schutz gegen Bots (siehe NewsletterSignupGuard).
+         * Überschreibbar in custom_config.php, z. B. 'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]
+         */
+        'newsletterSignupProtection' => [
+            'minSeconds' => 3,                       // schneller abgeschickt => verwerfen
+            'maxSeconds' => 7200,                    // länger offen => "bitte noch einmal abschicken"
+            'maxConfirmationMailsPerIpPerHour' => 3, // Bestätigungsmails über die Website je IP und Stunde
+            'maxConfirmationMailsPerDay' => 20,      // Bestätigungsmails über die Website in 24 Stunden insgesamt
+            'resendPendingAfterHours' => 24,         // unbestätigte Adresse frühestens dann erneut anschreiben
+        ],
+
         'logoFileName' => 'logo.png',
         'logoWidth' => 220, //int
         'logoMaxHeight' => 120,  // int or string 'auto'

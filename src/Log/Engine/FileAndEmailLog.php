@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Log\Engine;
 
+use App\Services\Newsletter\NewsletterSignupGuard;
 use Cake\Core\Configure;
 use Cake\Log\Engine\FileLog;
 use Cake\Mailer\Mailer;
@@ -105,6 +106,7 @@ class FileAndEmailLog extends FileLog
             'Undefined variable \$isMobile', //mostly caused by bots
             'MySQL server has gone away',
             'Connection to Mysql could not be established',
+            NewsletterSignupGuard::LOG_PREFIX, // Bot-Wellen sollen keine Mail-Flut auslösen
         ];
         $ignoredExceptionsRegex = '/('.join('|', $ignoredPatterns).')/';
         if (preg_match($ignoredExceptionsRegex, $message)) {
