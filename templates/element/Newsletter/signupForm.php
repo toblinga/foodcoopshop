@@ -22,6 +22,7 @@ declare(strict_types=1);
  */
 
 use App\Controller\NewsletterController;
+use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use Cake\Core\Configure;
 
@@ -51,7 +52,15 @@ $headingClass = $headingFont !== '' ? 'font-' . $headingFont : '';
             'id' => $idPrefix . '-form',
         ]);
         echo $this->Form->hidden('Newsletter.form', ['value' => $variant]);
+        // signierter Zeitstempel gegen Bots (siehe NewsletterSignupGuard). Die Seiten werden nicht gecacht.
+        echo $this->Form->hidden('Newsletter.' . NewsletterController::TIMESTAMP_FIELD, [
+            'value' => NewsletterSignupGuard::createTimestampToken(),
+            'id' => $idPrefix . '-ts',
+        ]);
         ?>
+        <?php if (isset($errors['form'])) { ?>
+            <div class="newsletter-error newsletter-error-form" role="alert"><?php echo h($errors['form']); ?></div>
+        <?php } ?>
         <div class="newsletter-fields">
             <div class="newsletter-field newsletter-field-email<?php echo isset($errors['email']) ? ' has-error' : ''; ?>">
                 <label for="<?php echo $idPrefix; ?>-email">E-Mail-Adresse</label>

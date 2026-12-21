@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\MailLog\MailLogService;
 use App\Services\Newsletter\NewsletterCampaignService;
+use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterWebviewService;
 use App\Test\TestCase\AppCakeTestCase;
 use Cake\Cache\Cache;
@@ -48,6 +49,8 @@ class NewsletterControllerTest extends AppCakeTestCase
                 'first_name' => 'Jürgen',
                 'website' => '',
                 'consent' => '1',
+                // Formular vor 10 Sekunden geladen
+                'ts' => NewsletterSignupGuard::createTimestampToken(time() - 10),
             ], $override),
         ]);
     }
@@ -133,6 +136,183 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertEquals(0, $this->getTableLocator()->get('NewsletterSubscribers')->find()->count());
     }
 
+    private function countSubscribers(): int
+    {
+        return $this->getTableLocator()->get('NewsletterSubscribers')->find()->count();
+    }
+
+    public function testFormContainsSignedTimestampAndInvisibleHoneypot(): void
+    {
+        foreach (['/' => 'teaser', '/newsletter' => 'page'] as $url => $variant) {
+            $this->get($url);
+            $this->assertResponseOk();
+            $body = (string)$this->_response->getBody();
+            $this->assertMatchesRegularExpression('/name="Newsletter\[ts\]"[^>]*value="\d+\.[a-f0-9]{64}"|value="\d+\.[a-f0-9]{64}"[^>]*name="Newsletter\[ts\]"/', $body, $url);
+            $this->assertMatchesRegularExpression('/<div class="newsletter-hp" aria-hidden="true">/', $body, $url);
+            $this->assertMatchesRegularExpression('/id="newsletter-' . $variant . '-website"[^>]*tabindex="-1"|tabindex="-1"[^>]*id="newsletter-' . $variant . '-website"/', $body, $url);
+        }
+    }
+
+    public function testHoneypotIsLogged(): void
+    {
+        $this->postSubscribe(['website' => 'http://spam.example.com']);
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': honeypot');
+    }
+
+    public function testMissingOrForgedTimestampPretendsSuccessButStoresNothing(): void
+    {
+        $this->postSubscribe(['ts' => '']);
+        $this->assertRedirect('/newsletter/danke');
+
+        // Zeitstempel ohne passende Signatur (z. B. selbst gebaut oder Zeit verändert)
+        $valid = NewsletterSignupGuard::createTimestampToken(time() - 10);
+        [$time, $hmac] = explode('.', $valid);
+        $this->postSubscribe(['ts' => ((int)$time - 100) . '.' . $hmac]);
+        $this->assertRedirect('/newsletter/danke');
+        $this->postSubscribe(['ts' => 'kaputt']);
+        $this->assertRedirect('/newsletter/danke');
+
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->runAndAssertQueue();
+        $this->assertNoMailSent();
+        $this->assertLogContains('timestamp_missing');
+        $this->assertLogContains('timestamp_invalid');
+    }
+
+    public function testTooFastSubmitPretendsSuccessButStoresNothing(): void
+    {
+        $this->postSubscribe(['ts' => NewsletterSignupGuard::createTimestampToken(time() - 1)]);
+        $this->assertRedirect('/newsletter/danke');
+        // Zeitstempel aus der Zukunft zählt auch als zu schnell
+        $this->postSubscribe(['ts' => NewsletterSignupGuard::createTimestampToken(time() + 600)]);
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->assertLogContains('too_fast');
+    }
+
+    public function testExpiredFormAsksToSubmitAgainAndKeepsInput(): void
+    {
+        $this->postSubscribe(['ts' => NewsletterSignupGuard::createTimestampToken(time() - 7201)]);
+        $this->assertResponseOk();
+        $this->assertResponseContains('Das Formular war zu lange geöffnet. Bitte schicke es noch einmal ab.');
+        $this->assertResponseContains('value="Jürgen"');
+        $this->assertEquals(0, $this->countSubscribers());
+
+        // neues Formular mit frischem Zeitstempel => klappt
+        $this->postSubscribe();
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals(1, $this->countSubscribers());
+    }
+
+    public function testNameTestIsNotBlocked(): void
+    {
+        $this->postSubscribe(['first_name' => 'Test']);
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals('Test', $this->getSubscriber('neue.abonnentin@example.test')->first_name);
+    }
+
+    public function testConfirmationMailsPerIpAreLimited(): void
+    {
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.10']]);
+        for ($i = 1; $i <= 5; $i++) {
+            $this->postSubscribe(['email' => 'ip' . $i . '@example.test']);
+            $this->assertRedirect('/newsletter/danke');
+        }
+        // 3 je IP und Stunde, der Rest still verworfen
+        $this->assertEquals(3, $this->countSubscribers());
+        $this->assertNull($this->getSubscriber('ip4@example.test'));
+        $this->runAndAssertQueue();
+        $this->assertMailCount(3);
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': ip_limit');
+
+        // andere IP darf weiter
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '203.0.113.7']]);
+        $this->postSubscribe(['email' => 'andere-ip@example.test']);
+        $this->assertNotNull($this->getSubscriber('andere-ip@example.test'));
+
+        // nach einer Stunde wieder frei
+        $this->getTableLocator()->get('NewsletterSubscribers')->updateAll(
+            ['confirmation_sent_at' => DateTime::now()->subMinutes(61)],
+            ['email LIKE' => 'ip%@example.test'],
+        );
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.10']]);
+        $this->postSubscribe(['email' => 'ip4@example.test']);
+        $this->assertNotNull($this->getSubscriber('ip4@example.test'));
+    }
+
+    public function testConfirmationMailsPerDayAreLimitedAndWarnedOnce(): void
+    {
+        Configure::write('app.newsletterSignupProtection.maxConfirmationMailsPerDay', 4);
+        for ($i = 1; $i <= 6; $i++) {
+            // jede Anmeldung von einer anderen IP, damit nur das Tageslimit greift
+            $this->configRequest(['environment' => ['REMOTE_ADDR' => '198.51.100.' . $i]]);
+            $this->postSubscribe(['email' => 'tag' . $i . '@example.test']);
+            $this->assertRedirect('/newsletter/danke');
+        }
+        $this->assertEquals(4, $this->countSubscribers());
+        $this->assertNull($this->getSubscriber('tag5@example.test'));
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': daily_limit');
+        $this->assertLogContains('Tageslimit von 4 Bestätigungsmails');
+
+        // Anmeldungen aus dem Kundenkonto zählen nicht mit und sind nicht betroffen
+        $this->getTableLocator()->get('NewsletterSubscribers')->updateAll(
+            ['source' => NewsletterSubscriber::SOURCE_CUSTOMER_ACCOUNT],
+            ['email' => 'tag1@example.test'],
+        );
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '198.51.100.99']]);
+        $this->postSubscribe(['email' => 'tag7@example.test']);
+        $this->assertNotNull($this->getSubscriber('tag7@example.test'));
+    }
+
+    public function testPendingAddressIsNotMailedAgainWithin24Hours(): void
+    {
+        $this->postSubscribe();
+        $subscribersTable = $this->getTableLocator()->get('NewsletterSubscribers');
+        $subscriber = $this->getSubscriber('neue.abonnentin@example.test');
+
+        // nach 2 Stunden (früher: neue Mail nach 60 Minuten) weiterhin keine zweite Mail
+        $subscribersTable->updateAll(['confirmation_sent_at' => DateTime::now()->subHours(2)], ['id' => $subscriber->id]);
+        $this->postSubscribe();
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': recently_mailed');
+        $this->runAndAssertQueue();
+        $this->assertMailCount(1);
+
+        // nach 25 Stunden darf die Bestätigung erneut verschickt werden
+        $subscribersTable->updateAll(['confirmation_sent_at' => DateTime::now()->subHours(25)], ['id' => $subscriber->id]);
+        $this->postSubscribe();
+        $this->runAndAssertQueue();
+        $this->assertMailCount(2);
+    }
+
+    public function testRejectedAttemptsDoNotLogPersonalData(): void
+    {
+        $this->postSubscribe(['ts' => '']);
+        $this->postSubscribe(['website' => 'x']);
+        $log = $this->readLogs();
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': timestamp_missing (Formular: Startseite)', $log);
+        foreach (['abonnentin', 'Jürgen', '127.0.0.1'] as $needle) {
+            $this->assertStringNotContainsStringIgnoringCase($needle, $log);
+        }
+    }
+
+    private function readLogs(): string
+    {
+        $log = '';
+        foreach (['debug', 'error', 'cli-debug', 'cli-error'] as $name) {
+            $file = ROOT . DS . 'logs' . DS . $name . '.log';
+            $log .= is_file($file) ? (string)file_get_contents($file) : '';
+        }
+        return $log;
+    }
+
+    private function assertLogContains(string $needle): void
+    {
+        $this->assertStringContainsString($needle, $this->readLogs());
+    }
+
     public function testConsentAndValidEmailAreRequired(): void
     {
         $this->postSubscribe(['consent' => '0', 'email' => 'kein-at-zeichen']);
@@ -144,6 +324,8 @@ class NewsletterControllerTest extends AppCakeTestCase
 
     public function testRateLimitPerIp(): void
     {
+        // Grenzwerte für Bestätigungsmails hoch setzen, hier geht es um die sichtbare Formular-Sperre
+        Configure::write('app.newsletterSignupProtection.maxConfirmationMailsPerIpPerHour', 100);
         for ($i = 0; $i < 10; $i++) {
             $this->postSubscribe(['email' => 'rate' . $i . '@example.test']);
             $this->assertRedirect('/newsletter/danke');

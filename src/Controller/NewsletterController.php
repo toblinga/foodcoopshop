@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\Newsletter\NewsletterRenderService;
+use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Services\Newsletter\NewsletterWebviewService;
 use Cake\Cache\Cache;
@@ -39,6 +40,7 @@ class NewsletterController extends FrontendController
     public const RATE_LIMIT_SUBSCRIBE = 'newsletter_rate_';
     public const RATE_LIMIT_UNSUBSCRIBE = 'newsletter_unsubscribe_rate_';
     public const HONEYPOT_FIELD = 'website';
+    public const TIMESTAMP_FIELD = 'ts';
 
     public function beforeFilter(EventInterface $event): void
     {
@@ -69,13 +71,31 @@ class NewsletterController extends FrontendController
         if ($this->getRequest()->is('post')) {
             $data = (array)$this->getRequest()->getData('Newsletter');
 
+            $form = $this->getFormSource((string)($data['form'] ?? ''));
+
             // Honeypot: Bots füllen das versteckte Feld aus => so tun, als wäre alles gut
             if (trim((string)($data[self::HONEYPOT_FIELD] ?? '')) !== '') {
+                NewsletterSignupGuard::logRejected(NewsletterSignupGuard::REASON_HONEYPOT, $form);
+                return $this->redirect('/newsletter/danke');
+            }
+
+            // Zeitstempel: zu schnell, fehlt oder manipuliert => still verwerfen. Zu alt => freundlich neu abschicken
+            // lassen (z. B. Startseite stundenlang offen), das verrät Bots nichts und kostet keine Mail.
+            $timestampState = NewsletterSignupGuard::checkTimestampToken((string)($data[self::TIMESTAMP_FIELD] ?? ''));
+            if (in_array($timestampState, [
+                NewsletterSignupGuard::TIMESTAMP_MISSING,
+                NewsletterSignupGuard::TIMESTAMP_INVALID,
+                NewsletterSignupGuard::TIMESTAMP_TOO_FAST,
+            ], true)) {
+                NewsletterSignupGuard::logRejected($timestampState, $form);
                 return $this->redirect('/newsletter/danke');
             }
 
             $email = NewsletterSubscriber::normalizeEmail((string)($data['email'] ?? ''));
             $firstName = trim(strip_tags((string)($data['first_name'] ?? '')));
+            if ($timestampState === NewsletterSignupGuard::TIMESTAMP_EXPIRED) {
+                $errors['form'] = 'Das Formular war zu lange geöffnet. Bitte schicke es noch einmal ab.';
+            }
             if ($email === '' || !Validation::email($email) || mb_strlen($email) > 255) {
                 $errors['email'] = 'Bitte gib eine gültige E-Mail-Adresse ein.';
             }
@@ -91,12 +111,21 @@ class NewsletterController extends FrontendController
             }
 
             if (empty($errors)) {
+                // Grenzwerte für Bestätigungsmails: still verwerfen, Antwort wie bei echter Anmeldung
+                $rejectReason = (new NewsletterSignupGuard())->getRejectReason($email, $this->getRequest()->clientIp());
+                if ($rejectReason !== null) {
+                    NewsletterSignupGuard::logRejected($rejectReason, $form);
+                    return $this->redirect('/newsletter/danke');
+                }
+            }
+
+            if (empty($errors)) {
                 (new NewsletterSubscriberService())->subscribe(
                     $email,
                     $firstName,
                     NewsletterSubscriber::SOURCE_HOME,
                     $this->getRequest()->clientIp(),
-                    NewsletterSubscriberService::getConsentText() . ' (Formular: ' . $this->getFormSource((string)($data['form'] ?? '')) . ')',
+                    NewsletterSubscriberService::getConsentText() . ' (Formular: ' . $form . ')',
                 );
                 // gleiche Antwort, egal ob neu, schon aktiv oder noch offen
                 return $this->redirect('/newsletter/danke');
