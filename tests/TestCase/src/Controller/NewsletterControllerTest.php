@@ -33,7 +33,7 @@ class NewsletterControllerTest extends AppCakeTestCase
     public function setUp(): void
     {
         parent::setUp();
-        Cache::clear(); // Rate-Limit pro IP zurücksetzen
+        Cache::clear(); // Zähler (Abmeldelinks je IP, Tageslimit-Warnung) zurücksetzen
         $this->changeConfiguration('FCS_NEWSLETTER_ENABLED', 1);
     }
 
@@ -322,18 +322,35 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertEquals(0, $this->getTableLocator()->get('NewsletterSubscribers')->find()->count());
     }
 
-    public function testRateLimitPerIp(): void
+    public function testManySubmitsShowNoVisibleLimitAndActiveAddressGetsNoMail(): void
     {
-        // Grenzwerte für Bestätigungsmails hoch setzen, hier geht es um die sichtbare Formular-Sperre
-        Configure::write('app.newsletterSignupProtection.maxConfirmationMailsPerIpPerHour', 100);
-        for ($i = 0; $i < 10; $i++) {
+        // keine sichtbare Sperre "zu viele Anmeldungen": Bots sollen nicht merken, dass sie gebremst werden
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.20']]);
+        for ($i = 0; $i < 15; $i++) {
             $this->postSubscribe(['email' => 'rate' . $i . '@example.test']);
             $this->assertRedirect('/newsletter/danke');
         }
-        $this->postSubscribe(['email' => 'rate-zu-viel@example.test']);
-        $this->assertResponseOk();
-        $this->assertResponseContains('Zu viele Anmeldungen');
-        $this->assertNull($this->getSubscriber('rate-zu-viel@example.test'));
+        // gebremst wird still über die Bestätigungsmails (3 je IP und Stunde)
+        $this->assertEquals(3, $this->countSubscribers());
+
+        // eine bereits aktive Adresse immer wieder abschicken löst keine Mail aus und ändert nichts
+        $subscribersTable = $this->getTableLocator()->get('NewsletterSubscribers');
+        $subscribersTable->updateAll(['status' => NewsletterSubscriber::STATUS_ACTIVE], ['email' => 'rate0@example.test']);
+        $before = $this->getSubscriber('rate0@example.test');
+        $this->runAndAssertQueue();
+        $this->cleanupEmailTrait();
+        \Cake\TestSuite\TestEmailTransport::replaceAllTransports();
+        for ($i = 0; $i < 15; $i++) {
+            $this->configRequest(['environment' => ['REMOTE_ADDR' => '198.51.100.' . ($i + 1)]]);
+            $this->postSubscribe(['email' => 'rate0@example.test']);
+            $this->assertRedirect('/newsletter/danke');
+        }
+        $this->runAndAssertQueue();
+        $this->assertNoMailSent();
+        $after = $this->getSubscriber('rate0@example.test');
+        $this->assertEquals(NewsletterSubscriber::STATUS_ACTIVE, $after->status);
+        $this->assertEquals($before->consent_ip, $after->consent_ip);
+        $this->assertEquals($before->token, $after->token);
     }
 
     public function testConfirmActivatesAndLinksCustomer(): void
@@ -546,13 +563,13 @@ class NewsletterControllerTest extends AppCakeTestCase
         }
     }
 
-    public function testUnsubscribeRequestRateLimitPerIp(): void
+    public function testUnsubscribeRequestLinksPerIpAreLimitedSilently(): void
     {
         $cacheWasEnabled = Cache::enabled();
         Cache::enable(); // im Debug-Modus ist der Cache aus
         Cache::clear();
         try {
-            $this->assertUnsubscribeRequestRateLimitPerIp();
+            $this->assertUnsubscribeRequestLinksPerIpAreLimitedSilently();
         } finally {
             Cache::clear();
             if (!$cacheWasEnabled) {
@@ -561,24 +578,41 @@ class NewsletterControllerTest extends AppCakeTestCase
         }
     }
 
-    private function assertUnsubscribeRequestRateLimitPerIp(): void
+    private function assertUnsubscribeRequestLinksPerIpAreLimitedSilently(): void
     {
-        $this->createSubscriber('aktiv@example.test', NewsletterSubscriber::STATUS_ACTIVE);
-        for ($i = 0; $i < 10; $i++) {
-            $this->postUnsubscribeRequest('rate' . $i . '@example.test');
+        $countMails = fn(): int => $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count();
+        for ($i = 1; $i <= 5; $i++) {
+            $this->createSubscriber('aktiv' . $i . '@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        }
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.30']]);
+        // Anfragen ohne Mail (unbekannte Adressen) zählen nicht
+        for ($i = 0; $i < 15; $i++) {
+            $this->postUnsubscribeRequest('unbekannt' . $i . '@example.test');
             $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
         }
-        foreach (['aktiv@example.test', 'unbekannt@example.test'] as $email) {
-            $this->postUnsubscribeRequest($email);
+        $answers = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $this->postUnsubscribeRequest('aktiv' . $i . '@example.test');
             $this->assertResponseCode(200);
-            $this->assertResponseContains('Zu viele Anfragen');
-            $this->assertResponseNotContains(self::UNSUBSCRIBE_ANSWER);
+            // keine sichtbare Sperre, immer dieselbe Antwort
+            $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+            $this->assertResponseNotContains('Zu viele');
+            $answers[] = $this->getAnswerHtml();
         }
-        $this->assertEquals(0, $this->getTableLocator()->get('Queue.QueuedJobs')->find()->where(['job_task' => 'AppEmail'])->count());
+        $this->assertCount(1, array_unique($answers));
+        // 3 Abmeldelinks je IP und Stunde, der Rest still verworfen
+        $this->assertEquals(3, $countMails());
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': unsubscribe_link_ip_limit');
 
-        // Anmeldung zählt getrennt
+        // andere IP darf weiter
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '203.0.113.7']]);
+        $this->postUnsubscribeRequest('aktiv5@example.test');
+        $this->assertEquals(4, $countMails());
+
+        // Anmeldung ist davon unabhängig
         $this->postSubscribe();
         $this->assertRedirect('/newsletter/danke');
+        $this->assertNotNull($this->getSubscriber('neue.abonnentin@example.test'));
     }
 
     public function testUnsubscribeRequestHoneypotAndInvalidEmail(): void

@@ -9,11 +9,9 @@ use App\Services\Newsletter\NewsletterRenderService;
 use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Services\Newsletter\NewsletterWebviewService;
-use Cake\Cache\Cache;
 use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
-use Cake\I18n\DateTime;
 use Cake\ORM\TableRegistry;
 use Cake\Validation\Validation;
 
@@ -35,10 +33,6 @@ use Cake\Validation\Validation;
 class NewsletterController extends FrontendController
 {
 
-    public const RATE_LIMIT_MAX = 10;
-    public const RATE_LIMIT_WINDOW_SECONDS = 3600;
-    public const RATE_LIMIT_SUBSCRIBE = 'newsletter_rate_';
-    public const RATE_LIMIT_UNSUBSCRIBE = 'newsletter_unsubscribe_rate_';
     public const HONEYPOT_FIELD = 'website';
     public const TIMESTAMP_FIELD = 'ts';
 
@@ -104,10 +98,6 @@ class NewsletterController extends FrontendController
             }
             if (mb_strlen($firstName) > 100) {
                 $errors['first_name'] = 'Bitte höchstens 100 Zeichen.';
-            }
-
-            if (empty($errors) && $this->isRateLimited(self::RATE_LIMIT_SUBSCRIBE)) {
-                $errors['email'] = 'Zu viele Anmeldungen in kurzer Zeit. Bitte versuche es später noch einmal.';
             }
 
             if (empty($errors)) {
@@ -244,10 +234,15 @@ class NewsletterController extends FrontendController
                 $done = true;
             } elseif ($email === '' || !Validation::email($email) || mb_strlen($email) > 255) {
                 $error = 'Bitte gib eine gültige E-Mail-Adresse ein.';
-            } elseif ($this->isRateLimited(self::RATE_LIMIT_UNSUBSCRIBE)) {
-                $error = 'Zu viele Anfragen in kurzer Zeit. Bitte versuche es später noch einmal.';
+            } elseif (NewsletterSignupGuard::isUnsubscribeLinkIpLimitReached($this->getRequest()->clientIp())) {
+                // still verwerfen, Antwort wie bei echter Anfrage
+                NewsletterSignupGuard::logRejected(NewsletterSignupGuard::REASON_UNSUBSCRIBE_LINK_IP_LIMIT, 'Abmeldelink anfordern');
+                $done = true;
             } else {
-                (new NewsletterSubscriberService())->requestUnsubscribeLink($email);
+                $result = (new NewsletterSubscriberService())->requestUnsubscribeLink($email);
+                if ($result === NewsletterSubscriberService::RESULT_UNSUBSCRIBE_LINK_SENT) {
+                    NewsletterSignupGuard::countUnsubscribeLinkMail($this->getRequest()->clientIp());
+                }
                 $done = true;
             }
         }
@@ -260,35 +255,6 @@ class NewsletterController extends FrontendController
     private function getFormSource(string $form): string
     {
         return $form === 'teaser' ? 'Startseite' : 'Seite /newsletter';
-    }
-
-    /**
-     * Höchstens RATE_LIMIT_MAX Formulare je IP und Stunde. Anmeldung und Abmeldung zählen getrennt (eigenes Präfix),
-     * damit viele Anmeldungen aus einem Netz niemanden am Abmelden hindern.
-     */
-    private function isRateLimited(string $cachePrefix): bool
-    {
-        $ip = (string)$this->getRequest()->clientIp();
-        $key = $cachePrefix . md5($ip);
-        $now = time();
-        $entry = Cache::read($key);
-        if (!is_array($entry) || ($entry['start'] ?? 0) < $now - self::RATE_LIMIT_WINDOW_SECONDS) {
-            $entry = ['start' => $now, 'count' => 0];
-        }
-        $entry['count']++;
-        Cache::write($key, $entry);
-        if ($entry['count'] > self::RATE_LIMIT_MAX) {
-            return true;
-        }
-        if ($cachePrefix !== self::RATE_LIMIT_SUBSCRIBE) {
-            return false;
-        }
-        // zusätzlich unabhängig vom Cache: Anmeldungen dieser IP in der letzten Stunde
-        $recent = $this->getTableLocator()->get('NewsletterSubscribers')->find()->where([
-            'consent_ip' => mb_substr($ip, 0, 45),
-            'consent_at >=' => DateTime::now()->subSeconds(self::RATE_LIMIT_WINDOW_SECONDS),
-        ])->count();
-        return $recent >= self::RATE_LIMIT_MAX;
     }
 
 }
