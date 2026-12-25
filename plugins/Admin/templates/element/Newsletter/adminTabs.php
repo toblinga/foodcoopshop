@@ -19,6 +19,7 @@ $tabs = [
     'subscribers' => ['Abonnent:innen', '/admin/newsletter-subscribers', 'fa-users'],
     'rueckmeldungen' => ['Rückmeldungen', '/admin/newsletter-ses-events', 'fa-envelope-open'],
     'templates' => ['Vorlagen und Bausteine', '/admin/newsletter-templates', 'fa-th-large'],
+    'anmeldeschutz' => ['Anmeldeschutz', '/admin/newsletter-signup-protection', 'fa-shield-alt'],
 ];
 // Hauptfarbe der Foodcoop (app.customThemeMainColor), Fallback Weinrot
 $nlBrand = preg_match('/^#[0-9a-fA-F]{6}$/', (string)\Cake\Core\Configure::read('app.customThemeMainColor'))

@@ -26,10 +26,12 @@ use Cake\Utility\Security;
  * - Höchstzahl Bestätigungsmails je IP und Stunde sowie insgesamt je Tag (nur Anmeldungen über die Website)
  * - eine schon unbestätigt eingetragene Adresse wird nicht innerhalb kurzer Zeit erneut angeschrieben
  * - Abmeldelink anfordern (/newsletter/abmelden): Höchstzahl verschickter Abmeldelinks je IP und Stunde
+ * - vorab: IP-Sperrliste, Länderfilter (nur DACH) und ALTCHA, siehe NewsletterIpFilter und NewsletterCaptchaService
  *
  * Alles still: Abgewiesene bekommen dieselbe Antwort wie bei Erfolg, damit Bots nicht merken, dass sie gebremst werden.
  *
- * Grenzwerte: app.newsletterSignupProtection in config/app_config.php, überschreibbar in config/custom_config.php.
+ * Grenzwerte: app.newsletterSignupProtection in config/app_config.php, überschreibbar in config/custom_config.php
+ * und (Mails je IP/Stunde, Mails je Tag, Mindest- und Höchstzeit) auf der Admin-Seite "Anmeldeschutz".
  * Verworfene Versuche landen knapp im Log (nur Grund, keine Adresse, keine IP).
  *
  * @since         FoodCoopShop 4.3.0
@@ -41,7 +43,7 @@ class NewsletterSignupGuard
 
     public const DEFAULT_MIN_SECONDS = 3;
     public const DEFAULT_MAX_SECONDS = 7200;
-    public const DEFAULT_MAX_MAILS_PER_IP_PER_HOUR = 3;
+    public const DEFAULT_MAX_MAILS_PER_IP_PER_HOUR = 1;
     public const DEFAULT_MAX_MAILS_PER_DAY = 20;
     public const DEFAULT_RESEND_PENDING_AFTER_HOURS = 24;
     public const DEFAULT_MAX_UNSUBSCRIBE_LINK_MAILS_PER_IP_PER_HOUR = 3;
@@ -57,6 +59,10 @@ class NewsletterSignupGuard
     public const REASON_DAILY_LIMIT = 'daily_limit';
     public const REASON_RECENTLY_MAILED = 'recently_mailed';
     public const REASON_UNSUBSCRIBE_LINK_IP_LIMIT = 'unsubscribe_link_ip_limit';
+    public const REASON_IP_BLOCKED = 'ip_blocked';
+    public const REASON_COUNTRY_NOT_ALLOWED = 'country_not_allowed';
+    public const REASON_CAPTCHA_FAILED = 'captcha_failed';
+    public const REASON_UNDELIVERABLE = 'undeliverable';
 
     /**
      * Beginn jeder Log-Zeile. Steht in FileAndEmailLog in der Ignorierliste, damit Bot-Wellen keine Fehler-Mails auslösen.
@@ -86,24 +92,26 @@ class NewsletterSignupGuard
         return max(0, (int)$value);
     }
 
+    // Die folgenden vier Werte sind auf der Admin-Seite "Anmeldeschutz" einstellbar (Wert aus der Datenbank
+    // überschreibt app.newsletterSignupProtection), siehe NewsletterProtectionSettings.
     public static function getMinSeconds(): int
     {
-        return self::getSetting('minSeconds', self::DEFAULT_MIN_SECONDS);
+        return NewsletterProtectionSettings::getInt('minSeconds');
     }
 
     public static function getMaxSeconds(): int
     {
-        return self::getSetting('maxSeconds', self::DEFAULT_MAX_SECONDS);
+        return NewsletterProtectionSettings::getInt('maxSeconds');
     }
 
     public static function getMaxMailsPerIpPerHour(): int
     {
-        return self::getSetting('maxConfirmationMailsPerIpPerHour', self::DEFAULT_MAX_MAILS_PER_IP_PER_HOUR);
+        return NewsletterProtectionSettings::getInt('maxConfirmationMailsPerIpPerHour');
     }
 
     public static function getMaxMailsPerDay(): int
     {
-        return self::getSetting('maxConfirmationMailsPerDay', self::DEFAULT_MAX_MAILS_PER_DAY);
+        return NewsletterProtectionSettings::getInt('maxConfirmationMailsPerDay');
     }
 
     public static function getResendPendingAfterHours(): int

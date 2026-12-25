@@ -5,6 +5,9 @@ namespace App\Controller;
 
 use App\Model\Entity\NewsletterCampaign;
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\Newsletter\NewsletterCaptchaService;
+use App\Services\Newsletter\NewsletterIpFilter;
+use App\Services\Newsletter\NewsletterProtectionSettings;
 use App\Services\Newsletter\NewsletterRenderService;
 use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterSubscriberService;
@@ -39,6 +42,7 @@ class NewsletterController extends FrontendController
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
+        NewsletterProtectionSettings::reset();
         $this->Authentication->allowUnauthenticated([
             'index',
             'thanks',
@@ -67,6 +71,13 @@ class NewsletterController extends FrontendController
 
             $form = $this->getFormSource((string)($data['form'] ?? ''));
 
+            // zuerst: IP-Sperrliste und Länderfilter (nur DACH). Still verwerfen, Danke-Seite wie bei Erfolg
+            $ipRejectReason = (new NewsletterIpFilter())->getRejectReason($this->getRequest()->clientIp());
+            if ($ipRejectReason !== null) {
+                NewsletterSignupGuard::logRejected($ipRejectReason, $form);
+                return $this->redirect('/newsletter/danke');
+            }
+
             // Honeypot: Bots füllen das versteckte Feld aus => so tun, als wäre alles gut
             if (trim((string)($data[self::HONEYPOT_FIELD] ?? '')) !== '') {
                 NewsletterSignupGuard::logRejected(NewsletterSignupGuard::REASON_HONEYPOT, $form);
@@ -83,6 +94,15 @@ class NewsletterController extends FrontendController
             ], true)) {
                 NewsletterSignupGuard::logRejected($timestampState, $form);
                 return $this->redirect('/newsletter/danke');
+            }
+
+            // ALTCHA (Proof-of-Work im Browser): fehlende oder falsche Lösung => still verwerfen
+            if ($timestampState === NewsletterSignupGuard::TIMESTAMP_OK && NewsletterCaptchaService::isEnabled()) {
+                $captchaResult = (new NewsletterCaptchaService())->verify((string)($data[NewsletterCaptchaService::FIELD] ?? ''));
+                if ($captchaResult !== NewsletterCaptchaService::RESULT_OK) {
+                    NewsletterSignupGuard::logRejected(NewsletterSignupGuard::REASON_CAPTCHA_FAILED, $form);
+                    return $this->redirect('/newsletter/danke');
+                }
             }
 
             $email = NewsletterSubscriber::normalizeEmail((string)($data['email'] ?? ''));
@@ -231,6 +251,11 @@ class NewsletterController extends FrontendController
 
             if (trim((string)($data[self::HONEYPOT_FIELD] ?? '')) !== '') {
                 // Honeypot: Bots füllen das versteckte Feld aus => so tun, als wäre alles gut
+                $done = true;
+            } elseif (NewsletterCaptchaService::isEnabled()
+                && (new NewsletterCaptchaService())->verify((string)($data[NewsletterCaptchaService::FIELD] ?? '')) !== NewsletterCaptchaService::RESULT_OK) {
+                // still verwerfen, Antwort wie bei echter Anfrage
+                NewsletterSignupGuard::logRejected(NewsletterSignupGuard::REASON_CAPTCHA_FAILED, 'Abmeldelink anfordern');
                 $done = true;
             } elseif ($email === '' || !Validation::email($email) || mb_strlen($email) > 255) {
                 $error = 'Bitte gib eine gültige E-Mail-Adresse ein.';

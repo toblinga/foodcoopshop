@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 use App\Model\Entity\NewsletterSubscriber;
 use App\Services\MailLog\MailLogService;
+use App\Services\Newsletter\NewsletterCaptchaService;
+use App\Services\Newsletter\NewsletterProtectionSettings;
+use App\Services\Newsletter\NewsletterIpFilter;
 use App\Services\Newsletter\NewsletterCampaignService;
 use App\Services\Newsletter\NewsletterSignupGuard;
 use App\Services\Newsletter\NewsletterWebviewService;
@@ -35,6 +38,15 @@ class NewsletterControllerTest extends AppCakeTestCase
         parent::setUp();
         Cache::clear(); // Zähler (Abmeldelinks je IP, Tageslimit-Warnung) zurücksetzen
         $this->changeConfiguration('FCS_NEWSLETTER_ENABLED', 1);
+        NewsletterProtectionSettings::reset();
+    }
+
+    /**
+     * Gültige ALTCHA-Lösung, wie sie das Widget im Browser mitschickt (kleine Schwierigkeit, damit der Test schnell ist).
+     */
+    public static function solvedCaptcha(): string
+    {
+        return (string)NewsletterCaptchaService::solve(NewsletterCaptchaService::createChallenge(50));
     }
 
     /**
@@ -51,6 +63,7 @@ class NewsletterControllerTest extends AppCakeTestCase
                 'consent' => '1',
                 // Formular vor 10 Sekunden geladen
                 'ts' => NewsletterSignupGuard::createTimestampToken(time() - 10),
+                NewsletterCaptchaService::FIELD => self::solvedCaptcha(),
             ], $override),
         ]);
     }
@@ -213,8 +226,20 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertEquals('Test', $this->getSubscriber('neue.abonnentin@example.test')->first_name);
     }
 
+    public function testConfirmationMailsPerIpDefaultIsOne(): void
+    {
+        $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.11']]);
+        $this->postSubscribe(['email' => 'eins@example.test']);
+        $this->postSubscribe(['email' => 'zwei@example.test']);
+        $this->assertNotNull($this->getSubscriber('eins@example.test'));
+        $this->assertNull($this->getSubscriber('zwei@example.test'));
+        $this->assertLogContains(NewsletterSignupGuard::LOG_PREFIX . ': ip_limit');
+    }
+
     public function testConfirmationMailsPerIpAreLimited(): void
     {
+        // Wert von der Admin-Seite (Datenbank) geht dem Standard 1 vor
+        NewsletterProtectionSettings::set('maxConfirmationMailsPerIpPerHour', '3');
         $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.10']]);
         for ($i = 1; $i <= 5; $i++) {
             $this->postSubscribe(['email' => 'ip' . $i . '@example.test']);
@@ -325,6 +350,7 @@ class NewsletterControllerTest extends AppCakeTestCase
     public function testManySubmitsShowNoVisibleLimitAndActiveAddressGetsNoMail(): void
     {
         // keine sichtbare Sperre "zu viele Anmeldungen": Bots sollen nicht merken, dass sie gebremst werden
+        NewsletterProtectionSettings::set('maxConfirmationMailsPerIpPerHour', '3');
         $this->configRequest(['environment' => ['REMOTE_ADDR' => '192.0.2.20']]);
         for ($i = 0; $i < 15; $i++) {
             $this->postSubscribe(['email' => 'rate' . $i . '@example.test']);
@@ -465,7 +491,7 @@ class NewsletterControllerTest extends AppCakeTestCase
 
     private function postUnsubscribeRequest(string $email, string $website = ''): void
     {
-        $this->post('/newsletter/abmelden', ['Newsletter' => ['email' => $email, 'website' => $website]]);
+        $this->post('/newsletter/abmelden', ['Newsletter' => ['email' => $email, 'website' => $website, NewsletterCaptchaService::FIELD => self::solvedCaptcha()]]);
     }
 
     /**
@@ -662,6 +688,156 @@ class NewsletterControllerTest extends AppCakeTestCase
         $this->assertResponseContains('href="' . $baseUrl . '/newsletter/abmelden"');
         $this->assertResponseNotContains('href="' . $baseUrl . '/newsletter"');
         $this->assertResponseNotContains($subscriber->token);
+    }
+
+    /**
+     * configRequest() mischt Arrays (array_merge_recursive): mehrere Aufrufe ergäben ein Array aus Adressen.
+     */
+    private function setClientIp(string $ip): void
+    {
+        $this->_request['environment']['REMOTE_ADDR'] = $ip;
+    }
+
+    private function importCountrySample(): void
+    {
+        (new \App\Services\Newsletter\NewsletterCountryRangeImporter())->import(TESTS . 'config' . DS . 'data' . DS . 'ripe-delegated-sample.txt', 1);
+    }
+
+    public function testBlockedIpRangeIsSilentlyDiscardedBeforeEverythingElse(): void
+    {
+        (new \App\Services\Newsletter\NewsletterIpRuleService())->add('block', '2a01:e5c0:9000::/36', 'Bot', null);
+        $this->setClientIp('2a01:e5c0:97b3::2');
+        // auch ohne Zeitstempel und Captcha: die IP-Sperre kommt zuerst
+        $this->postSubscribe(['ts' => '', NewsletterCaptchaService::FIELD => '']);
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->runAndAssertQueue();
+        $this->assertNoMailSent();
+        $log = $this->readLogs();
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': ip_blocked (Formular: Startseite)', $log);
+        $this->assertStringNotContainsString('timestamp_missing', $log);
+        $this->assertStringNotContainsString('2a01', $log);
+        $this->assertStringNotContainsString('abonnentin', $log);
+    }
+
+    public function testOnlyDachAddressesMaySubscribe(): void
+    {
+        $this->importCountrySample();
+        foreach (['2a01:e5c0:97b3::2', '45.14.165.169', '193.68.88.118', '193.148.57.106'] as $i => $ip) {
+            $this->setClientIp($ip);
+            $this->postSubscribe(['email' => 'ausland' . $i . '@example.test']);
+            $this->assertRedirect('/newsletter/danke');
+        }
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': country_not_allowed', $this->readLogs());
+
+        // Österreich (A1-Bereich laut RIPE) darf
+        $this->setClientIp('80.122.33.44');
+        $this->postSubscribe(['email' => 'aus-wien@example.test']);
+        $this->assertNotNull($this->getSubscriber('aus-wien@example.test'));
+
+        // Ausnahmeliste
+        (new \App\Services\Newsletter\NewsletterIpRuleService())->add('allow', '193.148.57.0/24', 'Partner', null);
+        $this->setClientIp('193.148.57.106');
+        $this->postSubscribe(['email' => 'ausnahme@example.test']);
+        $this->assertNotNull($this->getSubscriber('ausnahme@example.test'));
+
+        // Filter aus
+        NewsletterProtectionSettings::set('countryFilterEnabled', '0');
+        $this->setClientIp('2a01:e5c0:95f2::2');
+        $this->postSubscribe(['email' => 'ohne-filter@example.test']);
+        $this->assertNotNull($this->getSubscriber('ohne-filter@example.test'));
+    }
+
+    public function testWithoutCountryDataSignupStillWorks(): void
+    {
+        NewsletterIpFilter::resetNoCountryDataWarning();
+        $this->setClientIp('2a01:e5c0:97b3::2');
+        $this->postSubscribe();
+        $this->assertNotNull($this->getSubscriber('neue.abonnentin@example.test'));
+        $this->assertStringContainsString('keine Länderdaten geladen', $this->readLogs());
+    }
+
+    public function testCaptchaIsRequiredAndRenderedInBothForms(): void
+    {
+        $this->get('/');
+        $this->assertResponseContains('<altcha-widget');
+        $this->assertResponseContains('vendor/altcha/altcha.min.js');
+        $this->assertResponseContains('auto="onsubmit"');
+        $this->get('/newsletter');
+        $this->assertResponseContains('<altcha-widget');
+        $this->get('/newsletter/abmelden');
+        $this->assertResponseContains('<altcha-widget');
+
+        $this->postSubscribe([NewsletterCaptchaService::FIELD => '']);
+        $this->assertRedirect('/newsletter/danke');
+        $this->postSubscribe([NewsletterCaptchaService::FIELD => base64_encode('{"algorithm":"SHA-256"}')]);
+        $this->assertRedirect('/newsletter/danke');
+        $this->assertEquals(0, $this->countSubscribers());
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': captcha_failed (Formular: Startseite)', $this->readLogs());
+
+        // dieselbe Lösung zweimal: nur einmal gültig
+        $payload = self::solvedCaptcha();
+        $this->postSubscribe([NewsletterCaptchaService::FIELD => $payload]);
+        $this->assertEquals(1, $this->countSubscribers());
+        $this->postSubscribe(['email' => 'zweite@example.test', NewsletterCaptchaService::FIELD => $payload]);
+        $this->assertNull($this->getSubscriber('zweite@example.test'));
+
+        // ausgeschaltet: kein Widget, keine Prüfung
+        NewsletterProtectionSettings::set('captchaEnabled', '0');
+        $this->get('/newsletter');
+        $this->assertResponseNotContains('<altcha-widget');
+        $this->postSubscribe(['email' => 'ohne-captcha@example.test', NewsletterCaptchaService::FIELD => '']);
+        $this->assertNotNull($this->getSubscriber('ohne-captcha@example.test'));
+    }
+
+    public function testUnsubscribeLinkRequestWithoutCaptchaIsSilentlyDiscarded(): void
+    {
+        $this->createSubscriber('aktiv-ohne-captcha@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $this->post('/newsletter/abmelden', ['Newsletter' => ['email' => 'aktiv-ohne-captcha@example.test', 'website' => '']]);
+        $this->assertResponseCode(200);
+        $this->assertResponseContains(self::UNSUBSCRIBE_ANSWER);
+        $this->runAndAssertQueue();
+        $this->assertNoMailSent();
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': captcha_failed (Formular: Abmeldelink anfordern)', $this->readLogs());
+    }
+
+    public function testBouncedOrSuppressedAddressNeverGetsConfirmationMailAgain(): void
+    {
+        $this->createSubscriber('unzustellbar-neu@example.test', NewsletterSubscriber::STATUS_BOUNCED);
+        (new \App\Model\Table\NewsletterSuppressionsTable())->suppress('beschwerde@example.test', \App\Model\Table\NewsletterSuppressionsTable::REASON_COMPLAINT);
+        $this->createSubscriber('beschwerde@example.test', NewsletterSubscriber::STATUS_ACTIVE);
+        $this->getTableLocator()->get('NewsletterSubscribers')->updateAll(['status' => NewsletterSubscriber::STATUS_UNSUBSCRIBED], ['email' => 'beschwerde@example.test']);
+        (new \App\Model\Table\NewsletterSuppressionsTable())->suppress('nur-gesperrt@example.test', \App\Model\Table\NewsletterSuppressionsTable::REASON_BOUNCE);
+
+        NewsletterProtectionSettings::set('maxConfirmationMailsPerIpPerHour', '10');
+        foreach (['unzustellbar-neu@example.test', 'BESCHWERDE@example.test', 'nur-gesperrt@example.test'] as $email) {
+            $this->postSubscribe(['email' => $email]);
+            $this->assertRedirect('/newsletter/danke');
+        }
+        $this->runAndAssertQueue();
+        $this->assertNoMailSent();
+        $this->assertEquals(NewsletterSubscriber::STATUS_BOUNCED, $this->getSubscriber('unzustellbar-neu@example.test')->status);
+        $this->assertEquals(NewsletterSubscriber::STATUS_UNSUBSCRIBED, $this->getSubscriber('beschwerde@example.test')->status);
+        $this->assertNull($this->getSubscriber('nur-gesperrt@example.test'));
+        $log = $this->readLogs();
+        $this->assertStringContainsString(NewsletterSignupGuard::LOG_PREFIX . ': undeliverable (Quelle: startseite)', $log);
+        $this->assertStringNotContainsString('beschwerde@', $log);
+
+        // auch über das Kundenkonto keine Bestätigungsmail an eine unzustellbare Adresse
+        $result = (new \App\Services\Newsletter\NewsletterSubscriberService())->subscribe('unzustellbar-neu@example.test', 'X', NewsletterSubscriber::SOURCE_CUSTOMER_ACCOUNT, null, 'Kundenkonto');
+        $this->assertSame(\App\Services\Newsletter\NewsletterSubscriberService::RESULT_UNDELIVERABLE, $result);
+    }
+
+    public function testUnsubscribedAddressMaySubscribeAgain(): void
+    {
+        $old = $this->createSubscriber('wieder-da@example.test', NewsletterSubscriber::STATUS_UNSUBSCRIBED);
+        $this->postSubscribe(['email' => 'wieder-da@example.test']);
+        $subscriber = $this->getSubscriber('wieder-da@example.test');
+        $this->assertEquals(NewsletterSubscriber::STATUS_PENDING, $subscriber->status);
+        $this->assertNotEquals($old->token, $subscriber->token);
+        $this->runAndAssertQueue();
+        $this->assertMailCount(1);
     }
 
 }

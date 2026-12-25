@@ -70,6 +70,8 @@ abstract class AppCakeTestCase extends TestCase
         $this->dbConnection = ConnectionManager::get('test');
         $this->resetLogs();
         $this->getTableLocator()->get('Configurations')->loadConfigurations();
+        // Einstellungen des Newsletter-Anmeldeschutzes werden je Request zwischengespeichert
+        \App\Services\Newsletter\NewsletterProtectionSettings::reset();
 
         $AppView = new AppView();
         $this->Slug = new SlugHelper($AppView);

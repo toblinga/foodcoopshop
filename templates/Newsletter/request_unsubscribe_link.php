@@ -67,6 +67,7 @@ $this->element('addScript', ['script' =>
                     'value' => '',
                 ]); ?>
             </div>
+            <?php echo $this->element('Newsletter/altchaWidget'); ?>
             <div class="newsletter-actions">
                 <button type="submit" class="btn btn-success">Abmeldelink zuschicken</button>
             </div>

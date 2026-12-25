@@ -26,6 +26,7 @@ class CronCommandFactory {
 		'DeactivateExpiredProducts'   => DeactivateExpiredProductsCommand::class,
 		'DataRetention'               => DataRetentionCommand::class,
 		'EmailOrderReminder'          => EmailOrderReminderCommand::class,
+		'NewsletterCountryRanges'     => NewsletterCountryRangesCommand::class,
 		'PickupReminder'              => PickupReminderCommand::class,
 		'ProductRecommendations'      => ProductRecommendationsCommand::class,
 		'SendDeliveryNotes'           => SendDeliveryNotesCommand::class,

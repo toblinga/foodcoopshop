@@ -71,7 +71,7 @@ class NewsletterSignupGuardTest extends TestCase
         Configure::delete('app.newsletterSignupProtection');
         $this->assertSame(3, NewsletterSignupGuard::getMinSeconds());
         $this->assertSame(7200, NewsletterSignupGuard::getMaxSeconds());
-        $this->assertSame(3, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
+        $this->assertSame(1, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
         $this->assertSame(20, NewsletterSignupGuard::getMaxMailsPerDay());
         $this->assertSame(24, NewsletterSignupGuard::getResendPendingAfterHours());
         $this->assertSame(3, NewsletterSignupGuard::getMaxUnsubscribeLinkMailsPerIpPerHour());
@@ -84,11 +84,23 @@ class NewsletterSignupGuardTest extends TestCase
         ]);
         $this->assertSame(5, NewsletterSignupGuard::getMinSeconds());
         $this->assertSame(50, NewsletterSignupGuard::getMaxMailsPerDay());
-        $this->assertSame(3, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
+        $this->assertSame(1, NewsletterSignupGuard::getMaxMailsPerIpPerHour());
         $this->assertSame(1, NewsletterSignupGuard::getMaxUnsubscribeLinkMailsPerIpPerHour());
 
         $now = 1_800_000_000;
         $this->assertSame(NewsletterSignupGuard::TIMESTAMP_TOO_FAST, NewsletterSignupGuard::checkTimestampToken(NewsletterSignupGuard::createTimestampToken($now - 4), $now));
+    }
+
+    public function testAdminSettingsOverrideConfig(): void
+    {
+        Configure::write('app.newsletterSignupProtection.maxConfirmationMailsPerDay', 50);
+        \App\Services\Newsletter\NewsletterProtectionSettings::set('maxConfirmationMailsPerDay', '7');
+        \App\Services\Newsletter\NewsletterProtectionSettings::set('minSeconds', '9999');
+        $this->assertSame(7, NewsletterSignupGuard::getMaxMailsPerDay());
+        // außerhalb der Grenzen => auf das Maximum begrenzt
+        $this->assertSame(600, NewsletterSignupGuard::getMinSeconds());
+        \App\Services\Newsletter\NewsletterProtectionSettings::remove('maxConfirmationMailsPerDay');
+        $this->assertSame(50, NewsletterSignupGuard::getMaxMailsPerDay());
     }
 
 }

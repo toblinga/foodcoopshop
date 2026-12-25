@@ -146,10 +146,17 @@ return [
         'newsletterSignupProtection' => [
             'minSeconds' => 3,                       // schneller abgeschickt => verwerfen
             'maxSeconds' => 7200,                    // länger offen => "bitte noch einmal abschicken"
-            'maxConfirmationMailsPerIpPerHour' => 3, // Bestätigungsmails über die Website je IP und Stunde
+            'maxConfirmationMailsPerIpPerHour' => 1, // Bestätigungsmails über die Website je IP und Stunde
             'maxConfirmationMailsPerDay' => 20,      // Bestätigungsmails über die Website in 24 Stunden insgesamt
             'resendPendingAfterHours' => 24,         // unbestätigte Adresse frühestens dann erneut anschreiben
             'maxUnsubscribeLinkMailsPerIpPerHour' => 3, // Abmeldelinks (/newsletter/abmelden) je IP und Stunde
+            // Admin-Seite Newsletter > Anmeldeschutz: dort gespeicherte Werte gehen diesen Standardwerten vor
+            // (minSeconds, maxSeconds, maxConfirmationMailsPerIpPerHour, maxConfirmationMailsPerDay und die folgenden)
+            'countryFilterEnabled' => true,          // nur Anmeldungen aus allowedCountries (Länderdaten: bin/cake newsletter update_country_ranges)
+            'allowedCountries' => ['AT', 'DE', 'CH'],
+            'captchaEnabled' => true,                // ALTCHA (Proof-of-Work im Browser, selbst gehostet, ohne Konto)
+            'captchaMaxNumber' => 100000,            // Schwierigkeit der ALTCHA-Prüfung
+            'captchaHmacKey' => '',                  // leer = aus Security.salt abgeleitet
         ],
 
         'logoFileName' => 'logo.png',

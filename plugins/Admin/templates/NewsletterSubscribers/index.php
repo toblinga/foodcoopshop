@@ -66,7 +66,12 @@ foreach ($subscribers as $s) {
     echo '<td>' . h(trim($s->first_name . ' ' . $s->last_name)) . '</td>';
     echo '<td><span class="nl-badge ' . h($s->status) . '">' . h($statusLabels[$s->status] ?? $s->status) . '</span></td>';
     echo '<td>' . h($sourceLabels[$s->source] ?? $s->source) . '</td>';
-    echo '<td title="' . h((string)$s->consent_text) . '">' . $fmt($s->consent_at) . ($s->consent_ip ? '<br /><small>' . h($s->consent_ip) . '</small>' : '') . '</td>';
+    $ip = (string)$s->consent_ip;
+    echo '<td title="' . h((string)$s->consent_text) . '">' . $fmt($s->consent_at) . ($ip !== '' ? '<br /><small>' . h($ip) . '</small>' : '');
+    if ($ip !== '' && isset($blockedIps[$ip])) {
+        echo '<br /><span class="nl-badge bounced" title="IP-Sperre im Anmeldeschutz">IP gesperrt: ' . h($blockedIps[$ip]) . '</span>';
+    }
+    echo '</td>';
     echo '<td>' . ($s->unsubscribed_at ? 'abgemeldet ' . $fmt($s->unsubscribed_at) : $fmt($s->confirmed_at)) . '</td>';
     $suppression = $suppressions[mb_strtolower((string)$s->email)] ?? null;
     echo '<td>';
@@ -81,6 +86,11 @@ foreach ($subscribers as $s) {
             'class' => 'btn btn-outline-light', 'escape' => false,
             'confirm' => h($s->email) . ' wieder für den Newsletter freigeben? Die Adresse bekommt danach wieder Newsletter, sofern sie aktiv ist. Wenn sie erneut Bounces oder Beschwerden verursacht, wird sie wieder gesperrt.',
         ]);
+    }
+    if ($ip !== '' && !isset($blockedIps[$ip]) && ($suggestedRanges[$ip] ?? '') !== '') {
+        echo '<button type="button" class="btn btn-outline-light nl-block-ip" data-ip="' . h($ip) . '" data-range="' . h($suggestedRanges[$ip]) . '"'
+            . ' title="Anmeldungen aus diesem Adressbereich künftig still verwerfen">'
+            . '<i class="fas fa-ban not-ok"></i> IP-Adressbereich sperren</button>';
     }
     if (in_array($s->status, ['active', 'pending'], true)) {
         echo $this->Form->postLink('<i class="fas fa-user-slash not-ok"></i> Abmelden', '/admin/newsletter-subscribers/unsubscribe/' . $s->id, [
@@ -98,4 +108,52 @@ if ($this->Paginator->hasPage(2)) {
 echo '</td></tr>';
 echo '</table>';
 ?>
+<dialog id="nl-block-ip-dialog" class="nl-dialog" aria-labelledby="nl-block-ip-title">
+    <?php echo $this->Form->create(null, ['url' => '/admin/newsletter-signup-protection/add-rule', 'id' => 'nl-block-ip-form']); ?>
+        <h2 id="nl-block-ip-title">IP-Adressbereich sperren</h2>
+        <p class="nl-dialog-text">Anmeldungen über die Website aus diesem Bereich werden künftig still verworfen (keine Bestätigungsmail).
+            IP-Adresse der Anmeldung: <code class="nl-dialog-ip"></code></p>
+        <?php echo $this->Form->hidden('Rule.list', ['value' => 'block']); ?>
+        <?php echo $this->Form->hidden('redirect', ['value' => $this->getRequest()->getRequestTarget()]); ?>
+        <label for="nl-block-ip-cidr">Bereich (vorgeschlagen: IPv4 /24, IPv6 /48, änderbar)</label>
+        <?php echo $this->Form->text('Rule.cidr', ['id' => 'nl-block-ip-cidr', 'maxlength' => 49, 'required' => true]); ?>
+        <label for="nl-block-ip-note">Notiz</label>
+        <?php echo $this->Form->text('Rule.note', ['id' => 'nl-block-ip-note', 'maxlength' => 255, 'value' => 'Bot-Anmeldungen ' . date('d.m.Y')]); ?>
+        <div class="nl-dialog-actions">
+            <?php echo $this->Form->button('<i class="fas fa-ban"></i> Sperren', ['class' => 'btn btn-success', 'escapeTitle' => false]); ?>
+            <button type="button" class="btn btn-outline-light nl-dialog-cancel">Abbrechen</button>
+        </div>
+        <p class="nl-dialog-text"><small>Alle Sperren und Ausnahmen: <a href="/admin/newsletter-signup-protection">Anmeldeschutz</a></small></p>
+    <?php echo $this->Form->end(); ?>
+</dialog>
+<style>
+    #newsletterSubscribers td.nl-actions { white-space: normal; min-width: 150px; }
+    #newsletterSubscribers td.nl-actions .btn { margin: 2px 0; white-space: nowrap; }
+    .nl-dialog { border: 1px solid #ccc; border-radius: 8px; padding: 16px 18px; max-width: 480px; width: calc(100% - 24px); box-sizing: border-box; }
+    .nl-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+    .nl-dialog h2 { font-size: 18px; margin: 0 0 8px; }
+    .nl-dialog label { display: block; font-weight: normal; margin: 10px 0 2px; }
+    .nl-dialog input[type=text] { width: 100%; box-sizing: border-box; }
+    .nl-dialog .nl-dialog-text { margin: 0 0 6px; word-break: break-word; }
+    .nl-dialog .nl-dialog-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+<script>
+(function () {
+    var dialog = document.getElementById('nl-block-ip-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') {
+        return;
+    }
+    document.querySelectorAll('.nl-block-ip').forEach(function (button) {
+        button.addEventListener('click', function () {
+            dialog.querySelector('.nl-dialog-ip').textContent = button.getAttribute('data-ip');
+            dialog.querySelector('#nl-block-ip-cidr').value = button.getAttribute('data-range');
+            dialog.showModal();
+            dialog.querySelector('#nl-block-ip-cidr').focus();
+        });
+    });
+    dialog.querySelector('.nl-dialog-cancel').addEventListener('click', function () {
+        dialog.close();
+    });
+})();
+</script>
 </div>

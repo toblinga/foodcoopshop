@@ -42,6 +42,7 @@ class NewsletterSubscriberService
     public const RESULT_CONFIRMATION_THROTTLED = 'confirmation_throttled';
     public const RESULT_ALREADY_ACTIVE = 'already_active';
     public const RESULT_INVALID = 'invalid';
+    public const RESULT_UNDELIVERABLE = 'undeliverable';
 
     public const RESULT_UNSUBSCRIBE_LINK_SENT = 'unsubscribe_link_sent';
     public const RESULT_UNSUBSCRIBE_LINK_THROTTLED = 'unsubscribe_link_throttled';
@@ -124,6 +125,16 @@ class NewsletterSubscriberService
             return self::RESULT_ALREADY_ACTIVE;
         }
 
+        // Unzustellbar (Bounce) oder Beschwerde (Complaint), Status "unzustellbar" oder auf der Sperrliste: nie wieder
+        // eine Bestätigungsmail, auch nicht nach neuer Anmeldung (sonst kann ein Bot gesperrte Adressen immer wieder
+        // anschreiben lassen und die Absender-Reputation leidet). Nach außen dieselbe Antwort wie sonst, das Protokoll
+        // nennt keine Adresse. Freigeben kann nur ein Admin ("Entsperren" in der Abonnent:innen-Liste).
+        if (($subscriber !== null && $subscriber->status === NewsletterSubscriber::STATUS_BOUNCED)
+            || $this->isSuppressed($email)) {
+            Log::info(NewsletterSignupGuard::LOG_PREFIX . ': ' . NewsletterSignupGuard::REASON_UNDELIVERABLE . ' (Quelle: ' . $source . ')');
+            return self::RESULT_UNDELIVERABLE;
+        }
+
         if ($subscriber !== null && $subscriber->status === NewsletterSubscriber::STATUS_PENDING) {
             if ($subscriber->confirmation_sent_at !== null
                 && $subscriber->confirmation_sent_at->greaterThan($now->subMinutes(self::RESEND_CONFIRMATION_AFTER_MINUTES))) {
@@ -140,7 +151,7 @@ class NewsletterSubscriberService
                 'token' => NewsletterSubscriber::generateToken(),
             ]);
         } elseif ($subscriber->status !== NewsletterSubscriber::STATUS_PENDING) {
-            // unsubscribed / bounced: neue Einwilligung, neuer Token
+            // unsubscribed: neue Einwilligung, neuer Token (bounced kommt hier nicht mehr an, siehe oben)
             $subscriber->token = NewsletterSubscriber::generateToken();
             $subscriber->confirmed_at = null;
         }
@@ -174,6 +185,13 @@ class NewsletterSubscriberService
         $this->subscribersTable->save($subscriber);
 
         return self::RESULT_CONFIRMATION_SENT;
+    }
+
+    private function isSuppressed(string $email): bool
+    {
+        /** @var \App\Model\Table\NewsletterSuppressionsTable $suppressions */
+        $suppressions = TableRegistry::getTableLocator()->get('NewsletterSuppressions');
+        return $suppressions->isSuppressed($email);
     }
 
     public function isConfirmationExpired(NewsletterSubscriber $subscriber): bool

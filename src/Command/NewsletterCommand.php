@@ -6,6 +6,7 @@ namespace App\Command;
 use App\Model\Entity\NewsletterCampaign;
 use App\Services\MailTransportService;
 use App\Services\Newsletter\NewsletterCampaignService;
+use App\Services\Newsletter\NewsletterCountryRangeImporter;
 use App\Services\Newsletter\NewsletterLibraryService;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use App\Services\Newsletter\RapidmailArchiveImportService;
@@ -43,6 +44,7 @@ class NewsletterCommand extends AppCommand
         'process' => 'eine Portion der Kampagne <id> sofort verschicken (ohne Queue, zum Testen)',
         'send_due' => 'Geplante Kampagnen starten, deren Termin erreicht ist (per Cron, z. B. alle 5 Minuten)',
         'import_library' =>'Standard-Bausteine und Standard-Vorlage aus config/newsletter_library.json installieren (vorhandene bleiben)',
+        'update_country_ranges' => 'Länderdaten für den Anmeldeschutz (nur DACH) aus der RIPE-Delegationsdatei laden [--file <lokale Datei>] (Cronjob NewsletterCountryRanges monatlich)',
         'import_archive' => 'Versendete Newsletter aus .eml-Dateien übernehmen: --dir <ordner> [--dry-run] (doppelte werden übersprungen)',
     ];
 
@@ -64,7 +66,7 @@ class NewsletterCommand extends AppCommand
         $parser->addOption('out', ['help' => 'Datei für render']);
         $parser->addOption('subject', ['help' => 'Betreff für create_test_campaign']);
         $parser->addOption('dir', ['help' => 'import_archive: Ordner mit .eml-Dateien']);
-        $parser->addOption('file', ['help' => 'import_library: eigene JSON-Datei (Standard: config/newsletter_library.json)']);
+        $parser->addOption('file', ['help' => 'import_library: eigene JSON-Datei (Standard: config/newsletter_library.json); update_country_ranges: lokale Delegationsdatei statt Download']);
         $parser->addOption('dry-run', ['boolean' => true, 'help' => 'import_archive: nur prüfen, nichts speichern']);
         $parser->addOption('retry-stuck', [
             'help' => 'resume: Empfänger:innen, die länger als so viele Minuten in "sending" hängen, erneut einreihen (Achtung: möglicher Doppelversand)',
@@ -85,6 +87,10 @@ class NewsletterCommand extends AppCommand
                 case 'sync_customers':
                     $result = $subscriberService->importCustomersWithNewsletterEnabled();
                     $io->out(sprintf('Neu: %d, verknüpft: %d, übersprungen: %d', $result['created'], $result['linked'], $result['skipped']));
+                    return static::CODE_SUCCESS;
+                case 'update_country_ranges':
+                    $result = (new NewsletterCountryRangeImporter())->import((string)$args->getOption('file'));
+                    $io->out(sprintf('Länderdaten aktualisiert: %d Bereiche (%d Zeilen, %d Länder), Quelle: %s', $result['rows'], $result['lines'], $result['countries'], $result['source']));
                     return static::CODE_SUCCESS;
                 case 'purge_pending':
                     $io->out('Gelöscht: ' . $subscriberService->purgeExpiredPending());

@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Admin\Controller;
 
 use App\Model\Entity\NewsletterSubscriber;
+use App\Services\Newsletter\IpRange;
+use App\Services\Newsletter\NewsletterIpRuleService;
 use App\Services\Newsletter\NewsletterSubscriberService;
 use Cake\Http\Response;
 use Cake\ORM\Query\SelectQuery;
@@ -85,7 +87,18 @@ class NewsletterSubscribersController extends AdminAppController
             $pageEmails[] = (string)$subscriber->email;
         }
         $suppressions = $this->getTableLocator()->get('NewsletterSuppressions')->findForEmails($pageEmails);
-        $this->set(compact('subscribers', 'counts', 'suppressions'));
+        // IP-Sperren (Anmeldeschutz): schon gesperrte Adressen markieren, sonst Knopf "IP-Adressbereich sperren"
+        $pageIps = [];
+        $suggestedRanges = [];
+        foreach ($subscribers as $subscriber) {
+            $ip = (string)$subscriber->consent_ip;
+            if ($ip !== '' && !isset($suggestedRanges[$ip])) {
+                $pageIps[] = $ip;
+                $suggestedRanges[$ip] = (string)IpRange::suggestCidr($ip);
+            }
+        }
+        $blockedIps = (new NewsletterIpRuleService())->findBlockedForIps($pageIps);
+        $this->set(compact('subscribers', 'counts', 'suppressions', 'blockedIps', 'suggestedRanges'));
         $this->set('q', (string)$this->getRequest()->getQuery('q'));
         $this->set('status', (string)$this->getRequest()->getQuery('status'));
         $this->set('source', (string)$this->getRequest()->getQuery('source'));

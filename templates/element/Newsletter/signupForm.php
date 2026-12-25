@@ -118,6 +118,7 @@ $headingClass = $headingFont !== '' ? 'font-' . $headingFont : '';
                 <div class="newsletter-error" role="alert"><?php echo h($errors['consent']); ?></div>
             <?php } ?>
         </div>
+        <?php echo $this->element('Newsletter/altchaWidget'); ?>
         <div class="newsletter-actions">
             <button type="submit" class="btn btn-success">Anmelden</button>
             <span class="newsletter-hint">Du bekommst gleich eine E-Mail mit einem Bestätigungslink.</span>

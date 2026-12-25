@@ -46,17 +46,22 @@ Ablauf der Anmeldung:
 2. Der Eintrag ist `pending`, eine Bestätigungsmail mit Link geht raus. Der Link ist 7 Tage gültig.
 3. Nach Klick auf „Bestätigen“ ist der Eintrag `active`.
 
-Schutz gegen Missbrauch (Bots tragen fremde Adressen ein, „Subscription Bombing“), für Besucher:innen unsichtbar und ohne externen Dienst, siehe `NewsletterSignupGuard`:
+Schutz gegen Missbrauch (Bots tragen fremde Adressen ein, „Subscription Bombing“), für Besucher:innen unsichtbar und ohne externen Dienst, siehe `NewsletterSignupGuard`, `NewsletterIpFilter` und `NewsletterCaptchaService`. Einstellbar unter Newsletter > Anmeldeschutz (nur Admin und Superadmin). Reihenfolge der Prüfungen:
 
+- Zuerst IP-Sperrliste und Länderfilter: Adressen aus einem gesperrten IPv4/IPv6-Bereich (CIDR) und, solange der Länderfilter an ist (Standard), Adressen außerhalb der erlaubten Länder (Standard AT, DE, CH) => still verworfen (`ip_blocked`, `country_not_allowed`). Adressen ohne Eintrag in den Länderdaten gelten als „außerhalb“. Die Ausnahmeliste (erlaubte Bereiche) geht Sperrliste und Länderfilter vor. Sind keine Länderdaten geladen, prüft die Anmeldung nur die Sperrliste und schreibt einmal am Tag eine Warnung ins Fehlerprotokoll.
+- Länderdaten: Delegationsdatei des RIPE NCC (frei, ohne Konto), Land der Registrierung des Adressbereichs. Laden mit `bin/cake newsletter update_country_ranges` (oder Knopf auf der Admin-Seite), danach monatlich über den FCS-Cronjob „NewsletterCountryRanges“ (am 3., ab 04:40).
+- In der Abonnent:innen-Liste gibt es je Eintrag mit IP den Knopf „IP-Adressbereich sperren“ (Vorschlag IPv4 /24, IPv6 /48).
+- ALTCHA (https://altcha.org, MIT-Lizenz): Beim Absenden löst der Browser kurz eine Rechenaufgabe (Proof-of-Work, selbst ausgeliefert unter `webroot/js/vendor/altcha`, keine Cookies, kein Drittanbieter). Fehlende oder falsche Lösung => still verworfen (`captcha_failed`); jede Lösung gilt nur einmal. Auch auf „Abmeldelink anfordern“. Ohne JavaScript ist keine Anmeldung über das Formular möglich.
 - Honeypot-Feld (per CSS versteckt): ausgefüllt => still verworfen, Antwort wie bei echter Anmeldung.
 - Signierter Zeitstempel (HMAC mit dem Security-Salt) im Formular: fehlt, manipuliert oder schneller als 3 Sekunden abgeschickt => still verworfen. Länger als 2 Stunden offen => Hinweis „Bitte schicke es noch einmal ab“, die Eingaben bleiben stehen.
-- Bestätigungsmails über die Website: höchstens 3 pro IP und Stunde und 20 in 24 Stunden insgesamt; darüber hinaus still verworfen. Beim Erreichen des Tageslimits steht einmal am Tag eine Warnung im Fehlerprotokoll. Anmeldungen aus dem Kundenkonto zählen nicht mit.
+- Bestätigungsmails über die Website: höchstens 1 pro IP und Stunde und 20 in 24 Stunden insgesamt; darüber hinaus still verworfen. Beim Erreichen des Tageslimits steht einmal am Tag eine Warnung im Fehlerprotokoll. Anmeldungen aus dem Kundenkonto zählen nicht mit.
 - Eine unbestätigte (`pending`) Adresse bekommt über das Formular frühestens nach 24 Stunden wieder eine Bestätigungsmail.
 - Ein bereits aktiver Eintrag bekommt bei erneuter Anmeldung keine Mail, die Antwort ist trotzdem dieselbe.
+- Unzustellbare Adressen (Status „unzustellbar“ oder auf der SES-Sperrliste wegen Bounce/Beschwerde) bekommen nie wieder eine Bestätigungsmail, auch nicht über das Kundenkonto (`undeliverable` im Protokoll, ohne Adresse). Freigeben: „Entsperren“ in der Abonnent:innen-Liste. Abgemeldete können sich jederzeit neu anmelden.
 - Bewusst ohne sichtbare Meldung „zu viele Anmeldungen“: Abgewiesene sehen dieselbe Danke-Seite, Bots merken nichts von der Bremse.
 - Verworfene Versuche stehen knapp im `debug.log` („Newsletter-Anmeldung verworfen: <Grund> (Formular: …)“), ohne Adresse und IP, und lösen keine Fehler-Mail aus.
 
-Die Grenzwerte stehen in `config/app_config.php` unter `app.newsletterSignupProtection` und lassen sich in `config/custom_config.php` überschreiben, z. B. `'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]` (Schlüssel: `minSeconds`, `maxSeconds`, `maxConfirmationMailsPerIpPerHour`, `maxConfirmationMailsPerDay`, `resendPendingAfterHours`, `maxUnsubscribeLinkMailsPerIpPerHour`).
+Die Grenzwerte stehen in `config/app_config.php` unter `app.newsletterSignupProtection` und lassen sich in `config/custom_config.php` überschreiben; Werte, die auf der Admin-Seite „Anmeldeschutz“ gespeichert sind, gehen vor (Mails je IP/Stunde, Mails je Tag, Mindest- und Höchstzeit, Länderfilter, Länder, ALTCHA an/aus und Schwierigkeit), z. B. `'app' => ['newsletterSignupProtection' => ['maxConfirmationMailsPerDay' => 50]]` (Schlüssel: `minSeconds`, `maxSeconds`, `maxConfirmationMailsPerIpPerHour`, `maxConfirmationMailsPerDay`, `resendPendingAfterHours`, `maxUnsubscribeLinkMailsPerIpPerHour`).
 
 Abmeldung: Jede Newsletter-Mail enthält einen Abmeldelink im Footer. Mail-Programme, die den Header `List-Unsubscribe-Post` auswerten, melden ohne Seitenaufruf ab (RFC 8058, One-Click). Das Ergebnis ist der Text „Du bist abgemeldet.“
 
@@ -293,6 +298,7 @@ Abbruch: Stoppt der Worker, stößt `bin/cake newsletter resume <id>` den Versan
 | `bin/cake queue run` | wie im Original (Worker per Cron, Laufzeit 6 Minuten) | Warteschlange: alle Mails, auch der Newsletter |
 | `bin/cake newsletter send_due` | alle 5 Minuten | geplante Kampagnen starten |
 | `bin/cake newsletter purge_pending` | läuft im Cronjob „Löschfristen (Datenschutz)“ mit, sobald „Löschfristen aktiv?“ eingeschaltet ist (Standard: aus); von Hand aufgerufen löscht der Befehl immer | unbestätigte Anmeldungen nach `FCS_NEWSLETTER_PENDING_RETENTION_DAYS` (30 Tage) löschen |
+| FCS-Cronjob „NewsletterCountryRanges“ (`bin/cake newsletter update_country_ranges`) | monatlich am 3. ab 04:40, über das FCS-Cronjob-System | Länderdaten für den Anmeldeschutz aus der RIPE-Delegationsdatei neu laden |
 | FCS-Cronjob „Mail-Protokoll aufräumen“ (`bin/cake cleanup_mail_logs`) | täglich ab 03:40, über das FCS-Cronjob-System | abgelaufene Einträge im Mail-Protokoll und abgelaufene SES-Meldungen löschen |
 
 Weitere Befehle (für Betrieb und Fehlersuche):

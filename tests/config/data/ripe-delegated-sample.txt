@@ -1,0 +1,15 @@
+2|ripencc|20261224|3|19830705|20261223|+0100
+ripencc|*|ipv4|*|3|summary
+ripencc|AT|ipv4|77.116.0.0|262144|20060914|allocated|1b3e4f2a-x
+ripencc|AT|ipv4|80.120.0.0|524288|20020625|allocated|aa
+ripencc|AT|ipv4|80.128.0.0|65536|20020625|allocated|aa
+ripencc|DE|ipv4|91.0.0.0|1048576|20060801|allocated|bb
+ripencc|CH|ipv4|85.0.0.0|262144|20040101|allocated|cc
+ripencc|NL|ipv4|45.14.165.0|256|20190101|assigned|dd
+ripencc|GB|ipv4|193.68.88.0|256|20000101|assigned|ee
+ripencc||ipv4|5.0.0.0|256||available|
+ripencc|ZZ|ipv4|5.1.0.0|256||reserved|
+ripencc|AT|ipv6|2a02:8388::|32|20080101|allocated|ff
+ripencc|DE|ipv6|2003::|19|20050101|allocated|gg
+ripencc|US|ipv6|2a01:e5c0::|29|20200101|allocated|hh
+ripencc|AT|asn|1901|1|19930901|allocated|ii
